@@ -5,7 +5,8 @@ import { replyToComment } from "./replyToComment";
 import { rejectHarnessNames } from "./rejectHarnessNames";
 import { previewTitleLink } from "./previewTitleLink";
 import { reviewProposedPrComment } from "./reviewProposedPrComment";
-import { getCurrentPrNumber, getRepoInfo, isGhNotInstalled } from "./shared";
+import { getBaseRepoInfo } from "./getBaseRepoInfo";
+import { getCurrentPrNumber, isGhNotInstalled } from "./shared";
 
 export async function reply(commentId: number, body: string): Promise<void> {
 	rejectHarnessNames("Body", body);
@@ -23,7 +24,7 @@ export async function reply(commentId: number, body: string): Promise<void> {
 
 	try {
 		const prNumber = getCurrentPrNumber();
-		const { org, repo } = getRepoInfo();
+		const { org, repo } = getBaseRepoInfo();
 
 		await reviewProposedPrComment(title, body, null, () =>
 			previewTitleLink(reference, commentUrl(org, repo, prNumber, commentId)),
