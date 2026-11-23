@@ -1,40 +1,31 @@
-import { useState } from "react";
 import { useLiveSessionsContext } from "../../../../sessions/web/ui/useLiveSessionsContext";
-import { useSessionLaunchContext } from "../../../../sessions/web/ui/useSessionLaunchContext";
 import { BuildSplitButton } from "./BuildSplitButton";
 import { CloneOnNodeButton } from "./CloneOnNodeButton";
 import { CompactPlaySplitButton } from "./CompactPlaySplitButton";
 import { InFlightSessionButton } from "./InFlightSessionButton";
-import { launchBuild } from "./launchBuild";
 import type { CloseItemTarget } from "./CloseItemDialog";
+import type { OrderEnds } from "./newestFirstListMoveButtons";
 import { runInFlightSession } from "./runInFlightSession";
+import { useBuildLaunch } from "./useBuildLaunch";
 import { useStartTarget } from "./useStartTarget";
 
 export function PlayAction({
 	itemId,
 	origin,
 	compact,
+	orderEnds,
 }: {
 	itemId: number;
 	origin?: string;
 	compact?: CloseItemTarget;
+	orderEnds?: OrderEnds;
 }) {
-	const { launchAssist } = useSessionLaunchContext();
 	const target = useStartTarget(origin);
 	const inFlight = runInFlightSession(useLiveSessionsContext(), itemId);
-	// Latch on first click so a double-click can't spawn two sessions before
-	// the list refresh flips the item out of the playable state.
-	const [launched, setLaunched] = useState(false);
+	const { unavailable, disabled, launch } = useBuildLaunch(itemId, target);
 	if (target.kind === "clone")
 		return <CloneOnNodeButton target={target.prompt} />;
 	if (inFlight) return <InFlightSessionButton session={inFlight} />;
-	const unavailable = target.kind === "unavailable" ? target.reason : undefined;
-	const disabled = launched || !!unavailable;
-	const launch = (harnessArgs: string[]) => {
-		if (disabled || target.kind !== "ready") return;
-		setLaunched(true);
-		launchBuild(launchAssist, itemId, target, harnessArgs);
-	};
 	const tooltip = unavailable ?? "Build";
 	if (compact)
 		return (
@@ -44,6 +35,7 @@ export function PlayAction({
 				disabled={disabled}
 				onBuild={() => launch([])}
 				closeTarget={compact}
+				orderEnds={orderEnds}
 			/>
 		);
 	return (

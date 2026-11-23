@@ -14,7 +14,6 @@ export async function listItems(
 	res: ServerResponse,
 ): Promise<void> {
 	const items = await loadVisibleItems(req);
-	// The web view lists newest-first, reversing the ascending-id CLI ordering.
 	respondJson(res, 200, items.slice().reverse());
 }
 

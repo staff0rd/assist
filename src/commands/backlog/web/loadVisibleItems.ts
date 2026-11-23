@@ -3,6 +3,7 @@ import {
 	loadBacklogSummaries,
 	searchBacklogSummaries,
 } from "../loadBacklogSummaries";
+import { markOrderEnds } from "../markOrderEnds";
 import type { BacklogItemSummary } from "../types";
 import { requestDir } from "./applyCwdFromReq";
 import { parseBacklogFilter } from "./parseBacklogFilter";
@@ -22,7 +23,9 @@ export async function loadVisibleItems(
 	const q = params.get("q");
 	const statuses = statusesForFilter(parseBacklogFilter(params.get("filter")));
 	const dir = requestDir(req);
-	return q
-		? searchBacklogSummaries(q, dir, statuses)
-		: loadBacklogSummaries(dir, statuses);
+	return markOrderEnds(
+		await (q
+			? searchBacklogSummaries(q, dir, statuses)
+			: loadBacklogSummaries(dir, statuses)),
+	);
 }
