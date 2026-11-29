@@ -16,6 +16,7 @@ export const retiredSyncNames = {
 		"subtask",
 		"transcript-format",
 		"transcript-summarise",
+		"transcripts",
 		"update-jira",
 		"voice-logs",
 		"voice-setup",

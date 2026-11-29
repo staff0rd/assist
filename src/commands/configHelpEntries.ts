@@ -37,7 +37,6 @@ import { webConfigHelp } from "./sessions/webConfigHelp";
 import { slackConfigHelp } from "./slack/slackConfigHelp";
 import { sqlConfigHelp } from "./sql/sqlConfigHelp";
 import { testflightConfigHelp } from "./testflight/testflightConfigHelp";
-import { transcriptConfigHelp } from "./transcript/transcriptConfigHelp";
 import { verifyConfigHelp } from "./verify/verifyConfigHelp";
 
 export const configHelpEntries: ConfigHelpEntry[] = [
@@ -79,6 +78,5 @@ export const configHelpEntries: ConfigHelpEntry[] = [
 	...slackConfigHelp,
 	...sqlConfigHelp,
 	...testflightConfigHelp,
-	...transcriptConfigHelp,
 	...verifyConfigHelp,
 ];

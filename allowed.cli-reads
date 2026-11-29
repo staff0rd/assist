@@ -82,7 +82,6 @@ assist sql columns
 assist sql query
 assist sql tables
 assist status-line
-assist transcript list
 assist verify
 assist verify audit
 assist watch report

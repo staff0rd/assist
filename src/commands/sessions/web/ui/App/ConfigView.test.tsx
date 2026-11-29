@@ -1270,32 +1270,28 @@ describe("ConfigView", () => {
 		stubUnsetApi(
 			[
 				{
-					key: "transcript.vttDir",
+					key: "prs.slack",
 					type: "string",
-					value: "vtt",
+					value: "#prs",
 					source: "project",
-					node: node("transcript.vttDir"),
+					node: node("prs.slack"),
 				},
 			],
 			undefined,
 			{
 				ok: false,
 				status: 400,
-				body: { error: "transcript.vttDir: Required" },
+				body: { error: "prs.slack: Required" },
 			},
 		);
 		renderView();
 
-		await waitFor(() =>
-			expect(screen.getByText("transcript.vttDir")).toBeTruthy(),
-		);
-		fireEvent.click(
-			screen.getByRole("button", { name: "Edit transcript.vttDir" }),
-		);
+		await waitFor(() => expect(screen.getByText("prs.slack")).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: "Edit prs.slack" }));
 		clearAndConfirm();
 
 		await waitFor(() =>
-			expect(screen.getByText("transcript.vttDir: Required")).toBeTruthy(),
+			expect(screen.getByText("prs.slack: Required")).toBeTruthy(),
 		);
 		expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
 	});

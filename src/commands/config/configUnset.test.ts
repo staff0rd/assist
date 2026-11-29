@@ -241,17 +241,14 @@ describe("configUnset", () => {
 	describe("when the result fails validation", () => {
 		it("should exit non-zero without writing", () => {
 			mockLoadProjectConfig.mockReturnValue({
-				transcript: {
-					vttDir: "vtt",
-					transcriptsDir: "transcripts",
-					summaryDir: "summaries",
-				},
+				prs: { required: "yes" },
+				commit: { push: true },
 			});
 			const mockExit = vi
 				.spyOn(process, "exit")
 				.mockImplementation(() => undefined as never);
 
-			configUnset("transcript.vttDir");
+			configUnset("commit.push");
 
 			expect(mockExit).toHaveBeenCalledWith(1);
 			expect(mockSaveConfig).not.toHaveBeenCalled();

@@ -36,8 +36,7 @@ import { seedRepoConfigs } from "../../../test/mothers/seedRepoConfigs";
 import { unsetConfig } from "./unsetConfig";
 
 const root = join(tmpdir(), "assist-unset-config-test");
-const TRANSCRIPT_YAML =
-	"transcript:\n  vttDir: vtt\n  transcriptsDir: transcripts\n  summaryDir: summaries\n";
+const INVALID_YAML = 'prs:\n  required: yes-please\n  slack: "#prs"\n';
 const paths = {
 	root,
 	repo: join(root, "repo"),
@@ -137,17 +136,17 @@ describe("unsetConfig", () => {
 	});
 
 	it("rejects a result the schema refuses and leaves the file untouched", async () => {
-		writeFileSync(paths.repoConfig, TRANSCRIPT_YAML);
+		writeFileSync(paths.repoConfig, INVALID_YAML);
 
 		const [status, payload] = await post({
-			key: "transcript.vttDir",
+			key: "prs.slack",
 			cwd: paths.repo,
 			scope: "project",
 		});
 
 		expect(status).toBe(400);
-		expect(payload.errors).toEqual([expect.stringContaining("transcript")]);
-		expect(readFileSync(paths.repoConfig, "utf8")).toBe(TRANSCRIPT_YAML);
+		expect(payload.errors).toEqual([expect.stringContaining("prs.required")]);
+		expect(readFileSync(paths.repoConfig, "utf8")).toBe(INVALID_YAML);
 	});
 
 	it("rejects an unknown key", async () => {

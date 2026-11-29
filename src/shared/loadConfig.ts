@@ -1,6 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import chalk from "chalk";
 import { stringify as stringifyYaml } from "yaml";
 import {
 	findConfigUp,
@@ -10,7 +9,7 @@ import {
 	projectConfigWritePathFrom,
 } from "./loadConfigFrom";
 import { loadRawYaml } from "./loadRawYaml";
-import type { AssistConfig, TranscriptConfig } from "./types";
+import type { AssistConfig } from "./types";
 
 export function getProjectRoot(): string {
 	const found = findConfigUp(process.cwd());
@@ -47,17 +46,4 @@ export function saveConfig(
 	const configPath = projectConfigWritePathFrom(cwd);
 	mkdirSync(dirname(configPath), { recursive: true });
 	writeFileSync(configPath, stringifyYaml(config, { lineWidth: 0 }));
-}
-
-export function getTranscriptConfig(): TranscriptConfig {
-	const config = loadConfig();
-	if (!config.transcript) {
-		console.error(
-			chalk.red(
-				"Transcript directories not configured. Run 'assist transcript configure' first.",
-			),
-		);
-		process.exit(1);
-	}
-	return config.transcript;
 }

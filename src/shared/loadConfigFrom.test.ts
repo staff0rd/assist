@@ -241,3 +241,16 @@ describe("loadConfigFrom retired sessions keys", () => {
 		expect(sessions).not.toHaveProperty("parkWaitingAfterMs");
 	});
 });
+
+describe("loadConfigFrom retired transcript config", () => {
+	it("fails naming the transcript key when an assist.yml still sets it", () => {
+		writeConfig(
+			clone,
+			"transcript:\n  vttDir: vtt\n  transcriptsDir: transcripts\n  summaryDir: summaries\n",
+		);
+
+		expect(() => loadConfigFrom(clone, join(base, "no-global.yml"))).toThrow(
+			/"transcript"/,
+		);
+	});
+});

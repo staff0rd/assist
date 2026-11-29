@@ -10,6 +10,5 @@ export function loadConfigMock(): typeof loadConfigModule {
 		loadGlobalConfigRaw: vi.fn(() => ({})),
 		saveGlobalConfig: vi.fn(),
 		saveConfig: vi.fn(),
-		getTranscriptConfig: vi.fn(),
 	};
 }

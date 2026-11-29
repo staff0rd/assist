@@ -3,27 +3,15 @@ id: transcripts
 title: Meeting transcripts
 group: Integrations
 order: 6
-covers:
-  - claude:transcripts
-  - config:transcript.vttDir
-  - config:transcript.transcriptsDir
-  - config:transcript.summaryDir
+covers: []
 ---
 
-assist turns the `.vtt` transcripts your meeting tool exports into dated markdown transcripts, each with a summary.
+assist cleans up and merges the `.vtt` transcripts your meeting tool exports. Where they come from and where the results go is up to you.
 
-## Setting up
+## Collapsing several conversations into one
 
-Run `assist transcript configure` in the repo where you keep transcripts. It asks for three folders:
+1. Read each source with `assist transcript clean <file> --timestamps`, which starts each speaker turn with its time so the passages worth keeping can be cited as ranges.
+2. Write the ranges to keep to a JSON file, with a reason for each passage dropped: `{ "keep": [{ "file": "a.vtt", "from": "00:14:22", "to": "00:19:40" }], "removed": ["private", "off-topic"] }`.
+3. Run `assist transcript merge a.vtt b.vtt --select selection.json --out merged.vtt`. The passages land on one continuous timeline, with notes naming the sources, how many passages were removed and where each one started.
 
-| Key                         | Folder                                                         |
-| --------------------------- | -------------------------------------------------------------- |
-| `transcript.vttDir`         | Where you drop the raw `.vtt` files                            |
-| `transcript.transcriptsDir` | Where the markdown transcripts are written, by client and date |
-| `transcript.summaryDir`     | Where the summaries are written                                |
-
-## Processing transcripts
-
-Drop `.vtt` files into the pick-up folder and run `/transcripts`. For each file, the agent works out the client and meeting date, from the file name or the meeting itself, asking you only when it can't tell. It writes the markdown transcript, moves the original out of the pick-up folder and writes a summary that links to the transcript. It stops when the folder is empty.
-
-To clean up or merge `.vtt` files yourself, see [`assist transcript`](../cli-transcript/).
+See [`assist transcript`](../cli-transcript/) for every option.

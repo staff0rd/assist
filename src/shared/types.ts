@@ -8,12 +8,6 @@ import { runConfigSchema, runLinkSchema } from "./runConfigSchema";
 import { secretConfigValue } from "./secretConfigValue";
 import { sessionLinkSchema } from "./sessionLinkSchema";
 
-const transcriptConfigSchema = z.strictObject({
-	vttDir: z.string(),
-	transcriptsDir: z.string(),
-	summaryDir: z.string(),
-});
-
 export const miroExtractSchema = z.strictObject({
 	board: z.string().optional(),
 	frame: z.string().optional(),
@@ -304,7 +298,6 @@ const assistConfigShape = {
 		})
 		.optional(),
 	run: z.array(z.union([runConfigSchema, runLinkSchema])).optional(),
-	transcript: transcriptConfigSchema.optional(),
 	cliHook: z
 		.strictObject({
 			blockNpmRun: z.boolean().default(true),
@@ -516,5 +509,4 @@ export type ReleaseNode = ReleaseStream["nodes"][number];
 export type RunConfig = z.infer<typeof runConfigSchema>;
 export type RunLink = z.infer<typeof runLinkSchema>;
 export type RunEntry = RunConfig | RunLink;
-export type TranscriptConfig = z.infer<typeof transcriptConfigSchema>;
 export type MiroExtractConfig = z.infer<typeof miroExtractSchema>;
