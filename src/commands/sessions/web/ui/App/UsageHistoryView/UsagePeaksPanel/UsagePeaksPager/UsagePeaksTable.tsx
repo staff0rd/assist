@@ -29,7 +29,11 @@ export function UsagePeaksTable({ peaks }: { peaks: UsagePeakRowData[] }) {
 								<span>Phases</span>
 							</Tooltip>
 						</TableCell>
-						<TableCell align="right">Tokens spent</TableCell>
+						<TableCell align="right">
+							<Tooltip title="Tokens from sessions run by assist daemons: ↑ output, ↓ input including cache reads and writes. claude.ai and other usage outside assist isn't counted.">
+								<span>Tokens spent</span>
+							</Tooltip>
+						</TableCell>
 						<TableCell align="right">Cycle reset</TableCell>
 					</TableRow>
 				</TableHead>

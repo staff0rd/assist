@@ -1,5 +1,6 @@
 import { and, eq, gt } from "drizzle-orm";
 import type { BacklogDatabase } from "./Db";
+import { foldDroppedTokens } from "./foldDroppedTokens";
 import type { UsageWindowKey } from "../usageWindowKey";
 import { usagePeaks } from "./schema";
 
@@ -50,7 +51,7 @@ async function reconcile(
 ): Promise<void> {
 	const reached = segments.find((s) => usedPercentage >= s.usedPercentage);
 	if (reached) {
-		await collapseToReached(c, reached, usedPercentage);
+		await collapseToReached(c, segments, reached, usedPercentage);
 		return;
 	}
 	const active = segments[segments.length - 1];
@@ -63,10 +64,12 @@ async function reconcile(
  * Collapse the false segments below {@link reached} back into it: usage climbed
  * back to a peak the cycle already recorded, so the drops beneath it were
  * stale/out-of-order readings, not resets. The deeper segments are dropped and
- * {@link reached} takes the new (higher) value, clear of any `resetDetected`.
+ * {@link reached} takes the new (higher) value, clear of any `resetDetected`,
+ * and absorbs the dropped segments' token spend.
  */
 async function collapseToReached(
 	c: Cycle,
+	segments: Segment[],
 	reached: Segment,
 	usedPercentage: number,
 ): Promise<void> {
@@ -75,7 +78,11 @@ async function collapseToReached(
 		.where(and(at(c), gt(usagePeaks.segment, reached.segment)));
 	await c.tx
 		.update(usagePeaks)
-		.set({ usedPercentage, resetDetected: false })
+		.set({
+			usedPercentage,
+			resetDetected: false,
+			...foldDroppedTokens(segments, reached),
+		})
 		.where(at(c, reached.segment));
 }
 

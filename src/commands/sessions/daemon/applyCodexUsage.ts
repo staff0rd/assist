@@ -3,6 +3,7 @@ import type { readCodexRolloutUsage } from "../shared/codex/codexRolloutUsage";
 import type { Session } from "./createSession";
 import { flushPhaseActiveMs } from "./flushPhaseActiveMs";
 import { persistPhaseTokens } from "./persistPhaseTokens";
+import { persistWindowTokens } from "./persistWindowTokens";
 import { sessionBacklogPhase } from "./sessionBacklogPhase";
 
 type CodexUsage = Awaited<ReturnType<typeof readCodexRolloutUsage>>;
@@ -25,6 +26,7 @@ export function applyCodexUsage(
 			usage.usedPct,
 			windows,
 		);
+	void persistWindowTokens(async () => usage.responses, windows);
 	void flushPhaseActiveMs(session);
 	return true;
 }

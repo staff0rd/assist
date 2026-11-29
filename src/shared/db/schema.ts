@@ -15,6 +15,7 @@ import { planTasks } from "./planTasks";
 import { repoConfigs } from "./repoConfigs";
 import { usagePeaks } from "./usagePeaks";
 import { userConfig } from "./userConfig";
+import { windowUsageMessages } from "./windowUsageMessages";
 
 export { backups } from "./backups";
 export { comments } from "./comments";
@@ -28,6 +29,7 @@ export { phaseUsageMessages } from "./phaseUsageMessages";
 export { planPhases } from "./planPhases";
 export { planTasks } from "./planTasks";
 export { usagePeaks } from "./usagePeaks";
+export { windowUsageMessages } from "./windowUsageMessages";
 
 export const metadata = pgTable("metadata", {
 	key: text().primaryKey(),
@@ -59,6 +61,7 @@ export const schema = {
 	inboxMessages,
 	userConfig,
 	jobRuns,
+	windowUsageMessages,
 };
 
 export type ItemRow = typeof items.$inferSelect;

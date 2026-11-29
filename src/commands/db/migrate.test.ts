@@ -58,7 +58,9 @@ import { migrate } from "./migrate";
 const latest = migrations[migrations.length - 1];
 const allIds = migrations.map((m) => m.id);
 const appliedSql = () =>
-	executed.filter((sql) => !sql.includes("CREATE TABLE IF NOT EXISTS"));
+	executed.filter(
+		(sql) => !sql.includes("CREATE TABLE IF NOT EXISTS applied_migrations"),
+	);
 const errors = () =>
 	vi
 		.mocked(console.error)

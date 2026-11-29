@@ -6,7 +6,6 @@ import {
 	type ResponseUsage,
 	recordPhaseTranscriptUsage,
 } from "../../../shared/db/recordPhaseTranscriptUsage";
-import { recordWindowTokens } from "../../../shared/db/recordWindowTokens";
 import { loadConfig } from "../../../shared/loadConfig";
 import { daemonLog } from "./daemonLog";
 
@@ -40,15 +39,7 @@ export async function persistPhaseTokens(
 		}
 		const responses = await loadResponses();
 		if (responses.length === 0) return;
-		const { tokensUp, tokensDown } = await recordPhaseTranscriptUsage(
-			db,
-			itemId,
-			phaseIdx,
-			responses,
-		);
-		for (const { window, resetsAt } of windows) {
-			await recordWindowTokens(db, window, resetsAt, tokensUp, tokensDown);
-		}
+		await recordPhaseTranscriptUsage(db, itemId, phaseIdx, responses);
 	} catch (error) {
 		daemonLog(`phase-tokens persist failed: ${String(error)}`);
 	}

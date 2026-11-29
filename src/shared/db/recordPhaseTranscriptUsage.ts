@@ -6,6 +6,9 @@ export type ResponseUsage = {
 	messageId: string;
 	inputTokens: number;
 	outputTokens: number;
+	cacheCreationTokens?: number;
+	cacheReadTokens?: number;
+	timestampMs?: number;
 };
 
 export async function recordPhaseTranscriptUsage(

@@ -44,11 +44,17 @@ describe("codexRolloutUsage", () => {
 		]);
 
 		expect(usage.responses).toEqual([
-			{ messageId: "codex:conv-1:1000", inputTokens: 500, outputTokens: 100 },
+			{
+				messageId: "codex:conv-1:1000",
+				inputTokens: 500,
+				outputTokens: 100,
+				cacheReadTokens: 400,
+			},
 			{
 				messageId: "codex:conv-1:3000",
 				inputTokens: 1000,
 				outputTokens: 200,
+				cacheReadTokens: 800,
 			},
 		]);
 		expect(usage.usedPct).toBe(1);

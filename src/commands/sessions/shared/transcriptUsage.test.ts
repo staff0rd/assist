@@ -4,6 +4,18 @@ import { transcriptUsage } from "./transcriptUsage";
 const assistant = (id: string, usage: Record<string, number>): string =>
 	JSON.stringify({ type: "assistant", message: { id, usage } });
 
+const response = (
+	messageId: string,
+	inputTokens: number,
+	outputTokens: number,
+) => ({
+	messageId,
+	inputTokens,
+	outputTokens,
+	cacheCreationTokens: 0,
+	cacheReadTokens: 0,
+});
+
 describe("transcriptUsage", () => {
 	it("sums output/input tokens per assistant response", () => {
 		const lines = [
@@ -12,8 +24,8 @@ describe("transcriptUsage", () => {
 		];
 
 		expect(transcriptUsage(lines)).toEqual([
-			{ messageId: "msg_a", inputTokens: 100, outputTokens: 20 },
-			{ messageId: "msg_b", inputTokens: 50, outputTokens: 10 },
+			response("msg_a", 100, 20),
+			response("msg_b", 50, 10),
 		]);
 	});
 
@@ -21,11 +33,11 @@ describe("transcriptUsage", () => {
 		const line = assistant("msg_a", { input_tokens: 100, output_tokens: 20 });
 
 		expect(transcriptUsage([line, line, line])).toEqual([
-			{ messageId: "msg_a", inputTokens: 100, outputTokens: 20 },
+			response("msg_a", 100, 20),
 		]);
 	});
 
-	it("ignores cached token fields, counting only input/output", () => {
+	it("carries cache creation and cache read tokens alongside input", () => {
 		const line = assistant("msg_a", {
 			input_tokens: 100,
 			output_tokens: 20,
@@ -34,8 +46,26 @@ describe("transcriptUsage", () => {
 		});
 
 		expect(transcriptUsage([line])).toEqual([
-			{ messageId: "msg_a", inputTokens: 100, outputTokens: 20 },
+			{
+				messageId: "msg_a",
+				inputTokens: 100,
+				outputTokens: 20,
+				cacheCreationTokens: 9000,
+				cacheReadTokens: 8000,
+			},
 		]);
+	});
+
+	it("records the entry timestamp in epoch ms", () => {
+		const line = JSON.stringify({
+			type: "assistant",
+			timestamp: "2026-11-30T01:00:00.000Z",
+			message: { id: "msg_a", usage: { input_tokens: 1, output_tokens: 1 } },
+		});
+
+		expect(transcriptUsage([line])[0].timestampMs).toBe(
+			Date.parse("2026-11-30T01:00:00.000Z"),
+		);
 	});
 
 	it("skips user lines, blank lines, and malformed JSON", () => {
@@ -47,9 +77,7 @@ describe("transcriptUsage", () => {
 			assistant("msg_a", { input_tokens: 5, output_tokens: 1 }),
 		];
 
-		expect(transcriptUsage(lines)).toEqual([
-			{ messageId: "msg_a", inputTokens: 5, outputTokens: 1 },
-		]);
+		expect(transcriptUsage(lines)).toEqual([response("msg_a", 5, 1)]);
 	});
 
 	it("skips assistant lines with no message.id or usage", () => {
@@ -63,7 +91,7 @@ describe("transcriptUsage", () => {
 
 	it("defaults missing token counts to zero", () => {
 		expect(transcriptUsage([assistant("msg_a", {})])).toEqual([
-			{ messageId: "msg_a", inputTokens: 0, outputTokens: 0 },
+			response("msg_a", 0, 0),
 		]);
 	});
 });

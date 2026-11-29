@@ -3,7 +3,7 @@ import { createTestDb } from "./createTestDb";
 import type { Db } from "./Db";
 import { recordPhaseCycleContext } from "./recordPhaseCycleContext";
 import { recordWindowPeak } from "./recordWindowPeak";
-import { recordWindowTokens } from "./recordWindowTokens";
+import { recordWindowUsage } from "./recordWindowUsage";
 import { items, phaseCycleContext, usagePeaks } from "./schema";
 
 describe("jittered resets_at", () => {
@@ -47,8 +47,14 @@ describe("jittered resets_at", () => {
 	it("lands a reading 1s off an existing cycle on that cycle", async () => {
 		await recordWindowPeak(orm, "codex:seven_day", CYCLE, 8, NOW);
 		await recordWindowPeak(orm, "codex:seven_day", CYCLE + 1, 10, NOW);
-		await recordWindowTokens(orm, "codex:seven_day", CYCLE, 100, 200);
-		await recordWindowTokens(orm, "codex:seven_day", CYCLE + 1, 10, 20);
+		const spend = (resetsAt: number, messageId: string, up: number) =>
+			recordWindowUsage(
+				orm,
+				[{ window: "codex:seven_day", resetsAt }],
+				[{ messageId, inputTokens: up * 2, outputTokens: up }],
+			);
+		await spend(CYCLE, "a", 100);
+		await spend(CYCLE + 1, "b", 10);
 		await recordPhaseCycleContext(orm, 1, 0, "codex:seven_day", CYCLE, 16);
 		await recordPhaseCycleContext(orm, 1, 0, "codex:seven_day", CYCLE - 1, 19);
 		await recordPhaseCycleContext(orm, 1, 1, "codex:seven_day", CYCLE + 1, 12);

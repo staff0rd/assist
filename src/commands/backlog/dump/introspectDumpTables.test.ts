@@ -43,6 +43,7 @@ describe("introspectDumpTables", () => {
 				"inbox_messages",
 				"user_config",
 				"job_runs",
+				"window_usage_messages",
 			]),
 		);
 	});

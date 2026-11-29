@@ -25,6 +25,7 @@ export function applyTokenInfo(
 	byId: Map<string, ResponseUsage>,
 	conversationId: string,
 	rawInfo: unknown,
+	timestampMs?: number,
 ): void {
 	if (!rawInfo || typeof rawInfo !== "object") return;
 	const info = rawInfo as TokenInfo;
@@ -39,6 +40,8 @@ export function applyTokenInfo(
 			(last.input_tokens ?? 0) - (last.cached_input_tokens ?? 0),
 		),
 		outputTokens: last.output_tokens ?? 0,
+		cacheReadTokens: last.cached_input_tokens ?? 0,
+		timestampMs,
 	});
 	const contextWindow = info.model_context_window;
 	if (contextWindow && typeof last.total_tokens === "number")

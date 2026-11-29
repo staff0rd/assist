@@ -7,6 +7,7 @@ import {
 	rolloutPayload,
 	rolloutString,
 } from "./parseRolloutEntry";
+import { parseTimestampMs } from "../parseTimestampMs";
 import { toRateLimits } from "./toRateLimits";
 
 export function codexRolloutUsage(lines: string[]): CodexRolloutUsage {
@@ -19,7 +20,13 @@ export function codexRolloutUsage(lines: string[]): CodexRolloutUsage {
 		conversationId ||= sessionMetaId(entry);
 		const payload = tokenCountPayload(entry);
 		if (!payload) continue;
-		applyTokenInfo(usage, byId, conversationId, payload.info);
+		applyTokenInfo(
+			usage,
+			byId,
+			conversationId,
+			payload.info,
+			parseTimestampMs((entry as { timestamp?: unknown }).timestamp),
+		);
 		usage.rateLimits = toRateLimits(payload.rate_limits) ?? usage.rateLimits;
 	}
 	usage.responses = [...byId.values()];

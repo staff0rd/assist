@@ -26,10 +26,10 @@ import type { UsageWindowKey } from "../usageWindowKey";
  * cycle already recorded exposes the segments below it as stale/out-of-order
  * noise rather than resets, and {@link ./recordWindowPeak} collapses them.
  * `createdAt` records when each row's first reading landed, so a reset cycle
- * reads as a timeline. `tokensUp`/`tokensDown` accumulate the token spend
- * attributed to the cycle while it was the active window, held on its base
- * segment (0), which no reset or collapse ever removes, so the cycle total
- * survives. Mirrors the DDL.
+ * reads as a timeline. `tokensUp`/`tokensDown` accumulate the token spend of
+ * every daemon session reporting usage for the cycle (input including cache
+ * tokens), each message credited once to the segment live when it landed; a
+ * collapse folds dropped segments' tokens into the survivor. Mirrors the DDL.
  */
 export const usagePeaks = pgTable(
 	"usage_peaks",

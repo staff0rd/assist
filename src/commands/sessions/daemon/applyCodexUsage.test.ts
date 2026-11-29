@@ -3,6 +3,11 @@ import type { ResponseUsage } from "../../../shared/db/recordPhaseTranscriptUsag
 
 const persistPhaseTokens = vi.fn();
 const flushPhaseActiveMs = vi.fn();
+const persistWindowTokens = vi.fn();
+
+vi.mock("./persistWindowTokens", () => ({
+	persistWindowTokens: (...args: unknown[]) => persistWindowTokens(...args),
+}));
 
 vi.mock("./persistPhaseTokens", () => ({
 	persistPhaseTokens: (...args: unknown[]) => persistPhaseTokens(...args),
@@ -56,12 +61,23 @@ describe("applyCodexUsage", () => {
 		expect(flushPhaseActiveMs).toHaveBeenCalledWith(session);
 	});
 
-	it("skips token accrual for a session that is not on a backlog phase", () => {
+	it("credits the usage windows for a session that is not on a backlog phase", async () => {
 		const session = makeSession({ id: "s1", harness: "codex" });
 
-		applyCodexUsage(new Map([[session.id, session]]), "s1", { responses }, []);
+		applyCodexUsage(
+			new Map([[session.id, session]]),
+			"s1",
+			{ responses },
+			windows,
+		);
 
 		expect(persistPhaseTokens).not.toHaveBeenCalled();
+		expect(persistWindowTokens).toHaveBeenCalledWith(
+			expect.any(Function),
+			windows,
+		);
+		const load = persistWindowTokens.mock.calls[0][0] as () => Promise<unknown>;
+		await expect(load()).resolves.toBe(responses);
 	});
 
 	it("reports no change for an unknown session", () => {

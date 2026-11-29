@@ -1,11 +1,18 @@
 import * as fs from "node:fs";
 import type { ResponseUsage } from "../../../shared/db/recordPhaseTranscriptUsage";
+import { parseTimestampMs } from "./parseTimestampMs";
 
 type AssistantEntry = {
 	type?: string;
+	timestamp?: string;
 	message?: {
 		id?: string;
-		usage?: { input_tokens?: number; output_tokens?: number };
+		usage?: {
+			input_tokens?: number;
+			output_tokens?: number;
+			cache_creation_input_tokens?: number;
+			cache_read_input_tokens?: number;
+		};
 	};
 };
 
@@ -27,6 +34,9 @@ export function transcriptUsage(lines: string[]): ResponseUsage[] {
 			messageId: id,
 			inputTokens: usage.input_tokens ?? 0,
 			outputTokens: usage.output_tokens ?? 0,
+			cacheCreationTokens: usage.cache_creation_input_tokens ?? 0,
+			cacheReadTokens: usage.cache_read_input_tokens ?? 0,
+			timestampMs: parseTimestampMs(entry.timestamp),
 		});
 	}
 	return [...byId.values()];
