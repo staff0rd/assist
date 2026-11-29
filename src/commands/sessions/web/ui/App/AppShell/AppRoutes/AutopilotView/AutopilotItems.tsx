@@ -1,7 +1,6 @@
 import type { AutopilotStatus } from "../../../../../../daemon/autopilot/AutopilotStatus";
 import type { AutopilotItemView } from "../../../../../autopilot/AutopilotItemView";
-import { DeliveredRow } from "./DeliveredRow";
-import { ItemSection } from "./ItemSection";
+import { DeliveredSection } from "./DeliveredSection";
 import { RunHistory } from "./RunHistory";
 import { RunningSection } from "./RunningSection";
 import { splitAutopilotItems } from "./splitAutopilotItems";
@@ -34,21 +33,12 @@ export function AutopilotItems({
 				onStop={onStop}
 				onOpen={onOpen}
 			/>
-			<ItemSection
-				title="Delivered"
-				count={delivered.length}
-				empty="Nothing delivered yet."
-			>
-				{delivered.map((item) => (
-					<DeliveredRow
-						key={item.id}
-						item={item}
-						cwd={cwd}
-						busy={busy}
-						onResume={() => onResume(item.id)}
-					/>
-				))}
-			</ItemSection>
+			<DeliveredSection
+				delivered={delivered}
+				cwd={cwd}
+				busy={busy}
+				onResume={onResume}
+			/>
 			<RunHistory runs={status.runs} />
 		</>
 	);
