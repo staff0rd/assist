@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material";
+import type { HighLevelDiffComments } from "../HighLevelDiffComments";
 import { refineBodySx } from "./refineBodySx";
 import { RefinePushDialog } from "./RefinePushDialog";
 import { refineRailSx } from "./refineRailSx";
@@ -8,8 +9,10 @@ import type { useRefinePane } from "./useRefinePane";
 
 export function RefinePaneBody({
 	pane,
+	comments,
 }: {
 	pane: ReturnType<typeof useRefinePane>;
+	comments: HighLevelDiffComments;
 }) {
 	if (!pane.story)
 		return (
@@ -28,7 +31,9 @@ export function RefinePaneBody({
 			</Box>
 			<Box sx={{ overflowY: "auto", minHeight: 0 }}>
 				<RefineStoryView
+					key={`${pane.story.repo}#${pane.story.number}`}
 					story={pane.story}
+					comments={comments}
 					pushing={pane.push.pushing}
 					error={pane.push.error}
 					onChange={pane.change}

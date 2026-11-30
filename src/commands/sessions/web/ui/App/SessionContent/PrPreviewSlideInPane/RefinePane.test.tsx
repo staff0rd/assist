@@ -99,10 +99,31 @@ describe("RefinePane", () => {
 		const rail = screen.getByRole("list", { name: "Stories" });
 		expect(within(rail).getByText("#13 · Pushed")).toBeTruthy();
 		expect(within(rail).getByText("#14 · To review")).toBeTruthy();
-		expect(screen.getByLabelText("Story title")).toHaveProperty(
-			"value",
-			"Second",
-		);
+		expect(screen.getByRole("heading", { name: "Second" })).toBeTruthy();
+	});
+
+	it("edits the title, narrative and criteria behind an Edit button", () => {
+		pane();
+		expect(screen.queryByLabelText("Title")).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+		fireEvent.change(screen.getByLabelText("Title"), {
+			target: { value: "Second, renamed" },
+		});
+		fireEvent.change(screen.getByLabelText("so that"), {
+			target: { value: "it helps more" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Done editing" }));
+
+		expect(
+			screen.getByRole("heading", { name: "Second, renamed" }),
+		).toBeTruthy();
+		expect(screen.getByText("it helps more")).toBeTruthy();
+		expect(
+			within(screen.getByRole("list", { name: "Stories" })).getByText(
+				"Second, renamed",
+			),
+		).toBeTruthy();
 	});
 
 	async function pushAndApprove() {
@@ -183,9 +204,11 @@ describe("RefinePane", () => {
 		await pushAndApprove();
 		await waitFor(() => expect(screen.getByText("Pushed")).toBeTruthy());
 
-		fireEvent.change(screen.getByLabelText("Story title"), {
+		fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+		fireEvent.change(screen.getByLabelText("Title"), {
 			target: { value: "Second, renamed" },
 		});
+		fireEvent.click(screen.getByRole("button", { name: "Done editing" }));
 		fireEvent.click(
 			await screen.findByRole("button", { name: "Push changes" }),
 		);

@@ -1,4 +1,6 @@
 import { Box, Divider } from "@mui/material";
+import { CommentSentSnackbar } from "../../CommentSentSnackbar";
+import { useHighLevelDiffComments } from "./HighLevelReviewPane/useHighLevelReviewPane/useHighLevelDiffComments";
 import { miroDecisionDetails } from "../miroDecisionDetails";
 import { PrPreviewHeader } from "../PrPreviewHeader";
 import { prPreviewPaneSx } from "../prPreviewPaneSx";
@@ -12,9 +14,17 @@ import { useRefinePane } from "./RefinePane/useRefinePane";
 export function RefinePane({
 	preview,
 	session,
+	sendInput,
 	onDecision,
-}: Pick<PrPreviewPaneProps, "preview" | "session" | "onDecision">) {
+}: Pick<
+	PrPreviewPaneProps,
+	"preview" | "session" | "sendInput" | "onDecision"
+>) {
 	const pane = useRefinePane(preview, session?.node);
+	const { comments, sentTo, clearSent } = useHighLevelDiffComments(
+		session,
+		sendInput,
+	);
 	const done = () =>
 		onDecision("approve", {
 			...miroDecisionDetails(),
@@ -25,7 +35,7 @@ export function RefinePane({
 		<Box sx={prPreviewPaneSx}>
 			<PrPreviewHeader preview={preview} draft={false} />
 			<Divider />
-			<RefinePaneBody pane={pane} />
+			<RefinePaneBody pane={pane} comments={comments} />
 			<Divider />
 			<RefineFooter
 				tally={refineTally(pane.stories)}
@@ -34,6 +44,7 @@ export function RefinePane({
 				onSelect={pane.select}
 				onDone={done}
 			/>
+			<CommentSentSnackbar sessionName={sentTo} onClose={clearSent} />
 		</Box>
 	);
 }

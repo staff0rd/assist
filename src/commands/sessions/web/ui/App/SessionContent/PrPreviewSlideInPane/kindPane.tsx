@@ -48,6 +48,7 @@ export function kindPane({
 					key={preview.requestId}
 					preview={preview}
 					session={session}
+					sendInput={sendInput}
 					onDecision={onDecision}
 				/>
 			);

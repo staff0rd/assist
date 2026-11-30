@@ -1,8 +1,6 @@
-import { Box, Typography } from "@mui/material";
 import { AcceptanceCriteriaOutline } from "../../../../AcceptanceCriteriaOutline";
 import { CriterionVerdict } from "./CriterionVerdict";
-import { criterionTexts } from "./criterionTexts";
-import { refineMonoCaptionSx } from "./refineMonoCaptionSx";
+import { RefineCriteriaHeading } from "./RefineCriteriaHeading";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { withVerdict } from "./withVerdict";
 
@@ -13,21 +11,9 @@ export function RefineCriteria({
 	story: RefineStoryDraft;
 	onChange: (story: RefineStoryDraft) => void;
 }) {
-	const texts = criterionTexts(story);
-	const done = texts.filter((text) => story.verdicts[text] === "ok").length;
 	return (
 		<>
-			<Box sx={{ display: "flex", alignItems: "baseline", gap: 1 }}>
-				<Typography
-					variant="overline"
-					sx={{ flex: 1, color: "text.secondary" }}
-				>
-					Acceptance criteria
-				</Typography>
-				<Typography variant="caption" sx={refineMonoCaptionSx}>
-					{`${done}/${texts.length} to standard`}
-				</Typography>
-			</Box>
+			<RefineCriteriaHeading story={story} />
 			<AcceptanceCriteriaOutline
 				items={story.criteria}
 				onChange={(criteria) => onChange({ ...story, criteria })}

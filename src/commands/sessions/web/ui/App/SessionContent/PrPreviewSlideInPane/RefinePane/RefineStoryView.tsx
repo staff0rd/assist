@@ -1,13 +1,16 @@
-import { Alert, Box, InputBase, Stack, Typography } from "@mui/material";
-import { RefineCriteria } from "./RefineCriteria";
-import { refineMonoCaptionSx } from "./refineMonoCaptionSx";
-import { RefineNarrativeFields } from "./RefineNarrativeFields";
-import { RefinePushControl } from "./RefinePushControl";
+import { Alert, Stack } from "@mui/material";
+import { useState } from "react";
+import { QuestionCommentLayer } from "../../../QuestionCommentLayer";
+import type { HighLevelDiffComments } from "../HighLevelDiffComments";
+import { refineCommentFrom } from "./refineCommentFrom";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
-import { refineStoryStatus } from "./refineStoryStatus";
+import { RefineStoryEdit } from "./RefineStoryEdit";
+import { RefineStoryHeader } from "./RefineStoryHeader";
+import { RefineStoryRead } from "./RefineStoryRead";
 
 type RefineStoryViewProps = {
 	story: RefineStoryDraft;
+	comments: HighLevelDiffComments;
 	pushing: boolean;
 	error: string | null;
 	onChange: (story: RefineStoryDraft) => void;
@@ -16,37 +19,32 @@ type RefineStoryViewProps = {
 
 export function RefineStoryView({
 	story,
+	comments,
 	pushing,
 	error,
 	onChange,
 	onPush,
 }: RefineStoryViewProps) {
+	const [editing, setEditing] = useState(false);
+	const Body = editing ? RefineStoryEdit : RefineStoryRead;
 	return (
 		<Stack spacing={1.5} sx={{ p: 2 }}>
-			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-				<Typography variant="caption" sx={{ ...refineMonoCaptionSx, flex: 1 }}>
-					{`${story.repo}#${story.number}`}
-				</Typography>
-				<RefinePushControl
-					status={refineStoryStatus(story)}
-					everPushed={story.everPushed}
-					pushing={pushing}
-					onPush={onPush}
-				/>
-			</Box>
-			<InputBase
-				multiline
-				fullWidth
-				value={story.title}
-				inputProps={{ "aria-label": "Story title" }}
-				sx={{ typography: "h6" }}
-				onChange={(e) => onChange({ ...story, title: e.target.value })}
+			<RefineStoryHeader
+				story={story}
+				editing={editing}
+				pushing={pushing}
+				onToggleEdit={() => setEditing(!editing)}
+				onPush={onPush}
 			/>
-			<RefineNarrativeFields
-				narrative={story.narrative}
-				onChange={(narrative) => onChange({ ...story, narrative })}
-			/>
-			<RefineCriteria story={story} onChange={onChange} />
+			<QuestionCommentLayer
+				path={`${story.repo}#${story.number}`}
+				comments={comments}
+				build={(quote, note) => refineCommentFrom(story, quote, note)}
+			>
+				<Stack spacing={1.5}>
+					<Body story={story} onChange={onChange} />
+				</Stack>
+			</QuestionCommentLayer>
 			{error && <Alert severity="error">{error}</Alert>}
 		</Stack>
 	);
