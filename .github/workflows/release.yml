@@ -47,9 +47,21 @@ jobs:
         run: npm run check:types
 
       - name: Release
+        id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx semantic-release
+
+      - name: Report release failure
+        if: failure() && steps.release.outcome == 'failure'
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## npm publishing failed
+
+          The Release step failed to publish `@staff0rd/assist`. Publishing uses npm trusted publishing (OIDC, no `NPM_TOKEN`), so an `OIDC token exchange error` or `EINVALIDNPMTOKEN` in the Release log means the package's trusted publisher no longer matches this repo and `release.yml`.
+
+          Fix it in the [trusted publisher settings for @staff0rd/assist](https://www.npmjs.com/package/@staff0rd/assist/access).
+          EOF
 
       - name: Sign extension if it changed
         env:
