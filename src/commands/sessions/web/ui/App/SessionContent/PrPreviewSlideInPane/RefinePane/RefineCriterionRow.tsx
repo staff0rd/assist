@@ -1,21 +1,13 @@
 import { Box } from "@mui/material";
 import { CriterionVerdict } from "./CriterionVerdict";
+import { RefineCriterionFixes } from "./RefineCriterionFixes";
 import { RefineCriterionText } from "./RefineCriterionText";
 import { RefineCriterionThread } from "./RefineCriterionThread";
 import { RefineNoteComposer } from "./RefineNoteComposer";
+import type { RefineFixActions } from "./RefineFixActions";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import type { RefineVerdictAction } from "./RefineVerdictAction";
-
-const rowSx = {
-	display: "grid",
-	gridTemplateColumns: "max-content minmax(0, 1fr) max-content",
-	columnGap: 1,
-	alignItems: "start",
-	py: 0.75,
-	borderTop: 1,
-	borderColor: "divider",
-	"&:first-of-type": { borderTop: 0 },
-} as const;
+import { refineCriterionRowSx } from "./refineCriterionRowSx";
 
 export function RefineCriterionRow({
 	story,
@@ -24,6 +16,7 @@ export function RefineCriterionRow({
 	noting,
 	onNoting,
 	onVerdict,
+	onFix,
 }: {
 	story: RefineStoryDraft;
 	index: number;
@@ -31,10 +24,11 @@ export function RefineCriterionRow({
 	noting: boolean;
 	onNoting: (noting: boolean) => void;
 	onVerdict: RefineVerdictAction;
+	onFix: RefineFixActions;
 }) {
 	const number = String(index + 1);
 	return (
-		<Box component="li" sx={rowSx}>
+		<Box component="li" sx={refineCriterionRowSx}>
 			<RefineCriterionText number={number} text={text} />
 			<Box data-preview-skip>
 				<CriterionVerdict
@@ -46,6 +40,12 @@ export function RefineCriterionRow({
 					}}
 				/>
 			</Box>
+			<RefineCriterionFixes
+				story={story}
+				index={index}
+				text={text}
+				onFix={onFix}
+			/>
 			<RefineCriterionThread entries={story.threads[String(index)]} />
 			{noting && (
 				<RefineNoteComposer

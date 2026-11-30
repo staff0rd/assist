@@ -20,7 +20,7 @@ export function appendRefineUpdate(
 	}
 	preview.refineUpdates = [...(preview.refineUpdates ?? []), update];
 	daemonLog(
-		`refine-update: id=${session.id} ${target}${update.revised ? " revised" : ""}${update.reply ? " reply" : ""}`,
+		`refine-update: id=${session.id} ${target}${update.revised ? " revised" : ""}${update.reply ? " reply" : ""}${update.flag ? " flag" : ""}`,
 	);
 	return { ok: true, message: `Updated ${target} in the refine pane` };
 }

@@ -2,6 +2,7 @@ import { Alert, Stack } from "@mui/material";
 import { QuestionCommentLayer } from "../../../QuestionCommentLayer";
 import type { HighLevelDiffComments } from "../HighLevelDiffComments";
 import { refineCommentFrom } from "./refineCommentFrom";
+import type { RefineFixActions } from "./RefineFixActions";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { RefineStoryEdit } from "./RefineStoryEdit";
 import { RefineStoryHeader } from "./RefineStoryHeader";
@@ -16,6 +17,7 @@ type RefineStoryViewProps = {
 	error: string | null;
 	onChange: (story: RefineStoryDraft) => void;
 	onVerdict: RefineVerdictAction;
+	onFix: RefineFixActions;
 	onEdited: (story: RefineStoryDraft, changes: string[]) => void;
 	onPush: () => void;
 };
@@ -27,6 +29,7 @@ export function RefineStoryView({
 	error,
 	onChange,
 	onVerdict,
+	onFix,
 	onEdited,
 	onPush,
 }: RefineStoryViewProps) {
@@ -47,7 +50,12 @@ export function RefineStoryView({
 				build={(quote, note) => refineCommentFrom(story, quote, note)}
 			>
 				<Stack spacing={1.5}>
-					<Body story={story} onChange={onChange} onVerdict={onVerdict} />
+					<Body
+						story={story}
+						onChange={onChange}
+						onVerdict={onVerdict}
+						onFix={onFix}
+					/>
 				</Stack>
 			</QuestionCommentLayer>
 			{error && <Alert severity="error">{error}</Alert>}

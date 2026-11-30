@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { refineFlagSchema } from "./refineFlagSchema";
 
 const text = z.string().trim().min(1);
 const repo = z
@@ -12,13 +13,27 @@ const refineNarrativeSchema = z.object({
 	soThat: text,
 });
 
-const refineStorySchema = z.object({
-	number,
-	repo,
-	title: text,
-	narrative: refineNarrativeSchema.optional(),
-	criteria: z.array(text).min(1, "Give at least 1 criterion"),
-});
+const refineStoryFlagSchema = refineFlagSchema.extend({ criterion: number });
+
+const refineStorySchema = z
+	.object({
+		number,
+		repo,
+		title: text,
+		narrative: refineNarrativeSchema.optional(),
+		criteria: z.array(text).min(1, "Give at least 1 criterion"),
+		flags: z.array(refineStoryFlagSchema).optional(),
+	})
+	.superRefine((story, ctx) => {
+		story.flags?.forEach((flag, i) => {
+			if (flag.criterion > story.criteria.length)
+				ctx.addIssue({
+					code: "custom",
+					path: ["flags", i, "criterion"],
+					message: `Criterion ${flag.criterion} is not one of the story's ${story.criteria.length} criteria`,
+				});
+		});
+	});
 
 export const refineStoryRequestSchema = z.object({
 	story: refineStorySchema,

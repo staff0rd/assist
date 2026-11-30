@@ -918,7 +918,8 @@ Commands:
   refine [options]                            Refine a set of stories (usually an epic's) criterion
                                               by criterion in one live preview pane
   refine-reply [options] <story> <criterion>  Answer a criterion in the open refine pane with
-                                              revised wording, a reply, or both
+                                              revised wording, a reply, a flag with suggested fixes,
+                                              or a mix
   comment [options] <number>                  Comment on a GitHub issue (body of - reads it from
                                               stdin)
   edit-comment [options] <comment-id>         Replace the body of a posted GitHub issue comment
@@ -998,30 +999,35 @@ Refine a set of stories (usually an epic's) criterion by criterion in one live p
 
 Options:
   --json <file|->  Stories JSON ({epic?: {repo, number}, stories: [{repo, number, title, narrative?:
-                   {asA, iWant, soThat}, criteria: [..]}]}), or - for stdin
+                   {asA, iWant, soThat}, criteria: [..], flags?: [{criterion, reason, fixes:
+                   [{label, criteria: [..]}]}]}]}), or - for stdin
   -h, --help       display help for command
 
 Opens every story in one preview pane, listed in the epic's sub-issue order and opened on the first story whose title, narrative or criteria differ from GitHub.
-Each criterion is marked Good or Needs work, and edits and verdicts are kept in the browser across reloads. Push to GitHub appears on any story whose title, narrative or criteria differ from what was last pushed, whatever its verdicts, so work in progress can be saved to GitHub. It shows the exact change to the issue body as a diff and writes only when that diff is approved. A push changes only the title, the As a / I want / so that values and the items of the ## Acceptance criteria list, spliced into the body as it is on GitHub at push time; every other byte is written back unchanged. If the body changed on GitHub after the pane opened, the push is refused and the pane shows what changed. Omit narrative for a story whose body has none. Nothing else in the pane writes to GitHub.
-Each verdict, Needs work note and in-place edit is sent to this session as a message the moment it happens, while the pane stays open; answer a criterion in the pane with assist github issue refine-reply.
+Each criterion is marked Good or Needs work, and edits and verdicts are kept in the browser across reloads. Push to GitHub appears on any story whose title, narrative or criteria differ from what was last pushed, whatever its verdicts, so work in progress can be saved to GitHub. It shows the exact change to the issue body as a diff and writes only when that diff is approved. A push changes only the title, the As a / I want / so that values and the items of the ## Acceptance criteria list, spliced into the body as it is on GitHub at push time; every other byte is written back unchanged. If the body changed on GitHub after the pane opened, the push is refused and the pane shows what changed. Omit narrative for a story whose body has none. A flag marks a weak criterion (numbered from 1) with its reason and suggested fixes; a fix with one criterion rewrites it, several split it, and none removes it. Using a fix replaces the criterion in the pane and can be undone. Nothing else in the pane writes to GitHub.
+Each verdict, Needs work note, in-place edit and chosen or undone fix is sent to this session as a message the moment it happens, while the pane stays open; answer a criterion in the pane with assist github issue refine-reply.
 When the user presses Done, the command prints each story's verdicts and whether it was pushed.
 Only runs in an assist session; elsewhere it refuses without writing anything.
 
 === assist github issue refine-reply --help
 Usage: assist github issue refine-reply [options] <story> <criterion>
 
-Answer a criterion in the open refine pane with revised wording, a reply, or both
+Answer a criterion in the open refine pane with revised wording, a reply, a flag with suggested
+fixes, or a mix
 
 Arguments:
-  story            Story as owner/repo#number
-  criterion        Criterion number as shown in the pane
+  story                 Story as owner/repo#number
+  criterion             Criterion number as shown in the pane
 
 Options:
-  --revise <text>  Revised wording that replaces the criterion
-  --reply <text>   Reply or question shown in the criterion's thread
-  -h, --help       display help for command
+  --revise <text>       Revised wording that replaces the criterion
+  --reply <text>        Reply or question shown in the criterion's thread
+  --flag-json <file|->  Flag the criterion with suggested fixes ({reason, fixes: [{label, criteria:
+                        [..]}]}; one criterion rewrites it, several split it, none removes it), or -
+                        for stdin
+  -h, --help            display help for command
 
-Shows the reply and the revised wording in a thread under the criterion in this session's open refine pane (assist github issue refine). A revised criterion replaces the old wording and needs a verdict again. Nothing is written to GitHub.
+Shows the reply and the revised wording in a thread under the criterion in this session's open refine pane (assist github issue refine). A revised criterion replaces the old wording and needs a verdict again. A flag is shown on the criterion (the revised one, when --revise is also given) with a Use button per fix; the pane reports the fix chosen, or undone, to this session. Nothing is written to GitHub.
 
 === assist github issue comment --help
 Usage: assist github issue comment [options] <number>

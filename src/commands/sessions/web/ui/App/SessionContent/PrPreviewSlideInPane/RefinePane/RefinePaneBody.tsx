@@ -38,6 +38,7 @@ export function RefinePaneBody({
 					error={pane.push.error}
 					onChange={pane.change}
 					onVerdict={pane.verdict}
+					onFix={pane.fix}
 					onEdited={pane.edited}
 					onPush={() => pane.push.openReview(pane.current)}
 				/>

@@ -1,4 +1,6 @@
 import type { RefineCriterionUpdate } from "../../../../../../shared/RefineCriterionUpdate";
+import { criterionTexts } from "./criterionTexts";
+import { rawCriterionIndex } from "./rawCriterionIndex";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { withThreadEntry } from "./withThreadEntry";
 import { withVerdict } from "./withVerdict";
@@ -8,9 +10,7 @@ function reviseCriterion(
 	index: number,
 	revised: string,
 ): RefineStoryDraft {
-	const at = story.criteria
-		.map((c, i) => (c.text.trim() ? i : -1))
-		.filter((i) => i >= 0)[index];
+	const at = rawCriterionIndex(story, index);
 	const old = at === undefined ? undefined : story.criteria[at];
 	if (!old) return story;
 	const criteria = story.criteria.map((c, i) =>
@@ -49,5 +49,8 @@ export function applyRefineUpdate(
 			text: update.revised,
 		});
 	}
+	const flagged = update.flag && criterionTexts(next)[index];
+	if (update.flag && flagged)
+		next = { ...next, flags: { ...next.flags, [flagged]: update.flag } };
 	return next;
 }

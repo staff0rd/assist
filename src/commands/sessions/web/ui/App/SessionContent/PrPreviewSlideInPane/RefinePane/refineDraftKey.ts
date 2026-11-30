@@ -8,7 +8,13 @@ function hash(text: string): string {
 }
 
 export function refineDraftKey(story: RefinePreviewStory): string {
-	const { openedBody, title, narrative, criteria } = story;
-	const inputs = JSON.stringify([openedBody, title, narrative, criteria]);
+	const { openedBody, title, narrative, criteria, flags } = story;
+	const inputs = JSON.stringify([
+		openedBody,
+		title,
+		narrative,
+		criteria,
+		...(flags ? [flags] : []),
+	]);
 	return `assist:refine:${story.repo}#${story.number}:${hash(inputs)}`;
 }

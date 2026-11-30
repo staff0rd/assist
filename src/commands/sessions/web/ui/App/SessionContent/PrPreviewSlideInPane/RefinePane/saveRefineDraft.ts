@@ -1,8 +1,16 @@
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 
 export function saveRefineDraft(story: RefineStoryDraft): void {
-	const { title, narrative, criteria, verdicts, threads, appliedUpdates } =
-		story;
+	const {
+		title,
+		narrative,
+		criteria,
+		verdicts,
+		threads,
+		flags,
+		fixes,
+		appliedUpdates,
+	} = story;
 	try {
 		localStorage.setItem(
 			story.storageKey,
@@ -12,6 +20,8 @@ export function saveRefineDraft(story: RefineStoryDraft): void {
 				criteria,
 				verdicts,
 				threads,
+				flags,
+				fixes,
 				appliedUpdates,
 			}),
 		);

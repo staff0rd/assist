@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { refineFlagSchema } from "../../github/issue/refine/refineFlagSchema";
 import { sendTo } from "./broadcast";
 import { type Handler, routed } from "./routed";
 
@@ -13,6 +14,7 @@ export const handleRefineUpdate: Handler = routed((client, m, d) => {
 		criterion: Number(d.criterion),
 		revised: optionalText(d.revised),
 		reply: optionalText(d.reply),
+		flag: refineFlagSchema.safeParse(d.flag).data,
 	});
 	sendTo(client, {
 		type: "refine-update-result",

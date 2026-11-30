@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PrPreview } from "../../../../../../shared/SessionInfoBase";
 import { firstUnpushed } from "./firstUnpushed";
+import { fixActionsFor } from "./fixActionsFor";
 import { parseRefinePreview } from "./parseRefinePreview";
 import { useApplyRefineUpdates } from "./useApplyRefineUpdates";
 import { verdictActionFor } from "./verdictActionFor";
@@ -31,6 +32,7 @@ export function useRefinePane(
 		setStories((prev) => prev.map((s, i) => (i === current ? next : s)));
 
 	const verdict = verdictActionFor(story, change, events.send);
+	const fix = fixActionsFor(story, change, events.send);
 
 	const edited = (target: RefineStoryDraft, changes: string[]) =>
 		void events.send({
@@ -47,6 +49,7 @@ export function useRefinePane(
 		push,
 		lastEvent: events.last,
 		verdict,
+		fix,
 		edited,
 		select: (index: number) => {
 			setCurrent(index);

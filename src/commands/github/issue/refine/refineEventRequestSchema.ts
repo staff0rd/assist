@@ -15,6 +15,15 @@ const refineEventSchema = z.discriminatedUnion("kind", [
 		note: z.string().optional(),
 	}),
 	z.object({
+		kind: z.literal("fix"),
+		...story,
+		criterion: z.number().int().positive(),
+		text: z.string(),
+		label: z.string(),
+		criteria: z.array(z.string()),
+		undone: z.boolean(),
+	}),
+	z.object({
 		kind: z.literal("edit"),
 		...story,
 		changes: z.array(z.string()).min(1),

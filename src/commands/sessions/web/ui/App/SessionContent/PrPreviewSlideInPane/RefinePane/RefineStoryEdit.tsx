@@ -1,6 +1,7 @@
 import { Stack, TextField } from "@mui/material";
 import { RefineCriteria } from "./RefineCriteria";
 import { RefineNarrativeFields } from "./RefineNarrativeFields";
+import type { RefineFixActions } from "./RefineFixActions";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import type { RefineVerdictAction } from "./RefineVerdictAction";
 
@@ -12,6 +13,7 @@ export function RefineStoryEdit({
 	story: RefineStoryDraft;
 	onChange: (story: RefineStoryDraft) => void;
 	onVerdict: RefineVerdictAction;
+	onFix: RefineFixActions;
 }) {
 	return (
 		<Stack spacing={1.5} data-preview-skip>

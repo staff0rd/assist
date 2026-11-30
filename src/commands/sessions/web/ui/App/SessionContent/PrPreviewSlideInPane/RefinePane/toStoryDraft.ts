@@ -14,6 +14,13 @@ export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
 		criteria: story.criteria.map((text) => ({ text, depth: 0 })),
 		verdicts: {},
 		threads: {},
+		flags: Object.fromEntries(
+			(story.flags ?? []).map(({ criterion, ...flag }) => [
+				story.criteria[criterion - 1],
+				flag,
+			]),
+		),
+		fixes: [],
 		appliedUpdates: [],
 		pushedSnapshot: null,
 		everPushed: story.pushed,

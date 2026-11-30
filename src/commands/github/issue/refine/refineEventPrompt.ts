@@ -19,11 +19,32 @@ function verdictPrompt(
 	return `Marked ${label}: ${subject}.${note ? `\nNote: ${note}` : ""}\n${replyHint(ref, event.criterion)}`;
 }
 
+function bullets(lines: string[]): string {
+	return lines.map((line) => `- ${line}`).join("\n");
+}
+
+function fixPrompt(
+	ref: string,
+	event: Extract<RefineEvent, { kind: "fix" }>,
+): string {
+	const fix = `suggested fix "${event.label}"`;
+	const replaced = event.criteria.length
+		? `its replacement:\n${bullets(event.criteria)}`
+		: "nothing (the fix removed it)";
+	if (event.undone)
+		return `Undid ${fix} on ${ref}: criterion ${event.criterion} is "${event.text}" again, in place of ${replaced}\nNo reply needed.`;
+	const outcome = event.criteria.length
+		? `replaced it with:\n${bullets(event.criteria)}`
+		: "removed it.";
+	return `Used ${fix} on ${ref} criterion ${event.criterion} "${event.text}": ${outcome}\nTake this as the story's current criteria. No reply needed.`;
+}
+
+function eventBody(ref: string, event: RefineEvent): string {
+	if (event.kind === "verdict") return verdictPrompt(ref, event);
+	if (event.kind === "fix") return fixPrompt(ref, event);
+	return `Edited ${ref} in place:\n${bullets(event.changes)}\nTake these edits as the story's current text. No reply needed unless an edit raises a problem.`;
+}
+
 export function refineEventPrompt(event: RefineEvent): string {
-	const ref = `${event.repo}#${event.number}`;
-	const body =
-		event.kind === "verdict"
-			? verdictPrompt(ref, event)
-			: `Edited ${ref} in place:\n${event.changes.map((c) => `- ${c}`).join("\n")}\nTake these edits as the story's current text. No reply needed unless an edit raises a problem.`;
-	return `[Refine pane] ${body}`;
+	return `[Refine pane] ${eventBody(`${event.repo}#${event.number}`, event)}`;
 }
