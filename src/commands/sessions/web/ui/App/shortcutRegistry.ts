@@ -13,7 +13,8 @@ export type Shortcut = {
 export const shortcutRegistry = {
 	navTab: { label: "Switch top-level tab", group: "Navigate" },
 	focusSidebar: {
-		label: "Focus sidebar (backlog: last-selected session card)",
+		label:
+			"Focus sidebar; again: expand / collapse preview (backlog: last-selected session card)",
 		group: "Navigate",
 	},
 	focusTerminal: {

@@ -8,6 +8,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrPreview } from "../../../../../../shared/SessionInfoBase";
+import {
+	setPreviewWidthMode,
+	togglePreviewWidthMode,
+	usePreviewWidthMode,
+} from "../../../usePreviewWidthMode";
 import { PrPreviewSplit } from "./PrPreviewSplit";
 
 function preview(overrides: Partial<PrPreview> = {}): PrPreview {
@@ -54,6 +59,8 @@ function paneStyle() {
 }
 
 beforeEach(() => {
+	setPreviewWidthMode("", "half");
+	setPreviewWidthMode("s1", "half");
 	observers = [];
 	globalThis.ResizeObserver =
 		TestResizeObserver as unknown as typeof ResizeObserver;
@@ -186,5 +193,31 @@ describe("PrPreviewSplit", () => {
 		rerender(tree());
 		expect(screen.queryByText("hello")).toBeNull();
 		expect(screen.getByLabelText("Fill the window with preview")).toBe(toggle);
+	});
+
+	it("shares its width mode per session with the sidebar hotkey", () => {
+		function Mode() {
+			return <output aria-label="mode">{usePreviewWidthMode("s1")}</output>;
+		}
+		render(
+			<>
+				<Mode />
+				<PrPreviewSplit sessionId="s1" preview={preview()} onDecision={vi.fn()}>
+					<div data-testid="terminal" />
+				</PrPreviewSplit>
+			</>,
+		);
+
+		act(() => togglePreviewWidthMode("s1"));
+		expect(terminalStyle().width).toBe("0%");
+		expect(
+			screen
+				.getByLabelText("Show terminal beside preview")
+				.getAttribute("aria-pressed"),
+		).toBe("true");
+
+		fireEvent.click(screen.getByLabelText("Show terminal beside preview"));
+		expect(screen.getByLabelText("mode").textContent).toBe("half");
+		expect(terminalStyle().width).toBe("50%");
 	});
 });

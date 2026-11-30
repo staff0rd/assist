@@ -19,7 +19,7 @@ export function PrPreviewSplit({
 	children,
 }: PrPreviewSplitProps) {
 	const { rendered, onExited } = useRetainedPreview(preview);
-	const { containerRef, width } = usePreviewLayout(rendered);
+	const { containerRef, width } = usePreviewLayout(sessionId ?? "", rendered);
 	const open = preview !== null || placeholder !== undefined;
 
 	return (

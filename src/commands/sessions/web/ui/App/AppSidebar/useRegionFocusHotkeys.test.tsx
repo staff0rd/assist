@@ -15,6 +15,10 @@ import type { SidebarTab } from "../../types";
 import { PrPreviewActions } from "../SessionContent/PrPreviewSlideInPane/PrPreviewPane/PrPreviewFooter/PrPreviewActions";
 import { DiffPanelsProvider, useDiffPanels } from "../useDiffPanels";
 import { SidebarCollapsedContext } from "../useSidebarCollapsedContext";
+import {
+	setPreviewWidthMode,
+	usePreviewWidthMode,
+} from "../usePreviewWidthMode";
 import { useRegionFocusHotkeys } from "./useRegionFocusHotkeys";
 
 const ALL_TOP_BAR_ACTIONS = ["focusAddAgent", "focusVsCode", "focusDone"];
@@ -27,9 +31,11 @@ function Regions({ tab, collapsed }: { tab: SidebarTab; collapsed: boolean }) {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const panel = useDiffPanels().panelFor("a");
+	const width = usePreviewWidthMode("a");
 	return (
 		<>
 			<output aria-label="path">{pathname}</output>
+			<output aria-label="width">{width}</output>
 			<output aria-label="tab">{tab}</output>
 			<button type="button" onClick={() => navigate("/backlog")}>
 				open backlog
@@ -168,6 +174,7 @@ beforeEach(() => {
 	topBarActions = ALL_TOP_BAR_ACTIONS;
 	sessionIds = ["a"];
 	selectedId = "a";
+	setPreviewWidthMode("a", "half");
 	frames = [];
 	vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => {
 		frames.push(frame);
@@ -228,6 +235,53 @@ describe("useRegionFocusHotkeys", () => {
 
 		expect(screen.getByLabelText("path").textContent).toBe("/backlog");
 		expect(document.activeElement).toBe(screen.getByText("card"));
+	});
+
+	it("Alt+A with a preview open first only focuses the card, leaving the preview width alone", () => {
+		preview = "show";
+		renderShell();
+		screen.getByLabelText("terminal").focus();
+
+		pressAlt("KeyA");
+
+		expect(document.activeElement).toBe(screen.getByText("card"));
+		expect(screen.getByLabelText("width").textContent).toBe("half");
+	});
+
+	it("Alt+A again on the focused card toggles the preview between half and full, keeping focus", () => {
+		preview = "pr";
+		renderShell();
+		pressAlt("KeyA");
+
+		pressAlt("KeyA");
+		expect(screen.getByLabelText("width").textContent).toBe("full");
+		expect(document.activeElement).toBe(screen.getByText("card"));
+
+		pressAlt("KeyA");
+		expect(screen.getByLabelText("width").textContent).toBe("half");
+		expect(document.activeElement).toBe(screen.getByText("card"));
+	});
+
+	it("Alt+A on a focused card with no preview just keeps it focused", () => {
+		renderShell();
+		pressAlt("KeyA");
+
+		pressAlt("KeyA");
+
+		expect(screen.getByLabelText("width").textContent).toBe("half");
+		expect(document.activeElement).toBe(screen.getByText("card"));
+	});
+
+	it("Alt+A on the backlog never toggles the preview width", () => {
+		preview = "show";
+		renderShell();
+		fireEvent.click(screen.getByText("open backlog"));
+
+		pressAlt("KeyA");
+		pressAlt("KeyA");
+
+		expect(document.activeElement).toBe(screen.getByText("card"));
+		expect(screen.getByLabelText("width").textContent).toBe("half");
 	});
 
 	it("Alt+A holds card focus so the terminal auto-focus leaves it alone", () => {

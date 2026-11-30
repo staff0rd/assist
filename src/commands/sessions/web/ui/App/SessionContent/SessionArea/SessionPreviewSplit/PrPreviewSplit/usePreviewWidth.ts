@@ -1,13 +1,17 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { PrPreview } from "../../../../../../../shared/SessionInfoBase";
-import type { DiffPanelMode } from "../../../../toggleDiffPanel";
+import {
+	setPreviewWidthMode,
+	usePreviewWidthMode,
+} from "../../../../usePreviewWidthMode";
 
 export function usePreviewWidth(
+	sessionId: string,
 	rendered: PrPreview | null,
 	stacked: boolean,
 	flipping: boolean,
 ) {
-	const [mode, setMode] = useState<DiffPanelMode>("half");
+	const mode = usePreviewWidthMode(sessionId);
 	const full = mode === "full" && rendered !== null;
 	return useMemo(
 		() => ({
@@ -15,8 +19,9 @@ export function usePreviewWidth(
 			full,
 			stacked,
 			flipping,
-			onToggleMode: () => setMode(full ? "half" : "full"),
+			onToggleMode: () =>
+				setPreviewWidthMode(sessionId, full ? "half" : "full"),
 		}),
-		[mode, full, stacked, flipping],
+		[sessionId, mode, full, stacked, flipping],
 	);
 }
