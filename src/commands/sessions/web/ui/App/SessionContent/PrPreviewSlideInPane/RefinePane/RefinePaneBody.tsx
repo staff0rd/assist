@@ -1,10 +1,11 @@
 import { Box, Typography } from "@mui/material";
 import type { HighLevelDiffComments } from "../HighLevelDiffComments";
+import { pushTargetLabel } from "./pushTargetLabel";
 import { refineBodySx } from "./refineBodySx";
+import { RefinePaneRail } from "./RefinePaneRail";
 import { RefinePushDialog } from "./RefinePushDialog";
-import { refineRailSx } from "./refineRailSx";
-import { RefineStoryRail } from "./RefineStoryRail";
 import { RefineStoryView } from "./RefineStoryView";
+import { storyActionsFor } from "./storyActionsFor";
 import type { useRefinePane } from "./useRefinePane";
 
 export function RefinePaneBody({
@@ -14,7 +15,8 @@ export function RefinePaneBody({
 	pane: ReturnType<typeof useRefinePane>;
 	comments: HighLevelDiffComments;
 }) {
-	if (!pane.story)
+	const { story, push } = pane;
+	if (!story)
 		return (
 			<Typography sx={{ p: 2, flex: 1 }} color="text.secondary">
 				No stories to refine.
@@ -22,32 +24,28 @@ export function RefinePaneBody({
 		);
 	return (
 		<Box sx={refineBodySx}>
-			<Box sx={refineRailSx}>
-				<RefineStoryRail
-					stories={pane.stories}
-					current={pane.current}
-					onSelect={pane.select}
-				/>
-			</Box>
+			<RefinePaneRail pane={pane} />
 			<Box sx={{ overflowY: "auto", minHeight: 0 }}>
 				<RefineStoryView
-					key={`${pane.story.repo}#${pane.story.number}`}
-					story={pane.story}
+					key={story.id}
+					story={story}
 					comments={comments}
-					pushing={pane.push.pushing}
-					error={pane.push.error}
+					pushing={push.pushing}
+					error={push.error}
+					actions={storyActionsFor(story, pane.stories, pane.structure)}
 					onChange={pane.change}
 					onVerdict={pane.verdict}
 					onFix={pane.fix}
 					onEdited={pane.edited}
-					onPush={() => pane.push.openReview(pane.current)}
+					onPush={() => push.openReview(pane.current)}
 				/>
 				<RefinePushDialog
-					review={pane.push.review}
-					target={`${pane.story.repo}#${pane.story.number}`}
-					pushing={pane.push.pushing}
-					onApprove={pane.push.approve}
-					onCancel={pane.push.cancel}
+					review={push.review}
+					target={pushTargetLabel(story)}
+					isNew={story.number === 0}
+					pushing={push.pushing}
+					onApprove={push.approve}
+					onCancel={push.cancel}
 				/>
 			</Box>
 		</Box>

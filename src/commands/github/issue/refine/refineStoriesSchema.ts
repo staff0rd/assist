@@ -40,8 +40,32 @@ export const refineStoryRequestSchema = z.object({
 	openedBody: z.string(),
 });
 
+const epicSchema = z.object({ number, repo });
+
+export const refineNewStoryRequestSchema = z.object({
+	story: z.object({
+		repo,
+		title: text,
+		narrative: refineNarrativeSchema.optional(),
+		criteria: z.array(text).min(1, "Give at least 1 criterion"),
+	}),
+	epic: epicSchema.optional(),
+	preview: z.boolean(),
+});
+
+export const refineCloseRequestSchema = z.object({
+	repo,
+	number,
+	epic: epicSchema.optional(),
+});
+
+export const refineOrderRequestSchema = z.object({
+	epic: epicSchema,
+	stories: z.array(z.object({ number, repo })).min(1),
+});
+
 export const refineStoriesSchema = z.object({
-	epic: z.object({ number, repo }).optional(),
+	epic: epicSchema.optional(),
 	stories: z.array(refineStorySchema).min(1, "Give at least 1 story"),
 });
 
@@ -49,3 +73,6 @@ export type RefineNarrative = z.infer<typeof refineNarrativeSchema>;
 export type RefineStory = z.infer<typeof refineStorySchema>;
 export type RefineStories = z.infer<typeof refineStoriesSchema>;
 export type RefineStoryRequest = z.infer<typeof refineStoryRequestSchema>;
+export type RefineNewStoryRequest = z.infer<typeof refineNewStoryRequestSchema>;
+export type RefineCloseRequest = z.infer<typeof refineCloseRequestSchema>;
+export type RefineOrderRequest = z.infer<typeof refineOrderRequestSchema>;

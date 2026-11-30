@@ -45,3 +45,53 @@ describe("refineEventPrompt", () => {
 		).toContain('Edited acme/widgets#14 in place:\n- title: "A" → "B"');
 	});
 });
+
+describe("refineEventPrompt structure events", () => {
+	it("reports a criterion moved to a new story", () => {
+		expect(
+			refineEventPrompt({
+				kind: "move",
+				...story,
+				criterion: 3,
+				text: "Exports CSV",
+				to: { repo: "acme/widgets", number: 0, title: "Export" },
+			}),
+		).toBe(
+			'[Refine pane] Moved criterion 3 "Exports CSV" from acme/widgets#14 to new story "Export". Take this as both stories\' current criteria. No reply needed.',
+		);
+	});
+
+	it("says a story marked to close is still open", () => {
+		expect(
+			refineEventPrompt({ kind: "story", ...story, action: "to-close" }),
+		).toContain("stays open until Close is pressed");
+	});
+
+	it("lists a reorder and whether it was saved", () => {
+		const text = refineEventPrompt({
+			kind: "order",
+			stories: [
+				{ repo: "acme/widgets", number: 15 },
+				{ repo: "acme/widgets", number: 14 },
+			],
+			saved: true,
+		});
+		expect(text).toContain(
+			"Saved this story order to the epic's sub-issues on GitHub:\n1. acme/widgets#15\n2. acme/widgets#14",
+		);
+	});
+
+	it("asks for a reply in the session on a new story's Needs work", () => {
+		const text = refineEventPrompt({
+			kind: "verdict",
+			repo: "acme/widgets",
+			number: 0,
+			title: "Export",
+			criterion: 1,
+			text: "Exports",
+			verdict: "work",
+		});
+		expect(text).toContain('new story "Export" criterion 1');
+		expect(text).not.toContain("assist github issue refine-reply");
+	});
+});

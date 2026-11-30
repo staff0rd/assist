@@ -1,4 +1,5 @@
 import type { RefineEvent } from "../../../../../../../github/issue/refine/refineEventRequestSchema";
+import { eventStory } from "./eventStory";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import type { RefineVerdictAction } from "./RefineVerdictAction";
 import { withThreadEntry } from "./withThreadEntry";
@@ -23,8 +24,7 @@ export function verdictActionFor(
 		if (value === "work" && note === undefined) return;
 		send({
 			kind: "verdict",
-			repo: story.repo,
-			number: story.number,
+			...eventStory(story),
 			criterion: index + 1,
 			text,
 			verdict: value,

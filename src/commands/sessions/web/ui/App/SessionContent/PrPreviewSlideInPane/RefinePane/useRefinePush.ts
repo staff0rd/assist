@@ -1,26 +1,20 @@
-import { type Dispatch, type SetStateAction, useState } from "react";
+import { useState } from "react";
 import { refineApiPaths } from "../../../../../../../github/issue/refine/refineApiPaths";
-import type {
-	RefinePushResult,
-	RefineStoryDiff,
-} from "../../../../../../../github/issue/refine/RefinePreview";
-import { markStoryPushed } from "./markStoryPushed";
+import type { RefineStoryDiff } from "../../../../../../../github/issue/refine/RefinePreview";
+import { pushRequestBody } from "./pushRequestBody";
 import type { RefinePushReview } from "./RefinePushReview";
-import type { RefineStoryDraft } from "./RefineStoryDraft";
-import { useRefineRequest } from "./useRefineRequest";
+import { type RefineWriteOptions, refineWrites } from "./refineWrites";
 
-export function useRefinePush(
-	stories: RefineStoryDraft[],
-	setStories: Dispatch<SetStateAction<RefineStoryDraft[]>>,
-	node: string | undefined,
-) {
-	const { request, ...state } = useRefineRequest(node);
+export function useRefinePush(options: RefineWriteOptions) {
+	const { stories, request, epic } = options;
 	const [review, setReview] = useState<RefinePushReview | null>(null);
+	const writes = refineWrites(options, setReview);
 
 	const openReview = async (index: number) => {
+		const story = stories[index];
 		const diff = await request<RefineStoryDiff>(
-			refineApiPaths.diff,
-			stories[index],
+			story.number === 0 ? refineApiPaths.create : refineApiPaths.diff,
+			pushRequestBody(story, epic, true),
 		);
 		if (diff) setReview({ ...diff, index });
 	};
@@ -28,21 +22,9 @@ export function useRefinePush(
 	const approve = async () => {
 		if (!review) return;
 		const story = stories[review.index];
-		const result = await request<RefinePushResult>(refineApiPaths.push, story);
-		if (result?.status === "changed")
-			return setReview({ ...result, index: review.index });
-		setReview(null);
-		if (result)
-			setStories((prev) =>
-				markStoryPushed(prev, review.index, story, result.body),
-			);
+		const write = story.number === 0 ? writes.create : writes.push;
+		await write(review.index, story);
 	};
 
-	return {
-		...state,
-		review,
-		openReview,
-		approve,
-		cancel: () => setReview(null),
-	};
+	return { review, openReview, approve, cancel: () => setReview(null) };
 }

@@ -11,6 +11,7 @@ export function saveRefineDraft(story: RefineStoryDraft): void {
 		fixes,
 		appliedUpdates,
 	} = story;
+	if (!story.storageKey) return;
 	try {
 		localStorage.setItem(
 			story.storageKey,
@@ -23,6 +24,7 @@ export function saveRefineDraft(story: RefineStoryDraft): void {
 				flags,
 				fixes,
 				appliedUpdates,
+				removal: story.removal,
 			}),
 		);
 	} catch {

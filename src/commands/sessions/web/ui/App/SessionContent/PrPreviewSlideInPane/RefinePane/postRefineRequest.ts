@@ -1,4 +1,3 @@
-import type { RefineStory } from "../../../../../../../github/issue/refine/refineStoriesSchema";
 import { apiFetch } from "../../../../apiFetch";
 import { withNode } from "../../../../withNode";
 
@@ -6,15 +5,14 @@ type RefineResponse<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export async function postRefineRequest<T>(
 	path: string,
-	story: RefineStory,
-	openedBody: string,
+	payload: unknown,
 	node: string | undefined,
 ): Promise<RefineResponse<T>> {
 	try {
 		const res = await apiFetch(withNode(path, node), {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ story, openedBody }),
+			body: JSON.stringify(payload),
 			capture: false,
 			timeoutMs: 60_000,
 		});

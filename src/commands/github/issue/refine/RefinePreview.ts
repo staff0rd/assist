@@ -12,6 +12,8 @@ export type RefinePreview = Pick<RefineStories, "epic"> & {
 export type RefineVerdict = "ok" | "work";
 
 export type RefineOutcomeStory = Pick<RefineStory, "number" | "repo"> & {
+	title?: string;
+	state?: "new" | "created" | "to-close" | "closed";
 	pushed: boolean;
 	verdicts: (RefineVerdict | null)[];
 };
@@ -23,3 +25,7 @@ export type RefineStoryDiff =
 export type RefinePushResult =
 	| { status: "changed"; diff: string }
 	| { status: "pushed"; body: string };
+
+export type RefineCreateResult =
+	| { status: "ready"; diff: string; title: { from: string; to: string } }
+	| { status: "created"; number: number; body: string };

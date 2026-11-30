@@ -17,9 +17,13 @@ function flushEdits(
 	if (changes.length) onEdited(story, changes);
 }
 
-export function useEditReporting(story: RefineStoryDraft, onEdited: OnEdited) {
-	const [editing, setEditing] = useState(false);
-	const start = useRef<RefineStoryDraft | null>(null);
+export function useEditReporting(
+	story: RefineStoryDraft,
+	onEdited: OnEdited,
+	startEditing = false,
+) {
+	const [editing, setEditing] = useState(startEditing);
+	const start = useRef<RefineStoryDraft | null>(startEditing ? story : null);
 	const latest = useRef<Latest>({ story, onEdited });
 	latest.current = { story, onEdited };
 	useEffect(() => () => flushEdits(start, latest), []);

@@ -5,7 +5,10 @@ import type { RefineAppliedFix } from "./RefineAppliedFix";
 import type { RefineThreadEntry } from "./RefineThreadEntry";
 import type { AcceptanceCriterion } from "../../../../splitAcceptanceCriteria";
 
+type RefineStoryRemoval = "to-close" | "closed";
+
 export type RefineStoryDraft = {
+	id: string;
 	number: number;
 	repo: string;
 	title: string;
@@ -20,4 +23,5 @@ export type RefineStoryDraft = {
 	everPushed: boolean;
 	openedBody: string;
 	storageKey: string;
+	removal: RefineStoryRemoval | null;
 };

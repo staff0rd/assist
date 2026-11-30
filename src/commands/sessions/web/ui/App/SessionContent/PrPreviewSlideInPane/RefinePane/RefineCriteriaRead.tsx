@@ -1,6 +1,7 @@
 import { Box } from "@mui/material";
 import { useState } from "react";
 import { criterionTexts } from "./criterionTexts";
+import type { RefineCriterionActions } from "./RefineCriterionActions";
 import { RefineCriterionRow } from "./RefineCriterionRow";
 import type { RefineFixActions } from "./RefineFixActions";
 import { RefineRemovedCriteria } from "./RefineRemovedCriteria";
@@ -9,10 +10,12 @@ import type { RefineVerdictAction } from "./RefineVerdictAction";
 
 export function RefineCriteriaRead({
 	story,
+	actions,
 	onVerdict,
 	onFix,
 }: {
 	story: RefineStoryDraft;
+	actions: RefineCriterionActions | undefined;
 	onVerdict: RefineVerdictAction;
 	onFix: RefineFixActions;
 }) {
@@ -39,6 +42,7 @@ export function RefineCriteriaRead({
 						text={text}
 						noting={noting === index}
 						onNoting={(on) => setNoting(on ? index : null)}
+						actions={actions}
 						onVerdict={onVerdict}
 						onFix={onFix}
 					/>

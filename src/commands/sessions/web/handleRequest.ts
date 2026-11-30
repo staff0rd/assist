@@ -77,8 +77,11 @@ import { revertDiffPaths } from "./revertDiffPaths";
 import { newSessionDefaults } from "./newSessionDefaults";
 import { nodeDoctor } from "./nodeDoctor";
 import { postNodeLink } from "./nodes/postNodeLink";
+import { postRefineClose } from "./postRefineClose";
+import { postRefineCreate } from "./postRefineCreate";
 import { postRefineDiff } from "./postRefineDiff";
 import { postRefineEvent } from "./postRefineEvent";
+import { postRefineOrder } from "./postRefineOrder";
 import { postRefinePush } from "./postRefinePush";
 import { refineApiPaths } from "../../github/issue/refine/refineApiPaths";
 import { postNodeProbe } from "./nodes/postNodeProbe";
@@ -130,6 +133,9 @@ const routes: Record<string, Handler> = {
 	[`POST ${refineApiPaths.diff}`]: postRefineDiff,
 	[`POST ${refineApiPaths.push}`]: postRefinePush,
 	[`POST ${refineApiPaths.event}`]: postRefineEvent,
+	[`POST ${refineApiPaths.create}`]: postRefineCreate,
+	[`POST ${refineApiPaths.close}`]: postRefineClose,
+	[`POST ${refineApiPaths.order}`]: postRefineOrder,
 	"OPTIONS /api/sessions/docs-feedback": sessionFromGithubPreflight,
 	"POST /api/link-status": linkStatus,
 	"OPTIONS /api/link-status": sessionFromGithubPreflight,

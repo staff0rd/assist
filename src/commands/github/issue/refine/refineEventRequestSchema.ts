@@ -1,9 +1,12 @@
 import { z } from "zod";
 
-const story = {
+const storyRef = z.object({
 	repo: z.string().min(1),
-	number: z.number().int().positive(),
-};
+	number: z.number().int().nonnegative(),
+	title: z.string().optional(),
+});
+
+const story = storyRef.shape;
 
 const refineEventSchema = z.discriminatedUnion("kind", [
 	z.object({
@@ -28,6 +31,30 @@ const refineEventSchema = z.discriminatedUnion("kind", [
 		...story,
 		changes: z.array(z.string()).min(1),
 	}),
+	z.object({
+		kind: z.literal("move"),
+		...story,
+		criterion: z.number().int().positive(),
+		text: z.string(),
+		to: storyRef,
+	}),
+	z.object({
+		kind: z.literal("story"),
+		...story,
+		action: z.enum([
+			"added",
+			"dropped",
+			"to-close",
+			"kept",
+			"closed",
+			"created",
+		]),
+	}),
+	z.object({
+		kind: z.literal("order"),
+		stories: z.array(storyRef).min(1),
+		saved: z.boolean(),
+	}),
 ]);
 
 export const refineEventRequestSchema = z.object({
@@ -36,3 +63,4 @@ export const refineEventRequestSchema = z.object({
 });
 
 export type RefineEvent = z.infer<typeof refineEventSchema>;
+export type RefineEventStory = z.infer<typeof storyRef>;

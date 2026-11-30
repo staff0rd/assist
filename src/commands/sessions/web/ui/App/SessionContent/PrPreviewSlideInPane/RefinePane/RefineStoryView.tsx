@@ -1,12 +1,10 @@
 import { Alert, Stack } from "@mui/material";
-import { QuestionCommentLayer } from "../../../QuestionCommentLayer";
 import type { HighLevelDiffComments } from "../HighLevelDiffComments";
-import { refineCommentFrom } from "./refineCommentFrom";
 import type { RefineFixActions } from "./RefineFixActions";
+import { RefineStoryContent } from "./RefineStoryContent";
+import type { RefineStoryActions } from "./RefineStoryActions";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
-import { RefineStoryEdit } from "./RefineStoryEdit";
-import { RefineStoryHeader } from "./RefineStoryHeader";
-import { RefineStoryRead } from "./RefineStoryRead";
+import { RefineStoryTop } from "./RefineStoryTop";
 import type { RefineVerdictAction } from "./RefineVerdictAction";
 import { useEditReporting } from "./useEditReporting";
 
@@ -15,6 +13,7 @@ type RefineStoryViewProps = {
 	comments: HighLevelDiffComments;
 	pushing: boolean;
 	error: string | null;
+	actions: RefineStoryActions;
 	onChange: (story: RefineStoryDraft) => void;
 	onVerdict: RefineVerdictAction;
 	onFix: RefineFixActions;
@@ -27,37 +26,37 @@ export function RefineStoryView({
 	comments,
 	pushing,
 	error,
+	actions,
 	onChange,
 	onVerdict,
 	onFix,
 	onEdited,
 	onPush,
 }: RefineStoryViewProps) {
-	const { editing, toggle } = useEditReporting(story, onEdited);
-	const Body = editing ? RefineStoryEdit : RefineStoryRead;
+	const { editing, toggle } = useEditReporting(
+		story,
+		onEdited,
+		story.number === 0 && !story.title.trim(),
+	);
 	return (
 		<Stack spacing={1.5} sx={{ p: 2 }}>
-			<RefineStoryHeader
+			<RefineStoryTop
 				story={story}
 				editing={editing}
 				pushing={pushing}
+				actions={actions}
 				onToggleEdit={toggle}
 				onPush={onPush}
 			/>
-			<QuestionCommentLayer
-				path={`${story.repo}#${story.number}`}
+			<RefineStoryContent
 				comments={comments}
-				build={(quote, note) => refineCommentFrom(story, quote, note)}
-			>
-				<Stack spacing={1.5}>
-					<Body
-						story={story}
-						onChange={onChange}
-						onVerdict={onVerdict}
-						onFix={onFix}
-					/>
-				</Stack>
-			</QuestionCommentLayer>
+				story={story}
+				editing={editing}
+				actions={actions}
+				onChange={onChange}
+				onVerdict={onVerdict}
+				onFix={onFix}
+			/>
 			{error && <Alert severity="error">{error}</Alert>}
 		</Stack>
 	);

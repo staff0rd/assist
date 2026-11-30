@@ -8,13 +8,11 @@ export async function respondRefineRequest<T extends z.ZodType>(
 	res: ServerResponse,
 	schema: T,
 	handle: (request: z.infer<T>) => void,
+	invalid = "Fill in the title, all of As a / I want / so that (or none), and every criterion before pushing",
 ): Promise<void> {
 	const request = await parseJsonBody(req, schema);
 	if (!request) {
-		respondJson(res, 400, {
-			error:
-				"Fill in the title, all of As a / I want / so that (or none), and every criterion before pushing",
-		});
+		respondJson(res, 400, { error: invalid });
 		return;
 	}
 	try {

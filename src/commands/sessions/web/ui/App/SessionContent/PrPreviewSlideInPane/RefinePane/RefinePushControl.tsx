@@ -13,7 +13,12 @@ export function RefinePushControl({
 }) {
 	if (!hasUnpushedChanges(story))
 		return <Chip size="small" color="primary" label="Pushed" />;
-	const label = story.everPushed ? "Push changes" : "Push to GitHub";
+	const label =
+		story.number === 0
+			? "Create on GitHub"
+			: story.everPushed
+				? "Push changes"
+				: "Push to GitHub";
 	return (
 		<Button
 			variant="contained"

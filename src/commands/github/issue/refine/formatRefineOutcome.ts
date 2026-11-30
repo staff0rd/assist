@@ -1,3 +1,4 @@
+import { refineStoryRef } from "./refineStoryRef";
 import type { RefineOutcomeStory, RefineVerdict } from "./RefinePreview";
 
 const VERDICT_LABEL: Record<RefineVerdict, string> = {
@@ -5,12 +6,21 @@ const VERDICT_LABEL: Record<RefineVerdict, string> = {
 	work: "needs work",
 };
 
+const STATE_LABEL = {
+	new: "new, not created",
+	created: "created",
+	"to-close": "marked to close, still open",
+	closed: "closed as not planned",
+} as const;
+
 function storyLine(story: RefineOutcomeStory): string {
 	const verdicts = story.verdicts
 		.map((v, i) => `${i + 1} ${v ? VERDICT_LABEL[v] : "no verdict"}`)
 		.join(", ");
-	const state = story.pushed ? "pushed" : "not pushed";
-	return `- ${story.repo}#${story.number}: ${state}; criteria ${verdicts}`;
+	const ref = refineStoryRef(story);
+	const state = story.state ? `${STATE_LABEL[story.state]}, ` : "";
+	const pushed = story.pushed ? "pushed" : "not pushed";
+	return `- ${ref}: ${state}${pushed}; criteria ${verdicts}`;
 }
 
 function parseOutcome(body: string | undefined): RefineOutcomeStory[] {

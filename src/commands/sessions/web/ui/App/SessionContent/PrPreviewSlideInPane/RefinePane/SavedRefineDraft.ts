@@ -10,4 +10,5 @@ export type SavedRefineDraft = Pick<
 	| "flags"
 	| "fixes"
 	| "appliedUpdates"
+	| "removal"
 >;

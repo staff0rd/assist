@@ -7,6 +7,7 @@ import { storySnapshot } from "./storySnapshot";
 export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
 	const storageKey = refineDraftKey(story);
 	const draft: RefineStoryDraft = {
+		id: `${story.repo}#${story.number}`,
 		number: story.number,
 		repo: story.repo,
 		title: story.title,
@@ -26,6 +27,7 @@ export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
 		everPushed: story.pushed,
 		openedBody: story.openedBody,
 		storageKey,
+		removal: null,
 	};
 	const pushedSnapshot = story.pushed ? storySnapshot(draft) : null;
 	return { ...draft, ...loadRefineDraft(storageKey), pushedSnapshot };
