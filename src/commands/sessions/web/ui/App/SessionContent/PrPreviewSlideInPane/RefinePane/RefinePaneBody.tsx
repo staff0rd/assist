@@ -37,6 +37,8 @@ export function RefinePaneBody({
 					pushing={pane.push.pushing}
 					error={pane.push.error}
 					onChange={pane.change}
+					onVerdict={pane.verdict}
+					onEdited={pane.edited}
 					onPush={() => pane.push.openReview(pane.current)}
 				/>
 				<RefinePushDialog

@@ -3,20 +3,22 @@ import { RefineCriteriaHeading } from "./RefineCriteriaHeading";
 import { RefineCriteriaRead } from "./RefineCriteriaRead";
 import { RefineNarrativeRead } from "./RefineNarrativeRead";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
+import type { RefineVerdictAction } from "./RefineVerdictAction";
 
 export function RefineStoryRead({
 	story,
-	onChange,
+	onVerdict,
 }: {
 	story: RefineStoryDraft;
 	onChange: (story: RefineStoryDraft) => void;
+	onVerdict: RefineVerdictAction;
 }) {
 	return (
 		<>
 			<Typography variant="h6">{story.title}</Typography>
 			<RefineNarrativeRead narrative={story.narrative} />
 			<RefineCriteriaHeading story={story} />
-			<RefineCriteriaRead story={story} onChange={onChange} />
+			<RefineCriteriaRead story={story} onVerdict={onVerdict} />
 		</>
 	);
 }

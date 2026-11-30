@@ -1,3 +1,5 @@
+import type { RefineCriterionUpdate } from "../shared/RefineCriterionUpdate";
+import { appendRefineUpdate } from "./appendRefineUpdate";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
 import { closeSessionPreviews } from "./closeSessionPreviews";
@@ -21,6 +23,12 @@ export class PrPreviewCoordinator {
 
 	decide(d: Msg): void {
 		decidePrPreview(this.sessions, this.waiters, this.notify, d);
+	}
+
+	appendRefineUpdate(id: string, update: RefineCriterionUpdate) {
+		const reply = appendRefineUpdate(this.sessions.get(id), update);
+		if (reply.ok) this.notify();
+		return reply;
 	}
 
 	closeAll(id: string, reason: string): void {

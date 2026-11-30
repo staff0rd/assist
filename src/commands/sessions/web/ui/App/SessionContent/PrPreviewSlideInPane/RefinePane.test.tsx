@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RefinePreview } from "../../../../../../github/issue/refine/RefinePreview";
 import type { PrPreview } from "../../../../../shared/SessionInfoBase";
+import type { SessionInfo } from "../../../types";
 import { RefinePane } from "./RefinePane";
 
 const fetchMock = vi.fn();
@@ -81,10 +82,22 @@ const preview: PrPreview = {
 	kind: "github-issue-refine",
 };
 
-function pane() {
+const session = { id: "7", name: "refiner", status: "running" } as SessionInfo;
+
+function pane(withSession = false) {
 	const onDecision = vi.fn();
-	render(<RefinePane preview={preview} onDecision={onDecision} />);
+	render(
+		<RefinePane
+			preview={preview}
+			session={withSession ? session : undefined}
+			onDecision={onDecision}
+		/>,
+	);
 	return onDecision;
+}
+
+function events() {
+	return calls("/event").map(([, init]) => JSON.parse(init.body));
 }
 
 function markGood(criterion: number) {
@@ -289,5 +302,108 @@ describe("RefinePane", () => {
 				verdicts: [null, null],
 			},
 		]);
+	});
+
+	it("sends a Needs work note to the agent at once and keeps the pane open", async () => {
+		const onDecision = pane(true);
+		const group = screen.getByRole("group", {
+			name: "Verdict for criterion 2",
+		});
+		fireEvent.click(within(group).getByRole("button", { name: "Needs work" }));
+		expect(calls("/event")).toHaveLength(0);
+
+		fireEvent.change(screen.getByLabelText("What needs work in criterion 2?"), {
+			target: { value: "Say which field" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+
+		await waitFor(() =>
+			expect(
+				screen.getByLabelText("Last event sent to the agent").textContent,
+			).toBe("Sent to agent: Needs work with note on #14 criterion 2"),
+		);
+		expect(events()).toEqual([
+			{
+				sessionId: "7",
+				event: {
+					kind: "verdict",
+					repo: "acme/widgets",
+					number: 14,
+					criterion: 2,
+					text: "Second two",
+					verdict: "work",
+					note: "Say which field",
+				},
+			},
+		]);
+		expect(
+			within(screen.getByRole("list", { name: "Criterion thread" })).getByText(
+				"Say which field",
+			),
+		).toBeTruthy();
+		expect(onDecision).not.toHaveBeenCalled();
+	});
+
+	it("reports Good verdicts and in-place edits as they happen", async () => {
+		pane(true);
+		markGood(1);
+		fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+		fireEvent.change(screen.getByLabelText("Title"), {
+			target: { value: "Second, renamed" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Done editing" }));
+
+		await waitFor(() => expect(events()).toHaveLength(2));
+		expect(events()[0].event).toMatchObject({ verdict: "ok", criterion: 1 });
+		expect(events()[1].event).toEqual({
+			kind: "edit",
+			repo: "acme/widgets",
+			number: 14,
+			changes: ['title: "Second" → "Second, renamed"'],
+		});
+	});
+
+	it("shows the agent's reply and revision under the criterion and clears its verdict", () => {
+		pane(true);
+		markGood(1);
+		cleanup();
+		render(
+			<RefinePane
+				preview={{
+					...preview,
+					refineUpdates: [
+						{
+							id: "u1",
+							repo: "acme/widgets",
+							number: 14,
+							criterion: 1,
+							reply: "Narrowed it to the save button",
+							revised: "Second one, on save",
+						},
+					],
+				}}
+				session={session}
+				onDecision={vi.fn()}
+			/>,
+		);
+
+		const thread = screen.getByRole("list", { name: "Criterion thread" });
+		expect(
+			within(thread).getByText("Narrowed it to the save button"),
+		).toBeTruthy();
+		expect(within(thread).getByText("Agent revised")).toBeTruthy();
+		const group = screen.getByRole("group", {
+			name: "Verdict for criterion 1",
+		});
+		expect(
+			within(group)
+				.getByRole("button", { name: "Good" })
+				.getAttribute("aria-pressed"),
+		).toBe("false");
+		expect(
+			within(
+				screen.getByRole("list", { name: "Acceptance criteria" }),
+			).getAllByText("Second one, on save"),
+		).toHaveLength(2);
 	});
 });

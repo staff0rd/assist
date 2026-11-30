@@ -1,27 +1,18 @@
-import { Box, Typography } from "@mui/material";
-import { CriterionVerdict } from "./CriterionVerdict";
+import { Box } from "@mui/material";
+import { useState } from "react";
 import { criterionTexts } from "./criterionTexts";
+import { RefineCriterionRow } from "./RefineCriterionRow";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
-import { withVerdict } from "./withVerdict";
-
-const rowSx = {
-	display: "grid",
-	gridTemplateColumns: "max-content minmax(0, 1fr) max-content",
-	columnGap: 1,
-	alignItems: "start",
-	py: 0.75,
-	borderTop: 1,
-	borderColor: "divider",
-	"&:first-of-type": { borderTop: 0 },
-} as const;
+import type { RefineVerdictAction } from "./RefineVerdictAction";
 
 export function RefineCriteriaRead({
 	story,
-	onChange,
+	onVerdict,
 }: {
 	story: RefineStoryDraft;
-	onChange: (story: RefineStoryDraft) => void;
+	onVerdict: RefineVerdictAction;
 }) {
+	const [noting, setNoting] = useState<number | null>(null);
 	return (
 		<Box
 			component="ol"
@@ -36,30 +27,15 @@ export function RefineCriteriaRead({
 			}}
 		>
 			{criterionTexts(story).map((text, index) => (
-				<Box component="li" key={`${index}-${text}`} sx={rowSx}>
-					<Typography
-						variant="body2"
-						sx={{
-							fontFamily: "fontFamilyMono",
-							color: "text.secondary",
-							pt: 0.25,
-						}}
-					>
-						{`${index + 1}.`}
-					</Typography>
-					<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", pt: 0.25 }}>
-						{text}
-					</Typography>
-					<Box data-preview-skip>
-						<CriterionVerdict
-							number={String(index + 1)}
-							value={story.verdicts[text] ?? null}
-							onChange={(verdict) =>
-								onChange(withVerdict(story, text, verdict))
-							}
-						/>
-					</Box>
-				</Box>
+				<RefineCriterionRow
+					key={`${index}-${text}`}
+					story={story}
+					index={index}
+					text={text}
+					noting={noting === index}
+					onNoting={(on) => setNoting(on ? index : null)}
+					onVerdict={onVerdict}
+				/>
 			))}
 		</Box>
 	);

@@ -51,6 +51,7 @@ const relays: Record<string, Relay> = {
 	transcript: relayReply,
 	dequeued: relayReply,
 	"type-prompt-result": relayReply,
+	"refine-update-result": relayReply,
 	limits: (state, msg) =>
 		state.onLimits(
 			msg.harness as HarnessKind | undefined,

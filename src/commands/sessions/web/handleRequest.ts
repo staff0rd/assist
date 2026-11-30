@@ -78,6 +78,7 @@ import { newSessionDefaults } from "./newSessionDefaults";
 import { nodeDoctor } from "./nodeDoctor";
 import { postNodeLink } from "./nodes/postNodeLink";
 import { postRefineDiff } from "./postRefineDiff";
+import { postRefineEvent } from "./postRefineEvent";
 import { postRefinePush } from "./postRefinePush";
 import { refineApiPaths } from "../../github/issue/refine/refineApiPaths";
 import { postNodeProbe } from "./nodes/postNodeProbe";
@@ -128,6 +129,7 @@ const routes: Record<string, Handler> = {
 	[`POST ${highLevelProgressApiPath}`]: postHighLevelProgress,
 	[`POST ${refineApiPaths.diff}`]: postRefineDiff,
 	[`POST ${refineApiPaths.push}`]: postRefinePush,
+	[`POST ${refineApiPaths.event}`]: postRefineEvent,
 	"OPTIONS /api/sessions/docs-feedback": sessionFromGithubPreflight,
 	"POST /api/link-status": linkStatus,
 	"OPTIONS /api/link-status": sessionFromGithubPreflight,

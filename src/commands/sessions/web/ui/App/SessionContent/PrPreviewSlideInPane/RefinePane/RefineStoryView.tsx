@@ -1,5 +1,4 @@
 import { Alert, Stack } from "@mui/material";
-import { useState } from "react";
 import { QuestionCommentLayer } from "../../../QuestionCommentLayer";
 import type { HighLevelDiffComments } from "../HighLevelDiffComments";
 import { refineCommentFrom } from "./refineCommentFrom";
@@ -7,6 +6,8 @@ import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { RefineStoryEdit } from "./RefineStoryEdit";
 import { RefineStoryHeader } from "./RefineStoryHeader";
 import { RefineStoryRead } from "./RefineStoryRead";
+import type { RefineVerdictAction } from "./RefineVerdictAction";
+import { useEditReporting } from "./useEditReporting";
 
 type RefineStoryViewProps = {
 	story: RefineStoryDraft;
@@ -14,6 +15,8 @@ type RefineStoryViewProps = {
 	pushing: boolean;
 	error: string | null;
 	onChange: (story: RefineStoryDraft) => void;
+	onVerdict: RefineVerdictAction;
+	onEdited: (story: RefineStoryDraft, changes: string[]) => void;
 	onPush: () => void;
 };
 
@@ -23,9 +26,11 @@ export function RefineStoryView({
 	pushing,
 	error,
 	onChange,
+	onVerdict,
+	onEdited,
 	onPush,
 }: RefineStoryViewProps) {
-	const [editing, setEditing] = useState(false);
+	const { editing, toggle } = useEditReporting(story, onEdited);
 	const Body = editing ? RefineStoryEdit : RefineStoryRead;
 	return (
 		<Stack spacing={1.5} sx={{ p: 2 }}>
@@ -33,7 +38,7 @@ export function RefineStoryView({
 				story={story}
 				editing={editing}
 				pushing={pushing}
-				onToggleEdit={() => setEditing(!editing)}
+				onToggleEdit={toggle}
 				onPush={onPush}
 			/>
 			<QuestionCommentLayer
@@ -42,7 +47,7 @@ export function RefineStoryView({
 				build={(quote, note) => refineCommentFrom(story, quote, note)}
 			>
 				<Stack spacing={1.5}>
-					<Body story={story} onChange={onChange} />
+					<Body story={story} onChange={onChange} onVerdict={onVerdict} />
 				</Stack>
 			</QuestionCommentLayer>
 			{error && <Alert severity="error">{error}</Alert>}

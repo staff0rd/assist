@@ -20,7 +20,7 @@ export function RefinePane({
 	PrPreviewPaneProps,
 	"preview" | "session" | "sendInput" | "onDecision"
 >) {
-	const pane = useRefinePane(preview, session?.node);
+	const pane = useRefinePane(preview, session?.node, session?.id);
 	const { comments, sentTo, clearSent } = useHighLevelDiffComments(
 		session,
 		sendInput,
@@ -39,6 +39,7 @@ export function RefinePane({
 			<Divider />
 			<RefineFooter
 				tally={refineTally(pane.stories)}
+				lastEvent={pane.lastEvent}
 				current={pane.current}
 				total={pane.stories.length}
 				onSelect={pane.select}

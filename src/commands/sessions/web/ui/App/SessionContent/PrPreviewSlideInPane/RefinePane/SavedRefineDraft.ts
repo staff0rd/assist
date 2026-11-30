@@ -2,5 +2,5 @@ import type { RefineStoryDraft } from "./RefineStoryDraft";
 
 export type SavedRefineDraft = Pick<
 	RefineStoryDraft,
-	"title" | "narrative" | "criteria" | "verdicts"
+	"title" | "narrative" | "criteria" | "verdicts" | "threads" | "appliedUpdates"
 >;

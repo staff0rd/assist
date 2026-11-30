@@ -13,6 +13,8 @@ export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
 		narrative: story.narrative ?? { asA: "", iWant: "", soThat: "" },
 		criteria: story.criteria.map((text) => ({ text, depth: 0 })),
 		verdicts: {},
+		threads: {},
+		appliedUpdates: [],
 		pushedSnapshot: null,
 		everPushed: story.pushed,
 		openedBody: story.openedBody,

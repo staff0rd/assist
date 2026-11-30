@@ -1,3 +1,4 @@
+import type { RefineCriterionUpdate } from "./RefineCriterionUpdate";
 import type { Activity } from "../../../shared/emitActivity";
 import type { HarnessKind } from "../../../shared/harnesses";
 import type { SessionType } from "./deriveHistoryFields";
@@ -58,6 +59,7 @@ export type PrPreview = {
 	reviewAfter?: boolean;
 	metadata?: PreviewMetadata[];
 	screenshots?: PreviewAttachment[];
+	refineUpdates?: RefineCriterionUpdate[];
 };
 
 export type SessionInfoBase = SdkViewState & {

@@ -1,13 +1,17 @@
 import { Button, Stack, Typography } from "@mui/material";
+import { RefineLastEventText } from "./RefineLastEventText";
+import type { RefineLastEvent } from "./useRefineEvents";
 
 export function RefineFooter({
 	tally,
+	lastEvent,
 	current,
 	total,
 	onSelect,
 	onDone,
 }: {
 	tally: string;
+	lastEvent: RefineLastEvent | null;
 	current: number;
 	total: number;
 	onSelect: (index: number) => void;
@@ -19,9 +23,12 @@ export function RefineFooter({
 			spacing={1}
 			sx={{ px: 2, py: 1.5, alignItems: "center" }}
 		>
-			<Typography variant="body2" sx={{ flex: 1, color: "text.secondary" }}>
-				{tally}
-			</Typography>
+			<Stack sx={{ flex: 1, minWidth: 0 }}>
+				<Typography variant="body2" sx={{ color: "text.secondary" }}>
+					{tally}
+				</Typography>
+				<RefineLastEventText event={lastEvent} />
+			</Stack>
 			<Button
 				variant="outlined"
 				disabled={current <= 0}

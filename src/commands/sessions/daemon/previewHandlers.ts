@@ -1,5 +1,6 @@
 import { handleClosePreviews } from "./handleClosePreviews";
 import { handleDeferCommand } from "./handleDeferCommand";
+import { handleRefineUpdate } from "./handleRefineUpdate";
 import { handleReopenHighLevelReview } from "./handleReopenHighLevelReview";
 import { type Handler, routed } from "./routed";
 
@@ -8,5 +9,6 @@ export const previewHandlers: Record<string, Handler> = {
 	"defer-command": handleDeferCommand,
 	"reopen-high-level-review": handleReopenHighLevelReview,
 	"close-previews": handleClosePreviews,
+	"refine-update": handleRefineUpdate,
 	"pr-decision": routed((_client, m, d) => m.prPreview.decide(d)),
 };
