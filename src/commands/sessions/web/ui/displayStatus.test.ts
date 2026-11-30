@@ -107,6 +107,42 @@ describe("displayStatus", () => {
 		).toBe("waiting");
 	});
 
+	it("reads running while it works a turn resumed over the preview", () => {
+		expect(
+			displayStatus(
+				makeSessionInfo({
+					status: "running",
+					pendingPrPreview: { ...preview, kind: "check" },
+					resumedOverPreview: "req-1",
+				}),
+			),
+		).toBe("running");
+	});
+
+	it("shows the preview again once the resumed turn ends", () => {
+		expect(
+			displayStatus(
+				makeSessionInfo({
+					status: "waiting",
+					pendingPrPreview: { ...preview, kind: "check" },
+					resumedOverPreview: "req-1",
+				}),
+			),
+		).toBe("check");
+	});
+
+	it("keeps the preview state when resumed over a different preview", () => {
+		expect(
+			displayStatus(
+				makeSessionInfo({
+					status: "running",
+					pendingPrPreview: { ...preview, kind: "check" },
+					resumedOverPreview: "req-0",
+				}),
+			),
+		).toBe("check");
+	});
+
 	it("leaves a finished status alone", () => {
 		for (const status of ["done", "error", "stopped"] satisfies SessionStatus[])
 			expect(

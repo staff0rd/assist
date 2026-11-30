@@ -21,7 +21,9 @@ export function displayStatus(session: SessionInfo): DisplayStatus {
 	if (
 		preview &&
 		preview.kind !== "show" &&
-		(session.status === "running" || session.status === "waiting")
+		(session.status === "waiting" ||
+			(session.status === "running" &&
+				preview.requestId !== session.resumedOverPreview))
 	) {
 		if (QUESTION_KINDS.has(preview.kind)) return "question";
 		if (preview.kind === "design") return "design";
