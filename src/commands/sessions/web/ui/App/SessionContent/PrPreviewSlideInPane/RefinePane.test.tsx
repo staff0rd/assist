@@ -90,7 +90,7 @@ function markToStandard(criterion: number) {
 	const group = screen.getByRole("group", {
 		name: `Verdict for criterion ${criterion}`,
 	});
-	fireEvent.click(within(group).getByRole("button", { name: "To standard" }));
+	fireEvent.click(within(group).getByRole("button", { name: "Good" }));
 }
 
 describe("RefinePane", () => {
@@ -133,7 +133,7 @@ describe("RefinePane", () => {
 		);
 	}
 
-	it("shows Push to GitHub only once every criterion is To standard, then the diff, and writes only on approval", async () => {
+	it("shows Push to GitHub only once every criterion is Good, then the diff, and writes only on approval", async () => {
 		pane();
 		markToStandard(1);
 		expect(screen.queryByRole("button", { name: "Push to GitHub" })).toBeNull();

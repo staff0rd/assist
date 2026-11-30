@@ -1,7 +1,7 @@
 import type { RefineOutcomeStory, RefineVerdict } from "./RefinePreview";
 
 const VERDICT_LABEL: Record<RefineVerdict, string> = {
-	ok: "to standard",
+	ok: "good",
 	work: "needs work",
 };
 

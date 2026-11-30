@@ -12,7 +12,7 @@ export function RefineCriteriaHeading({ story }: { story: RefineStoryDraft }) {
 				Acceptance criteria
 			</Typography>
 			<Typography variant="caption" sx={refineMonoCaptionSx} data-preview-skip>
-				{`${done}/${texts.length} to standard`}
+				{`${done}/${texts.length} good`}
 			</Typography>
 		</Box>
 	);

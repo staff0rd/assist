@@ -20,7 +20,7 @@ export function CriterionVerdict({
 			sx={{ flexShrink: 0 }}
 		>
 			<ToggleButton value="ok" color="success">
-				To standard
+				Good
 			</ToggleButton>
 			<ToggleButton value="work" color="warning">
 				Needs work
