@@ -16,6 +16,7 @@ export type BrowserRequest =
 	| { op: "snapshot"; url?: string }
 	| ({ op: "inspect"; url?: string } & InspectQuery)
 	| { op: "run"; url?: string; code: string }
+	| { op: "read"; url?: string; interactive?: boolean }
 	| ConsoleRequest;
 
 export type BrowserOp = BrowserRequest["op"];
@@ -35,7 +36,10 @@ export type ProbeResults = {
 	inspect: InspectResult;
 	run: RunOutcome;
 	console: ConsoleResult;
+	read: ReadResult;
 };
+
+type ReadResult = { tree: string };
 
 export type ConsoleResult = { recording: boolean; entries: ConsoleEntry[] };
 
@@ -54,7 +58,11 @@ export type BrowserReply<O extends BrowserOp = BrowserOp> =
 export type ProbeAnswer = {
 	running: true;
 	error?: string;
-	result?: ProbeResults["snapshot"] | InspectResult | { decision: RunDecision };
+	result?:
+		| ProbeResults["snapshot"]
+		| InspectResult
+		| ReadResult
+		| { decision: RunDecision };
 };
 
 export type BrowserRelayRequest = BrowserRequest & {
@@ -74,6 +82,8 @@ export const BROWSER_PROBE_TYPE = "assist-browser-probe";
 export const BROWSER_KEEPALIVE_TYPE = "assist-browser-keepalive";
 
 export const RUN_APPROVAL_TIMEOUT_MS = 120_000;
+
+export const SITE_GRANT_TIMEOUT_MS = 120_000;
 
 export const BROWSER_LINK_PATH = "/ws/browser";
 

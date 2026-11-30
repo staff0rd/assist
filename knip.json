@@ -16,6 +16,8 @@
 		"src/commands/extension/consoleCapture/consoleContentScript.ts",
 		"src/commands/extension/sendToAssist/assistBackground.ts",
 		"src/commands/extension/sendToAssist/assistOptions.ts",
+		"src/commands/extension/siteGrant/grantPage.ts",
+		"src/commands/extension/browserLink/browseContentScript.ts",
 		"src/commands/extension/extensionChanged.ts",
 		"src/commands/sessions/web/ios/iosChanged.ts",
 		"src/commands/extension/publishUpdateManifest.ts",

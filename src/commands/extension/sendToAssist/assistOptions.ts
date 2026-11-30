@@ -1,4 +1,5 @@
 import { attachRecordConsoleToggle } from "../consoleCapture/attachRecordConsoleToggle";
+import { attachSiteGrants } from "../siteGrant/attachSiteGrants";
 import { assistServerUrl, SERVER_URL_KEY } from "./assistServerUrl";
 import { attachExtensionVersion } from "./attachExtensionVersion";
 import { attachUserScriptsGrant } from "./attachUserScriptsGrant";
@@ -36,4 +37,5 @@ if (typeof document !== "undefined" && document.querySelector("form")) {
 	void assistOptions();
 	void attachUserScriptsGrant();
 	void attachRecordConsoleToggle();
+	void attachSiteGrants();
 }

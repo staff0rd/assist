@@ -3,10 +3,11 @@ import {
 	type BrowserRelayReply,
 	type BrowserRequest,
 	RUN_APPROVAL_TIMEOUT_MS,
+	SITE_GRANT_TIMEOUT_MS,
 } from "../extension/browserLink/types";
 
-const CLI_TIMEOUT_MS = 50_000;
-const RUN_CLI_TIMEOUT_MS = RUN_APPROVAL_TIMEOUT_MS + 75_000;
+const CLI_TIMEOUT_MS = SITE_GRANT_TIMEOUT_MS + 75_000;
+const RUN_CLI_TIMEOUT_MS = CLI_TIMEOUT_MS + RUN_APPROVAL_TIMEOUT_MS;
 
 export async function requestBrowser<O extends BrowserOp>(
 	server: string,

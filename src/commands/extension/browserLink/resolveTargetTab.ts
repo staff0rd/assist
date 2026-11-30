@@ -1,12 +1,9 @@
+import { siteAccessError } from "../siteGrant/siteAccessError";
 import type { browserApi } from "./browserApi";
-import { isAssistHost } from "./isAssistHost";
 import { pickTargetTab } from "./pickTargetTab";
 import type { BrowserReply } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
-
-const ASSIST_HOSTS =
-	"github.com, dev.azure.com, *.visualstudio.com, any http:// host";
 
 export async function resolveTargetTab(
 	api: Api,
@@ -24,11 +21,12 @@ export async function resolveTargetTab(
 				? `no open tab has a URL containing "${url}"`
 				: "no active tab found",
 		};
-	if (!tab.url || !isAssistHost(tab.url))
+	const error = await siteAccessError(api, tab.id, tab.url);
+	if (error || !tab.url)
 		return {
 			ok: false,
 			tabUrl: tab.url,
-			error: `the target tab is not on an assist host (${ASSIST_HOSTS})`,
+			error: error ?? "the target tab has no URL",
 		};
 	return { id: tab.id, url: tab.url };
 }

@@ -15,6 +15,7 @@ export type UserScriptsApi = {
 type BrowserApi = {
 	runtime: {
 		getManifest: () => { version: string };
+		getURL: (path: string) => string;
 		openOptionsPage?: () => Promise<void>;
 		reload?: () => void;
 		onUpdateAvailable?: Listener<unknown>;
@@ -23,7 +24,17 @@ type BrowserApi = {
 		query: (filter: Record<string, unknown>) => Promise<BrowserTab[]>;
 		sendMessage: (tabId: number, message: unknown) => Promise<unknown>;
 	};
-	windows?: { getLastFocused: () => Promise<{ id?: number }> };
+	windows?: {
+		getLastFocused: () => Promise<{ id?: number }>;
+		create: (data: {
+			url: string;
+			type: "popup";
+			width: number;
+			height: number;
+		}) => Promise<{ id?: number }>;
+		remove: (windowId: number) => Promise<void>;
+		onRemoved: Listener<number>;
+	};
 	alarms?: {
 		create: (name: string, info: { periodInMinutes: number }) => void;
 		onAlarm: Listener<{ name: string }>;
@@ -31,6 +42,13 @@ type BrowserApi = {
 	storage?: { onChanged: Listener<Record<string, unknown>> };
 	permissions?: {
 		contains: (permissions: { permissions: string[] }) => Promise<boolean>;
+		getAll: () => Promise<{ origins?: string[] }>;
+	};
+	scripting?: {
+		executeScript: (injection: {
+			target: { tabId: number };
+			files: string[];
+		}) => Promise<unknown>;
 	};
 	userScripts?: UserScriptsApi;
 };

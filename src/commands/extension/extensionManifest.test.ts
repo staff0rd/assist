@@ -7,6 +7,8 @@ const manifest = JSON.parse(
 	description: string;
 	content_scripts: { js: string[]; matches: string[] }[];
 	host_permissions: string[];
+	optional_host_permissions?: string[];
+	permissions: string[];
 	content_security_policy?: { extension_pages?: string };
 	action?: { default_icon?: unknown; default_popup?: string };
 	options_ui?: { open_in_tab?: boolean };
@@ -36,6 +38,13 @@ describe("extension manifest", () => {
 		const docs = manifest.content_scripts.find((s) => s.js.includes("docs.js"));
 		expect(docs?.matches).toEqual(["http://*/*"]);
 		expect(manifest.host_permissions).toContain("http://*/*");
+	});
+
+	it("lets the user grant any https site, then reads its tab URL and injects into it", () => {
+		expect(manifest.optional_host_permissions).toEqual(["https://*/*"]);
+		expect(manifest.permissions).toEqual(
+			expect.arrayContaining(["tabs", "scripting"]),
+		);
 	});
 
 	it("bundles every content script it declares", () => {

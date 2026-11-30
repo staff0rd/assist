@@ -3192,6 +3192,10 @@ Commands:
                                 ~/.assist/browser/<host>-<timestamp>.html and print its path
   inspect [options] [selector]  Print the ancestor chain (tag#id.class), text and size of each
                                 element matching a CSS selector or --text, capped
+  read [options]                Print the target tab's element tree: one line per element with its
+                                role, accessible name, ref_N id and state. On an https:// site that
+                                is not an assist host, the first request asks you to allow assist on
+                                that domain
   run [options]                 Show a script in an approval panel on the target tab and, once the
                                 user clicks Run, print its return value or error. The script is the
                                 body of an async function: `return` the value to print
@@ -3231,6 +3235,20 @@ Print the ancestor chain (tag#id.class), text and size of each element matching 
 
 Options:
   --text <text>      Match elements whose own text contains this, instead of a selector
+  --url <substring>  Target the most recently active tab whose URL contains this, instead of the
+                     focused window's active tab
+  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help         display help for command
+
+=== assist browser read --help
+Usage: assist browser read [options]
+
+Print the target tab's element tree: one line per element with its role, accessible name, ref_N id
+and state. On an https:// site that is not an assist host, the first request asks you to allow
+assist on that domain
+
+Options:
+  --interactive      List only controls (links, buttons, fields)
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")

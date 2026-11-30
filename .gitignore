@@ -16,5 +16,7 @@ extension/options.js
 extension/docs.js
 extension/console.js
 extension/consoleMain.js
+extension/grant.js
+extension/browse.js
 dist.next
 dist.building

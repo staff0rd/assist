@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Let assist act on this site?</title>
+		<style>
+			body {
+				font:
+					14px/20px -apple-system,
+					BlinkMacSystemFont,
+					sans-serif;
+				margin: 0;
+				padding: 24px;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+				min-height: calc(100vh - 48px);
+				background: #ffffff;
+				color: #1f2328;
+			}
+			header {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			h1 {
+				margin: 0;
+				font-size: 16px;
+				line-height: 24px;
+				font-weight: 600;
+			}
+			p {
+				margin: 0;
+			}
+			code {
+				font:
+					12px/18px ui-monospace,
+					SFMono-Regular,
+					Menlo,
+					monospace;
+				background: #f6f8fa;
+				padding: 2px 4px;
+				border-radius: 4px;
+			}
+			.muted {
+				color: #59636e;
+			}
+			.small {
+				font-size: 12px;
+				line-height: 18px;
+			}
+			.grow {
+				flex-grow: 1;
+			}
+			.actions {
+				display: flex;
+				justify-content: flex-end;
+				gap: 8px;
+			}
+			button {
+				padding: 5px 16px;
+				border-radius: 6px;
+				border: 1px solid #d0d7de;
+				background: #f6f8fa;
+				color: #1f2328;
+				font: inherit;
+				cursor: pointer;
+			}
+			button:hover {
+				filter: brightness(0.96);
+			}
+			button:focus-visible {
+				outline: 2px solid #0969da;
+				outline-offset: 2px;
+			}
+			button[data-allow] {
+				border-color: #1f883d;
+				background: #1f883d;
+				color: #ffffff;
+				font-weight: 600;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<svg
+				width="20"
+				height="20"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="#59636e"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<circle cx="12" cy="12" r="10"></circle>
+				<path d="M2 12h20"></path>
+				<path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"></path>
+			</svg>
+			<h1>Let assist act on <span data-domain></span>?</h1>
+		</header>
+		<p>
+			An agent ran <code>assist browser</code> on a
+			<span data-domain></span> tab.
+		</p>
+		<p class="muted">
+			Once allowed, agents can read pages, click, type, navigate and take
+			screenshots on <span data-domain></span> without asking again. Purchases
+			and sign-ins happen as you.
+		</p>
+		<div class="grow"></div>
+		<p class="muted small">
+			Firefox asks you to confirm next. Remove the site any time in assist
+			options.
+		</p>
+		<div class="actions">
+			<button type="button" data-deny>Deny</button>
+			<button type="button" data-allow>Allow <span data-domain></span></button>
+		</div>
+		<script src="grant.js"></script>
+	</body>
+</html>

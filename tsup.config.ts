@@ -54,6 +54,8 @@ export default defineConfig({
 					"src/commands/extension/consoleCapture/consoleContentScript.ts",
 				background: "src/commands/extension/sendToAssist/assistBackground.ts",
 				options: "src/commands/extension/sendToAssist/assistOptions.ts",
+				grant: "src/commands/extension/siteGrant/grantPage.ts",
+				browse: "src/commands/extension/browserLink/browseContentScript.ts",
 			},
 			bundle: true,
 			minify: true,

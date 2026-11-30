@@ -5,10 +5,14 @@ import type {
 
 export function parseBrowserRequest(body: unknown): BrowserRequest | undefined {
 	const fields = (body ?? {}) as Record<string, unknown>;
-	const { op, url, selector, text, code } = fields;
+	const { op, url, selector, text, code, interactive } = fields;
 	if (!optionalString(url)) return undefined;
 	if (op === "status" || op === "snapshot") return { op, url };
 	if (op === "console") return parseConsoleRequest(url, fields);
+	if (op === "read")
+		return interactive === undefined || typeof interactive === "boolean"
+			? { op, url, interactive }
+			: undefined;
 	if (op === "run")
 		return typeof code === "string" && code.trim()
 			? { op, url, code }

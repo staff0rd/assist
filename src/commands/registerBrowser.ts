@@ -46,6 +46,15 @@ export function registerBrowser(program: Command): void {
 
 	withTargetOptions(
 		browser
+			.command("read")
+			.description(
+				"Print the target tab's element tree: one line per element with its role, accessible name, ref_N id and state. On an https:// site that is not an assist host, the first request asks you to allow assist on that domain",
+			)
+			.option("--interactive", "List only controls (links, buttons, fields)"),
+	).action(lazyAction(() => import("./browser/browserRead"), "browserRead"));
+
+	withTargetOptions(
+		browser
 			.command("run")
 			.description(
 				"Show a script in an approval panel on the target tab and, once the user clicks Run, print its return value or error. The script is the body of an async function: `return` the value to print",

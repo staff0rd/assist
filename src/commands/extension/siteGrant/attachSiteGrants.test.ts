@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { attachSiteGrants } from "./attachSiteGrants";
+
+function stubBrowser(origins: string[]) {
+	const stored: Record<string, unknown> = {
+		siteGrants: { "amazon.com": new Date(2026, 11, 1).getTime() },
+	};
+	const remove = vi.fn(async ({ origins: removed }: { origins: string[] }) => {
+		origins.splice(origins.indexOf(removed[0]), 1);
+		return true;
+	});
+	vi.stubGlobal("browser", {
+		permissions: { getAll: async () => ({ origins }), remove },
+		storage: {
+			local: {
+				get: async (key: string) => ({ [key]: stored[key] }),
+				set: async (items: Record<string, unknown>) =>
+					Object.assign(stored, items),
+			},
+		},
+	});
+	return { remove, stored };
+}
+
+const rows = () =>
+	[...document.querySelectorAll("[data-sites] li")].map((li) => li.textContent);
+
+describe("attachSiteGrants", () => {
+	beforeEach(() => {
+		document.body.innerHTML =
+			"<ul data-sites></ul><p data-sites-empty hidden>No sites yet.</p>";
+	});
+	afterEach(() => vi.unstubAllGlobals());
+
+	it("lists granted sites, not the manifest's host permissions", async () => {
+		stubBrowser([
+			"http://*/*",
+			"https://*.woolworths.com.au/*",
+			"https://*.amazon.com/*",
+		]);
+		await attachSiteGrants();
+		expect(rows()).toEqual([
+			expect.stringMatching(/^amazon\.comAllowed .*Remove$/),
+			"woolworths.com.auRemove",
+		]);
+		expect(
+			document.querySelector<HTMLElement>("[data-sites-empty]")?.hidden,
+		).toBe(true);
+	});
+
+	it("revokes the Firefox permission on Remove and shows the empty state", async () => {
+		const { remove, stored } = stubBrowser(["https://*.amazon.com/*"]);
+		await attachSiteGrants();
+		document.querySelector<HTMLButtonElement>("[data-sites] button")?.click();
+		await vi.waitFor(() => expect(rows()).toEqual([]));
+		expect(remove).toHaveBeenCalledWith({
+			origins: ["https://*.amazon.com/*"],
+		});
+		expect(stored.siteGrants).toEqual({});
+		expect(
+			document.querySelector<HTMLElement>("[data-sites-empty]")?.hidden,
+		).toBe(false);
+	});
+});

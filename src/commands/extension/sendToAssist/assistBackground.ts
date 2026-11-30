@@ -1,7 +1,9 @@
+import { browserApi } from "../browserLink/browserApi";
 import { connectBrowserLink } from "../browserLink/connectBrowserLink";
 import { storeConsoleEntries } from "../consoleCapture/storeConsoleEntries";
 import { isDocsFeedbackMessage } from "../docsFeedback/isDocsFeedbackMessage";
 import { postDocsFeedback } from "../docsFeedback/postDocsFeedback";
+import { listenForSiteGrants } from "../siteGrant/listenForSiteGrants";
 import { fetchLinkStatus } from "../linkStatus/fetchLinkStatus";
 import { isLinkStatusMessage } from "../linkStatus/isLinkStatusMessage";
 import { assistServerUrl } from "./assistServerUrl";
@@ -40,3 +42,4 @@ export function assistBackground(): void {
 assistBackground();
 connectBrowserLink();
 storeConsoleEntries();
+listenForSiteGrants(browserApi());

@@ -30,9 +30,10 @@
 	"content_security_policy": {
 		"extension_pages": "script-src 'self'"
 	},
-	"permissions": ["storage", "alarms"],
+	"permissions": ["storage", "alarms", "tabs", "scripting"],
 	"optional_permissions": ["userScripts"],
 	"host_permissions": ["http://*/*"],
+	"optional_host_permissions": ["https://*/*"],
 	"action": {
 		"default_icon": {
 			"16": "icons/assist-16.png",

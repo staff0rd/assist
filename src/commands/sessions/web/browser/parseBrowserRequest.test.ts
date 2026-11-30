@@ -32,3 +32,17 @@ describe("parseBrowserRequest console", () => {
 		expect(parseBrowserRequest({ op: "console", ...fields })).toBeUndefined();
 	});
 });
+
+describe("parseBrowserRequest read", () => {
+	it("passes --interactive through", () => {
+		expect(
+			parseBrowserRequest({ op: "read", url: "amazon", interactive: true }),
+		).toEqual({ op: "read", url: "amazon", interactive: true });
+	});
+
+	it("rejects a non-boolean interactive", () => {
+		expect(parseBrowserRequest({ op: "read", interactive: "yes" })).toBe(
+			undefined,
+		);
+	});
+});

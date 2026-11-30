@@ -1,12 +1,15 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../../shared/web";
-import { RUN_APPROVAL_TIMEOUT_MS } from "../../../extension/browserLink/types";
+import {
+	RUN_APPROVAL_TIMEOUT_MS,
+	SITE_GRANT_TIMEOUT_MS,
+} from "../../../extension/browserLink/types";
 import { readJsonBody } from "../readJsonBody";
 import { browserLink } from "./browserLink";
 import { parseBrowserRequest } from "./parseBrowserRequest";
 
-const RELAY_TIMEOUT_MS = 10_000;
-const RUN_RELAY_TIMEOUT_MS = RUN_APPROVAL_TIMEOUT_MS + 30_000;
+const RELAY_TIMEOUT_MS = SITE_GRANT_TIMEOUT_MS + 30_000;
+const RUN_RELAY_TIMEOUT_MS = RELAY_TIMEOUT_MS + RUN_APPROVAL_TIMEOUT_MS;
 
 export async function browserRelay(
 	req: IncomingMessage,

@@ -1,4 +1,6 @@
 import { extensionRuntime } from "../sendToAssist/extensionRuntime";
+import { buildElementTree } from "./buildElementTree";
+import { pageRefs } from "./createRefMap";
 import { inspectPage } from "./inspectPage";
 import { showRunApproval } from "./showRunApproval";
 import {
@@ -17,6 +19,15 @@ async function answerProbe(request: BrowserRequest): Promise<ProbeAnswer> {
 			};
 		if (request.op === "inspect")
 			return { running: true, result: inspectPage(document, request) };
+		if (request.op === "read")
+			return {
+				running: true,
+				result: {
+					tree: buildElementTree(document.body, pageRefs, {
+						interactive: request.interactive,
+					}),
+				},
+			};
 		if (request.op === "run")
 			return {
 				running: true,

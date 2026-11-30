@@ -22,6 +22,43 @@
 			input[type="checkbox"] {
 				width: auto;
 			}
+			[data-sites] {
+				margin: 0;
+				padding: 0;
+				max-width: 640px;
+				list-style: none;
+				border: 1px solid #d0d7de;
+				border-radius: 6px;
+			}
+			[data-sites]:empty {
+				display: none;
+			}
+			[data-sites] li {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				padding: 8px 12px;
+			}
+			[data-sites] li + li {
+				border-top: 1px solid #d0d7de;
+			}
+			[data-sites] code {
+				flex-grow: 1;
+			}
+			[data-sites] span {
+				color: #59636e;
+				font-size: 12px;
+			}
+			[data-sites] button {
+				color: #cf222e;
+			}
+			[data-sites-empty] {
+				max-width: 616px;
+				padding: 12px;
+				border: 1px dashed #d0d7de;
+				border-radius: 6px;
+				color: #59636e;
+			}
 		</style>
 	</head>
 	<body>
@@ -53,6 +90,18 @@
 				Record console warnings and errors
 			</label>
 			<span data-console-status role="status"></span>
+		</section>
+		<section>
+			<h2>Sites assist can act on</h2>
+			<p>
+				Agents can read, click, type, navigate and take screenshots on these
+				sites without asking. Removing a site takes back the Firefox permission;
+				the next request on it asks again.
+			</p>
+			<ul data-sites></ul>
+			<p data-sites-empty hidden>
+				No sites yet. The first time an agent targets a site, assist asks you.
+			</p>
 		</section>
 		<p data-version></p>
 		<script src="options.js"></script>

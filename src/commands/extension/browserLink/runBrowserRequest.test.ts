@@ -37,13 +37,11 @@ describe("runBrowserRequest", () => {
 		});
 	});
 
-	it("refuses a tab outside the assist hosts and names its URL", async () => {
-		const sendMessage = stubBrowser([
-			{ ...github, url: "https://example.com/" },
-		]);
+	it("refuses a tab that is not a web page and names its URL", async () => {
+		const sendMessage = stubBrowser([{ ...github, url: "about:addons" }]);
 		await expect(runBrowserRequest({ op: "status" })).resolves.toMatchObject({
 			ok: false,
-			tabUrl: "https://example.com/",
+			tabUrl: "about:addons",
 			error: expect.stringContaining("not on an assist host"),
 		});
 		expect(sendMessage).not.toHaveBeenCalled();
