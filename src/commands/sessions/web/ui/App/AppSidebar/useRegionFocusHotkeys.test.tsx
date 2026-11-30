@@ -30,12 +30,20 @@ let selectedId = "a";
 function Regions({ tab, collapsed }: { tab: SidebarTab; collapsed: boolean }) {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
-	const panel = useDiffPanels().panelFor("a");
+	const { panelFor, togglePanel } = useDiffPanels();
+	const panel = panelFor("a");
 	const width = usePreviewWidthMode("a");
 	return (
 		<>
 			<output aria-label="path">{pathname}</output>
 			<output aria-label="width">{width}</output>
+			<output aria-label="diff width">{panel?.mode ?? "closed"}</output>
+			<button
+				type="button"
+				onClick={() => togglePanel("a", { cwd: "/repo", scope: "all" })}
+			>
+				open diff
+			</button>
 			<output aria-label="tab">{tab}</output>
 			<button type="button" onClick={() => navigate("/backlog")}>
 				open backlog
@@ -269,6 +277,44 @@ describe("useRegionFocusHotkeys", () => {
 		pressAlt("KeyA");
 
 		expect(screen.getByLabelText("width").textContent).toBe("half");
+		expect(document.activeElement).toBe(screen.getByText("card"));
+	});
+
+	it("Alt+A again on the focused card toggles an open diff panel when no preview is open", () => {
+		renderShell();
+		fireEvent.click(screen.getByText("open diff"));
+		pressAlt("KeyA");
+
+		pressAlt("KeyA");
+		expect(screen.getByLabelText("diff width").textContent).toBe("full");
+		expect(document.activeElement).toBe(screen.getByText("card"));
+
+		pressAlt("KeyA");
+		expect(screen.getByLabelText("diff width").textContent).toBe("half");
+		expect(document.activeElement).toBe(screen.getByText("card"));
+	});
+
+	it("Alt+A again on the focused card leaves the diff width alone when it is not open", () => {
+		renderShell();
+		pressAlt("KeyA");
+
+		pressAlt("KeyA");
+
+		expect(screen.getByLabelText("diff width").textContent).toBe("closed");
+		expect(screen.getByLabelText("width").textContent).toBe("half");
+		expect(document.activeElement).toBe(screen.getByText("card"));
+	});
+
+	it("Alt+A again on the focused card toggles the preview, not the diff, when both are open", () => {
+		preview = "show";
+		renderShell();
+		fireEvent.click(screen.getByText("open diff"));
+		pressAlt("KeyA");
+
+		pressAlt("KeyA");
+
+		expect(screen.getByLabelText("width").textContent).toBe("full");
+		expect(screen.getByLabelText("diff width").textContent).toBe("half");
 		expect(document.activeElement).toBe(screen.getByText("card"));
 	});
 

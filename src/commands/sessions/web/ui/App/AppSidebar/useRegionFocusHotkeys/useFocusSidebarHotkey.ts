@@ -3,9 +3,10 @@ import { useLocation } from "react-router";
 import type { SessionInfo, SidebarTab } from "../../../types";
 import { useCaptureHotkey } from "../../useCaptureHotkey";
 import { useShortcut } from "../../useShortcut";
+import { useDiffPanels } from "../../useDiffPanels";
 import { useSidebarCollapsedContext } from "../../useSidebarCollapsedContext";
 import { focusRegion } from "../../focusRegion";
-import { togglePreviewOnFocusedCard } from "./useFocusSidebarHotkey/togglePreviewOnFocusedCard";
+import { toggleWidthOnFocusedCard } from "./useFocusSidebarHotkey/toggleWidthOnFocusedCard";
 import { useResolveCard } from "./useFocusSidebarHotkey/useResolveCard";
 
 export function useFocusSidebarHotkey({
@@ -24,6 +25,7 @@ export function useFocusSidebarHotkey({
 	ringColor: string;
 }): void {
 	const { collapsed, onToggleCollapsed } = useSidebarCollapsedContext();
+	const diffPanels = useDiffPanels();
 	const onBacklog = useLocation().pathname.startsWith("/backlog");
 	const resolveCard = useResolveCard(
 		onBacklog,
@@ -35,7 +37,11 @@ export function useFocusSidebarHotkey({
 	useCaptureHotkey(
 		useShortcut("focusSidebar").matches,
 		useCallback(() => {
-			if (!onBacklog && togglePreviewOnFocusedCard(sessions, activeId)) return;
+			if (
+				!onBacklog &&
+				toggleWidthOnFocusedCard(sessions, activeId, diffPanels)
+			)
+				return;
 			const card = resolveCard();
 			if (!card) return;
 			if (collapsed) onToggleCollapsed();
@@ -45,6 +51,7 @@ export function useFocusSidebarHotkey({
 			onBacklog,
 			activeId,
 			sessions,
+			diffPanels,
 			resolveCard,
 			collapsed,
 			onToggleCollapsed,
