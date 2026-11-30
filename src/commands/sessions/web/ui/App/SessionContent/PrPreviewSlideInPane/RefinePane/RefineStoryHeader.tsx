@@ -3,7 +3,6 @@ import { RefineEditToggle } from "./RefineEditToggle";
 import { refineMonoCaptionSx } from "./refineMonoCaptionSx";
 import { RefinePushControl } from "./RefinePushControl";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
-import { refineStoryStatus } from "./refineStoryStatus";
 
 export function RefineStoryHeader({
 	story,
@@ -25,12 +24,7 @@ export function RefineStoryHeader({
 			</Typography>
 			<RefineEditToggle editing={editing} onToggle={onToggleEdit} />
 			{!editing && (
-				<RefinePushControl
-					status={refineStoryStatus(story)}
-					everPushed={story.everPushed}
-					pushing={pushing}
-					onPush={onPush}
-				/>
+				<RefinePushControl story={story} pushing={pushing} onPush={onPush} />
 			)}
 		</Box>
 	);

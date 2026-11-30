@@ -49,6 +49,7 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
+	localStorage.clear();
 });
 
 function story(number: number, title: string, pushed: boolean) {
@@ -86,7 +87,7 @@ function pane() {
 	return onDecision;
 }
 
-function markToStandard(criterion: number) {
+function markGood(criterion: number) {
 	const group = screen.getByRole("group", {
 		name: `Verdict for criterion ${criterion}`,
 	});
@@ -133,11 +134,9 @@ describe("RefinePane", () => {
 		);
 	}
 
-	it("shows Push to GitHub only once every criterion is Good, then the diff, and writes only on approval", async () => {
+	it("offers Push to GitHub before every criterion is Good, then shows the diff and writes only on approval", async () => {
 		pane();
-		markToStandard(1);
-		expect(screen.queryByRole("button", { name: "Push to GitHub" })).toBeNull();
-		markToStandard(2);
+		markGood(1);
 
 		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
 		expect(await screen.findByLabelText("Body diff")).toBeTruthy();
@@ -165,8 +164,8 @@ describe("RefinePane", () => {
 
 	it("writes nothing when the diff is cancelled", async () => {
 		pane();
-		markToStandard(1);
-		markToStandard(2);
+		markGood(1);
+		markGood(2);
 		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
 		fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
 
@@ -185,8 +184,8 @@ describe("RefinePane", () => {
 			},
 		});
 		pane();
-		markToStandard(1);
-		markToStandard(2);
+		markGood(1);
+		markGood(2);
 		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
 
 		expect(
@@ -199,8 +198,8 @@ describe("RefinePane", () => {
 
 	it("pushes the next change against the body it just wrote", async () => {
 		pane();
-		markToStandard(1);
-		markToStandard(2);
+		markGood(1);
+		markGood(2);
 		await pushAndApprove();
 		await waitFor(() => expect(screen.getByText("Pushed")).toBeTruthy());
 
@@ -220,8 +219,8 @@ describe("RefinePane", () => {
 	it("shows the push error and keeps the story unpushed", async () => {
 		replies(DIFF_READY, { status: 502, body: { error: "gh: not found" } });
 		pane();
-		markToStandard(1);
-		markToStandard(2);
+		markGood(1);
+		markGood(2);
 		await pushAndApprove();
 
 		await waitFor(() => expect(screen.getByText("gh: not found")).toBeTruthy());
@@ -230,9 +229,42 @@ describe("RefinePane", () => {
 		).toBeTruthy();
 	});
 
+	it("offers no push on a story that matches GitHub", () => {
+		pane();
+		fireEvent.click(
+			within(screen.getByRole("list", { name: "Stories" })).getByText("First"),
+		);
+		expect(screen.queryByRole("button", { name: "Push to GitHub" })).toBeNull();
+		expect(screen.queryByRole("button", { name: "Push changes" })).toBeNull();
+	});
+
+	it("keeps verdicts and edits when the pane is reopened on the same proposal", () => {
+		pane();
+		markGood(1);
+		fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+		fireEvent.change(screen.getByLabelText("Title"), {
+			target: { value: "Second, renamed" },
+		});
+		cleanup();
+
+		pane();
+
+		expect(
+			screen.getByRole("heading", { name: "Second, renamed" }),
+		).toBeTruthy();
+		const group = screen.getByRole("group", {
+			name: "Verdict for criterion 1",
+		});
+		expect(
+			within(group)
+				.getByRole("button", { name: "Good" })
+				.getAttribute("aria-pressed"),
+		).toBe("true");
+	});
+
 	it("reports each story's verdicts and push state on Done", () => {
 		const onDecision = pane();
-		markToStandard(1);
+		markGood(1);
 		fireEvent.click(screen.getByRole("button", { name: "Done" }));
 
 		const [decision, details] = onDecision.mock.calls[0];

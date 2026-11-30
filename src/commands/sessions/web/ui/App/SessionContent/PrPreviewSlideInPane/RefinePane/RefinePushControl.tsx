@@ -1,21 +1,19 @@
 import { Button, Chip } from "@mui/material";
-import type { RefineStoryStatus } from "./refineStoryStatus";
+import { hasUnpushedChanges } from "./hasUnpushedChanges";
+import type { RefineStoryDraft } from "./RefineStoryDraft";
 
 export function RefinePushControl({
-	status,
-	everPushed,
+	story,
 	pushing,
 	onPush,
 }: {
-	status: RefineStoryStatus;
-	everPushed: boolean;
+	story: RefineStoryDraft;
 	pushing: boolean;
 	onPush: () => void;
 }) {
-	if (status === "pushed")
+	if (!hasUnpushedChanges(story))
 		return <Chip size="small" color="primary" label="Pushed" />;
-	if (status !== "ok") return null;
-	const label = everPushed ? "Push changes" : "Push to GitHub";
+	const label = story.everPushed ? "Push changes" : "Push to GitHub";
 	return (
 		<Button
 			variant="contained"

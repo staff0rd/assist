@@ -1,8 +1,11 @@
 import type { RefinePreviewStory } from "../../../../../../../github/issue/refine/RefinePreview";
+import { loadRefineDraft } from "./loadRefineDraft";
+import { refineDraftKey } from "./refineDraftKey";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { storySnapshot } from "./storySnapshot";
 
 export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
+	const storageKey = refineDraftKey(story);
 	const draft: RefineStoryDraft = {
 		number: story.number,
 		repo: story.repo,
@@ -13,8 +16,8 @@ export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
 		pushedSnapshot: null,
 		everPushed: story.pushed,
 		openedBody: story.openedBody,
+		storageKey,
 	};
-	return story.pushed
-		? { ...draft, pushedSnapshot: storySnapshot(draft) }
-		: draft;
+	const pushedSnapshot = story.pushed ? storySnapshot(draft) : null;
+	return { ...draft, ...loadRefineDraft(storageKey), pushedSnapshot };
 }

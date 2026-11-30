@@ -12,4 +12,5 @@ export type RefineStoryDraft = {
 	pushedSnapshot: string | null;
 	everPushed: boolean;
 	openedBody: string;
+	storageKey: string;
 };
