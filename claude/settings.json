@@ -32,6 +32,12 @@
 				"hooks": [{ "type": "command", "command": "assist notify" }]
 			}
 		],
+		"Stop": [
+			{
+				"matcher": "",
+				"hooks": [{ "type": "command", "command": "assist stop-hook" }]
+			}
+		],
 		"SessionStart": [
 			{
 				"matcher": "",

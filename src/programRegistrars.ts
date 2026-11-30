@@ -26,6 +26,7 @@ import { registerDocs } from "./commands/registerDocs";
 import { registerSchema } from "./commands/registerSchema";
 import { registerDotnet } from "./commands/registerDotnet";
 import { registerEditHook } from "./commands/registerEditHook";
+import { registerStopHook } from "./commands/registerStopHook";
 import { registerGithub } from "./commands/registerGithub";
 import { registerAutopilot } from "./commands/registerAutopilot";
 import { registerInbox } from "./commands/registerInbox";
@@ -80,6 +81,7 @@ export const programRegistrars: ((program: Command) => void)[] = [
 	registerCodexHook,
 	registerPiHook,
 	registerEditHook,
+	registerStopHook,
 	registerGithub,
 	registerAutopilot,
 	registerInbox,

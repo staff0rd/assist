@@ -68,6 +68,8 @@ Commands:
                                          cli-hook allowlist
   edit-hook                              PreToolUse hook that blocks edits to the maintainability
                                          override marker and edits that introduce code comments
+  stop-hook                              Stop hook that blocks a turn whose reply promises a backlog
+                                         draft the turn never made
   github                                 GitHub organisation utilities
   autopilot                              Scheduled launches of a prompt in a repo, run by the
                                          sessions daemon
@@ -865,6 +867,14 @@ Usage: assist edit-hook [options]
 
 PreToolUse hook that blocks edits to the maintainability override marker and edits that introduce
 code comments
+
+Options:
+  -h, --help  display help for command
+
+=== assist stop-hook --help
+Usage: assist stop-hook [options]
+
+Stop hook that blocks a turn whose reply promises a backlog draft the turn never made
 
 Options:
   -h, --help  display help for command
