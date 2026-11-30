@@ -27,10 +27,11 @@ export function RefineCriteriaRead({
 				aria-label="Acceptance criteria"
 				sx={{
 					m: 0,
-					px: 1,
+					p: 0,
 					border: 1,
 					borderColor: "divider",
-					borderRadius: 1,
+					borderRadius: 2,
+					overflow: "hidden",
 					listStyle: "none",
 				}}
 			>

@@ -11,7 +11,12 @@ export function RefineCriterionText({
 		<>
 			<Typography
 				variant="body2"
-				sx={{ fontFamily: "fontFamilyMono", color: "text.secondary", pt: 0.25 }}
+				sx={{
+					fontFamily: "fontFamilyMono",
+					color: "text.secondary",
+					textAlign: "right",
+					pt: 0.25,
+				}}
 			>
 				{`${number}.`}
 			</Typography>

@@ -1,6 +1,9 @@
-import { Stack, TextField } from "@mui/material";
+import { Box, InputBase, Typography } from "@mui/material";
 import type { RefineNarrative } from "../../../../../../../github/issue/refine/refineStoriesSchema";
 import { narrativeFieldLabels } from "./narrativeFieldLabels";
+import { refineInPlaceFieldSx } from "./refineInPlaceFieldSx";
+import { refineNarrativeLabelSx } from "./refineNarrativeLabelSx";
+import { refineNarrativeSx } from "./refineNarrativeSx";
 
 export function RefineNarrativeFields({
 	narrative,
@@ -10,18 +13,22 @@ export function RefineNarrativeFields({
 	onChange: (narrative: RefineNarrative) => void;
 }) {
 	return (
-		<Stack spacing={1}>
+		<Box sx={refineNarrativeSx}>
 			{narrativeFieldLabels.map(([key, label]) => (
-				<TextField
-					key={key}
-					label={label}
-					size="small"
-					multiline
-					fullWidth
-					value={narrative[key]}
-					onChange={(e) => onChange({ ...narrative, [key]: e.target.value })}
-				/>
+				<Box key={key} sx={{ display: "contents" }}>
+					<Typography variant="body2" sx={refineNarrativeLabelSx}>
+						{label}
+					</Typography>
+					<InputBase
+						multiline
+						fullWidth
+						value={narrative[key]}
+						inputProps={{ "aria-label": label }}
+						sx={[refineInPlaceFieldSx, { typography: "body2" }]}
+						onChange={(e) => onChange({ ...narrative, [key]: e.target.value })}
+					/>
+				</Box>
 			))}
-		</Stack>
+		</Box>
 	);
 }

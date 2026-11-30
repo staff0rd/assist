@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { RefineCriterionItem } from "./RefineCriterionItem";
 import { RefineCriterionControls } from "./RefineCriterionControls";
 import type { RefineCriterionActions } from "./RefineCriterionActions";
 import { RefineCriterionFixes } from "./RefineCriterionFixes";
@@ -8,7 +8,6 @@ import { RefineNoteComposer } from "./RefineNoteComposer";
 import type { RefineFixActions } from "./RefineFixActions";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import type { RefineVerdictAction } from "./RefineVerdictAction";
-import { refineCriterionRowSx } from "./refineCriterionRowSx";
 
 export function RefineCriterionRow({
 	story,
@@ -31,7 +30,7 @@ export function RefineCriterionRow({
 }) {
 	const number = String(index + 1);
 	return (
-		<Box component="li" sx={refineCriterionRowSx}>
+		<RefineCriterionItem verdict={story.verdicts[text] ?? null}>
 			<RefineCriterionText number={number} text={text} />
 			<RefineCriterionControls
 				number={number}
@@ -59,6 +58,6 @@ export function RefineCriterionRow({
 					}}
 				/>
 			)}
-		</Box>
+		</RefineCriterionItem>
 	);
 }

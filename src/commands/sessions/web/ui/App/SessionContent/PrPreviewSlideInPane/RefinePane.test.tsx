@@ -140,6 +140,12 @@ describe("RefinePane", () => {
 		).toBeTruthy();
 	});
 
+	const insertedLines = () =>
+		Array.from(
+			screen.getByLabelText("Body diff").querySelectorAll(".diff-code-insert"),
+			(cell) => cell.textContent,
+		);
+
 	async function pushAndApprove() {
 		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
 		fireEvent.click(
@@ -153,7 +159,7 @@ describe("RefinePane", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
 		expect(await screen.findByLabelText("Body diff")).toBeTruthy();
-		expect(screen.getByText("+1. New")).toBeTruthy();
+		expect(insertedLines()).toEqual(["1. New"]);
 		expect(calls("/push")).toHaveLength(0);
 		expect(JSON.parse(calls("/diff")[0][1].body)).toEqual({
 			story: {
@@ -204,7 +210,7 @@ describe("RefinePane", () => {
 		expect(
 			await screen.findByText("acme/widgets#14 changed on GitHub"),
 		).toBeTruthy();
-		expect(screen.getByText("+Edited elsewhere")).toBeTruthy();
+		expect(insertedLines()).toEqual(["Edited elsewhere"]);
 		expect(screen.queryByRole("button", { name: "Approve push" })).toBeNull();
 		expect(calls("/push")).toHaveLength(0);
 	});

@@ -1,32 +1,18 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Button, Stack } from "@mui/material";
+import { Button } from "@mui/material";
+import { refineGhostButtonSx } from "./refineGhostButtonSx";
 
-export function RefineRailActions({
-	unsavedOrder,
-	busy,
-	onAddStory,
-	onSaveOrder,
-}: {
-	unsavedOrder: boolean;
-	busy: boolean;
-	onAddStory: () => void;
-	onSaveOrder: () => void;
-}) {
+export function RefineRailActions({ onAddStory }: { onAddStory: () => void }) {
 	return (
-		<Stack direction="row" spacing={1} sx={{ mt: 1, px: 1 }} data-preview-skip>
-			<Button size="small" startIcon={<AddIcon />} onClick={onAddStory}>
-				Add story
-			</Button>
-			{unsavedOrder && (
-				<Button
-					size="small"
-					variant="contained"
-					disabled={busy}
-					onClick={onSaveOrder}
-				>
-					Save order
-				</Button>
-			)}
-		</Stack>
+		<Button
+			size="small"
+			color="inherit"
+			startIcon={<AddIcon />}
+			onClick={onAddStory}
+			sx={[refineGhostButtonSx, { mt: 1, ml: 1 }]}
+			data-preview-skip
+		>
+			Add story
+		</Button>
 	);
 }

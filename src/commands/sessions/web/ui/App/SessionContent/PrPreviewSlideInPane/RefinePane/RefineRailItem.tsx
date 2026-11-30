@@ -1,6 +1,8 @@
-import { ListItem, ListItemButton, ListItemText } from "@mui/material";
-import { railStatusText } from "./railStatusText";
+import { ListItem, ListItemButton, Typography } from "@mui/material";
 import { RefineRailArrows } from "./RefineRailArrows";
+import { RefineRailItemText } from "./RefineRailItemText";
+import { refineMonoCaptionSx } from "./refineMonoCaptionSx";
+import { refineRailItemSx } from "./refineRailItemSx";
 import { RefineStatusIcon } from "./RefineStatusIcon";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { refineStoryStatus } from "./refineStoryStatus";
@@ -8,6 +10,7 @@ import { storyLabel } from "./storyLabel";
 
 export function RefineRailItem({
 	story,
+	position,
 	selected,
 	first,
 	last,
@@ -15,6 +18,7 @@ export function RefineRailItem({
 	onMove,
 }: {
 	story: RefineStoryDraft;
+	position: number;
 	selected: boolean;
 	first: boolean;
 	last: boolean;
@@ -23,35 +27,28 @@ export function RefineRailItem({
 }) {
 	const closed = story.removal === "closed";
 	return (
-		<ListItem
-			disablePadding
-			secondaryAction={
-				<RefineRailArrows
-					label={storyLabel(story)}
-					first={first}
-					last={last}
-					onMove={onMove}
-				/>
-			}
-		>
+		<ListItem disablePadding sx={refineRailItemSx}>
 			<ListItemButton
 				selected={selected}
 				aria-current={selected}
 				onClick={onSelect}
-				sx={{
-					alignItems: "flex-start",
-					gap: 1,
-					borderRadius: 1,
-					opacity: closed ? 0.6 : 1,
-				}}
+				sx={{ alignItems: "flex-start", gap: 1, borderRadius: 1, py: 0.75 }}
 			>
+				<Typography
+					variant="caption"
+					sx={{ ...refineMonoCaptionSx, minWidth: 14, textAlign: "right" }}
+				>
+					{closed ? "–" : position}
+				</Typography>
 				<RefineStatusIcon status={refineStoryStatus(story)} />
-				<ListItemText
-					primary={story.title || "Untitled"}
-					secondary={railStatusText(story)}
-					sx={{ my: 0, textDecoration: closed ? "line-through" : "none" }}
-				/>
+				<RefineRailItemText story={story} />
 			</ListItemButton>
+			<RefineRailArrows
+				label={storyLabel(story)}
+				first={first}
+				last={last}
+				onMove={onMove}
+			/>
 		</ListItem>
 	);
 }

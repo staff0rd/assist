@@ -1,6 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import type { RefineNarrative } from "../../../../../../../github/issue/refine/refineStoriesSchema";
 import { narrativeFieldLabels } from "./narrativeFieldLabels";
+import { refineNarrativeLabelSx } from "./refineNarrativeLabelSx";
+import { refineNarrativeSx } from "./refineNarrativeSx";
 
 export function RefineNarrativeRead({
 	narrative,
@@ -14,24 +16,10 @@ export function RefineNarrativeRead({
 			</Typography>
 		);
 	return (
-		<Box
-			sx={{
-				display: "grid",
-				gridTemplateColumns: "max-content minmax(0, 1fr)",
-				columnGap: 1.5,
-				rowGap: 0.5,
-				bgcolor: "action.hover",
-				borderRadius: 1,
-				px: 1.5,
-				py: 1,
-			}}
-		>
+		<Box sx={refineNarrativeSx}>
 			{narrativeFieldLabels.map(([key, label]) => (
 				<Box key={key} sx={{ display: "contents" }}>
-					<Typography
-						variant="body2"
-						sx={{ fontWeight: 600, color: "text.secondary" }}
-					>
+					<Typography variant="body2" sx={refineNarrativeLabelSx}>
 						{label}
 					</Typography>
 					<Typography variant="body2">{narrative[key]}</Typography>

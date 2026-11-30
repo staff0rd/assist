@@ -14,7 +14,11 @@ export function RefineRailArrows({
 	onMove: (offset: -1 | 1) => void;
 }) {
 	return (
-		<Stack data-preview-skip>
+		<Stack
+			className="refine-rail-arrows"
+			sx={{ justifyContent: "center" }}
+			data-preview-skip
+		>
 			<IconButton
 				size="small"
 				aria-label={`Move ${label} up`}

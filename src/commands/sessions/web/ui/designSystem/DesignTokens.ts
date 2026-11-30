@@ -30,6 +30,7 @@ type ColorTokens = {
 		error: string;
 		accent: string;
 		check: string;
+		success: string;
 		shell: string;
 	};
 	well: string;

@@ -38,6 +38,7 @@ export function useRefinePane(
 		setStories((prev) => prev.map((s) => (s.id === next.id ? next : s)));
 
 	return {
+		epic: state.epic,
 		stories,
 		current,
 		story,

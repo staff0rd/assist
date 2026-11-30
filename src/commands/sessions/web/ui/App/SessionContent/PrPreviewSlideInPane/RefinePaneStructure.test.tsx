@@ -28,7 +28,11 @@ beforeEach(() => {
 		const path = Object.keys(REPLIES).find((p) => String(url).includes(p));
 		const preview = path === "/create" && JSON.parse(init.body).preview;
 		const body = preview
-			? { status: "ready", diff: "+1. Moved", title: { from: "", to: "X" } }
+			? {
+					status: "ready",
+					diff: "@@ -0,0 +1 @@\n+1. Moved",
+					title: { from: "", to: "X" },
+				}
 			: (REPLIES[path ?? ""] ?? {});
 		return { ok: true, status: 200, json: async () => body };
 	});
@@ -96,9 +100,9 @@ describe("RefinePane structure", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Move #15 Third up" }));
 
 		expect(railTitles()).toEqual([
-			"First#13 · To review",
-			"Third#15 · To review",
-			"Second#14 · To review",
+			"1#13 · To reviewFirst",
+			"2#15 · To reviewThird",
+			"3#14 · To reviewSecond",
 		]);
 		await waitFor(() => expect(events()).toHaveLength(1));
 		expect(events()[0]).toMatchObject({ kind: "order", saved: false });
