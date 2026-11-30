@@ -77,6 +77,8 @@ import { revertDiffPaths } from "./revertDiffPaths";
 import { newSessionDefaults } from "./newSessionDefaults";
 import { nodeDoctor } from "./nodeDoctor";
 import { postNodeLink } from "./nodes/postNodeLink";
+import { postRefinePush } from "./postRefinePush";
+import { refinePushApiPath } from "../../github/issue/refine/refinePushApiPath";
 import { postNodeProbe } from "./nodes/postNodeProbe";
 import { postNodeUnlink } from "./nodes/postNodeUnlink";
 import { postTestflightTester } from "./postTestflightTester";
@@ -123,6 +125,7 @@ const routes: Record<string, Handler> = {
 	"POST /api/sessions/reopen-high-level-review": reopenHighLevelReview,
 	[`GET ${highLevelProgressApiPath}`]: getHighLevelProgress,
 	[`POST ${highLevelProgressApiPath}`]: postHighLevelProgress,
+	[`POST ${refinePushApiPath}`]: postRefinePush,
 	"OPTIONS /api/sessions/docs-feedback": sessionFromGithubPreflight,
 	"POST /api/link-status": linkStatus,
 	"OPTIONS /api/link-status": sessionFromGithubPreflight,

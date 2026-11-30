@@ -1,4 +1,4 @@
-import type { IssueMetadataField } from "./fetchIssue";
+import type { IssueMetadataField } from "./readIssue";
 import type { EditIssueMetadata } from "./resolveEditIssueMetadata";
 
 export function metadataFields(

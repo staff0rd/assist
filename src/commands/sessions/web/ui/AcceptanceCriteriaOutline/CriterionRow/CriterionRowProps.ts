@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import type { AcceptanceCriterion } from "../../splitAcceptanceCriteria";
 import type { useCriteriaOutline } from "../useCriteriaOutline";
 
@@ -9,4 +9,5 @@ export type CriterionRowProps = {
 	outline: ReturnType<typeof useCriteriaOutline>;
 	dragging: boolean;
 	onGrip: (event: ReactPointerEvent<HTMLElement>) => void;
+	extra?: ReactNode;
 };

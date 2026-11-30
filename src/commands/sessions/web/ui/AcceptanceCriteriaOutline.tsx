@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { criterionNumbers } from "./AcceptanceCriteriaOutline/criterionNumbers";
 import { CriterionDropLine } from "./AcceptanceCriteriaOutline/CriterionDropLine";
 import { CriterionRow } from "./AcceptanceCriteriaOutline/CriterionRow";
@@ -24,9 +24,11 @@ const EMPTY_ROW: AcceptanceCriterion[] = [{ text: "", depth: 0 }];
 export function AcceptanceCriteriaOutline({
 	items,
 	onChange,
+	rowExtra,
 }: {
 	items: AcceptanceCriterion[];
 	onChange: (items: AcceptanceCriterion[]) => void;
+	rowExtra?: (item: AcceptanceCriterion, index: number) => ReactNode;
 }) {
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const rows = items.length > 0 ? items : EMPTY_ROW;
@@ -50,6 +52,7 @@ export function AcceptanceCriteriaOutline({
 					outline={outline}
 					dragging={drag?.from === index}
 					onGrip={onGrip(index)}
+					extra={rowExtra?.(item, index)}
 				/>
 			))}
 			<CriterionDropLine drag={drag} />

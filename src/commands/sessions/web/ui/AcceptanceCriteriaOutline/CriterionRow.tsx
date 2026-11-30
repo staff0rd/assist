@@ -17,6 +17,7 @@ export function CriterionRow({
 	outline,
 	dragging,
 	onGrip,
+	extra,
 }: CriterionRowProps) {
 	const fieldRef = useCriterionFocus(
 		outline.focus?.index === index ? outline.focus : null,
@@ -41,6 +42,7 @@ export function CriterionRow({
 				onChange={(e) => outline.onText(index, e.target.value)}
 				onKeyDown={(event) => outline.onKeyDown(index, event)}
 			/>
+			{extra}
 			<CriterionRowActions
 				number={number}
 				onAdd={() => outline.onAdd(index)}

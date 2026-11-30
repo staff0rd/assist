@@ -1,4 +1,5 @@
-import { fetchIssue, type IssueMetadataField } from "./fetchIssue";
+import { fetchIssue } from "./fetchIssue";
+import type { IssueMetadataField } from "./readIssue";
 import { resumeIssueBody } from "./resumeIssueBody";
 import { validateIssueBody } from "./validateIssueBody";
 import { writeIssueWorkingFile } from "./writeIssueWorkingFile";

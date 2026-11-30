@@ -1,8 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { attachArgs } from "../../prs/attachArgs";
 import { runGhWithAttachments } from "../../prs/runGhWithAttachments";
 import type { PreviewAttachment } from "../../sessions/shared/PreviewAttachment";
+import { editIssueBodyFile } from "./editIssueBodyFile";
 import { mergeIssueScreenshots } from "./mergeIssueScreenshots";
 
 export function pushIssueBody(
@@ -39,11 +39,7 @@ export function pushIssueBody(
 	}
 
 	try {
-		execFileSync(
-			"gh",
-			["issue", "edit", String(number), "--body-file", bodyPath, ...repoArgs],
-			{ stdio: "inherit" },
-		);
+		editIssueBodyFile(number, repo, bodyPath, title);
 	} catch {
 		process.exit(1);
 	}

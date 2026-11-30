@@ -19,6 +19,7 @@ export type PreviewKind =
 	| "github-issue"
 	| "github-issue-comment"
 	| "github-issue-edit"
+	| "github-issue-refine"
 	| "miro-board"
 	| "slack-post"
 	| "high-level-review"

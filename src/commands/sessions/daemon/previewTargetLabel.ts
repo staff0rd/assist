@@ -9,6 +9,7 @@ export function previewTargetLabel(
 	if (kind === "pr-comment") return "pr comment";
 	if (kind === "github-issue-comment") return "github issue comment";
 	if (kind === "github-issue-edit") return "github issue edit";
+	if (kind === "github-issue-refine") return "github issue refine";
 	if (kind === "github-issue") return "github issue";
 	if (kind === "miro-board") return "miro anchors";
 	if (kind === "slack-post") return "slack post";

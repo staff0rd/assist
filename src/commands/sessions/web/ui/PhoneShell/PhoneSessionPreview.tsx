@@ -7,6 +7,7 @@ const OWN_PANE_KINDS: PreviewKind[] = [
 	"show",
 	"miro-board",
 	"high-level-review",
+	"github-issue-refine",
 ];
 
 export function PhoneSessionPreview(props: PhonePreviewProps) {

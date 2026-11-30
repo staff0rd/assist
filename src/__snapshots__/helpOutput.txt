@@ -905,6 +905,8 @@ Commands:
   create [options]                     Create a GitHub issue
   edit [options] <number>              Edit an existing GitHub issue's body, title, parent or type
                                        in the preview pane
+  refine [options]                     Refine a set of stories (usually an epic's) criterion by
+                                       criterion in one live preview pane
   comment [options] <number>           Comment on a GitHub issue (body of - reads it from stdin)
   edit-comment [options] <comment-id>  Replace the body of a posted GitHub issue comment (body of -
                                        reads it from stdin)
@@ -975,6 +977,21 @@ To rename the issue, pass --title <title>: the pane's header shows the change as
 Only the body, title, parent and type are touched — labels, assignees and state are left alone.
 --parent and --type set the issue's parent and type, alone or together with --title and --body, in one preview: both are resolved before anything is previewed (an unknown type fails listing the organisation's types), the pane shows them as Type and Parent old → new rows above the body, and one approval pushes the title, body, type and parent together. A bare --parent number is read against --repo, or the current repo; a parent in another repository is allowed. --type matches the organisation's issue type names, ignoring case.
 When you already have an image or video to add (e.g. a file the user pointed at), pass it with --screenshot '[Group/]Caption=path' (once per file) rather than asking the reviewer to drop it in; a missing file or an extension gh cannot attach fails before anything is previewed. In a web session it arrives pre-staged beside the editable body, and the reviewer may also drop or paste more screenshots or video into the pane; on approval gh attaches them all (gh 2.99.0+) under the body's ## Screenshots section, after any images already there. Outside a web session the --screenshot files are attached directly to the current body (or --body). Never author a ## Screenshots section yourself.
+
+=== assist github issue refine --help
+Usage: assist github issue refine [options]
+
+Refine a set of stories (usually an epic's) criterion by criterion in one live preview pane
+
+Options:
+  --json <file|->  Stories JSON ({epic?: {repo, number}, stories: [{repo, number, title, narrative:
+                   {asA, iWant, soThat}, criteria: [..]}]}), or - for stdin
+  -h, --help       display help for command
+
+Opens every story in one preview pane, listed in the epic's sub-issue order and opened on the first story whose title, narrative or criteria differ from GitHub.
+Each criterion is marked To standard or Needs work. Push to GitHub appears on a story once every criterion is To standard: it rewrites the story's title, its As a / I want / so that line and its ## Acceptance criteria list, keeping the rest of the body. Nothing else in the pane writes to GitHub.
+When the user presses Done, the command prints each story's verdicts and whether it was pushed.
+Only runs in an assist session; elsewhere it refuses without writing anything.
 
 === assist github issue comment --help
 Usage: assist github issue comment [options] <number>

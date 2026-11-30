@@ -5,6 +5,7 @@ const QUESTION_KINDS = new Set<string | undefined>([
 	"backlog-item",
 	"github-issue",
 	"github-issue-edit",
+	"github-issue-refine",
 	"github-issue-comment",
 	"pr-comment",
 ]);
