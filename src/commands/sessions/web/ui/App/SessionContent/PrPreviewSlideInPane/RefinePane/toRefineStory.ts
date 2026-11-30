@@ -4,16 +4,21 @@ import type { RefineStoryDraft } from "./RefineStoryDraft";
 
 const trimmed = (value: string) => value.trim();
 
+function narrativeOf({ narrative }: RefineStoryDraft) {
+	const values = {
+		asA: trimmed(narrative.asA),
+		iWant: trimmed(narrative.iWant),
+		soThat: trimmed(narrative.soThat),
+	};
+	return Object.values(values).some(Boolean) ? { narrative: values } : {};
+}
+
 export function toRefineStory(story: RefineStoryDraft): RefineStory {
 	return {
 		number: story.number,
 		repo: story.repo,
 		title: trimmed(story.title),
-		narrative: {
-			asA: trimmed(story.narrative.asA),
-			iWant: trimmed(story.narrative.iWant),
-			soThat: trimmed(story.narrative.soThat),
-		},
+		...narrativeOf(story),
 		criteria: criterionTexts(story),
 	};
 }

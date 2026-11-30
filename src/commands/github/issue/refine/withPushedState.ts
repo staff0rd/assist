@@ -11,5 +11,6 @@ export function withPushedState(story: RefineStory): RefinePreviewStory {
 	return {
 		...story,
 		pushed: issue.title === story.title && body === issue.body,
+		openedBody: issue.body,
 	};
 }

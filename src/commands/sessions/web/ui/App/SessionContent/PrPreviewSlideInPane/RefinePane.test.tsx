@@ -14,13 +14,35 @@ import { RefinePane } from "./RefinePane";
 
 const fetchMock = vi.fn();
 
+type Reply = { status: number; body: unknown };
+
+const DIFF_READY: Reply = {
+	status: 200,
+	body: { status: "ready", diff: "@@ -1 +1 @@\n-1. Old\n+1. New" },
+};
+const PUSHED: Reply = {
+	status: 200,
+	body: { status: "pushed", body: "new body" },
+};
+
+function replies(diff: Reply, push: Reply = PUSHED) {
+	fetchMock.mockImplementation(async (url: string) => {
+		const reply = String(url).includes("/diff") ? diff : push;
+		return {
+			ok: reply.status < 400,
+			status: reply.status,
+			json: async () => reply.body,
+		};
+	});
+}
+
+function calls(path: string) {
+	return fetchMock.mock.calls.filter(([url]) => String(url).includes(path));
+}
+
 beforeEach(() => {
 	fetchMock.mockReset();
-	fetchMock.mockResolvedValue({
-		ok: true,
-		status: 200,
-		json: async () => ({ ok: true }),
-	});
+	replies(DIFF_READY);
 	vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -37,6 +59,7 @@ function story(number: number, title: string, pushed: boolean) {
 		narrative: { asA: "user", iWant: "a thing", soThat: "it helps" },
 		criteria: [`${title} one`, `${title} two`],
 		pushed,
+		openedBody: `${title} body`,
 	};
 }
 
@@ -82,54 +105,106 @@ describe("RefinePane", () => {
 		);
 	});
 
-	it("shows Push to GitHub only once every criterion is To standard, and pushes just that story", async () => {
+	async function pushAndApprove() {
+		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Approve push" }),
+		);
+	}
+
+	it("shows Push to GitHub only once every criterion is To standard, then the diff, and writes only on approval", async () => {
 		pane();
 		markToStandard(1);
 		expect(screen.queryByRole("button", { name: "Push to GitHub" })).toBeNull();
 		markToStandard(2);
 
 		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
+		expect(await screen.findByLabelText("Body diff")).toBeTruthy();
+		expect(screen.getByText("+1. New")).toBeTruthy();
+		expect(calls("/push")).toHaveLength(0);
+		expect(JSON.parse(calls("/diff")[0][1].body)).toEqual({
+			story: {
+				number: 14,
+				repo: "acme/widgets",
+				title: "Second",
+				narrative: { asA: "user", iWant: "a thing", soThat: "it helps" },
+				criteria: ["Second one", "Second two"],
+			},
+			openedBody: "Second body",
+		});
+
+		fireEvent.click(screen.getByRole("button", { name: "Approve push" }));
 
 		await waitFor(() => expect(screen.getByText("Pushed")).toBeTruthy());
-		expect(fetchMock).toHaveBeenCalledTimes(1);
-		const [url, init] = fetchMock.mock.calls[0];
-		expect(String(url)).toContain("/api/github-issue-refine/push");
-		expect(JSON.parse(init.body)).toEqual({
-			number: 14,
-			repo: "acme/widgets",
-			title: "Second",
-			narrative: { asA: "user", iWant: "a thing", soThat: "it helps" },
-			criteria: ["Second one", "Second two"],
-		});
+		expect(calls("/push")).toHaveLength(1);
+		expect(JSON.parse(calls("/push")[0][1].body).openedBody).toBe(
+			"Second body",
+		);
 	});
 
-	it("offers Push changes after a pushed story is edited", async () => {
+	it("writes nothing when the diff is cancelled", async () => {
 		pane();
 		markToStandard(1);
 		markToStandard(2);
 		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+
+		expect(calls("/push")).toHaveLength(0);
+		expect(
+			await screen.findByRole("button", { name: "Push to GitHub" }),
+		).toBeTruthy();
+	});
+
+	it("refuses and shows what changed when the body moved on GitHub after the pane opened", async () => {
+		replies({
+			status: 200,
+			body: {
+				status: "changed",
+				diff: "@@ -1 +1 @@\n-Second body\n+Edited elsewhere",
+			},
+		});
+		pane();
+		markToStandard(1);
+		markToStandard(2);
+		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
+
+		expect(
+			await screen.findByText("acme/widgets#14 changed on GitHub"),
+		).toBeTruthy();
+		expect(screen.getByText("+Edited elsewhere")).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "Approve push" })).toBeNull();
+		expect(calls("/push")).toHaveLength(0);
+	});
+
+	it("pushes the next change against the body it just wrote", async () => {
+		pane();
+		markToStandard(1);
+		markToStandard(2);
+		await pushAndApprove();
 		await waitFor(() => expect(screen.getByText("Pushed")).toBeTruthy());
 
 		fireEvent.change(screen.getByLabelText("Story title"), {
 			target: { value: "Second, renamed" },
 		});
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Push changes" }),
+		);
 
-		expect(screen.getByRole("button", { name: "Push changes" })).toBeTruthy();
+		await screen.findByRole("button", { name: "Approve push" });
+		expect(JSON.parse(calls("/diff")[1][1].body).openedBody).toBe("new body");
 	});
 
 	it("shows the push error and keeps the story unpushed", async () => {
-		fetchMock.mockResolvedValue({
-			ok: false,
-			status: 502,
-			json: async () => ({ error: "gh: not found" }),
-		});
+		replies(DIFF_READY, { status: 502, body: { error: "gh: not found" } });
 		pane();
 		markToStandard(1);
 		markToStandard(2);
-		fireEvent.click(screen.getByRole("button", { name: "Push to GitHub" }));
+		await pushAndApprove();
 
 		await waitFor(() => expect(screen.getByText("gh: not found")).toBeTruthy());
-		expect(screen.getByRole("button", { name: "Push to GitHub" })).toBeTruthy();
+		expect(
+			await screen.findByRole("button", { name: "Push to GitHub" }),
+		).toBeTruthy();
 	});
 
 	it("reports each story's verdicts and push state on Done", () => {

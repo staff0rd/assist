@@ -13,21 +13,18 @@ export function useRefinePane(preview: PrPreview, node: string | undefined) {
 	);
 	const [stories, setStories] = useState(initial);
 	const [current, setCurrent] = useState(() => firstUnpushed(initial));
-	const pushState = useRefinePush(setStories, node);
-	const story = stories[current] as RefineStoryDraft | undefined;
+	const push = useRefinePush(stories, setStories, node);
 
 	return {
 		stories,
 		current,
-		story,
-		pushing: pushState.pushing,
-		error: pushState.error,
+		story: stories[current] as RefineStoryDraft | undefined,
+		push,
 		select: (index: number) => {
 			setCurrent(index);
-			pushState.setError(null);
+			push.setError(null);
 		},
 		change: (next: RefineStoryDraft) =>
 			setStories((prev) => prev.map((s, i) => (i === current ? next : s))),
-		push: () => (story ? pushState.push(current, story) : Promise.resolve()),
 	};
 }

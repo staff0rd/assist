@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { refineBodySx } from "./refineBodySx";
+import { RefinePushDialog } from "./RefinePushDialog";
 import { refineRailSx } from "./refineRailSx";
 import { RefineStoryRail } from "./RefineStoryRail";
 import { RefineStoryView } from "./RefineStoryView";
@@ -28,10 +29,17 @@ export function RefinePaneBody({
 			<Box sx={{ overflowY: "auto", minHeight: 0 }}>
 				<RefineStoryView
 					story={pane.story}
-					pushing={pane.pushing}
-					error={pane.error}
+					pushing={pane.push.pushing}
+					error={pane.push.error}
 					onChange={pane.change}
-					onPush={pane.push}
+					onPush={() => pane.push.openReview(pane.current)}
+				/>
+				<RefinePushDialog
+					review={pane.push.review}
+					target={`${pane.story.repo}#${pane.story.number}`}
+					pushing={pane.push.pushing}
+					onApprove={pane.push.approve}
+					onCancel={pane.push.cancel}
 				/>
 			</Box>
 		</Box>

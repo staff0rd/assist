@@ -1,25 +1,19 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../shared/web";
 import { pushRefinedStory } from "../../github/issue/refine/pushRefinedStory";
-import { refineStorySchema } from "../../github/issue/refine/refineStoriesSchema";
-import { parseJsonBody } from "./parseJsonBody";
+import { refineStoryRequestSchema } from "../../github/issue/refine/refineStoriesSchema";
+import { respondRefineRequest } from "./respondRefineRequest";
 
 export async function postRefinePush(
 	req: IncomingMessage,
 	res: ServerResponse,
 ): Promise<void> {
-	const story = await parseJsonBody(req, refineStorySchema);
-	if (!story) {
-		respondJson(res, 400, {
-			error: "Fill in the title, narrative and every criterion before pushing",
-		});
-		return;
-	}
-	try {
-		pushRefinedStory(story);
-		console.log(`github-issue-refine: pushed ${story.repo}#${story.number}`);
-		respondJson(res, 200, { ok: true });
-	} catch (error) {
-		respondJson(res, 502, { error: (error as Error).message });
-	}
+	await respondRefineRequest(req, res, refineStoryRequestSchema, (request) => {
+		const result = pushRefinedStory(request);
+		if (result.status === "pushed")
+			console.log(
+				`github-issue-refine: pushed ${request.story.repo}#${request.story.number}`,
+			);
+		respondJson(res, result.status === "changed" ? 409 : 200, result);
+	});
 }

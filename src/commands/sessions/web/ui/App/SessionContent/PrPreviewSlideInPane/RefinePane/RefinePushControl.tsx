@@ -23,7 +23,7 @@ export function RefinePushControl({
 			disabled={pushing}
 			onClick={onPush}
 		>
-			{pushing ? "Pushing…" : label}
+			{pushing ? "Preparing…" : label}
 		</Button>
 	);
 }

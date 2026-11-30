@@ -12,12 +12,17 @@ const refineNarrativeSchema = z.object({
 	soThat: text,
 });
 
-export const refineStorySchema = z.object({
+const refineStorySchema = z.object({
 	number,
 	repo,
 	title: text,
-	narrative: refineNarrativeSchema,
+	narrative: refineNarrativeSchema.optional(),
 	criteria: z.array(text).min(1, "Give at least 1 criterion"),
+});
+
+export const refineStoryRequestSchema = z.object({
+	story: refineStorySchema,
+	openedBody: z.string(),
 });
 
 export const refineStoriesSchema = z.object({
@@ -28,3 +33,4 @@ export const refineStoriesSchema = z.object({
 export type RefineNarrative = z.infer<typeof refineNarrativeSchema>;
 export type RefineStory = z.infer<typeof refineStorySchema>;
 export type RefineStories = z.infer<typeof refineStoriesSchema>;
+export type RefineStoryRequest = z.infer<typeof refineStoryRequestSchema>;

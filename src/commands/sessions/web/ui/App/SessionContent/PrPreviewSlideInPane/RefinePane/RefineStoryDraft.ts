@@ -11,4 +11,5 @@ export type RefineStoryDraft = {
 	verdicts: Record<string, RefineVerdict>;
 	pushedSnapshot: string | null;
 	everPushed: boolean;
+	openedBody: string;
 };
