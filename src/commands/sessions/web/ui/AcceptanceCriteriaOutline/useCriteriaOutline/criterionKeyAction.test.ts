@@ -3,6 +3,7 @@ import { criterionDropPlan } from "../useCriterionDrag/criterionDropPlan";
 import { criterionKeyAction } from "./criterionKeyAction";
 import { dropCriterion } from "../useCriterionDrag/dropCriterion";
 import type { AcceptanceCriterion } from "../../splitAcceptanceCriteria";
+import { visibleCriteria } from "../visibleCriteria";
 
 const outline = (...spec: [number, string][]): AcceptanceCriterion[] =>
 	spec.map(([depth, text]) => ({ depth, text }));
@@ -14,12 +15,19 @@ const press = (
 	items: AcceptanceCriterion[],
 	index: number,
 	key: string,
-	extra: Partial<{ shift: boolean; alt: boolean; caret: number }> = {},
+	extra: Partial<{
+		shift: boolean;
+		alt: boolean;
+		ctrl: boolean;
+		caret: number;
+		collapsed: number[];
+	}> = {},
 ) =>
-	criterionKeyAction(items, index, {
+	criterionKeyAction(items, index, new Set(extra.collapsed), {
 		key,
 		shift: extra.shift ?? false,
 		alt: extra.alt ?? false,
+		ctrl: extra.ctrl ?? false,
 		caret: extra.caret ?? 0,
 		text: items[index].text,
 	});
@@ -109,10 +117,76 @@ describe("criterionKeyAction", () => {
 		});
 		expect(press(items, 0, "ArrowUp")).toBeNull();
 	});
+
+	it("skips the hidden children of a collapsed row when walking focus", () => {
+		const items = outline([0, "a"], [1, "a1"], [2, "a1a"], [0, "b"]);
+
+		expect(press(items, 3, "ArrowUp", { collapsed: [0] })).toEqual({
+			kind: "focus",
+			index: 0,
+		});
+		expect(press(items, 0, "ArrowDown", { caret: 1, collapsed: [0] })).toEqual({
+			kind: "focus",
+			index: 3,
+		});
+		expect(press(items, 3, "ArrowUp", { collapsed: [1] })).toEqual({
+			kind: "focus",
+			index: 1,
+		});
+	});
+
+	it("Ctrl+Up collapses a row with children", () => {
+		const items = outline([0, "a"], [1, "a1"]);
+
+		expect(press(items, 0, "ArrowUp", { ctrl: true })).toEqual({
+			kind: "collapse",
+			index: 0,
+			collapsed: true,
+		});
+	});
+
+	it("Ctrl+Up leaves a leaf or an already collapsed row alone", () => {
+		const items = outline([0, "a"], [1, "a1"]);
+
+		expect(press(items, 1, "ArrowUp", { ctrl: true, caret: 0 })).toBeNull();
+		expect(
+			press(items, 0, "ArrowUp", { ctrl: true, collapsed: [0] }),
+		).toBeNull();
+	});
+
+	it("Ctrl+Down expands a collapsed row and ignores an expanded one", () => {
+		const items = outline([0, "a"], [1, "a1"]);
+
+		expect(
+			press(items, 0, "ArrowDown", { ctrl: true, collapsed: [0] }),
+		).toEqual({ kind: "collapse", index: 0, collapsed: false });
+		expect(press(items, 0, "ArrowDown", { ctrl: true, caret: 1 })).toBeNull();
+	});
+});
+
+describe("visibleCriteria", () => {
+	it("hides every descendant of a collapsed row but not its siblings", () => {
+		const items = outline(
+			[0, "a"],
+			[1, "a1"],
+			[2, "a1a"],
+			[1, "a2"],
+			[0, "b"],
+			[1, "b1"],
+		);
+
+		expect(visibleCriteria(items, new Set())).toEqual([0, 1, 2, 3, 4, 5]);
+		expect(visibleCriteria(items, new Set([1]))).toEqual([0, 1, 3, 4, 5]);
+		expect(visibleCriteria(items, new Set([0, 5]))).toEqual([0, 4, 5]);
+	});
 });
 
 describe("criterionDropPlan", () => {
-	const boxes = [0, 1, 2, 3].map((i) => ({ top: i * 20, height: 20 }));
+	const boxes = [0, 1, 2, 3].map((i) => ({
+		index: i,
+		top: i * 20,
+		height: 20,
+	}));
 
 	it("targets the row whose top half the pointer is over", () => {
 		const items = outline([0, "a"], [0, "b"], [0, "c"], [0, "d"]);
@@ -139,6 +213,19 @@ describe("criterionDropPlan", () => {
 		const items = outline([0, "a"], [1, "a1"], [0, "b"]);
 
 		expect(criterionDropPlan(boxes, items, 1, 220, 0).depth).toBe(0);
+	});
+
+	it("targets the item behind a row when hidden rows sit above it", () => {
+		const items = outline([0, "a"], [1, "a1"], [1, "a2"], [0, "b"], [0, "c"]);
+		const visible = [0, 3, 4].map((index, i) => ({
+			index,
+			top: i * 20,
+			height: 20,
+		}));
+		const plan = criterionDropPlan(visible, items, 4, 0, 25);
+
+		expect(plan.target).toBe(3);
+		expect(plan.top).toBe(20);
 	});
 
 	it("puts the drop line at the target row's top edge", () => {

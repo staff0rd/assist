@@ -1,9 +1,10 @@
-import { type KeyboardEvent, useState } from "react";
+import { useState } from "react";
 import type { CriteriaEdit } from "./CriteriaEdit";
 import type { CriterionCaret, CriterionFocus } from "./CriterionFocus";
-import { criterionKeyAction } from "./useCriteriaOutline/criterionKeyAction";
+import { criterionKeyDown } from "./useCriteriaOutline/criterionKeyDown";
 import { insertCriterion } from "./useCriteriaOutline/insertCriterion";
 import { removeCriterion } from "./useCriteriaOutline/removeCriterion";
+import { useCriterionCollapse } from "./useCriteriaOutline/useCriterionCollapse";
 import type { AcceptanceCriterion } from "../splitAcceptanceCriteria";
 
 export function useCriteriaOutline(
@@ -11,6 +12,7 @@ export function useCriteriaOutline(
 	onChange: (items: AcceptanceCriterion[]) => void,
 ) {
 	const [focus, setFocus] = useState<CriterionFocus | null>(null);
+	const { collapsed, setRowCollapsed, onToggle } = useCriterionCollapse();
 
 	const apply = (edit: CriteriaEdit | null, caret: CriterionCaret) => {
 		if (!edit) return;
@@ -18,29 +20,15 @@ export function useCriteriaOutline(
 		setFocus({ index: edit.index, caret });
 	};
 
-	const onKeyDown = (
-		index: number,
-		event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-	) => {
-		const field = event.currentTarget;
-		if (event.key === "Enter" || event.key === "Tab") event.preventDefault();
-		const action = criterionKeyAction(items, index, {
-			key: event.key,
-			shift: event.shiftKey,
-			alt: event.altKey,
-			caret: field.selectionStart ?? 0,
-			text: field.value,
-		});
-		if (!action) return;
-		event.preventDefault();
-		if (action.kind === "focus")
-			setFocus({ index: action.index, caret: "end" });
-		else apply(action.edit, action.caret);
-	};
-
 	return {
 		focus,
-		onKeyDown,
+		collapsed,
+		onKeyDown: criterionKeyDown(items, collapsed, {
+			setFocus,
+			setRowCollapsed,
+			apply,
+		}),
+		onToggle,
 		onDrop: (edit: CriteriaEdit) => apply(edit, "end"),
 		onText: (index: number, text: string) =>
 			onChange(

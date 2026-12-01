@@ -4,8 +4,10 @@ import { criterionNumbers } from "./AcceptanceCriteriaOutline/criterionNumbers";
 import { CriterionDropLine } from "./AcceptanceCriteriaOutline/CriterionDropLine";
 import { CriterionRow } from "./AcceptanceCriteriaOutline/CriterionRow";
 import type { AcceptanceCriterion } from "./splitAcceptanceCriteria";
+import { subtreeEnd } from "./AcceptanceCriteriaOutline/subtreeEnd";
 import { useCriteriaOutline } from "./AcceptanceCriteriaOutline/useCriteriaOutline";
 import { useCriterionDrag } from "./AcceptanceCriteriaOutline/useCriterionDrag";
+import { visibleCriteria } from "./AcceptanceCriteriaOutline/visibleCriteria";
 
 const outlineSx = {
 	my: 1,
@@ -43,16 +45,17 @@ export function AcceptanceCriteriaOutline({
 			data-preview-skip
 			aria-label="Acceptance criteria"
 		>
-			{rows.map((item, index) => (
+			{visibleCriteria(rows, outline.collapsed).map((index) => (
 				<CriterionRow
 					key={`criterion-${index}`}
 					index={index}
 					number={numbers[index]}
-					item={item}
+					item={rows[index]}
+					descendants={subtreeEnd(rows, index) - index - 1}
 					outline={outline}
 					dragging={drag?.from === index}
 					onGrip={onGrip(index)}
-					extra={rowExtra?.(item, index)}
+					extra={rowExtra?.(rows[index], index)}
 				/>
 			))}
 			<CriterionDropLine drag={drag} />

@@ -8,7 +8,8 @@ function rowBoxes(list: HTMLElement) {
 		list.querySelectorAll<HTMLElement>("[data-criterion-row]"),
 	).map((row) => {
 		const box = row.getBoundingClientRect();
-		return { top: box.top - origin, height: box.height };
+		const index = Number(row.dataset.criterionRow);
+		return { index, top: box.top - origin, height: box.height };
 	});
 	return { boxes, origin };
 }

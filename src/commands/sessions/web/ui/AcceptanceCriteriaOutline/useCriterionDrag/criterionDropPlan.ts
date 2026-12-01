@@ -2,7 +2,7 @@ import { depthSteps } from "../criterionIndent";
 import type { AcceptanceCriterion } from "../../splitAcceptanceCriteria";
 import { subtreeEnd } from "../subtreeEnd";
 
-type CriterionRowBox = { top: number; height: number };
+type CriterionRowBox = { index: number; top: number; height: number };
 
 export type DropPlan = { target: number; depth: number; top: number };
 
@@ -12,13 +12,8 @@ function dropTarget(
 	from: number,
 	y: number,
 ): number {
-	let target = items.length;
-	for (let i = 0; i < rows.length; i += 1) {
-		if (y < rows[i].top + rows[i].height / 2) {
-			target = i;
-			break;
-		}
-	}
+	const row = rows.find((box) => y < box.top + box.height / 2);
+	const target = row ? row.index : items.length;
 	const end = subtreeEnd(items, from);
 	return target > from && target < end ? from : target;
 }
@@ -37,7 +32,8 @@ function dropDepth(
 }
 
 function dropTop(rows: CriterionRowBox[], target: number): number {
-	if (target < rows.length) return rows[target].top;
+	const row = rows.find((box) => box.index === target);
+	if (row) return row.top;
 	const last = rows[rows.length - 1];
 	return last ? last.top + last.height : 0;
 }

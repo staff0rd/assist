@@ -1,3 +1,5 @@
+import { alpha, type Theme } from "@mui/material/styles";
+
 export const criterionRowSx = {
 	display: "flex",
 	alignItems: "flex-start",
@@ -49,3 +51,32 @@ export const criterionDropLineSx = {
 	bgcolor: "primary.main",
 	pointerEvents: "none",
 } as const;
+
+export function criterionToggleSx(collapsed: boolean) {
+	return {
+		p: 0.25,
+		mt: "2px",
+		color: collapsed ? "primary.main" : "text.secondary",
+		"& svg": {
+			transition: "transform 200ms",
+			transform: collapsed ? "rotate(-90deg)" : "none",
+		},
+	} as const;
+}
+
+export const criterionHiddenChipSx = (t: Theme) => ({
+	flex: "none",
+	alignSelf: "center",
+	px: "7px",
+	py: "1px",
+	borderRadius: 999,
+	fontFamily: t.typography.fontFamilyMono,
+	fontSize: 11,
+	fontVariantNumeric: "tabular-nums",
+	color: "primary.main",
+	bgcolor: alpha(t.palette.primary.main, 0.1),
+	"&.Mui-focusVisible": {
+		outline: `2px solid ${t.palette.primary.main}`,
+		outlineOffset: 1,
+	},
+});

@@ -6,6 +6,7 @@ export type CriterionRowProps = {
 	index: number;
 	number: string;
 	item: AcceptanceCriterion;
+	descendants: number;
 	outline: ReturnType<typeof useCriteriaOutline>;
 	dragging: boolean;
 	onGrip: (event: ReactPointerEvent<HTMLElement>) => void;
