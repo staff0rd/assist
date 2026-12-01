@@ -1,3 +1,10 @@
+# [0.1281.0](https://github.com/staff0rd/assist/compare/v0.1280.0...v0.1281.0) (2026-12-01)
+
+
+### Features
+
+* assist browser find, screenshot, tabs ([67eb64a](https://github.com/staff0rd/assist/commit/67eb64a697f5f2cb9ebc108ea2cc080feb2f0a67))
+
 # [0.1280.0](https://github.com/staff0rd/assist/compare/v0.1279.2...v0.1280.0) (2026-12-01)
 
 
