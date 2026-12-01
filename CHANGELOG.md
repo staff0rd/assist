@@ -1,3 +1,11 @@
+# [0.1284.0](https://github.com/staff0rd/assist/compare/v0.1283.0...v0.1284.0) (2026-12-01)
+
+
+### Features
+
+* set issue type in create preview ([406365d](https://github.com/staff0rd/assist/commit/406365d5d54bd2aa55877d0bc6b25aa758173691))
+* time iOS requests and backlog screens ([d7c2003](https://github.com/staff0rd/assist/commit/d7c200381bf38bb1da6a9c20c80bf6dbcd422289))
+
 # [0.1283.0](https://github.com/staff0rd/assist/compare/v0.1282.4...v0.1283.0) (2026-12-01)
 
 
