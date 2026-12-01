@@ -16,7 +16,7 @@ import { makeSessionSpawner } from "./makeSessionSpawner";
 import { applyUsageRecord } from "./applyUsageRecord";
 import { makeManagerStatusHandler } from "./makeManagerStatusHandler";
 import { type HookStatusReport, setStatusFromHook } from "./setStatusFromHook";
-import { restartAndNotify } from "./restartAndNotify";
+import { restartAndClosePreviews } from "./restartAndClosePreviews";
 import type { RestartResult } from "./restartManagedSession";
 import { releaseClient } from "./releaseClient";
 import { restoreAllSessions } from "./restoreAllSessions";
@@ -178,8 +178,9 @@ export class SessionManager {
 	}
 
 	restart(id: string, fresh = false): RestartResult {
-		return restartAndNotify(
+		return restartAndClosePreviews(
 			this.sessions,
+			this.prPreview,
 			id,
 			this.clients,
 			this.onStatusChange,

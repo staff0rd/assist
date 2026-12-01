@@ -684,6 +684,70 @@ describe("SessionManager", () => {
 			);
 		});
 
+		function withPreviews(restarts: boolean) {
+			const session = makeSession({ id: "1", name: "s" });
+			createSessionMock.mockReturnValue(session);
+			restartSessionMock.mockReturnValue(restarts);
+			const manager = new SessionManager();
+			manager.spawn();
+			const sent: Record<string, unknown>[] = [];
+			manager.prPreview.set(
+				{ send: (data: string) => sent.push(JSON.parse(data)) },
+				{
+					sessionId: "1",
+					requestId: "r1",
+					kind: "ask",
+					title: "t",
+					body: "b",
+					prNumber: null,
+				},
+			);
+			session.pendingShow = {
+				requestId: "s1",
+				kind: "show",
+				title: "t",
+				body: "b",
+				prNumber: null,
+			};
+			daemonLogMock.mockClear();
+			return { manager, session, sent };
+		}
+
+		it.each([
+			[false, "session restarted"],
+			[true, "session started over"],
+		])("closes blocking and show previews (fresh=%s)", (fresh, reason) => {
+			const { manager, session, sent } = withPreviews(true);
+
+			manager.restart("1", fresh);
+
+			expect(session.pendingPrPreview).toBeUndefined();
+			expect(session.pendingShow).toBeUndefined();
+			expect(sent).toContainEqual({
+				type: "pr-decision",
+				requestId: "r1",
+				decision: "reject",
+				reason,
+				dismissed: true,
+			});
+			expect(daemonLogMock).toHaveBeenCalledWith(
+				expect.stringContaining(`requestId=r1 kind=ask (${reason})`),
+			);
+			expect(daemonLogMock).toHaveBeenCalledWith(
+				expect.stringContaining(`requestId=s1 kind=show (${reason})`),
+			);
+		});
+
+		it("leaves previews in place when the restart fails", () => {
+			const { manager, session, sent } = withPreviews(false);
+
+			manager.restart("1");
+
+			expect(session.pendingPrPreview?.requestId).toBe("r1");
+			expect(session.pendingShow?.requestId).toBe("s1");
+			expect(sent.some((m) => m.type === "pr-decision")).toBe(false);
+		});
+
 		it("reports a reason and logs when there is no respawn plan", () => {
 			createSessionMock.mockReturnValue(makeSession({ id: "1", name: "s" }));
 			restartSessionMock.mockReturnValue(false);
