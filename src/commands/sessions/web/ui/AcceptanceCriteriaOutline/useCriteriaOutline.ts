@@ -3,6 +3,7 @@ import type { CriteriaEdit } from "./CriteriaEdit";
 import type { CriterionCaret, CriterionFocus } from "./CriterionFocus";
 import { criterionKeyDown } from "./useCriteriaOutline/criterionKeyDown";
 import { insertCriterion } from "./useCriteriaOutline/insertCriterion";
+import { parentCriteria } from "./parentCriteria";
 import { removeCriterion } from "./useCriteriaOutline/removeCriterion";
 import { useCriterionCollapse } from "./useCriteriaOutline/useCriterionCollapse";
 import type { AcceptanceCriterion } from "../splitAcceptanceCriteria";
@@ -12,7 +13,7 @@ export function useCriteriaOutline(
 	onChange: (items: AcceptanceCriterion[]) => void,
 ) {
 	const [focus, setFocus] = useState<CriterionFocus | null>(null);
-	const { collapsed, setRowCollapsed, onToggle, remap } =
+	const { collapsed, setRowCollapsed, onToggle, remap, collapseAll } =
 		useCriterionCollapse();
 
 	const apply = (edit: CriteriaEdit | null, caret: CriterionCaret) => {
@@ -31,6 +32,7 @@ export function useCriteriaOutline(
 			apply,
 		}),
 		onToggle,
+		onCollapseAll: () => collapseAll(parentCriteria(items)),
 		onDrop: (edit: CriteriaEdit) => apply(edit, "end"),
 		onText: (index: number, text: string) =>
 			onChange(

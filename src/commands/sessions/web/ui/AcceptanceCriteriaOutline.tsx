@@ -1,6 +1,8 @@
 import { Box } from "@mui/material";
+import { criteriaOutlineSx } from "./AcceptanceCriteriaOutline/criteriaOutlineSx";
 import { type ReactNode, useRef } from "react";
 import { criterionNumbers } from "./AcceptanceCriteriaOutline/criterionNumbers";
+import { CriteriaOutlineHeader } from "./AcceptanceCriteriaOutline/CriteriaOutlineHeader";
 import { CriterionDropLine } from "./AcceptanceCriteriaOutline/CriterionDropLine";
 import { CriterionRow } from "./AcceptanceCriteriaOutline/CriterionRow";
 import type { AcceptanceCriterion } from "./splitAcceptanceCriteria";
@@ -8,18 +10,6 @@ import { subtreeEnd } from "./AcceptanceCriteriaOutline/subtreeEnd";
 import { useCriteriaOutline } from "./AcceptanceCriteriaOutline/useCriteriaOutline";
 import { useCriterionDrag } from "./AcceptanceCriteriaOutline/useCriterionDrag";
 import { visibleCriteria } from "./AcceptanceCriteriaOutline/visibleCriteria";
-
-const outlineSx = {
-	my: 1,
-	px: 1,
-	py: 0.5,
-	border: 1,
-	borderColor: "divider",
-	borderRadius: 1,
-	position: "relative",
-	userSelect: "text",
-	cursor: "auto",
-} as const;
 
 const EMPTY_ROW: AcceptanceCriterion[] = [{ text: "", depth: 0 }];
 
@@ -40,11 +30,15 @@ export function AcceptanceCriteriaOutline({
 
 	return (
 		<Box
-			sx={outlineSx}
+			sx={criteriaOutlineSx}
 			ref={listRef}
 			data-preview-skip
 			aria-label="Acceptance criteria"
 		>
+			<CriteriaOutlineHeader
+				items={rows}
+				onCollapseAll={outline.onCollapseAll}
+			/>
 			{visibleCriteria(rows, outline.collapsed).map((index) => (
 				<CriterionRow
 					key={`criterion-${index}`}
