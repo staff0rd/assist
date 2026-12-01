@@ -81,4 +81,12 @@ describe("convertAcceptanceCriteria", () => {
 
 		expect(convertAcceptanceCriteria(body)).toBe(body);
 	});
+
+	it("escapes raw < without double-escaping already escaped <", () => {
+		const body = "## Acceptance criteria\n\n- <a>\n- \\<b>";
+
+		expect(convertAcceptanceCriteria(body)).toBe(
+			"## Acceptance criteria\n\n1. \\<a>\n1. \\<b>",
+		);
+	});
 });

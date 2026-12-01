@@ -1,6 +1,7 @@
 import { acceptanceSectionSlice } from "./acceptanceSectionSlice";
 import { depthsFromIndents, indentWidth } from "./depthsFromIndents";
 import { normaliseDepths } from "./normaliseDepths";
+import { unescapeCriterionText } from "./unescapeCriterionText";
 import { writeAcceptanceCriteria } from "./writeAcceptanceCriteria";
 
 const LIST_ITEM = /^([ \t]*)(?:[-*+]|\d+[.)])(?:[ \t]+(.*))?$/;
@@ -20,7 +21,9 @@ export function convertAcceptanceCriteria(body: string): string {
 			const match = LIST_ITEM.exec(line);
 			return {
 				width: indentWidth(match ? match[1] : leadingWhitespace(line)),
-				text: (match ? (match[2] ?? "") : line.trim()).replace(CHECKBOX, ""),
+				text: unescapeCriterionText(
+					(match ? (match[2] ?? "") : line.trim()).replace(CHECKBOX, ""),
+				),
 			};
 		});
 
