@@ -1,3 +1,4 @@
+import { isAbsolute, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runInheritedCommand } from "./runInheritedCommand";
 import { reviewInstance } from "./reviewInstance";
@@ -55,7 +56,7 @@ function verdict(value: StepVerdict["verdict"]): StepVerdict {
 
 function commandsRun(): string[] {
 	return run.mock.calls.map(([command, args]) =>
-		[command, ...args.filter((arg) => !arg.startsWith("/"))].join(" "),
+		[command, ...args.filter((arg) => !isAbsolute(arg))].join(" "),
 	);
 }
 
@@ -94,7 +95,7 @@ describe("reviewInstance", () => {
 			}),
 		);
 		expect(console.log).toHaveBeenCalledWith(
-			expect.stringContaining("Report: /reports/x/report.json"),
+			expect.stringContaining(`Report: ${join("/reports/x", "report.json")}`),
 		);
 		expect(process.exitCode).toBeUndefined();
 	});

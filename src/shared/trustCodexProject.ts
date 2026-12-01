@@ -10,7 +10,7 @@ function repoRoot(cwd: string): string | undefined {
 			["rev-parse", "--path-format=absolute", "--git-common-dir"],
 			{ cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
 		).trim();
-		return path.dirname(commonDir);
+		return path.dirname(path.resolve(commonDir));
 	} catch {
 		return undefined;
 	}

@@ -17,7 +17,7 @@ let root: string;
 let remote: string;
 
 function cloneAs(name: string): string {
-	sh(`git clone -q "${remote}" ${name}`, root);
+	sh(`git clone -q -c core.autocrlf=false "${remote}" ${name}`, root);
 	const path = join(root, name);
 	sh("git config user.email t@t && git config user.name t", path);
 	return path;

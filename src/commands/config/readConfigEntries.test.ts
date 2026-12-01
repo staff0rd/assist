@@ -30,6 +30,7 @@ function entryFor(key: string) {
 describe("readConfigEntries", () => {
 	beforeEach(() => {
 		vi.stubEnv("HOME", home);
+		vi.stubEnv("USERPROFILE", home);
 		writeFileSync(repoConfig, "");
 		writeFileSync(globalConfig, "");
 	});
@@ -102,7 +103,7 @@ describe("readConfigEntries", () => {
 	it("keeps global siblings when a repos override sets one nested key", () => {
 		writeFileSync(
 			globalConfig,
-			`repos:\n  "${repoOriginKey}":\n    worktree:\n      enabled: true\nworktree:\n  trunk: true\n`,
+			`repos:\n  '${repoOriginKey}':\n    worktree:\n      enabled: true\nworktree:\n  trunk: true\n`,
 		);
 
 		expect(entryFor("worktree.trunk")).toMatchObject({
@@ -119,7 +120,7 @@ describe("readConfigEntries", () => {
 	it("names the matching repos key on keys the override does not set", () => {
 		writeFileSync(
 			globalConfig,
-			`repos:\n  "${repoOriginKey}":\n    worktree:\n      enabled: true\n`,
+			`repos:\n  '${repoOriginKey}':\n    worktree:\n      enabled: true\n`,
 		);
 
 		expect(entryFor("commit.push")).toMatchObject({
@@ -140,7 +141,7 @@ describe("readConfigEntries", () => {
 	it("prefers the project value over a repos override", () => {
 		writeFileSync(
 			globalConfig,
-			`repos:\n  "${repoOriginKey}":\n    commit:\n      push: false\n`,
+			`repos:\n  '${repoOriginKey}':\n    commit:\n      push: false\n`,
 		);
 		writeFileSync(repoConfig, "commit:\n  push: true\n");
 
@@ -175,7 +176,7 @@ describe("readConfigEntries", () => {
 	it("carries the repos override layer separately from the global layer", () => {
 		writeFileSync(
 			globalConfig,
-			`run:\n  - name: build\n    command: g\nrepos:\n  "${repoOriginKey}":\n    run:\n      - name: deploy\n        command: r\n`,
+			`run:\n  - name: build\n    command: g\nrepos:\n  '${repoOriginKey}':\n    run:\n      - name: deploy\n        command: r\n`,
 		);
 
 		expect(entryFor("run").layers).toEqual({

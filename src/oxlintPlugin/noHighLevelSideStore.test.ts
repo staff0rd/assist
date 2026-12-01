@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 const fixtures: Record<string, string> = {
@@ -76,8 +76,15 @@ beforeAll(() => {
 		let stdout: string;
 		try {
 			stdout = execFileSync(
-				resolve("node_modules/.bin/oxlint"),
-				["--config", config, "--format", "json", dir],
+				process.execPath,
+				[
+					resolve("node_modules/oxlint/bin/oxlint"),
+					"--config",
+					config,
+					"--format",
+					"json",
+					dir,
+				],
 				{ encoding: "utf8" },
 			);
 		} catch (error) {
@@ -88,7 +95,9 @@ beforeAll(() => {
 		};
 		for (const diagnostic of parsed.diagnostics) {
 			if (diagnostic.code !== "high-level-review(no-side-store)") continue;
-			const file = relative(dir, resolve(dir, diagnostic.filename));
+			const file = relative(dir, resolve(dir, diagnostic.filename))
+				.split(sep)
+				.join("/");
 			hitsByFile.set(file, hits(file) + 1);
 		}
 	} finally {

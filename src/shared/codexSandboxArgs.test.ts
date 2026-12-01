@@ -14,6 +14,7 @@ afterEach(() => {
 describe("codexSandboxArgs", () => {
 	it("enables network access and makes ~/.assist writable", () => {
 		vi.stubEnv("HOME", home);
+		vi.stubEnv("USERPROFILE", home);
 
 		expect(codexSandboxArgs()).toEqual([
 			"-c",

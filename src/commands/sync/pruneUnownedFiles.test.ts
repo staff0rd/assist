@@ -14,7 +14,7 @@ import { sync } from "../sync";
 
 const env = vi.hoisted(() => ({
 	home: `${process.env.TMPDIR ?? "/tmp"}/assist-prune-home-${process.pid}`,
-	distEntry: new URL("../../../dist/index.js", import.meta.url).pathname,
+	distEntry: new URL("../../../dist/index.js", import.meta.url),
 }));
 
 vi.mock("node:os", async () => {
@@ -28,7 +28,7 @@ vi.mock("node:url", async () => {
 		...actual,
 		fileURLToPath: (url: string | URL) =>
 			String(url).endsWith("/commands/sync.ts")
-				? env.distEntry
+				? actual.fileURLToPath(env.distEntry)
 				: actual.fileURLToPath(url),
 	};
 });

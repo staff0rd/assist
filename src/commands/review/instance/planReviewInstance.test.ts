@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allocateServicePorts } from "./allocateServicePorts";
 import { buildInstanceEnv } from "./buildInstanceEnv";
@@ -127,7 +127,7 @@ describe("planReviewInstance", () => {
 			nextPort: portSequence(6000),
 		});
 		expect(plan.project).toMatch(/^assist-review-app-pr7-[0-9a-f]{6}$/);
-		const worktree = `/instances/${plan.project}`;
+		const worktree = join("/instances", plan.project);
 		expect(plan.checkouts).toEqual([
 			{
 				repo: "acme/app",
@@ -139,7 +139,9 @@ describe("planReviewInstance", () => {
 				services: ["web"],
 			},
 		]);
-		expect(plan.composeFile).toBe("/repo/docker-compose.review.yml");
+		expect(plan.composeFile).toBe(
+			resolve("/repo", "docker-compose.review.yml"),
+		);
 		expect(plan.env).toEqual({
 			ASSIST_SRC_WEB: worktree,
 			ASSIST_PORT_WEB: "6000",

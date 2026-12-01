@@ -1,14 +1,14 @@
 import { execFileSync as execFileSyncFn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as childProcessMockModule from "../../../test/mocks/childProcessMock";
 
 const execFileSync = vi.mocked(execFileSyncFn);
 const mockRequestPreviewDecision = vi.fn();
 const stageScreenshots = vi.fn(async (shots: { path: string }[] = []) =>
-	shots.map((s) => ({ ...s, path: `/staged/${s.path.split("/").pop()}` })),
+	shots.map((s) => ({ ...s, path: `/staged/${basename(s.path)}` })),
 );
 
 vi.mock("node:child_process", async () =>

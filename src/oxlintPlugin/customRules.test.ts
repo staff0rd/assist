@@ -25,13 +25,14 @@ beforeAll(() => {
 		for (const [name, content] of Object.entries(fixtures)) {
 			writeFileSync(join(dir, name), content);
 		}
-		const bin = resolve("node_modules/.bin/oxlint");
+		const bin = resolve("node_modules/oxlint/bin/oxlint");
 		const config = resolve(".oxlintrc.json");
 		let stdout: string;
 		try {
 			stdout = execFileSync(
-				bin,
+				process.execPath,
 				[
+					bin,
 					"--config",
 					config,
 					"--format",

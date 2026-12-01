@@ -364,7 +364,7 @@ describe("runInstall", () => {
 				{ cwd: string },
 			];
 			expect(options.cwd).toBe(resolve(tree, "ui"));
-			expect(args.at(-1)).toMatch(/&& pnpm install$/);
+			expect(args.at(-1)).toMatch(/&& pnpm install"?$/);
 		});
 
 		it("skips the paths nested in one that failed and reports the failed path", () => {

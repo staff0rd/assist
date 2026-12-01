@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as childProcessMockModule from "../../../test/mocks/childProcessMock";
 
@@ -10,7 +10,7 @@ const runGhGraphqlJson = vi.fn();
 const readGhTokenScopes = vi.fn();
 const mockReadStdin = vi.fn();
 const stageScreenshots = vi.fn(async (shots: { path: string }[] = []) =>
-	shots.map((s) => ({ ...s, path: `/staged/${s.path.split("/").pop()}` })),
+	shots.map((s) => ({ ...s, path: `/staged/${basename(s.path)}` })),
 );
 
 vi.mock("node:child_process", async () =>

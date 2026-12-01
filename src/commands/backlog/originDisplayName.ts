@@ -6,8 +6,8 @@
  */
 export function originDisplayName(origin: string): string {
 	if (origin.startsWith("local:")) {
-		const path = origin.slice("local:".length).replace(/\/+$/, "");
-		const segments = path.split("/").filter(Boolean);
+		const path = origin.slice("local:".length).replace(/[\\/]+$/, "");
+		const segments = path.split(/[\\/]/).filter(Boolean);
 		return segments[segments.length - 1] ?? origin;
 	}
 

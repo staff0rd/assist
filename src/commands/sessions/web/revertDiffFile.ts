@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { relative } from "node:path";
+import { relative, sep } from "node:path";
 import { respondJson } from "../../../shared/web";
 import { getFileTarget } from "./getFileTarget";
 import { revertPathChanges } from "./revertPathChanges";
@@ -11,7 +11,9 @@ export async function revertDiffFile(
 ): Promise<void> {
 	const resolved = getFileTarget(req, res);
 	if (!resolved) return;
-	const path = relative(repoRoot(resolved.cwd), resolved.target);
+	const path = relative(repoRoot(resolved.cwd), resolved.target)
+		.split(sep)
+		.join("/");
 	try {
 		await revertPathChanges(resolved.cwd, path);
 		respondJson(res, 200, { reverted: path });

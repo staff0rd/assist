@@ -46,29 +46,32 @@ describe.skipIf(runsAsRoot)(
 			});
 		});
 
-		it("discards the card and leaves the directory to the restart recheck", async () => {
-			const path = leftoverWithUndeletableChild();
-			const session = makeSession({
-				status: "stopped",
-				closing: true,
-				cwd: path,
-				worktree: { path, clone: "/git/repo" },
-				undurable: { reason: "tree state unreadable", removesTree: true },
-			});
-			const discarded = vi.fn();
-			const notify = vi.fn();
+		it.skipIf(process.platform === "win32")(
+			"discards the card and leaves the directory to the restart recheck",
+			async () => {
+				const path = leftoverWithUndeletableChild();
+				const session = makeSession({
+					status: "stopped",
+					closing: true,
+					cwd: path,
+					worktree: { path, clone: "/git/repo" },
+					undurable: { reason: "tree state unreadable", removesTree: true },
+				});
+				const discarded = vi.fn();
+				const notify = vi.fn();
 
-			await discardTree(session, discarded, notify);
+				await discardTree(session, discarded, notify);
 
-			expect(existsSync(path)).toBe(true);
-			expect(discarded).toHaveBeenCalled();
-			expect(session.worktree).toBeUndefined();
-			expect(session.subtitle ?? "").not.toContain("rm -rf");
-			expect(vi.mocked(forgetWorktree)).not.toHaveBeenCalled();
-			expect(vi.mocked(markLeftover)).toHaveBeenCalledWith(
-				path,
-				expect.stringContaining("Docker is not reachable"),
-			);
-		});
+				expect(existsSync(path)).toBe(true);
+				expect(discarded).toHaveBeenCalled();
+				expect(session.worktree).toBeUndefined();
+				expect(session.subtitle ?? "").not.toContain("rm -rf");
+				expect(vi.mocked(forgetWorktree)).not.toHaveBeenCalled();
+				expect(vi.mocked(markLeftover)).toHaveBeenCalledWith(
+					path,
+					expect.stringContaining("Docker is not reachable"),
+				);
+			},
+		);
 	},
 );

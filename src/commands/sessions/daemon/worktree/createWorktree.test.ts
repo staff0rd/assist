@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as fsMockModule from "../../../../test/mocks/fsMock";
@@ -68,7 +69,7 @@ describe("createWorktree", () => {
 	describe("with trunk-based off (the default)", () => {
 		it("starts the worktree branch off the remote default with no tracking", async () => {
 			expect(await create({ root: undefined, trunk: false })).toBe(
-				"/git/repo-2",
+				join("/git/repo-2"),
 			);
 
 			expect(worktreeAdd()).toEqual([
@@ -77,7 +78,7 @@ describe("createWorktree", () => {
 				"--no-track",
 				"-b",
 				"repo-2",
-				"/git/repo-2",
+				join("/git/repo-2"),
 				"origin/main",
 			]);
 		});
@@ -93,7 +94,7 @@ describe("createWorktree", () => {
 				"--track",
 				"-b",
 				"repo-2",
-				"/git/repo-2",
+				join("/git/repo-2"),
 				"origin/main",
 			]);
 		});
@@ -135,7 +136,7 @@ describe("createWorktree", () => {
 					new Set(["/git/repo-7"]),
 					"/git/repo-7",
 				),
-			).toBe("/git/repo-2");
+			).toBe(join("/git/repo-2"));
 		});
 	});
 
@@ -150,7 +151,7 @@ describe("createWorktree", () => {
 			"--no-track",
 			"-b",
 			"repo-2",
-			"/git/repo-2",
+			join("/git/repo-2"),
 			"HEAD",
 		]);
 	});
@@ -164,7 +165,7 @@ describe("createWorktree", () => {
 			new Set(),
 		);
 
-		expect(path).toBe("/git/repo-2");
+		expect(path).toBe(join("/git/repo-2"));
 		expect(worktreeAdd()).toBeUndefined();
 	});
 
@@ -187,7 +188,9 @@ describe("createWorktree", () => {
 			error: "could not resolve host",
 		});
 
-		expect(await create({ root: undefined, trunk: false })).toBe("/git/repo-2");
+		expect(await create({ root: undefined, trunk: false })).toBe(
+			join("/git/repo-2"),
+		);
 		expect(daemonLog).toHaveBeenCalledWith(
 			expect.stringContaining("could not resolve host"),
 		);

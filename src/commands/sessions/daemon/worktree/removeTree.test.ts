@@ -6,7 +6,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gitSync } from "./git";
 import { listLocalBranches, listWorktreePaths } from "./listWorktreePaths";
@@ -17,6 +17,10 @@ vi.mock("../daemonLog", () => ({ daemonLog: vi.fn() }));
 let root: string;
 let clone: string;
 let tree: string;
+
+function registeredTrees(): string[] {
+	return listWorktreePaths(clone).map((path) => resolve(path));
+}
 
 function commitSomething(): void {
 	writeFileSync(join(clone, "README.md"), "hello\n");
@@ -56,7 +60,7 @@ describe("removeTree against real git", () => {
 		expect(await removeTree(clone, tree, false)).toEqual({ removed: true });
 
 		expect(existsSync(tree)).toBe(false);
-		expect(listWorktreePaths(clone)).not.toContain(tree);
+		expect(registeredTrees()).not.toContain(tree);
 	});
 
 	it("deletes a tree git has abandoned, leaving no directory and no bookkeeping", async () => {
@@ -67,7 +71,7 @@ describe("removeTree against real git", () => {
 		expect(await removeTree(clone, tree, false)).toEqual({ removed: true });
 
 		expect(existsSync(tree)).toBe(false);
-		expect(listWorktreePaths(clone)).not.toContain(tree);
+		expect(registeredTrees()).not.toContain(tree);
 		expect(gitSync(clone, ["branch", "-D", "repo-2"])).toContain("Deleted");
 		expect(listLocalBranches(clone)).not.toContain("repo-2");
 	});
@@ -83,7 +87,7 @@ describe("removeTree against real git", () => {
 		expect(await removeTree(clone, tree, true)).toEqual({ removed: true });
 
 		expect(existsSync(tree)).toBe(false);
-		expect(listWorktreePaths(clone)).not.toContain(tree);
+		expect(registeredTrees()).not.toContain(tree);
 	});
 
 	it("leaves a tree in place when an ordinary close hits a git failure that is not fatal to it", async () => {
@@ -95,7 +99,7 @@ describe("removeTree against real git", () => {
 		});
 
 		expect(existsSync(tree)).toBe(true);
-		expect(listWorktreePaths(clone)).toContain(tree);
+		expect(registeredTrees()).toContain(tree);
 	});
 
 	it("deletes a discarded tree even when git refuses for a reason of its own", async () => {

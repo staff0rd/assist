@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Session } from "../createSession";
 import { makeSession } from "../../../../test/mothers/makeSession";
@@ -35,13 +36,13 @@ describe("boundTreeRoots", () => {
 	it("counts a live session as holding its tree", () => {
 		expect(
 			boundTreeRoots(map(makeSession({ status: "running", cwd: "/git/repo" }))),
-		).toEqual(new Set(["/git/repo"]));
+		).toEqual(new Set([resolve("/git/repo")]));
 	});
 
 	it("counts a stopped session as holding its tree", () => {
 		expect(
 			boundTreeRoots(map(makeSession({ status: "stopped", cwd: "/git/repo" }))),
-		).toEqual(new Set(["/git/repo"]));
+		).toEqual(new Set([resolve("/git/repo")]));
 	});
 
 	it("frees the tree of a finished session whose work is landed", () => {
@@ -64,7 +65,7 @@ describe("boundTreeRoots", () => {
 
 		expect(
 			boundTreeRoots(map(makeSession({ status: "done", cwd: "/git/repo" }))),
-		).toEqual(new Set(["/git/repo"]));
+		).toEqual(new Set([resolve("/git/repo")]));
 	});
 
 	it("keeps holding a tree whose teardown is still in flight", () => {
@@ -72,7 +73,7 @@ describe("boundTreeRoots", () => {
 			boundTreeRoots(
 				map(makeSession({ status: "done", closing: true, cwd: "/git/repo" })),
 			),
-		).toEqual(new Set(["/git/repo"]));
+		).toEqual(new Set([resolve("/git/repo")]));
 	});
 
 	it("never probes git when parallel work is off for the repo", () => {
@@ -80,7 +81,7 @@ describe("boundTreeRoots", () => {
 
 		expect(
 			boundTreeRoots(map(makeSession({ status: "done", cwd: "/git/repo" }))),
-		).toEqual(new Set(["/git/repo"]));
+		).toEqual(new Set([resolve("/git/repo")]));
 		expect(durabilityMock).not.toHaveBeenCalled();
 	});
 
@@ -92,7 +93,7 @@ describe("boundTreeRoots", () => {
 			),
 		);
 
-		expect(roots).toEqual(new Set(["/git/repo"]));
+		expect(roots).toEqual(new Set([resolve("/git/repo")]));
 		expect(durabilityMock).not.toHaveBeenCalled();
 	});
 });

@@ -6,7 +6,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { liveProcessesInTree } from "./liveProcessesInTree";
 
@@ -22,7 +22,7 @@ function fakeProc(cwds: Record<string, string>): string {
 	created.push(root);
 	for (const [pid, cwd] of Object.entries(cwds)) {
 		mkdirSync(join(root, pid));
-		symlinkSync(cwd, join(root, pid, "cwd"));
+		symlinkSync(resolve(cwd), join(root, pid, "cwd"));
 	}
 	mkdirSync(join(root, "self"));
 	return root;
@@ -36,7 +36,9 @@ describe("liveProcessesInTree", () => {
 			"12": "/git/assist-50",
 			"13": "/git/assist-3",
 		});
-		expect(liveProcessesInTree("/git/assist-5", proc).sort()).toEqual([10, 11]);
+		expect(liveProcessesInTree(resolve("/git/assist-5"), proc).sort()).toEqual([
+			10, 11,
+		]);
 	});
 
 	it("ignores Codex's shared managed app-server but not other occupants", () => {
@@ -63,7 +65,9 @@ describe("liveProcessesInTree", () => {
 		};
 		for (const [pid, args] of Object.entries(cmdlines))
 			writeFileSync(join(proc, pid, "cmdline"), `${args.join("\0")}\0`);
-		expect(liveProcessesInTree("/git/assist-5", proc).sort()).toEqual([23, 24]);
+		expect(liveProcessesInTree(resolve("/git/assist-5"), proc).sort()).toEqual([
+			23, 24,
+		]);
 	});
 
 	it("finds nothing when the proc root is unreadable", () => {

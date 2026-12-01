@@ -79,6 +79,7 @@ describe("setConfig", () => {
 		writeRepoConfigCache({});
 		vi.clearAllMocks();
 		vi.stubEnv("HOME", join(root, "home"));
+		vi.stubEnv("USERPROFILE", join(root, "home"));
 		writeFileSync(paths.repoConfig, "commit:\n  push: false\n");
 		writeFileSync(paths.globalConfig, "commit:\n  pull: false\n");
 	});

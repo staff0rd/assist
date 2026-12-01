@@ -183,7 +183,7 @@ describe("cliHookCheck with redirects", () => {
 		);
 
 		cliHookCheck(
-			`az containerapp logs show -n foo --tail 300 2>&1 > ${tmpdir()}/ca-logs3.json`,
+			`az containerapp logs show -n foo --tail 300 2>&1 > ${tmpdir().replaceAll("\\", "/")}/ca-logs3.json`,
 		);
 
 		expect(mockIsApprovedRead).toHaveBeenCalledWith(

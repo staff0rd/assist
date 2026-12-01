@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as fsMockModule from "../../../test/mocks/fsMock";
 import { makeSession } from "../../../test/mothers/makeSession";
@@ -47,7 +48,9 @@ describe("exitDetail", () => {
 		);
 
 		expect(mockResolveRunConfig).toHaveBeenCalledWith("start", "/repo");
-		expect(detail).toBe('run config "start": cwd /graphql does not exist');
+		expect(detail).toBe(
+			`run config "start": cwd ${resolve("/graphql")} does not exist`,
+		);
 	});
 
 	it("has no detail when the run config cwd exists", () => {

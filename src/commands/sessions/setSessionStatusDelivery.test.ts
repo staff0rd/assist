@@ -3,6 +3,7 @@ import * as net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { uniqueSocketPath } from "../../test/uniqueSocketPath";
 import { handleConnection } from "./daemon/handleConnection";
 import type { SessionManager } from "./daemon/SessionManager";
 import { setSessionStatus } from "./setSessionStatus";
@@ -37,7 +38,7 @@ describe("setSessionStatus delivery to a daemon that greets with scrollback", ()
 
 	beforeEach(async () => {
 		dir = mkdtempSync(join(tmpdir(), "assist-set-status-"));
-		paths.socket = join(dir, "daemon.sock");
+		paths.socket = uniqueSocketPath(dir);
 		statuses.clear();
 		process.env.ASSIST_SESSION_ID = "15";
 		server = net.createServer((socket) =>

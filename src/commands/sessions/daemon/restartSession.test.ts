@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makePty } from "../../../test/mothers/makePty";
 import type * as makePtyModule from "../../../test/mothers/makePty";
 import { makeSession } from "../../../test/mothers/makeSession";
@@ -27,9 +27,22 @@ vi.mock("./hasTranscriptOnDisk", () => ({
 const spawnClaudeMock = spawnClaude as unknown as ReturnType<typeof vi.fn>;
 const spawnPtyMock = spawnPty as unknown as ReturnType<typeof vi.fn>;
 
+const realPlatform = process.platform;
+
+function asPlatform(platform: NodeJS.Platform): void {
+	Object.defineProperty(process, "platform", {
+		value: platform,
+		configurable: true,
+	});
+}
+
 describe("restartSession", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+	});
+
+	afterEach(() => {
+		asPlatform(realPlatform);
 	});
 
 	it("starts over with only the initial prompt and restarts the new conversation", () => {
@@ -74,6 +87,7 @@ describe("restartSession", () => {
 	});
 
 	it("kills an assist session and starts over without resuming", () => {
+		asPlatform("linux");
 		const kill = vi.spyOn(process, "kill").mockImplementation(() => true);
 		try {
 			const session = makeSession({
@@ -126,6 +140,7 @@ describe("restartSession", () => {
 	});
 
 	it("kills the running process group and defers resume until it exits", () => {
+		asPlatform("linux");
 		const killSpy = vi.spyOn(process, "kill").mockImplementation(() => true);
 		const session = makeSession({
 			id: "1",

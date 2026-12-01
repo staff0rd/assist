@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveInstanceAuth } from "./resolveInstanceAuth";
 
@@ -26,7 +26,7 @@ describe("resolveInstanceAuth", () => {
 			),
 		).toEqual({
 			strategy: "login-script",
-			script: "/repo/review/login.mjs",
+			script: resolve("/repo", "review/login.mjs"),
 			credentials: { username: "reviewer", password: "s3cret" },
 		});
 	});

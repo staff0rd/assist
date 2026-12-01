@@ -22,8 +22,10 @@ const created: string[] = [];
 const allocated = { count: 0 };
 
 afterEach(async () => {
-	await vi.waitFor(() =>
-		expect(vi.mocked(seedWorktree)).toHaveBeenCalledTimes(allocated.count),
+	await vi.waitFor(
+		() =>
+			expect(vi.mocked(seedWorktree)).toHaveBeenCalledTimes(allocated.count),
+		{ timeout: 20_000 },
 	);
 	vi.mocked(seedWorktree).mockClear();
 	allocated.count = 0;

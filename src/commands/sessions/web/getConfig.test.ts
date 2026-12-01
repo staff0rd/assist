@@ -62,6 +62,7 @@ describe("getConfig", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.stubEnv("HOME", home);
+		vi.stubEnv("USERPROFILE", home);
 		writeFileSync(join(home, ".assist.yml"), "commit:\n  pull: false\n");
 		writeFileSync(
 			join(repo, "assist.yml"),

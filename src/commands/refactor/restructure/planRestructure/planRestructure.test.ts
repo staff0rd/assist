@@ -1,8 +1,26 @@
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { planRestructure } from "../planRestructure";
 import type { PlannerEdge, PlannerInput } from "./types";
 
 const ROOT = "/r";
+
+const native = (file: string) => path.resolve(file);
+const posix = (file: string) =>
+	`/${path.relative(path.resolve("/"), file).split(path.sep).join("/")}`;
+
+function toNative(plannerInput: PlannerInput): PlannerInput {
+	return {
+		...plannerInput,
+		scopeRoot: native(plannerInput.scopeRoot),
+		files: plannerInput.files.map(native),
+		edges: plannerInput.edges.map((e) => ({
+			source: native(e.source),
+			target: native(e.target),
+		})),
+		fixedFiles: plannerInput.fixedFiles?.map(native),
+	};
+}
 
 function input(
 	edges: [string, string][],
@@ -13,14 +31,14 @@ function input(
 	for (const { source, target } of plannerEdges)
 		for (const f of [source, target])
 			if (f.startsWith(`${ROOT}/`)) files.add(f);
-	return { scopeRoot: ROOT, files: [...files], edges: plannerEdges };
+	return toNative({ scopeRoot: ROOT, files: [...files], edges: plannerEdges });
 }
 
 function targetOf(
 	plan: ReturnType<typeof planRestructure>,
 	file: string,
 ): string {
-	return plan.targets.get(file) as string;
+	return posix(plan.targets.get(native(file)) as string);
 }
 
 function seededRandom(seed: number): () => number {
@@ -59,7 +77,13 @@ function randomInput(seed: number, pinnedModules: string[] = []): PlannerInput {
 		{ source: fixed, target: files[5] },
 		{ source: fixed, target: files[9] },
 	);
-	return { scopeRoot: ROOT, files, edges, pinnedModules, fixedFiles: [fixed] };
+	return toNative({
+		scopeRoot: ROOT,
+		files,
+		edges,
+		pinnedModules,
+		fixedFiles: [fixed],
+	});
 }
 
 function applyMoves(
@@ -194,7 +218,7 @@ describe("planRestructure", () => {
 			);
 
 			expect(plan.errors).toEqual([
-				"Basename collision in ./: x/types.ts, y/types.ts",
+				`Basename collision in ./: ${path.join("x", "types.ts")}, ${path.join("y", "types.ts")}`,
 			]);
 		});
 	});
@@ -203,8 +227,10 @@ describe("planRestructure", () => {
 		const fixed = (edges: [string, string][], pinnedModules: string[] = []) =>
 			planRestructure({
 				...input(edges),
-				files: input(edges).files.filter((f) => f !== "/r/cmd/registerCmd.ts"),
-				fixedFiles: ["/r/cmd/registerCmd.ts"],
+				files: input(edges).files.filter(
+					(f) => f !== native("/r/cmd/registerCmd.ts"),
+				),
+				fixedFiles: [native("/r/cmd/registerCmd.ts")],
 				pinnedModules,
 			});
 
@@ -215,7 +241,7 @@ describe("planRestructure", () => {
 			]);
 			expect(targetOf(plan, "/r/elsewhere/add.ts")).toBe("/r/cmd/add.ts");
 			expect(targetOf(plan, "/r/helper.ts")).toBe("/r/cmd/add/helper.ts");
-			expect(plan.targets.has("/r/cmd/registerCmd.ts")).toBe(false);
+			expect(plan.targets.has(native("/r/cmd/registerCmd.ts"))).toBe(false);
 		});
 
 		it("should place a file it shares with an in-scope importer at their common folder", () => {
@@ -276,7 +302,12 @@ describe("planRestructure", () => {
 				pinnedModules: ["c"],
 			});
 
-			expect(plan.moves).toContainEqual({
+			const moves = plan.moves.map((m) => ({
+				...m,
+				from: posix(m.from),
+				to: posix(m.to),
+			}));
+			expect(moves).toContainEqual({
 				from: "/r/x/c.ts",
 				to: "/r/a/c.ts",
 				reason: "pinned; imported only by b.ts",

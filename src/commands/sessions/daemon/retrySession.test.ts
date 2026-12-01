@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makePty } from "../../../test/mothers/makePty";
 import type * as makePtyModule from "../../../test/mothers/makePty";
 import { makeSession } from "../../../test/mothers/makeSession";
@@ -18,9 +18,22 @@ vi.mock("./spawnPty", async () => {
 
 const spawnPtyMock = spawnPty as unknown as ReturnType<typeof vi.fn>;
 
+const realPlatform = process.platform;
+
+function asPlatform(platform: NodeJS.Platform): void {
+	Object.defineProperty(process, "platform", {
+		value: platform,
+		configurable: true,
+	});
+}
+
 describe("retrySession", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+	});
+
+	afterEach(() => {
+		asPlatform(realPlatform);
 	});
 
 	it("respawns a run session via assist run", () => {
@@ -70,6 +83,7 @@ describe("retrySession", () => {
 	});
 
 	it("kills the running process tree and defers the respawn until it exits", () => {
+		asPlatform("linux");
 		const killSpy = vi.spyOn(process, "kill").mockImplementation(() => true);
 		const { pty } = makePty(4321);
 		const session = makeSession({

@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { daemonLog } from "../daemonLog";
 import { allocateTree } from "./allocateTree";
@@ -32,13 +33,15 @@ function configure(
 	});
 }
 
+const clone = resolve("/git/repo");
+
 const ready = Promise.resolve();
 
 const spilled = {
 	cwd: "/git/repo-2",
 	kind: "worktree",
 	created: true,
-	clone: "/git/repo",
+	clone,
 	ready,
 };
 
@@ -68,8 +71,8 @@ describe("allocateTree", () => {
 			allocateTree("/git/repo", new Set());
 
 			expect(logMock).toHaveBeenCalledWith(
-				expect.stringMatching(
-					/clone \/git\/repo into \/git\/repo-2: worktree\.enabled is on/,
+				expect.stringContaining(
+					`clone ${clone} into /git/repo-2: worktree.enabled is on`,
 				),
 			);
 		});
@@ -80,7 +83,7 @@ describe("allocateTree", () => {
 			allocateTree("/git/repo", new Set(["/git/repo"]));
 
 			expect(createMock).toHaveBeenCalledWith(
-				"/git/repo",
+				clone,
 				{ root: "~/git", trunk: true },
 				new Set(["/git/repo"]),
 				undefined,
@@ -95,7 +98,7 @@ describe("allocateTree", () => {
 					.cwd,
 			).toBe("/git/repo-7");
 			expect(createMock).toHaveBeenCalledWith(
-				"/git/repo",
+				clone,
 				{ root: undefined, trunk: false },
 				new Set(),
 				"/git/repo-7",

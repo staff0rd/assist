@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as harnessesModule from "../../../../shared/harnesses";
 import type { HarnessKind } from "../../../../shared/harnesses";
@@ -75,9 +76,9 @@ describe("escalateDivergence", () => {
 
 		expect(escalateDivergence(ctx, "/git/repo", output)).toBe("9");
 
-		expect(env.configCwds).toEqual(["/git/repo"]);
+		expect(env.configCwds).toEqual([resolve("/git/repo")]);
 		expect(createMock.mock.calls[0][1]).toEqual(
-			expect.objectContaining({ harness: "codex", cwd: "/git/repo" }),
+			expect.objectContaining({ harness: "codex", cwd: resolve("/git/repo") }),
 		);
 		expect(logMock).toHaveBeenCalledWith(
 			expect.stringContaining("spawned Codex escalation session 9"),
@@ -103,7 +104,7 @@ describe("escalateDivergence", () => {
 		expect(id).toBe("9");
 		expect(ctx.sessions.get("9")?.divergenceEscalation).toBe(true);
 		const [, opts] = createMock.mock.calls[0];
-		expect(opts?.cwd).toBe("/git/repo");
+		expect(opts?.cwd).toBe(resolve("/git/repo"));
 		expect(opts?.harness).toBe("claude");
 		expect(opts?.prompt).toContain(
 			"fatal: Not possible to fast-forward, aborting.",

@@ -218,7 +218,7 @@ describe("splitCompound", () => {
 	});
 
 	describe("when the command redirects to the OS temp directory", () => {
-		const tmp = tmpdir();
+		const tmp = tmpdir().replaceAll("\\", "/");
 
 		it("should strip > <tmpdir>/file", () => {
 			const command = `az logs show --tail 300 > ${tmp}/ca-logs3.json`;

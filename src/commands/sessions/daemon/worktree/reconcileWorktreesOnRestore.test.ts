@@ -1,5 +1,6 @@
 import { existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as fsMockModule from "../../../../test/mocks/fsMock";
 import { makeSession } from "../../../../test/mothers/makeSession";
@@ -125,9 +126,12 @@ describe("reconcileWorktreesOnRestore", () => {
 	});
 
 	it("prunes a registry entry pointing outside any project root", async () => {
-		const stale = `${tmpdir()}/clone-collision-ABC123/real/myrepo-2`;
+		const stale = join(tmpdir(), "clone-collision-ABC123", "real", "myrepo-2");
 		registryMock.mockReturnValue([
-			{ path: stale, clone: `${tmpdir()}/clone-collision-ABC123/real/myrepo` },
+			{
+				path: stale,
+				clone: join(tmpdir(), "clone-collision-ABC123", "real", "myrepo"),
+			},
 		]);
 		const sessions = new Map<string, Session>();
 

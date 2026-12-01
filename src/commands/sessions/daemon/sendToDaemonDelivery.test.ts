@@ -3,6 +3,7 @@ import * as net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { uniqueSocketPath } from "../../../test/uniqueSocketPath";
 import { type SessionClient, sendTo } from "./broadcast";
 import { handleConnection } from "./handleConnection";
 import type { SessionManager } from "./SessionManager";
@@ -33,7 +34,7 @@ describe("sendToDaemon delivery", () => {
 
 	beforeEach(() => {
 		dir = mkdtempSync(join(tmpdir(), "assist-send-"));
-		paths.socket = join(dir, "daemon.sock");
+		paths.socket = uniqueSocketPath(dir);
 	});
 
 	afterEach(async () => {

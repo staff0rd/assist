@@ -8,7 +8,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { restructure } from "../restructure";
@@ -22,7 +22,12 @@ function snapshot(dir: string): Record<string, string> {
 		.filter((e) => e.isFile())
 		.map((e) => join(e.parentPath, e.name));
 	return Object.fromEntries(
-		files.sort().map((f) => [relative(dir, f), readFileSync(f, "utf8")]),
+		files
+			.sort()
+			.map((f) => [
+				relative(dir, f).split(sep).join("/"),
+				readFileSync(f, "utf8"),
+			]),
 	);
 }
 
@@ -94,7 +99,9 @@ describe("restructure", () => {
 
 	it("check exits non-zero and lists drifting files", async () => {
 		await expect(restructure("src", { check: true })).rejects.toThrow("exit 1");
-		expect(output).toContain("  src/widget.ts → src/app/widget.ts");
+		expect(output).toContain(
+			`  ${join("src", "widget.ts")} → ${join("src", "app", "widget.ts")}`,
+		);
 		expect(
 			output.some((line) =>
 				line.includes("`assist refactor restructure src --apply`"),

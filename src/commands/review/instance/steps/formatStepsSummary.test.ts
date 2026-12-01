@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatStepsSummary } from "./formatStepsSummary";
 import { stepsExitCode } from "./stepsExitCode";
@@ -34,7 +35,7 @@ describe("formatStepsSummary", () => {
 				"      Note 3",
 				"      /r/step-03.png",
 				"1 passed, 1 failed, 1 unsure",
-				"Report: /r/report.json",
+				`Report: ${join("/r", "report.json")}`,
 			].join("\n"),
 		);
 	});
@@ -59,7 +60,7 @@ describe("formatStepsSummary with a video", () => {
 				"      /r/step-02.png",
 				"2 passed, 0 failed, 0 unsure",
 				"Video: /r/session.webm",
-				"Report: /r/report.json",
+				`Report: ${join("/r", "report.json")}`,
 			].join("\n"),
 		);
 	});
@@ -90,7 +91,7 @@ describe("formatStepsSummary with logged errors", () => {
 				"      ! browser: 500 GET /x",
 				"1 passed, 0 failed, 0 unsure",
 				"2 errors logged (3 ignored)",
-				"Report: /r/report.json",
+				`Report: ${join("/r", "report.json")}`,
 			].join("\n"),
 		);
 	});

@@ -68,8 +68,15 @@ beforeAll(() => {
 		let stdout: string;
 		try {
 			stdout = execFileSync(
-				resolve("node_modules/.bin/oxlint"),
-				["--config", config, "--format", "json", dir],
+				process.execPath,
+				[
+					resolve("node_modules/oxlint/bin/oxlint"),
+					"--config",
+					config,
+					"--format",
+					"json",
+					dir,
+				],
 				{ encoding: "utf8" },
 			);
 		} catch (error) {

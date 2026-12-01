@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { CompanionLookup } from "./CompanionHead";
 import { findLinkedPr } from "./findLinkedPr";
@@ -85,7 +85,7 @@ describe("planInstanceCheckouts", () => {
 		});
 		expect(web).toEqual({
 			repo: "acme/web",
-			repoRoot: "/src/frontend",
+			repoRoot: resolve("/src/frontend"),
 			dir: "/instances/p-frontend",
 			sha: linkedSha,
 			fetchRef: "pull/12/head",
@@ -96,7 +96,7 @@ describe("planInstanceCheckouts", () => {
 			org: "acme",
 			repo: "web",
 		});
-		expect(companion.remoteRepo).toHaveBeenCalledWith("/src/frontend");
+		expect(companion.remoteRepo).toHaveBeenCalledWith(resolve("/src/frontend"));
 	});
 
 	it("falls back to the companion's default branch head", () => {
@@ -107,7 +107,7 @@ describe("planInstanceCheckouts", () => {
 			fetchRef: "refs/heads/main",
 			source: "default branch main",
 		});
-		expect(companion.remoteHead).toHaveBeenCalledWith("/src/frontend");
+		expect(companion.remoteHead).toHaveBeenCalledWith(resolve("/src/frontend"));
 		expect(companion.prHead).not.toHaveBeenCalled();
 	});
 
@@ -115,7 +115,7 @@ describe("planInstanceCheckouts", () => {
 		const companion = lookup();
 		vi.mocked(companion.remoteRepo).mockReturnValue(null);
 		expect(() => plan("", companion)).toThrow(
-			/review.instance.services.web.repo \(\/src\/frontend\)/,
+			`review.instance.services.web.repo (${resolve("/src/frontend")})`,
 		);
 	});
 });

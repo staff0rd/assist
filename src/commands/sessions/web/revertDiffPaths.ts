@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { relative } from "node:path";
+import { relative, sep } from "node:path";
 import { respondJson } from "../../../shared/web";
 import { getCwdParam } from "./getCwdParam";
 import { readJsonBody } from "./readJsonBody";
@@ -42,7 +42,7 @@ export async function revertDiffPaths(
 			failed.push({ path, error: "Path outside cwd" });
 			continue;
 		}
-		const relativePath = relative(root, target);
+		const relativePath = relative(root, target).split(sep).join("/");
 		try {
 			await revertPathChanges(cwd, relativePath);
 			reverted.push(relativePath);

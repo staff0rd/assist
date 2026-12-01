@@ -1,4 +1,5 @@
 import { copyFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findTranscriptPathSync } from "../../commands/sessions/shared/findTranscriptPathSync";
 import type * as fsMockModule from "../../test/mocks/fsMock";
@@ -33,7 +34,7 @@ describe("carryTranscriptToTree", () => {
 
 		expect(copyMock).toHaveBeenCalledWith(
 			"/projects-git-repo-7/abc12345.jsonl",
-			"/projects-git-repo-3/abc12345.jsonl",
+			join("/projects-git-repo-3", "abc12345.jsonl"),
 		);
 	});
 

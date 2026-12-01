@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, vi } from "vitest";
@@ -52,6 +52,15 @@ vi.mock("./src/build/waitForBuild", () => ({
 vi.mock("./src/commands/sessions/daemon/worktree/docker", () => ({
 	docker: vi.fn(() => Promise.reject(new Error("docker is not run in tests"))),
 }));
+
+function expandShortWindowsTempToItsLongPath() {
+	if (process.platform !== "win32") return;
+	const longTemp = realpathSync.native(tmpdir());
+	process.env.TEMP = longTemp;
+	process.env.TMP = longTemp;
+}
+
+expandShortWindowsTempToItsLongPath();
 
 const storeDir = mkdtempSync(join(tmpdir(), "assist-test-store-"));
 process.env.ASSIST_STORE_DIR = storeDir;

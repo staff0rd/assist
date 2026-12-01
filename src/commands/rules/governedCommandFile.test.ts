@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { governedCommandFile } from "./governedCommandFile";
 
@@ -37,7 +37,7 @@ describe("governedCommandFile", () => {
 		["During /deploy, confirm the target", ".claude/skills/deploy/SKILL.md"],
 		["In /add-rule, scope to the command", "agent/commands/add-rule.md"],
 	])("finds the command file a rule is scoped to: %s", (text, file) => {
-		expect(governedCommandFile(text, root)).toBe(file);
+		expect(governedCommandFile(text, root)).toBe(normalize(file));
 	});
 
 	it.each([

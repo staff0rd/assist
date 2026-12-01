@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as fsMockModule from "../../test/mocks/fsMock";
 import { getCurrentOrigin } from "./getCurrentOrigin";
@@ -34,7 +35,7 @@ describe("resolveRepoLocation", () => {
 		mockExists.mockReturnValue(false);
 		expect(
 			resolveRepoLocation("github.com/org/repo", undefined, "/base"),
-		).toEqual({ cloneTarget: "/base/repo" });
+		).toEqual({ cloneTarget: resolve("/base/repo") });
 	});
 
 	it("adopts an existing checkout whose origin matches as the cwd", () => {
@@ -42,7 +43,7 @@ describe("resolveRepoLocation", () => {
 		mockOrigin.mockReturnValue("github.com/org/repo");
 		expect(
 			resolveRepoLocation("github.com/org/repo", undefined, "/base"),
-		).toEqual({ cwd: "/base/repo" });
+		).toEqual({ cwd: resolve("/base/repo") });
 	});
 
 	it("adopts an existing checkout whose origin differs only by case", () => {
@@ -50,7 +51,7 @@ describe("resolveRepoLocation", () => {
 		mockOrigin.mockReturnValue("github.com/makerxstudio/yoke");
 		expect(
 			resolveRepoLocation("github.com/MakerXStudio/yoke", undefined, "/base"),
-		).toEqual({ cwd: "/base/yoke" });
+		).toEqual({ cwd: resolve("/base/yoke") });
 	});
 
 	it("offers a clone target when the path holds a different repo", () => {
@@ -58,6 +59,6 @@ describe("resolveRepoLocation", () => {
 		mockOrigin.mockReturnValue("github.com/org/other");
 		expect(
 			resolveRepoLocation("github.com/org/repo", undefined, "/base"),
-		).toEqual({ cloneTarget: "/base/repo" });
+		).toEqual({ cloneTarget: resolve("/base/repo") });
 	});
 });
