@@ -1,3 +1,10 @@
+## [0.1282.1](https://github.com/staff0rd/assist/compare/v0.1282.0...v0.1282.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* bare --server reads any live group ([f3f24c9](https://github.com/staff0rd/assist/commit/f3f24c93e06b0b0488586de3cd4b0cf71317332e))
+
 # [0.1282.0](https://github.com/staff0rd/assist/compare/v0.1281.0...v0.1282.0) (2026-12-01)
 
 
