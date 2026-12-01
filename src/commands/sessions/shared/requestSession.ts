@@ -5,14 +5,23 @@ type Incoming =
 	| { kind: "created"; sessionId: string }
 	| { kind: "error"; message: string };
 
+function isErrorFor(
+	msg: { type?: string; message?: string; requestType?: string },
+	type: string,
+): boolean {
+	if (msg.type !== "error") return false;
+	return msg.requestType === type || (msg.message ?? "").includes(type);
+}
+
 function parseIncoming(line: string, type: string): Incoming | null {
 	try {
 		const msg = JSON.parse(line) as {
 			type?: string;
 			sessionId?: string;
 			message?: string;
+			requestType?: string;
 		};
-		if (msg.type === "error" && (msg.message ?? "").includes(type))
+		if (isErrorFor(msg, type))
 			return { kind: "error", message: msg.message ?? `${type} failed` };
 		if (msg.type !== "created" || !msg.sessionId) return null;
 		return { kind: "created", sessionId: msg.sessionId };

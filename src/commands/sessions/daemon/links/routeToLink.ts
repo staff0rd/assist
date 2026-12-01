@@ -17,6 +17,10 @@ export function routeToLink(
 		return true;
 	}
 	daemonLog(`link routing: ${data.type} names unknown node ${target.node}`);
-	sendTo(client, { type: "error", message: `No link to node ${target.node}` });
+	sendTo(client, {
+		type: "error",
+		message: `No link to node ${target.node}`,
+		requestType: data.type,
+	});
 	return true;
 }
