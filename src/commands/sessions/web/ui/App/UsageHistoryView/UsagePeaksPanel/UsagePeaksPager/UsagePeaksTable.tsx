@@ -8,6 +8,7 @@ import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import type { UsagePeakRow as UsagePeakRowData } from "../../../../../../../../shared/db/listUsagePeaks";
 import { UsagePeakRow } from "./UsagePeaksTable/UsagePeakRow";
+import { UsagePeakTokenHeaders } from "./UsagePeaksTable/UsagePeakTokenHeaders";
 import { useNowSeconds } from "../../../useNowSeconds";
 
 export function UsagePeaksTable({ peaks }: { peaks: UsagePeakRowData[] }) {
@@ -29,11 +30,7 @@ export function UsagePeaksTable({ peaks }: { peaks: UsagePeakRowData[] }) {
 								<span>Phases</span>
 							</Tooltip>
 						</TableCell>
-						<TableCell align="right">
-							<Tooltip title="Tokens from sessions run by assist daemons: ↑ output, ↓ input including cache reads and writes. claude.ai and other usage outside assist isn't counted.">
-								<span>Tokens spent</span>
-							</Tooltip>
-						</TableCell>
+						<UsagePeakTokenHeaders />
 						<TableCell align="right">Cycle reset</TableCell>
 					</TableRow>
 				</TableHead>

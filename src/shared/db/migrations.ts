@@ -15,6 +15,7 @@ import { migration0013PhaseRunState } from "./migrations/migration0013PhaseRunSt
 import { migration0014MergeJitteredCycles } from "./migrations/migration0014MergeJitteredCycles";
 import { migration0015FoldLastManualChecks } from "./migrations/migration0015FoldLastManualChecks";
 import { migration0016WindowUsageMessages } from "./migrations/migration0016WindowUsageMessages";
+import { migration0017UsagePeaksCacheTokens } from "./migrations/migration0017UsagePeaksCacheTokens";
 
 export const migrations: readonly Migration[] = [
 	migration0001Baseline,
@@ -33,6 +34,7 @@ export const migrations: readonly Migration[] = [
 	migration0014MergeJitteredCycles,
 	migration0015FoldLastManualChecks,
 	migration0016WindowUsageMessages,
+	migration0017UsagePeaksCacheTokens,
 ];
 
 export const latestMigrationId: number = migrations.reduce(

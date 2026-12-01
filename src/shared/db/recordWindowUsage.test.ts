@@ -58,15 +58,39 @@ describe("recordWindowUsage", () => {
 			tokensDown,
 		}));
 
-	it("counts cache creation and cache read tokens as input", async () => {
+	const cache = () =>
+		orm
+			.select({
+				tokensDown: usagePeaks.tokensDown,
+				cacheWriteTokens: usagePeaks.cacheWriteTokens,
+				cacheReadTokens: usagePeaks.cacheReadTokens,
+			})
+			.from(usagePeaks)
+			.orderBy(usagePeaks.segment);
+
+	it("credits cache writes and reads apart from uncached input", async () => {
 		await peak(40);
 
 		await recordWindowUsage(orm, sevenDay, [
 			response("m1", { cacheCreationTokens: 200, cacheReadTokens: 3000 }),
+			response("m2", { cacheReadTokens: 1000 }),
 		]);
 
-		expect(await tokens()).toEqual([
-			{ segment: 0, tokensUp: 5, tokensDown: 3210 },
+		expect(await cache()).toEqual([
+			{ tokensDown: 20, cacheWriteTokens: 200, cacheReadTokens: 4000 },
+		]);
+	});
+
+	it("records 0 cache tokens for a cycle credited without any", async () => {
+		await peak(40);
+		expect(await cache()).toEqual([
+			{ tokensDown: 0, cacheWriteTokens: null, cacheReadTokens: null },
+		]);
+
+		await recordWindowUsage(orm, sevenDay, [response("m1")]);
+
+		expect(await cache()).toEqual([
+			{ tokensDown: 10, cacheWriteTokens: 0, cacheReadTokens: 0 },
 		]);
 	});
 
@@ -156,12 +180,17 @@ describe("recordWindowUsage", () => {
 		await recordWindowUsage(orm, sevenDay, [
 			response("pre", { timestampMs: Date.now() - 60_000 }),
 		]);
-		await recordWindowUsage(orm, sevenDay, [response("post")]);
+		await recordWindowUsage(orm, sevenDay, [
+			response("post", { cacheReadTokens: 300 }),
+		]);
 
 		await peak(90);
 
 		expect(await tokens()).toEqual([
 			{ segment: 0, tokensUp: 10, tokensDown: 20 },
+		]);
+		expect(await cache()).toEqual([
+			{ tokensDown: 20, cacheWriteTokens: 0, cacheReadTokens: 300 },
 		]);
 	});
 });

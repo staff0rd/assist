@@ -48,13 +48,15 @@ function creditSegment(
 	tx: BacklogDatabase,
 	cycle: ReturnType<typeof and>,
 	segment: number,
-	{ tokensUp, tokensDown }: SegmentCredit,
+	{ tokensUp, tokensDown, cacheWriteTokens, cacheReadTokens }: SegmentCredit,
 ) {
 	return tx
 		.update(usagePeaks)
 		.set({
 			tokensUp: sql`${usagePeaks.tokensUp} + ${tokensUp}`,
 			tokensDown: sql`${usagePeaks.tokensDown} + ${tokensDown}`,
+			cacheWriteTokens: sql`coalesce(${usagePeaks.cacheWriteTokens}, 0) + ${cacheWriteTokens}`,
+			cacheReadTokens: sql`coalesce(${usagePeaks.cacheReadTokens}, 0) + ${cacheReadTokens}`,
 		})
 		.where(and(cycle, eq(usagePeaks.segment, segment)));
 }

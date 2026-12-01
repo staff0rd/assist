@@ -27,9 +27,10 @@ import type { UsageWindowKey } from "../usageWindowKey";
  * noise rather than resets, and {@link ./recordWindowPeak} collapses them.
  * `createdAt` records when each row's first reading landed, so a reset cycle
  * reads as a timeline. `tokensUp`/`tokensDown` accumulate the token spend of
- * every daemon session reporting usage for the cycle (input including cache
- * tokens), each message credited once to the segment live when it landed; a
- * collapse folds dropped segments' tokens into the survivor. Mirrors the DDL.
+ * every daemon session reporting usage for the cycle (`tokensDown` is uncached
+ * input; cache writes and reads go to `cacheWriteTokens`/`cacheReadTokens`,
+ * null on rows recorded before they were tracked), each message credited
+ * once to the segment live when it landed; a collapse folds dropped segments' tokens into the survivor. Mirrors the DDL.
  */
 export const usagePeaks = pgTable(
 	"usage_peaks",
@@ -41,6 +42,8 @@ export const usagePeaks = pgTable(
 		resetDetected: boolean("reset_detected").notNull().default(false),
 		tokensUp: bigint("tokens_up", { mode: "number" }).notNull().default(0),
 		tokensDown: bigint("tokens_down", { mode: "number" }).notNull().default(0),
+		cacheWriteTokens: bigint("cache_write_tokens", { mode: "number" }),
+		cacheReadTokens: bigint("cache_read_tokens", { mode: "number" }),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),

@@ -6,8 +6,10 @@ import { UsageBar } from "./UsagePeakRow/UsageBar";
 import { usagePeakAvgContext } from "./UsagePeakRow/usagePeakAvgContext";
 import { UsagePeakResetCell } from "./UsagePeakRow/UsagePeakResetCell";
 import { UsagePeakResetChip } from "./UsagePeakRow/UsagePeakResetChip";
-import { usagePeakTokens } from "./UsagePeakRow/usagePeakTokens";
+import { usagePeakTokenCells } from "./UsagePeakRow/usagePeakTokenCells";
 import { usagePeakWindow } from "../../../usagePeakWindow";
+
+const TOKEN_COLUMNS = ["input", "cacheWrite", "cacheRead", "output"] as const;
 
 export function UsagePeakRow({
 	peak,
@@ -23,6 +25,7 @@ export function UsagePeakRow({
 		seconds,
 		now,
 	);
+	const tokens = usagePeakTokenCells(peak);
 	return (
 		<TableRow
 			sx={(theme) => ({
@@ -42,9 +45,11 @@ export function UsagePeakRow({
 			<TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
 				{peak.phaseCount ?? 0}
 			</TableCell>
-			<TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-				{usagePeakTokens(peak)}
-			</TableCell>
+			{TOKEN_COLUMNS.map((column) => (
+				<TableCell key={column} align="right" sx={{ whiteSpace: "nowrap" }}>
+					{tokens[column]}
+				</TableCell>
+			))}
 			<UsagePeakResetCell peak={peak} />
 		</TableRow>
 	);

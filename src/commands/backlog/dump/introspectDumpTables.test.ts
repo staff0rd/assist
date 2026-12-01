@@ -76,6 +76,8 @@ describe("introspectDumpTables", () => {
 			"tokens_up",
 			"tokens_down",
 			"created_at",
+			"cache_write_tokens",
+			"cache_read_tokens",
 		]);
 	});
 

@@ -28,6 +28,8 @@ const peak: UsagePeakRow = {
 	resetDetected: false,
 	tokensUp: 1_000,
 	tokensDown: 2_000,
+	cacheWriteTokens: null,
+	cacheReadTokens: null,
 	createdAt: new Date("2026-07-01T00:00:00Z"),
 	avgContextPct: 30,
 	phaseCount: 4,
