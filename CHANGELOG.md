@@ -1,3 +1,10 @@
+## [0.1282.3](https://github.com/staff0rd/assist/compare/v0.1282.2...v0.1282.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* hide pnpm console on Windows install ([29a213b](https://github.com/staff0rd/assist/commit/29a213bd96a34dc46a42c3a16c3f61f3cc8cd45a))
+
 ## [0.1282.2](https://github.com/staff0rd/assist/compare/v0.1282.1...v0.1282.2) (2026-12-01)
 
 
