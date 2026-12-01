@@ -17,10 +17,7 @@ export type CreateIssuePreflight = {
 	issueTypes: IssueType[];
 };
 
-function ownerIssueTypes(
-	owner: string,
-	type: string | undefined,
-): IssueType[] {
+function ownerIssueTypes(owner: string, type: string | undefined): IssueType[] {
 	if (!isWebPreviewSession()) return [];
 	try {
 		return resolveOrgIssueTypes(owner);
