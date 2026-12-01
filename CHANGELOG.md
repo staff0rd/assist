@@ -1,3 +1,17 @@
+# [0.1283.0](https://github.com/staff0rd/assist/compare/v0.1282.4...v0.1283.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* fail launches to unlinked nodes ([6771c00](https://github.com/staff0rd/assist/commit/6771c005f1b1b48064c518d4721e1a40b7363f4c))
+* keep update output across restart ([7750b93](https://github.com/staff0rd/assist/commit/7750b93bca6a75fd87696b9b724b6cd086269095))
+* match clone origin case-insensitively ([9461184](https://github.com/staff0rd/assist/commit/94611847f8c979545e7b556dcc5452a31bcdf4db))
+
+
+### Features
+
+* filter rules by keyword ([f4b6f13](https://github.com/staff0rd/assist/commit/f4b6f137830c393294bbff3cdfedb607ebed3c9c))
+
 ## [0.1282.4](https://github.com/staff0rd/assist/compare/v0.1282.3...v0.1282.4) (2026-12-01)
 
 
