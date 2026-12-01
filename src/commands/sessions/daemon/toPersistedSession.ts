@@ -1,5 +1,6 @@
 import type { Session } from "./createSession";
 import type { PersistedSession } from "./persistedSessionSchema";
+import { updateOutputTail } from "./updateOutputTail";
 
 export function toPersistedSession(session: Session): PersistedSession {
 	return {
@@ -40,6 +41,7 @@ export function toPersistedSession(session: Session): PersistedSession {
 		interrupted: session.interrupted,
 		undurable: session.undurable,
 		awaitingSeed: session.awaitingSeed,
+		output: updateOutputTail(session),
 	};
 }
 

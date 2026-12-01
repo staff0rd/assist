@@ -2,6 +2,7 @@ import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { persistLiveSessions } from "./loadPersistedSessions";
 import { daemonRestartInterruption } from "./SessionInterruption";
+import { updateOutputTail } from "./updateOutputTail";
 
 export function shutdownSessions(sessions: Map<string, Session>): void {
 	const doomed = [...sessions.values()].filter((s) => s.status !== "done");
@@ -10,6 +11,7 @@ export function shutdownSessions(sessions: Map<string, Session>): void {
 	);
 	for (const session of doomed)
 		session.interrupted = daemonRestartInterruption();
+	logSavedUpdateOutput(doomed);
 	recordInterruptions(sessions);
 	let failures = 0;
 	for (const session of doomed) {
@@ -27,6 +29,16 @@ export function shutdownSessions(sessions: Map<string, Session>): void {
 		daemonLog(
 			`shutting down: ${failures} session(s) failed to die; continuing so the process still exits and releases its listeners`,
 		);
+}
+
+function logSavedUpdateOutput(doomed: Session[]): void {
+	for (const session of doomed) {
+		const output = updateOutputTail(session);
+		if (output)
+			daemonLog(
+				`shutting down: saving ${output.length} chars of output for ${session.name} (${session.id})`,
+			);
+	}
 }
 
 function describeAll(doomed: Session[]): string {

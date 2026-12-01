@@ -1,5 +1,6 @@
 import type { Session } from "./createSession";
 import type { PersistedSession } from "./loadPersistedSessions";
+import { daemonLog } from "./daemonLog";
 import { restoreBase } from "./restoreBase";
 
 /** A restored `assist update` session. Its final step restarts the daemon
@@ -11,8 +12,12 @@ export function updatedSession(
 	id: string,
 	persisted: PersistedSession,
 ): Session {
+	daemonLog(
+		`restoring update session ${id} ("${persisted.name}") as done with ${persisted.output?.length ?? 0} chars of saved output`,
+	);
 	return {
 		...restoreBase(id, persisted),
+		scrollback: persisted.output ?? "",
 		status: "done",
 		startedAt: persisted.startedAt,
 		runningMs: persisted.runningMs ?? 0,
@@ -20,10 +25,4 @@ export function updatedSession(
 		waitingSince: null,
 		pty: null,
 	};
-}
-
-export function isUpdate(persisted: PersistedSession): boolean {
-	return (
-		persisted.commandType === "assist" && persisted.assistArgs?.[0] === "update"
-	);
 }

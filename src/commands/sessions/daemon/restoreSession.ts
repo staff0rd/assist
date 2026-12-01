@@ -7,7 +7,8 @@ import { relaunchWrapperSession } from "./relaunchWrapperSession";
 import { restoreBase } from "./restoreBase";
 import { restoreInteractiveSession } from "./restoreInteractiveSession";
 import { parkedSession, stoppedSession } from "./runningSession";
-import { isUpdate, updatedSession } from "./updatedSession";
+import { isUpdate } from "./isUpdate";
+import { updatedSession } from "./updatedSession";
 import { needsWrapperRelaunch } from "./needsWrapperRelaunch";
 
 export function restoreSession(

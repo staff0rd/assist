@@ -703,6 +703,33 @@ describe("restoreSession", () => {
 		expect(session.startedAt).toBe(123);
 	});
 
+	it("shows a restored update session's persisted output", () => {
+		const session = restoreSession("4", {
+			name: "assist update",
+			commandType: "assist",
+			cwd: "/home/user/repo",
+			startedAt: 123,
+			assistArgs: ["update"],
+			output: "Restarting sessions daemon…\r\n",
+		});
+
+		expect(session.status).toBe("done");
+		expect(session.scrollback).toBe("Restarting sessions daemon…\r\n");
+	});
+
+	it("ignores persisted output for other restored kinds", () => {
+		const session = restoreSession("5", {
+			name: "repo-2",
+			commandType: "claude",
+			status: "stopped",
+			cwd: "/home/user/repo-2",
+			startedAt: 123,
+			output: "stale",
+		});
+
+		expect(session.scrollback).toBe("");
+	});
+
 	it("brings a stopped card back pty-less, still holding its unlanded work", () => {
 		const persisted: PersistedSession = {
 			name: "repo-2",

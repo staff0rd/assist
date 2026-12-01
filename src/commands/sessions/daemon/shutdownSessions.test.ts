@@ -40,6 +40,25 @@ describe("shutdownSessions", () => {
 		expect(second.kill).toHaveBeenCalledOnce();
 	});
 
+	it("logs the update output it saves for restore", () => {
+		shutdownSessions(
+			sessionMap(
+				makeSession({
+					id: "1",
+					name: "assist update",
+					commandType: "assist",
+					assistArgs: ["update"],
+					status: "running",
+					scrollback: "done",
+				}),
+			),
+		);
+
+		expect(loggedLines()).toContainEqual(
+			"shutting down: saving 4 chars of output for assist update (1)",
+		);
+	});
+
 	it("skips sessions that are already done", () => {
 		const { pty } = makePty();
 

@@ -46,6 +46,7 @@ export const persistedSessionSchema = z.object({
 		.optional(),
 	interrupted: z.object({ reason: z.string(), at: z.number() }).optional(),
 	awaitingSeed: z.boolean().optional(),
+	output: z.string().optional(),
 	undurable: z
 		.object({ reason: z.string(), removesTree: z.boolean().optional() })
 		.optional(),
