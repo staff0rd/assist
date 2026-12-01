@@ -59,6 +59,7 @@ function List({
 				onDismiss={() => {}}
 				onSetAutoApprove={() => {}}
 				onSetAutoAdvance={() => {}}
+				onSetYolo={() => {}}
 			/>
 		</StarredSessionsProvider>
 	);

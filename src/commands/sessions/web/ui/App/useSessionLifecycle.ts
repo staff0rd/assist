@@ -13,6 +13,7 @@ export function useSessionLifecycle(
 			onDismiss: socket.dismissSession,
 			onSetAutoApprove: socket.setAutoApprove,
 			onSetAutoAdvance: socket.setAutoAdvance,
+			onSetYolo: socket.setYolo,
 		}),
 		[
 			socket.retrySession,
@@ -21,6 +22,7 @@ export function useSessionLifecycle(
 			socket.dismissSession,
 			socket.setAutoApprove,
 			socket.setAutoAdvance,
+			socket.setYolo,
 		],
 	);
 }

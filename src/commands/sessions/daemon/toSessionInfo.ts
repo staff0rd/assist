@@ -5,6 +5,7 @@ import type { Session, SessionInfo } from "./createSession";
 import { sessionRepoGroup } from "./sessionRepoGroup";
 import { toSessionRunInfo } from "./toSessionRunInfo";
 import { toSessionViewInfo } from "./toSessionViewInfo";
+import { toSessionSettingsInfo } from "./toSessionSettingsInfo";
 import { joinRefusal } from "./worktree/joinRefusal";
 
 export function toSessionInfo(session: Session): SessionInfo {
@@ -21,9 +22,6 @@ export function toSessionInfo(session: Session): SessionInfo {
 		claudeSessionId,
 		harnessSessionId,
 		restored,
-		autoAdvance,
-		autoApprove,
-		starred,
 		design,
 		verifying,
 		seeding,
@@ -36,6 +34,7 @@ export function toSessionInfo(session: Session): SessionInfo {
 	return {
 		...toSessionRunInfo(session),
 		...toSessionViewInfo(session),
+		...toSessionSettingsInfo(session),
 		id,
 		name,
 		title,
@@ -49,9 +48,6 @@ export function toSessionInfo(session: Session): SessionInfo {
 		harnessSessionId,
 		repoGroup: sessionRepoGroup(session),
 		restored,
-		autoAdvance,
-		autoApprove,
-		starred,
 		design,
 		verifying,
 		seeding,

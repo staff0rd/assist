@@ -7,6 +7,7 @@ import { PhoneSheetToggle } from "./PhoneSheetToggle";
 
 const toggleLabels = {
 	autoApprove: "Auto start",
+	yolo: "Yolo",
 	autoAdvance: "Auto-advance phases",
 };
 
@@ -22,6 +23,7 @@ export function PhoneToggleGroup({
 	const set = {
 		autoApprove: socket.setAutoApprove,
 		autoAdvance: socket.setAutoAdvance,
+		yolo: socket.setYolo,
 	};
 	return (
 		<Box sx={nodeListSx.group}>

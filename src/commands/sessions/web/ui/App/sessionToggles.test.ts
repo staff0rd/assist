@@ -17,7 +17,10 @@ describe("sessionToggles auto-approve", () => {
 				sessionToggles(
 					makeSessionInfo({ commandType: "assist", assistArgs: [command] }),
 				),
-			).toEqual([{ key: "autoApprove", label: "Auto start", checked: false }]);
+			).toEqual([
+				{ key: "autoApprove", label: "Auto start", checked: false },
+				{ key: "yolo", label: "Yolo", checked: false },
+			]);
 		},
 	);
 
@@ -37,6 +40,7 @@ describe("sessionToggles auto-approve", () => {
 				checked: true,
 				caption: "will auto start",
 			},
+			{ key: "yolo", label: "Yolo", checked: false },
 		]);
 	});
 
@@ -44,6 +48,35 @@ describe("sessionToggles auto-approve", () => {
 		expect(sessionToggles(makeSessionInfo({ commandType: "claude" }))).toEqual(
 			[],
 		);
+	});
+});
+
+describe("sessionToggles yolo", () => {
+	it.each(["draft", "bug", "refine"])(
+		"checks and captions yolo on a %s session that runs yolo",
+		(command) => {
+			expect(
+				sessionToggles(
+					makeSessionInfo({
+						commandType: "assist",
+						assistArgs: [command],
+						yolo: true,
+					}),
+				).find((t) => t.key === "yolo"),
+			).toEqual({ key: "yolo", label: "Yolo", checked: true, caption: "yolo" });
+		},
+	);
+
+	it("offers no yolo toggle on other sessions, even when they run yolo", () => {
+		expect(
+			sessionToggles(
+				makeSessionInfo({
+					commandType: "assist",
+					assistArgs: ["review"],
+					yolo: true,
+				}),
+			),
+		).toEqual([]);
 	});
 });
 

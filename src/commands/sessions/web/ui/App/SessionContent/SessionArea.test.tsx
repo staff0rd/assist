@@ -66,6 +66,7 @@ function renderArea(
 						onDismiss: () => {},
 						onSetAutoApprove: () => {},
 						onSetAutoAdvance: () => {},
+						onSetYolo: () => {},
 					}}
 					viewingTranscriptSessionId={null}
 					transcript={null}
@@ -140,6 +141,7 @@ describe("SessionArea transcript view", () => {
 					onDismiss: () => {},
 					onSetAutoApprove: () => {},
 					onSetAutoAdvance: () => {},
+					onSetYolo: () => {},
 				}}
 				transcript={{
 					sessionId: "abc",
@@ -177,6 +179,7 @@ describe("SessionArea transcript view", () => {
 					onDismiss: () => {},
 					onSetAutoApprove: () => {},
 					onSetAutoAdvance: () => {},
+					onSetYolo: () => {},
 				}}
 				transcript={null}
 			/>,
@@ -250,6 +253,7 @@ function renderWithTopBar(
 						onDismiss: vi.fn(),
 						onSetAutoApprove: vi.fn(),
 						onSetAutoAdvance: vi.fn(),
+						onSetYolo: vi.fn(),
 						...lifecycle,
 					}}
 				/>

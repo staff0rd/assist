@@ -39,6 +39,7 @@ function socketStub(selectSession: (id: string) => void): SessionSocket {
 		dismissSession: () => {},
 		setAutoApprove: () => {},
 		setAutoAdvance: () => {},
+		setYolo: () => {},
 	} as unknown as SessionSocket;
 }
 

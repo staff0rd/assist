@@ -25,6 +25,7 @@ export function SessionTopBarControls({
 	childDismiss,
 	onSetAutoApprove,
 	onSetAutoAdvance,
+	onSetYolo,
 }: {
 	session: SessionInfo;
 	labelled: boolean;
@@ -42,6 +43,7 @@ export function SessionTopBarControls({
 				session={session}
 				onSetAutoApprove={onSetAutoApprove}
 				onSetAutoAdvance={onSetAutoAdvance}
+				onSetYolo={onSetYolo}
 			/>
 			<LabelledActionsContext.Provider value={labelled}>
 				<SessionActionButtons

@@ -53,7 +53,15 @@ describe("handleSessionYolo", () => {
 	it("reports a session with neither as not yolo", () => {
 		expect(handle({ cwd: "/r" }).yolo).toBe(false);
 		expect(daemonLog).toHaveBeenCalledWith(
-			"session-yolo: session 7 lookup: not yolo",
+			"session-yolo: session 7 lookup: not yolo (sessions.yolo config)",
+		);
+	});
+
+	it("reports a session toggled off as not yolo despite sessions.yolo", () => {
+		yoloEnabled.mockReturnValue(true);
+		expect(handle({ yolo: false, cwd: "/r" }).yolo).toBe(false);
+		expect(daemonLog).toHaveBeenCalledWith(
+			"session-yolo: session 7 lookup: not yolo (session flag)",
 		);
 	});
 

@@ -7,10 +7,12 @@ export function SessionTopBarToggles({
 	session,
 	onSetAutoApprove,
 	onSetAutoAdvance,
+	onSetYolo,
 }: {
 	session: SessionInfo;
 	onSetAutoApprove: (enabled: boolean) => void;
 	onSetAutoAdvance: (enabled: boolean) => void;
+	onSetYolo: (enabled: boolean) => void;
 }) {
 	return (
 		<>
@@ -23,6 +25,7 @@ export function SessionTopBarToggles({
 					onChange={toggleSetter(toggle.key, {
 						onSetAutoApprove,
 						onSetAutoAdvance,
+						onSetYolo,
 					})}
 				/>
 			))}

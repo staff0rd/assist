@@ -4,7 +4,7 @@ import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
 import { yoloCheckAnswers } from "./yoloCheckAnswers";
 import { recommendedAnswers } from "./recommendedAnswers";
-import { yoloEnabled } from "./yoloEnabled";
+import { sessionYolo } from "./sessionYolo";
 
 const yoloRules: Record<
 	string,
@@ -24,7 +24,7 @@ export function yoloAnswerPreview(
 	const rule = preview?.kind ? yoloRules[preview.kind] : undefined;
 	if (!preview || !rule) return false;
 	const answers = rule(preview.body, session);
-	if (!answers || !(session.yolo || yoloEnabled(session.cwd))) return false;
+	if (!answers || !sessionYolo(session)) return false;
 	daemonLog(
 		`pr-preview yolo answer: id=${session.id} requestId=${preview.requestId} kind=${preview.kind}${session.reviewStarted ? " phase=review" : ""} answers=${JSON.stringify(answers)}`,
 	);

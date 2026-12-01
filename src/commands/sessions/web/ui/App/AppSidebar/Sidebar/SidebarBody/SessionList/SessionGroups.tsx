@@ -17,6 +17,7 @@ export function SessionGroups({
 	onDismiss,
 	onSetAutoApprove,
 	onSetAutoAdvance,
+	onSetYolo,
 }: {
 	groups: ReturnType<typeof groupSessionsByRepo>;
 	activeId: string | null;
@@ -33,6 +34,7 @@ export function SessionGroups({
 		onDismiss,
 		onSetAutoApprove,
 		onSetAutoAdvance,
+		onSetYolo,
 	};
 	const allSessions = flattenSessionGroups(groups);
 	return (

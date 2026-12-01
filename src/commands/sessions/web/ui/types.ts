@@ -67,6 +67,7 @@ export type SessionLifecycleHandlers = {
 export type SessionListHandlers = SessionLifecycleHandlers & {
 	onSetAutoApprove: (id: string, enabled: boolean) => void;
 	onSetAutoAdvance: (id: string, enabled: boolean) => void;
+	onSetYolo: (id: string, enabled: boolean) => void;
 };
 
 export type SessionControlHandlers = {
@@ -77,6 +78,7 @@ export type SessionControlHandlers = {
 	childDismiss?: ChildDismiss;
 	onSetAutoApprove: (enabled: boolean) => void;
 	onSetAutoAdvance: (enabled: boolean) => void;
+	onSetYolo: (enabled: boolean) => void;
 };
 
 export type HistoricalSession = {

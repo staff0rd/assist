@@ -17,6 +17,7 @@ export function SessionListCard({
 	onDismiss,
 	onSetAutoApprove,
 	onSetAutoAdvance,
+	onSetYolo,
 }: {
 	session: SessionInfo;
 	nestedSessions?: SessionInfo[];
@@ -43,6 +44,7 @@ export function SessionListCard({
 			childDismiss={childDismissFor(session, nestedSessions, onDismiss)}
 			onSetAutoApprove={(enabled) => onSetAutoApprove(session.id, enabled)}
 			onSetAutoAdvance={(enabled) => onSetAutoAdvance(session.id, enabled)}
+			onSetYolo={(enabled) => onSetYolo(session.id, enabled)}
 		/>
 	);
 }

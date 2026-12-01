@@ -1,5 +1,6 @@
 import { routed } from "./routed";
 import { setSessionCwd } from "./setSessionCwd";
+import { setYolo } from "./setYolo";
 import * as sessionIo from "./writeToSession";
 
 export const sessionSettingHandlers = {
@@ -21,6 +22,12 @@ export const sessionSettingHandlers = {
 			),
 		),
 	),
+	"set-yolo": routed((_client, m, d) => {
+		const id = d.sessionId as string;
+		const enabled = d.enabled === true;
+		m.update((sessions) => setYolo(sessions, id, enabled));
+		if (enabled) m.prPreview.answerYolo(id);
+	}),
 	rename: routed((_client, m, d) =>
 		m.setTitle(d.sessionId as string, (d.title as string) ?? ""),
 	),

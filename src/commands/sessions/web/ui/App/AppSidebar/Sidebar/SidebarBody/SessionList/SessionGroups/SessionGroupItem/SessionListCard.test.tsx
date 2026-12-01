@@ -38,6 +38,7 @@ describe("SessionListCard nested dismiss", () => {
 				onDismiss={onDismiss}
 				onSetAutoApprove={() => {}}
 				onSetAutoAdvance={() => {}}
+				onSetYolo={() => {}}
 			/>,
 			{ wrapper: Stars },
 		);

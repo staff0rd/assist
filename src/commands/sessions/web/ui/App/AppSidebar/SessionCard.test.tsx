@@ -37,6 +37,7 @@ function renderCard(loading: boolean) {
 			onDismiss={() => {}}
 			onSetAutoApprove={() => {}}
 			onSetAutoAdvance={() => {}}
+			onSetYolo={() => {}}
 		/>,
 		{ wrapper: Stars },
 	);
@@ -72,6 +73,7 @@ describe("SessionCard loading state", () => {
 				onDismiss={() => {}}
 				onSetAutoApprove={() => {}}
 				onSetAutoAdvance={() => {}}
+				onSetYolo={() => {}}
 			/>,
 			{ wrapper: Stars },
 		);
@@ -92,6 +94,7 @@ describe("SessionCard ripple", () => {
 				onDismiss={() => {}}
 				onSetAutoApprove={() => {}}
 				onSetAutoAdvance={() => {}}
+				onSetYolo={() => {}}
 			/>,
 			{ wrapper: Stars },
 		);
@@ -132,6 +135,7 @@ describe("SessionCard dismiss confirmation", () => {
 				onDismiss={onDismiss}
 				onSetAutoApprove={() => {}}
 				onSetAutoAdvance={() => {}}
+				onSetYolo={() => {}}
 			/>,
 			{ wrapper: Stars },
 		);
@@ -157,6 +161,7 @@ describe("SessionCard transfer state", () => {
 				onDismiss={() => {}}
 				onSetAutoApprove={() => {}}
 				onSetAutoAdvance={() => {}}
+				onSetYolo={() => {}}
 			/>,
 			{ wrapper: Stars },
 		);

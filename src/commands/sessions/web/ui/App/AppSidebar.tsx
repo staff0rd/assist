@@ -55,6 +55,7 @@ export function AppSidebar({ socket, tab, onTabChange, collapsed }: Props) {
 			onDismiss={socket.dismissSession}
 			onSetAutoApprove={socket.setAutoApprove}
 			onSetAutoAdvance={socket.setAutoAdvance}
+			onSetYolo={socket.setYolo}
 			initialized={socket.initialized}
 			collapsed={collapsed}
 		/>

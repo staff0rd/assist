@@ -37,6 +37,7 @@ function renderHeader(session: SessionInfo, sessionShown: boolean) {
 		dismissSession: noop,
 		setAutoApprove: noop,
 		setAutoAdvance: noop,
+		setYolo: noop,
 	} as unknown as SessionSocket;
 	render(
 		<MemoryRouter>

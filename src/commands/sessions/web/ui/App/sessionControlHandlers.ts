@@ -20,6 +20,7 @@ export function sessionControlHandlers(
 		childDismiss: childDismissFor(session, children, lifecycle.onDismiss),
 		onSetAutoApprove: (enabled) =>
 			lifecycle.onSetAutoApprove(session.id, enabled),
+		onSetYolo: (enabled) => lifecycle.onSetYolo(session.id, enabled),
 		onSetAutoAdvance: (enabled) =>
 			lifecycle.onSetAutoAdvance(session.id, enabled),
 	};

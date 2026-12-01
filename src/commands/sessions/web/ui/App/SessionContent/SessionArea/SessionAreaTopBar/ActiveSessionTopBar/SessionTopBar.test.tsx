@@ -56,6 +56,7 @@ function renderTopBar(
 		onDismiss?: () => void;
 		onSetAutoApprove?: (enabled: boolean) => void;
 		onSetAutoAdvance?: (enabled: boolean) => void;
+		onSetYolo?: (enabled: boolean) => void;
 	} = {},
 ) {
 	render(
@@ -68,6 +69,7 @@ function renderTopBar(
 					onDismiss={handlers.onDismiss ?? (() => {})}
 					onSetAutoApprove={handlers.onSetAutoApprove ?? (() => {})}
 					onSetAutoAdvance={handlers.onSetAutoAdvance ?? (() => {})}
+					onSetYolo={handlers.onSetYolo ?? (() => {})}
 				/>
 			</StarredSessionsProvider>
 		</MemoryRouter>,
@@ -667,10 +669,26 @@ describe("SessionTopBar toggles", () => {
 
 		expect(screen.getByText("Auto start")).toBeTruthy();
 
-		fireEvent.click(screen.getByRole("switch"));
+		fireEvent.click(screen.getByRole("switch", { name: "Auto start" }));
 
 		expect(onSetAutoApprove).toHaveBeenCalledWith(true);
 		expect(onSetAutoAdvance).not.toHaveBeenCalled();
+	});
+
+	it("switches a yolo draft session's yolo off", () => {
+		const onSetYolo = vi.fn();
+		renderTopBar(
+			makeSessionInfo({
+				commandType: "assist",
+				assistArgs: ["draft"],
+				yolo: true,
+			}),
+			{ onSetYolo },
+		);
+
+		fireEvent.click(screen.getByRole("switch", { name: "Yolo" }));
+
+		expect(onSetYolo).toHaveBeenCalledWith(false);
 	});
 
 	it("offers no switch for a session with nothing to advance", () => {

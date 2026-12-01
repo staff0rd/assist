@@ -106,6 +106,11 @@ export function setAutoApproveAction(send: SendFn) {
 		send({ type: "set-autoapprove", sessionId: id, enabled });
 }
 
+export function setYoloAction(send: SendFn) {
+	return (id: string, enabled: boolean) =>
+		send({ type: "set-yolo", sessionId: id, enabled });
+}
+
 export function setAutoAdvanceAction(send: SendFn) {
 	return (id: string, enabled: boolean) =>
 		send({ type: "set-autoadvance", sessionId: id, enabled });

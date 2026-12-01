@@ -53,6 +53,7 @@ function renderTopBar(session: SessionInfo, onDismiss: (id: string) => void) {
 						onDismiss,
 						onSetAutoApprove: () => {},
 						onSetAutoAdvance: () => {},
+						onSetYolo: () => {},
 					}}
 				/>
 			</StarredSessionsProvider>

@@ -3,7 +3,7 @@ import { sessionType } from "./sessionType";
 import type { SessionInfo } from "../types";
 
 export type SessionToggle = {
-	key: "autoApprove" | "autoAdvance";
+	key: "autoApprove" | "yolo" | "autoAdvance";
 	label: string;
 	checked: boolean;
 	caption?: string;
@@ -20,6 +20,13 @@ export function sessionToggles(session: SessionInfo): SessionToggle[] {
 			label: "Auto start",
 			checked,
 			...(checked ? { caption: "will auto start" } : {}),
+		});
+		const yolo = session.yolo ?? false;
+		toggles.push({
+			key: "yolo",
+			label: "Yolo",
+			checked: yolo,
+			...(yolo ? { caption: "yolo" } : {}),
 		});
 	}
 

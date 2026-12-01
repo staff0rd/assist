@@ -47,6 +47,7 @@ function renderLayer(sessions: SessionInfo[]) {
 		startOverSession: vi.fn(),
 		setAutoApprove: vi.fn(),
 		setAutoAdvance: vi.fn(),
+		setYolo: vi.fn(),
 		createAssistSession: vi.fn(),
 	} as unknown as SessionSocket;
 	render(

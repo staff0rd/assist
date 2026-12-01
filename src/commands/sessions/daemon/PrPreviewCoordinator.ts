@@ -6,6 +6,7 @@ import { closeSessionPreviews } from "./closeSessionPreviews";
 import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
 import { setPrPreview } from "./setPrPreview";
+import { yoloAnswerPreview } from "./yoloAnswerPreview";
 
 type Msg = Record<string, unknown>;
 
@@ -23,6 +24,12 @@ export class PrPreviewCoordinator {
 
 	decide(d: Msg): void {
 		decidePrPreview(this.sessions, this.waiters, this.notify, d);
+	}
+
+	answerYolo(id: string): void {
+		const session = this.sessions.get(id);
+		if (session)
+			yoloAnswerPreview(this.sessions, this.waiters, this.notify, session);
 	}
 
 	appendRefineUpdate(id: string, update: RefineCriterionUpdate) {
