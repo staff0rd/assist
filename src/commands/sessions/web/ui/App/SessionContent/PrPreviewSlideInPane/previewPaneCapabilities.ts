@@ -14,7 +14,7 @@ export function previewPaneCapabilities(kind: PreviewKind | undefined): {
 			resolved === "github-issue" ||
 			resolved === "github-issue-edit" ||
 			resolved === "github-issue-comment",
-		editable: resolved === "github-issue-edit",
+		editable: resolved === "github-issue" || resolved === "github-issue-edit",
 		closeOnly: resolved === "show",
 	};
 }

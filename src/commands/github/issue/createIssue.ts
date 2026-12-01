@@ -49,7 +49,7 @@ export async function createIssue(options: CreateIssueOptions): Promise<void> {
 	const attachments = decision ? (decision.screenshots ?? []) : screenshots;
 	const output = runGhIssueCreate(
 		title,
-		appendScreenshots(body, attachments),
+		appendScreenshots(decision?.body ?? body, attachments),
 		options.repo,
 		resolved,
 		attachments,

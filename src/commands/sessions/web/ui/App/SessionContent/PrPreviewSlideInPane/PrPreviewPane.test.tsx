@@ -1643,10 +1643,25 @@ describe("PrPreviewPane inline comments", () => {
 			expect(pushedBody(onDecision)).toBe(sectionBody("1. b", "1. c", "1. a"));
 		});
 
+		it("opens the outliner on an issue create preview", () => {
+			render(
+				<PrPreviewPane
+					preview={{ ...issueEdit, requestId: "e5", kind: "github-issue" }}
+					onDecision={vi.fn()}
+				/>,
+			);
+
+			expect(screen.getByLabelText("Criterion 1")).toBeTruthy();
+		});
+
 		it("shows no outliner on a preview that is not editable", () => {
 			render(
 				<PrPreviewPane
-					preview={{ ...issueEdit, requestId: "e4", kind: "github-issue" }}
+					preview={{
+						...issueEdit,
+						requestId: "e4",
+						kind: "github-issue-comment",
+					}}
 					onDecision={vi.fn()}
 				/>,
 			);
@@ -1672,8 +1687,8 @@ describe("PrPreviewPane inline comments", () => {
 			noCollapse(preview);
 		});
 
-		it("offers no Collapse button on an issue create preview", () => {
-			noCollapse({ ...preview, requestId: "i1", kind: "github-issue" });
+		it("offers no Collapse button on an issue comment preview", () => {
+			noCollapse({ ...preview, requestId: "i1", kind: "github-issue-comment" });
 		});
 
 		it("sends no body on a PR preview decision", () => {

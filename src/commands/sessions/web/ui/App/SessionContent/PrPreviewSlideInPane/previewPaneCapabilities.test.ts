@@ -32,4 +32,18 @@ describe("previewPaneCapabilities", () => {
 			closeOnly: false,
 		});
 	});
+
+	it("gives an issue create pane an editable body", () => {
+		expect(previewPaneCapabilities("github-issue")).toEqual({
+			isPr: false,
+			screenshots: true,
+			editable: true,
+			closeOnly: false,
+		});
+	});
+
+	it("keeps a pr pane read-only", () => {
+		expect(previewPaneCapabilities("pr").editable).toBe(false);
+		expect(previewPaneCapabilities(undefined).editable).toBe(false);
+	});
 });

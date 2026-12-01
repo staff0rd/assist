@@ -288,6 +288,27 @@ describe("createIssue preview", () => {
 		);
 	});
 
+	it("creates the issue with the body as edited in the pane", async () => {
+		process.env.ASSIST_SESSION = "1";
+		process.env.ASSIST_SESSION_ID = "s1";
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			body: "Edited details",
+			screenshots: [{ path: "/s/a.png", alt: "a" }],
+		});
+
+		await createIssue({ title: "Crash on load", body: "Details" });
+
+		expect(execFileSync).toHaveBeenCalledWith(
+			"gh",
+			expect.arrayContaining([
+				"--body",
+				"Edited details\n\n## Screenshots\n\n![a](/s/a.png)",
+			]),
+			expect.anything(),
+		);
+	});
+
 	it("discards screenshots when the preview is rejected", async () => {
 		process.env.ASSIST_SESSION = "1";
 		process.env.ASSIST_SESSION_ID = "s1";
