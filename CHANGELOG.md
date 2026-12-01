@@ -1,3 +1,10 @@
+# [0.1270.0](https://github.com/staff0rd/assist/compare/v0.1269.0...v0.1270.0) (2026-12-01)
+
+
+### Features
+
+* split cached tokens in usage windows ([e1b2e94](https://github.com/staff0rd/assist/commit/e1b2e94654e205c8c199dd50332b93050842f642))
+
 # [0.1269.0](https://github.com/staff0rd/assist/compare/v0.1268.7...v0.1269.0) (2026-12-01)
 
 
