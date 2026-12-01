@@ -1,3 +1,15 @@
+# [0.1280.0](https://github.com/staff0rd/assist/compare/v0.1279.2...v0.1280.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* override cross-spawn to 7.1.2 ([8c12331](https://github.com/staff0rd/assist/commit/8c123313aceed900e04622761565019db51ca1a5))
+
+
+### Features
+
+* assist browser click, type, navigate ([3f32925](https://github.com/staff0rd/assist/commit/3f32925e0526a6fb2bd72f0feb11ceeade9457b8))
+
 ## [0.1279.2](https://github.com/staff0rd/assist/compare/v0.1279.1...v0.1279.2) (2026-12-01)
 
 
