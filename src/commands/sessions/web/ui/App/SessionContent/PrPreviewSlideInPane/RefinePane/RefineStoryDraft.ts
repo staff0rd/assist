@@ -19,8 +19,9 @@ export type RefineStoryDraft = {
 	flags: Record<string, RefineFlag>;
 	fixes: RefineAppliedFix[];
 	appliedUpdates: string[];
-	pushedSnapshot: string | null;
+	githubSnapshot: string | null;
 	everPushed: boolean;
+	pushedHere: boolean;
 	openedBody: string;
 	storageKey: string;
 	removal: RefineStoryRemoval | null;

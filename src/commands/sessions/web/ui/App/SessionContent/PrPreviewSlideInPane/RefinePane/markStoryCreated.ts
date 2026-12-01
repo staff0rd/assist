@@ -14,8 +14,9 @@ export function markStoryCreated(
 			? {
 					...story,
 					number,
-					pushedSnapshot: snapshot,
+					githubSnapshot: snapshot,
 					everPushed: true,
+					pushedHere: true,
 					openedBody: body,
 				}
 			: story,

@@ -12,8 +12,9 @@ export function markStoryPushed(
 		i === index
 			? {
 					...story,
-					pushedSnapshot: snapshot,
+					githubSnapshot: snapshot,
 					everPushed: true,
+					pushedHere: true,
 					openedBody: body,
 				}
 			: story,

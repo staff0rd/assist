@@ -115,7 +115,7 @@ describe("refineIssue", () => {
 		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
 	});
 
-	it("opens one pane in the epic's sub-issue order, marking stories already on GitHub as pushed", async () => {
+	it("opens one pane in the epic's sub-issue order, marking stories that already match GitHub", async () => {
 		vi.stubEnv("ASSIST_SESSION", "1");
 		vi.stubEnv("ASSIST_SESSION_ID", "s1");
 		subIssues(13, 14, 15);
@@ -136,10 +136,12 @@ describe("refineIssue", () => {
 		const request = mockRequestPreviewDecision.mock.calls[0][0];
 		expect(request.kind).toBe("github-issue-refine");
 		expect(
-			previewed().stories.map((s: { number: number; pushed: boolean }) => [
-				s.number,
-				s.pushed,
-			]),
+			previewed().stories.map(
+				(s: { number: number; matchesGitHub: boolean }) => [
+					s.number,
+					s.matchesGitHub,
+				],
+			),
 		).toEqual([
 			[13, true],
 			[14, false],

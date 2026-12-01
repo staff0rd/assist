@@ -23,12 +23,13 @@ export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
 		),
 		fixes: [],
 		appliedUpdates: [],
-		pushedSnapshot: null,
-		everPushed: story.pushed,
+		githubSnapshot: null,
+		everPushed: story.matchesGitHub,
+		pushedHere: false,
 		openedBody: story.openedBody,
 		storageKey,
 		removal: null,
 	};
-	const pushedSnapshot = story.pushed ? storySnapshot(draft) : null;
-	return { ...draft, ...loadRefineDraft(storageKey), pushedSnapshot };
+	const githubSnapshot = story.matchesGitHub ? storySnapshot(draft) : null;
+	return { ...draft, ...loadRefineDraft(storageKey), githubSnapshot };
 }

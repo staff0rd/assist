@@ -53,14 +53,14 @@ afterEach(() => {
 	localStorage.clear();
 });
 
-function story(number: number, title: string, pushed: boolean) {
+function story(number: number, title: string, matchesGitHub: boolean) {
 	return {
 		number,
 		repo: "acme/widgets",
 		title,
 		narrative: { asA: "user", iWant: "a thing", soThat: "it helps" },
 		criteria: [`${title} one`, `${title} two`],
-		pushed,
+		matchesGitHub,
 		openedBody: `${title} body`,
 	};
 }
@@ -108,10 +108,10 @@ function markGood(criterion: number) {
 }
 
 describe("RefinePane", () => {
-	it("lists the stories in order and opens on the first one not yet pushed", () => {
+	it("lists the stories in order and opens on the first one that differs from GitHub", () => {
 		pane();
 		const rail = screen.getByRole("list", { name: "Stories" });
-		expect(within(rail).getByText("#13 · Pushed")).toBeTruthy();
+		expect(within(rail).getByText("#13 · To review")).toBeTruthy();
 		expect(within(rail).getByText("#14 · To review")).toBeTruthy();
 		expect(screen.getByRole("heading", { name: "Second" })).toBeTruthy();
 	});
@@ -248,13 +248,23 @@ describe("RefinePane", () => {
 		).toBeTruthy();
 	});
 
-	it("offers no push on a story that matches GitHub", () => {
+	it("offers no push on a story that matches GitHub, and does not call it Pushed", () => {
 		pane();
 		fireEvent.click(
 			within(screen.getByRole("list", { name: "Stories" })).getByText("First"),
 		);
 		expect(screen.queryByRole("button", { name: "Push to GitHub" })).toBeNull();
 		expect(screen.queryByRole("button", { name: "Push changes" })).toBeNull();
+		expect(screen.getByText("Matches GitHub")).toBeTruthy();
+		expect(screen.queryByText("Pushed")).toBeNull();
+	});
+
+	it("links the story to its issue on GitHub", () => {
+		pane();
+		const link = screen.getByRole("link", { name: "acme/widgets#14" });
+		expect(link.getAttribute("href")).toBe(
+			"https://github.com/acme/widgets/issues/14",
+		);
 	});
 
 	it("keeps verdicts and edits when the pane is reopened on the same proposal", () => {
@@ -292,7 +302,7 @@ describe("RefinePane", () => {
 			{
 				number: 13,
 				repo: "acme/widgets",
-				pushed: true,
+				pushed: false,
 				verdicts: [null, null],
 			},
 			{

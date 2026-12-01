@@ -51,7 +51,7 @@ function story(number: number, title: string) {
 		repo: "acme/widgets",
 		title,
 		criteria: [`${title} one`, `${title} two`],
-		pushed: false,
+		matchesGitHub: false,
 		openedBody: `${title} body`,
 	};
 }

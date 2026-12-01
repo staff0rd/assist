@@ -12,7 +12,11 @@ export function RefinePushControl({
 	onPush: () => void;
 }) {
 	if (!hasUnpushedChanges(story))
-		return <Chip size="small" color="primary" label="Pushed" />;
+		return story.pushedHere ? (
+			<Chip size="small" color="primary" label="Pushed" />
+		) : (
+			<Chip size="small" variant="outlined" label="Matches GitHub" />
+		);
 	const label =
 		story.number === 0
 			? "Create on GitHub"

@@ -1,7 +1,7 @@
 import type { RefineStories, RefineStory } from "./refineStoriesSchema";
 
 export type RefinePreviewStory = RefineStory & {
-	pushed: boolean;
+	matchesGitHub: boolean;
 	openedBody: string;
 };
 

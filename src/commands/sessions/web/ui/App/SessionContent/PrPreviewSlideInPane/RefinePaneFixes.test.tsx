@@ -54,7 +54,7 @@ const refine: RefinePreview = {
 					fixes: [{ label: "Drop it", criteria: [] }],
 				},
 			],
-			pushed: false,
+			matchesGitHub: false,
 			openedBody: "body",
 		},
 	],

@@ -7,7 +7,7 @@ import { orderStories } from "./refine/orderStories";
 import type { RefinePreview } from "./refine/RefinePreview";
 import { refineStoriesSchema } from "./refine/refineStoriesSchema";
 import { requireRefineSession } from "./refine/requireRefineSession";
-import { withPushedState } from "./refine/withPushedState";
+import { withGitHubState } from "./refine/withGitHubState";
 
 export async function refineIssue(options: { json: string }): Promise<void> {
 	const sessionId = requireRefineSession();
@@ -19,7 +19,7 @@ export async function refineIssue(options: { json: string }): Promise<void> {
 	const order = epic ? fetchEpicSubIssueOrder(epic) : [];
 	const preview: RefinePreview = {
 		epic,
-		stories: orderStories(stories, order).map(withPushedState),
+		stories: orderStories(stories, order).map(withGitHubState),
 	};
 	const title = epic
 		? `Refine stories of ${epic.repo}#${epic.number}`
