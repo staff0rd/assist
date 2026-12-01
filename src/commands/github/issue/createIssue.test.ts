@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import type * as childProcessMockModule from "../../../test/mocks/childProcessMo
 const mockRequestPreviewDecision = vi.fn();
 const runGhGraphqlJson = vi.fn();
 const readGhTokenScopes = vi.fn();
+const mockReadStdin = vi.fn();
 const stageScreenshots = vi.fn(async (shots: { path: string }[] = []) =>
 	shots.map((s) => ({ ...s, path: `/staged/${s.path.split("/").pop()}` })),
 );
@@ -32,6 +33,9 @@ vi.mock("../../../shared/runGhGraphqlJson", () => ({
 vi.mock("../../prs/stageScreenshots", () => ({
 	stageScreenshots: (...args: unknown[]) =>
 		stageScreenshots(...(args as [{ path: string }[]])),
+}));
+vi.mock("../../backlog/import/readStdinBuffer", () => ({
+	readStdinBuffer: () => mockReadStdin(),
 }));
 vi.mock("./readGhTokenScopes", () => ({
 	readGhTokenScopes: () => readGhTokenScopes(),
@@ -145,11 +149,15 @@ beforeEach(() => {
 	readGhTokenScopes.mockReturnValue(["repo", "project"]);
 	delete process.env.ASSIST_SESSION;
 	delete process.env.ASSIST_SESSION_ID;
+	process.env.ASSIST_STORE_DIR = mkdtempSync(
+		join(tmpdir(), "assist-issue-create-"),
+	);
 	vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
 afterEach(() => {
 	vi.restoreAllMocks();
+	delete process.env.ASSIST_STORE_DIR;
 	delete process.env.ASSIST_SESSION;
 	delete process.env.ASSIST_SESSION_ID;
 });
@@ -191,6 +199,25 @@ describe("createIssue arguments", () => {
 		expect(execFileSync).toHaveBeenCalledWith(
 			"gh",
 			expect.arrayContaining(["--repo", "acme/widgets"]),
+			expect.anything(),
+		);
+	});
+
+	it("reads the body from stdin when --body is -", async () => {
+		mockReadStdin.mockResolvedValue(Buffer.from("Body from stdin\n"));
+
+		await createIssue({ title: "Crash on load", body: "-" });
+
+		expect(execFileSync).toHaveBeenCalledWith(
+			"gh",
+			[
+				"issue",
+				"create",
+				"--title",
+				"Crash on load",
+				"--body",
+				"Body from stdin",
+			],
 			expect.anything(),
 		);
 	});
@@ -346,6 +373,65 @@ describe("createIssue preview", () => {
 		expect(output).toContain("> Details");
 		expect(output).toContain("list the steps");
 		expect(execFileSync).not.toHaveBeenCalled();
+	});
+});
+
+describe("createIssue working draft", () => {
+	function draftPath(): string {
+		return join(
+			process.env.ASSIST_STORE_DIR ?? "",
+			"github-issues",
+			"acme",
+			"widgets",
+			"new-crash-on-load.md",
+		);
+	}
+
+	beforeEach(() => {
+		process.env.ASSIST_SESSION = "1";
+		process.env.ASSIST_SESSION_ID = "s1";
+	});
+
+	it("saves the pane's edits on rejection and names the file", async () => {
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "reject",
+			reason: "tighten criteria",
+			body: "Edited details",
+		});
+
+		await expect(
+			createIssue({ title: "Crash on load", body: "Details" }),
+		).rejects.toThrow("process.exit");
+
+		expect(readFileSync(draftPath(), "utf8")).toBe("Edited details");
+		const output = errorSpy.mock.calls.map((c) => c.join(" ")).join("\n");
+		expect(output).toContain(draftPath());
+		expect(execFileSync).not.toHaveBeenCalled();
+	});
+
+	it("keeps the proposed body in the working file when rejected without edits", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "reject" });
+
+		await expect(
+			createIssue({ title: "Crash on load", body: "Details" }),
+		).rejects.toThrow("process.exit");
+
+		expect(readFileSync(draftPath(), "utf8")).toBe("Details");
+	});
+
+	it("removes the working file once the issue is created", async () => {
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			body: "Edited details",
+		});
+
+		await createIssue({ title: "Crash on load", body: "Details" });
+
+		expect(existsSync(draftPath())).toBe(false);
 	});
 });
 

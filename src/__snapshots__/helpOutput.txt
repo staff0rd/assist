@@ -938,7 +938,7 @@ Create a GitHub issue
 
 Options:
   --title <title>          Issue title
-  --body <body>            Issue body
+  --body <body>            Issue body, or - to read it from stdin
   -R, --repo <owner/repo>  Target repository (defaults to the current repo)
   --type <name>            Native issue type to set on the new issue (e.g. Epic)
   --parent <issue>         Parent issue to file the new issue under, as owner/repo#number, a
@@ -953,7 +953,7 @@ Options:
   -h, --help               display help for command
 
 There is no What/Why/How template: an issue reports a problem, and the target repo's own issue template is unknowable from here. Write the body as the repo's maintainers would expect.
-In an assist web session the title and body are previewed for approve/reject first (with inline comments); nothing is created until it is approved.
+In an assist web session the title and body are previewed for approve/reject first (with inline comments); nothing is created until it is approved. The reviewer can edit the body in the pane (an ## Acceptance criteria list opens in the outliner), and approval creates the issue with the edited body. The pane's markdown is kept in a working file under ~/.assist/github-issues/<owner>/<repo>/ named after the title; a rejection names that file — revise it in place and re-run with --body - < <file> rather than recomposing the body.
 When you already have an image or video to include (e.g. a file the user pointed at), pass it with --screenshot '[Group/]Caption=path' (once per file) rather than asking the reviewer to drop it in; a missing file or an extension gh cannot attach fails before anything is previewed. In a web session it arrives pre-staged in the preview, and the reviewer may also drop or paste more screenshots or video into the pane; on approval gh attaches them all (gh 2.99.0+) under a ## Screenshots section of the issue body automatically, and on rejection the reviewer's stay attached and reappear in the preview you re-propose. Outside a web session the --screenshot files are attached directly. Never author a ## Screenshots section yourself.
 --type, --parent, --project, --status, --label and --milestone are all resolved before the preview, so an unknown name, an unreadable parent, a missing project scope or --status without --project creates nothing.
 A bare --parent number is read against --repo, or the current repo; a parent in another repository is allowed.
