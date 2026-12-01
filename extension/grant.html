@@ -4,10 +4,36 @@
 		<meta charset="utf-8" />
 		<title>Let assist act on this site?</title>
 		<style>
+			:root {
+				color-scheme: dark light;
+				--bg: #0e1116;
+				--surface: #141820;
+				--raised: #1b202a;
+				--line: #262c37;
+				--text: #e3e7ee;
+				--muted: #8a93a3;
+				--accent: #8b9cff;
+				--on-accent: #0e1116;
+				--code: rgba(255, 255, 255, 0.08);
+			}
+			@media (prefers-color-scheme: light) {
+				:root {
+					--bg: #fff;
+					--surface: #fff;
+					--raised: rgba(0, 0, 0, 0.04);
+					--line: rgba(0, 0, 0, 0.12);
+					--text: rgba(0, 0, 0, 0.87);
+					--muted: rgba(0, 0, 0, 0.6);
+					--accent: #1976d2;
+					--on-accent: #fff;
+					--code: rgba(0, 0, 0, 0.06);
+				}
+			}
 			body {
 				font:
-					14px/20px -apple-system,
-					BlinkMacSystemFont,
+					14px/20px "Geist Variable",
+					"Segoe UI",
+					system-ui,
 					sans-serif;
 				margin: 0;
 				padding: 24px;
@@ -15,13 +41,17 @@
 				flex-direction: column;
 				gap: 16px;
 				min-height: calc(100vh - 48px);
-				background: #ffffff;
-				color: #1f2328;
+				background: var(--bg);
+				color: var(--text);
 			}
 			header {
 				display: flex;
 				align-items: center;
-				gap: 8px;
+				gap: 10px;
+			}
+			header img {
+				width: 24px;
+				height: 24px;
 			}
 			h1 {
 				margin: 0;
@@ -34,16 +64,17 @@
 			}
 			code {
 				font:
-					12px/18px ui-monospace,
-					SFMono-Regular,
+					12px/18px "Geist Mono Variable",
+					ui-monospace,
 					Menlo,
+					Consolas,
 					monospace;
-				background: #f6f8fa;
+				background: var(--code);
 				padding: 2px 4px;
-				border-radius: 4px;
+				border-radius: 6px;
 			}
 			.muted {
-				color: #59636e;
+				color: var(--muted);
 			}
 			.small {
 				font-size: 12px;
@@ -58,46 +89,37 @@
 				gap: 8px;
 			}
 			button {
-				padding: 5px 16px;
+				min-height: 30px;
+				padding: 0 12px;
 				border-radius: 6px;
-				border: 1px solid #d0d7de;
-				background: #f6f8fa;
-				color: #1f2328;
+				border: 1px solid var(--line);
+				background: var(--raised);
+				color: var(--text);
 				font: inherit;
+				font-size: 13px;
+				font-weight: 600;
 				cursor: pointer;
 			}
 			button:hover {
-				filter: brightness(0.96);
+				border-color: var(--muted);
 			}
 			button:focus-visible {
-				outline: 2px solid #0969da;
+				outline: 2px solid var(--accent);
 				outline-offset: 2px;
 			}
 			button[data-allow] {
-				border-color: #1f883d;
-				background: #1f883d;
-				color: #ffffff;
-				font-weight: 600;
+				border-color: var(--accent);
+				background: var(--accent);
+				color: var(--on-accent);
+			}
+			button[data-allow]:hover {
+				filter: brightness(1.08);
 			}
 		</style>
 	</head>
 	<body>
 		<header>
-			<svg
-				width="20"
-				height="20"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="#59636e"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<circle cx="12" cy="12" r="10"></circle>
-				<path d="M2 12h20"></path>
-				<path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"></path>
-			</svg>
+			<img src="icons/assist-32.png" alt="" />
 			<h1 data-for="site">Let assist act on <span data-domain></span>?</h1>
 			<h1 data-for="screenshots" hidden>Let assist take screenshots?</h1>
 		</header>
