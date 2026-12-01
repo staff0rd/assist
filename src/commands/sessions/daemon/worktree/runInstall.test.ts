@@ -117,9 +117,10 @@ describe("runInstall", () => {
 	it("cds into the worktree so a login shell profile cannot redirect the install", () => {
 		seed("/home/me/git/assist-2");
 
-		const { args, cwd, verbatim } = invocation();
+		const { args, cwd, verbatim, detached } = invocation();
 		expect(cwd).toBe("/home/me/git/assist-2");
 		expect(verbatim).toBeUndefined();
+		expect(detached).toBe(true);
 		expect(args).toEqual([
 			"-l",
 			"-c",
@@ -130,9 +131,10 @@ describe("runInstall", () => {
 	it("cds into the worktree on Windows paths", () => {
 		seed(String.raw`C:\git\assist-2`);
 
-		const { shell, args, verbatim } = invocation();
+		const { shell, args, verbatim, detached } = invocation();
 		expect(shell).toBe("cmd.exe");
 		expect(verbatim).toBe(true);
+		expect(detached).toBe(false);
 		expect(args).toEqual([
 			"/s",
 			"/c",

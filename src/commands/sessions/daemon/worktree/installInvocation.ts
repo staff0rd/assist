@@ -25,7 +25,7 @@ export function installInvocation(
 		args,
 		{
 			cwd: worktreePath,
-			detached: true,
+			detached: !windows,
 			windowsHide: true,
 			...(windows && { windowsVerbatimArguments: true as const }),
 			stdio: ["ignore", "pipe", "pipe"],
