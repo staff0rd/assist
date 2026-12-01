@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import { phoneScrollAttr } from "../PhoneNavStack/phoneScrollAttr";
 import { useState } from "react";
+import { useScreenTiming } from "../../clientTimings/useScreenTiming";
 import type { SessionSocket } from "../../useSessionSocket";
 import { PhoneNavBar } from "../PhoneNavBar";
 import { phoneEmptySx } from "../phoneEmptySx";
@@ -21,6 +22,7 @@ export function PhoneBacklogList({ socket }: { socket: SessionSocket }) {
 	const repos = usePhoneBacklogRepos(socket);
 	const { repo, pick } = usePickedRepo(repos);
 	const [query, setQuery] = useState("");
+	useScreenTiming("backlog-repos", repos !== undefined);
 
 	return (
 		<>

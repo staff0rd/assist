@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { requestIdParam } from "./requestIdParam";
 
 type AsyncHandler = (
 	req: IncomingMessage,
@@ -10,6 +11,10 @@ type AsyncHandler = (
 // surfaces in the server's stdout without any opt-in.
 const SLOW_REQUEST_MS = 1000;
 
+function requestIdOf(url: string): string | null {
+	return new URL(url, "http://local").searchParams.get(requestIdParam);
+}
+
 function logRequest(
 	method: string,
 	url: string,
@@ -17,10 +22,13 @@ function logRequest(
 	ms: number,
 ): void {
 	const slow = ms >= SLOW_REQUEST_MS;
-	// why: ASSIST_WEB_LOG opts into logging every request, not just slow ones.
-	if (!slow && !process.env.ASSIST_WEB_LOG) return;
+	const rid = requestIdOf(url);
+	// why: ASSIST_WEB_LOG opts into logging every request, not just slow ones;
+	// a client-timed request is always logged so its rid pairs with the
+	// client's timing line.
+	if (!slow && !rid && !process.env.ASSIST_WEB_LOG) return;
 	console.log(
-		`${new Date().toISOString()} ${method} ${url} ${status} ${ms}ms${slow ? " SLOW" : ""}`,
+		`${new Date().toISOString()} ${method} ${url} ${status} ${ms}ms${slow ? " SLOW" : ""}${rid ? ` server rid=${rid}` : ""}`,
 	);
 }
 

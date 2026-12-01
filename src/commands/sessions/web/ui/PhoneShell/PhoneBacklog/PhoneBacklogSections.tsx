@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import { runInFlightSession } from "../../../../../backlog/web/ui/components/runInFlightSession";
 import type { BacklogItemSummary } from "../../../../../backlog/web/ui/types";
+import { useScreenTiming } from "../../clientTimings/useScreenTiming";
 import type { SessionInfo } from "../../types";
 import { PhoneSectionHeader } from "../PhoneSectionHeader";
 import { groupBacklogItems } from "./groupBacklogItems";
@@ -43,6 +44,7 @@ function Section({
 
 export function PhoneBacklogSections({ cwd, query, sessions }: Props) {
 	const { items, loading, error } = usePhoneBacklogItems(cwd);
+	useScreenTiming("backlog-items", !loading, cwd);
 	if (loading) return <Box sx={phoneEmptySx}>Loading…</Box>;
 	if (error && items.length === 0) return <Box sx={phoneEmptySx}>{error}</Box>;
 

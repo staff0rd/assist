@@ -33,4 +33,21 @@ describe("runHandler", () => {
 			error: "Unrecognized key: testflight",
 		});
 	});
+
+	it("logs a client-timed request's handler time with its rid", async () => {
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		const url = await serve(async (_req, res) => {
+			res.end("ok");
+		});
+
+		await (await fetch(`${url}/api/items?cwd=x&rid=abc12345`)).text();
+
+		await vi.waitFor(() =>
+			expect(log).toHaveBeenCalledWith(
+				expect.stringMatching(
+					/ GET \/api\/items\?cwd=x&rid=abc12345 200 \d+ms server rid=abc12345$/,
+				),
+			),
+		);
+	});
 });

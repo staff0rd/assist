@@ -10,6 +10,7 @@ import { postNoteSession } from "../../backlog/web/postNoteSession";
 import { listItems } from "../../backlog/web/shared";
 import { browserRelay } from "./browser/browserRelay";
 import { clientErrors } from "./clientErrors/clientErrors";
+import { clientTimings } from "./clientTimings/clientTimings";
 import { connectMobile } from "./connectMobile";
 import { daemonLogTail } from "./daemonLogTail";
 import { diff } from "./diff";
@@ -141,6 +142,7 @@ const routes: Record<string, Handler> = {
 	"OPTIONS /api/link-status": sessionFromGithubPreflight,
 	"POST /api/browser": browserRelay,
 	"POST /api/client-errors": clientErrors,
+	"POST /api/client-timings": clientTimings,
 	"POST /api/open-in-code": openInCode,
 	"POST /api/pr-preview/upload-image": uploadPrImage,
 	"GET /api/pr-preview/image": previewImage,

@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import { formatItemId } from "../../../../../backlog/formatItemId";
 import type { BacklogItem } from "../../../../../backlog/web/ui/types";
+import { useScreenTiming } from "../../clientTimings/useScreenTiming";
 import type { SessionSocket } from "../../useSessionSocket";
 import { PhoneBackButton } from "../PhoneBackButton";
 import { PhoneNavBar } from "../PhoneNavBar";
@@ -31,6 +32,7 @@ function LoadedItem({
 
 export function PhoneBacklogItemScreen({ socket }: { socket: SessionSocket }) {
 	const { id, scope, load } = usePhoneBacklogItem();
+	useScreenTiming("backlog-item", load.state !== "loading", String(id));
 	return (
 		<>
 			<PhoneNavBar
