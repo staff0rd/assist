@@ -1,3 +1,10 @@
+# [0.1272.0](https://github.com/staff0rd/assist/compare/v0.1271.3...v0.1272.0) (2026-12-01)
+
+
+### Features
+
+* quiet refine Close, compact Done ([e0846b5](https://github.com/staff0rd/assist/commit/e0846b526e366a342f62ad762bff054f35481761))
+
 ## [0.1271.3](https://github.com/staff0rd/assist/compare/v0.1271.2...v0.1271.3) (2026-12-01)
 
 
