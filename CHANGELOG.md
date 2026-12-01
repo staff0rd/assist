@@ -1,3 +1,10 @@
+## [0.1282.4](https://github.com/staff0rd/assist/compare/v0.1282.3...v0.1282.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* remap autopilot ids on restore ([c94d795](https://github.com/staff0rd/assist/commit/c94d79506df28b5d4a47b6d5bec717b2baefe46e))
+
 ## [0.1282.3](https://github.com/staff0rd/assist/compare/v0.1282.2...v0.1282.3) (2026-12-01)
 
 
