@@ -1,3 +1,10 @@
+## [0.1285.2](https://github.com/staff0rd/assist/compare/v0.1285.1...v0.1285.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* pass test suite on native Windows ([9db4932](https://github.com/staff0rd/assist/commit/9db4932e49361347b12b8255f78c6f13acad6a80))
+
 ## [0.1285.1](https://github.com/staff0rd/assist/compare/v0.1285.0...v0.1285.1) (2026-12-01)
 
 
