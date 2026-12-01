@@ -39,4 +39,22 @@ export function registerBrowserProbes(command: Command): void {
 			)
 			.option("--interactive", "List only controls (links, buttons, fields)"),
 	).action(lazyAction(() => import("./browserRead"), "browserRead"));
+
+	withTargetOptions(
+		command
+			.command("find <query>")
+			.description(
+				"Print the elements whose role, accessible name, text, placeholder or aria-label contains <query>, with the same ref_N ids as `assist browser read`",
+			),
+	).action(lazyAction(() => import("./browserFind"), "browserFind"));
+
+	withTargetOptions(
+		command
+			.command("screenshot")
+			.description(
+				"Capture the target tab's visible area to ~/.assist/browser/<host>-<timestamp>.png and print its path",
+			),
+	).action(
+		lazyAction(() => import("./browserScreenshot"), "browserScreenshot"),
+	);
 }

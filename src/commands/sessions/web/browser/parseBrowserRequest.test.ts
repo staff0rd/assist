@@ -99,3 +99,49 @@ describe("parseBrowserRequest actions", () => {
 		},
 	);
 });
+
+describe("parseBrowserRequest find, screenshot and tabs", () => {
+	it("needs a non-blank find query", () => {
+		expect(parseBrowserRequest({ op: "find", query: "cart" })).toEqual({
+			op: "find",
+			query: "cart",
+		});
+		expect(parseBrowserRequest({ op: "find", query: "  " })).toBeUndefined();
+	});
+
+	it("accepts a screenshot of the target tab", () => {
+		expect(parseBrowserRequest({ op: "screenshot", url: "amazon" })).toEqual({
+			op: "screenshot",
+			url: "amazon",
+		});
+	});
+
+	it.each([
+		[{ action: "list" }, { op: "tabs", action: "list" }],
+		[
+			{ action: "open", to: "example.com" },
+			{ op: "tabs", action: "open", to: "https://example.com/" },
+		],
+		[
+			{ action: "focus", tabId: 4 },
+			{ op: "tabs", action: "focus", tabId: 4 },
+		],
+		[
+			{ action: "close", tabId: 4 },
+			{ op: "tabs", action: "close", tabId: 4 },
+		],
+	])("parses tabs %j", (fields, expected) => {
+		expect(parseBrowserRequest({ op: "tabs", ...fields })).toEqual(expected);
+	});
+
+	it.each([
+		{ action: "open", to: "back" },
+		{ action: "open", to: "file:///etc/passwd" },
+		{ action: "close" },
+		{ action: "focus", tabId: -1 },
+		{ action: "focus", tabId: "4" },
+		{ action: "move", tabId: 4 },
+	])("rejects tabs %j", (fields) => {
+		expect(parseBrowserRequest({ op: "tabs", ...fields })).toBeUndefined();
+	});
+});

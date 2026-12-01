@@ -26,7 +26,13 @@ type BrowserApi = {
 		query: (filter: Record<string, unknown>) => Promise<BrowserTab[]>;
 		sendMessage: (tabId: number, message: unknown) => Promise<unknown>;
 		get?: (tabId: number) => Promise<SettlingTab>;
-		update?: (tabId: number, props: { url: string }) => Promise<unknown>;
+		update?: (
+			tabId: number,
+			props: { url: string } | { active: true },
+		) => Promise<unknown>;
+		create?: (props: { url: string }) => Promise<BrowserTab>;
+		remove?: (tabId: number) => Promise<void>;
+		captureTab?: (tabId: number, options: { format: "png" }) => Promise<string>;
 		goBack?: (tabId: number) => Promise<void>;
 		goForward?: (tabId: number) => Promise<void>;
 	};
@@ -39,6 +45,7 @@ type BrowserApi = {
 			height: number;
 		}) => Promise<{ id?: number }>;
 		remove: (windowId: number) => Promise<void>;
+		update?: (windowId: number, props: { focused: true }) => Promise<unknown>;
 		onRemoved: Listener<number>;
 	};
 	alarms?: {

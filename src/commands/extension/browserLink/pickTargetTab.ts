@@ -1,6 +1,7 @@
 export type BrowserTab = {
 	id?: number;
 	url?: string;
+	title?: string;
 	active: boolean;
 	windowId?: number;
 	lastAccessed?: number;

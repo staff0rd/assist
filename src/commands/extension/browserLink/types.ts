@@ -17,12 +17,23 @@ export type ActionRequest =
 
 type NavigateRequest = { op: "navigate"; url?: string; to: string };
 
+export type TabsAction =
+	| { action: "list" }
+	| { action: "open"; to: string }
+	| { action: "close"; tabId: number }
+	| { action: "focus"; tabId: number };
+
+export type TabsRequest = { op: "tabs" } & TabsAction;
+
 export type BrowserRequest =
 	| { op: "status"; url?: string }
 	| { op: "snapshot"; url?: string }
 	| ({ op: "inspect"; url?: string } & InspectQuery)
 	| { op: "run"; url?: string; code: string }
 	| { op: "read"; url?: string; interactive?: boolean }
+	| { op: "find"; url?: string; query: string }
+	| { op: "screenshot"; url?: string }
+	| TabsRequest
 	| ConsoleRequest
 	| ActionRequest
 	| NavigateRequest;
@@ -45,6 +56,9 @@ export type ProbeResults = {
 	run: RunOutcome;
 	console: ConsoleResult;
 	read: ReadResult;
+	find: ReadResult;
+	screenshot: ScreenshotResult;
+	tabs: TabsResult;
 	click: ActionResult;
 	type: ActionResult;
 	navigate: ActionResult;
@@ -53,6 +67,18 @@ export type ProbeResults = {
 type ActionResult = Record<never, never>;
 
 type ReadResult = { tree: string };
+
+type ScreenshotResult = { png: string };
+
+export type TabSummary = {
+	id: number;
+	active: boolean;
+	windowId?: number;
+	title?: string;
+	url?: string;
+};
+
+type TabsResult = { tabs: TabSummary[] };
 
 export type ConsoleResult = { recording: boolean; entries: ConsoleEntry[] };
 

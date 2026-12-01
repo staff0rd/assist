@@ -1,7 +1,7 @@
 import { actOnRef } from "./actOnRef";
-import { buildElementTree } from "./buildElementTree";
 import { pageRefs } from "./createRefMap";
 import { inspectPage } from "./inspectPage";
+import { pageTree } from "./pageTree";
 import { showRunApproval } from "./showRunApproval";
 import {
 	type BrowserRequest,
@@ -20,15 +20,8 @@ export async function answerProbe(
 			};
 		if (request.op === "inspect")
 			return { running: true, result: inspectPage(document, request) };
-		if (request.op === "read")
-			return {
-				running: true,
-				result: {
-					tree: buildElementTree(document.body, pageRefs, {
-						interactive: request.interactive,
-					}),
-				},
-			};
+		if (request.op === "read" || request.op === "find")
+			return { running: true, result: pageTree(request) };
 		if (request.op === "click" || request.op === "type") {
 			actOnRef(pageRefs, request);
 			return { running: true, result: {} };

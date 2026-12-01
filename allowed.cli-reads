@@ -31,10 +31,13 @@ assist backlog show
 assist backlog view
 assist backup schedule status
 assist browser console
+assist browser find
 assist browser inspect
 assist browser read
+assist browser screenshot
 assist browser snapshot
 assist browser status
+assist browser tabs
 assist cli-hook
 assist complexity
 assist config get

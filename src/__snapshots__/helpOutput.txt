@@ -3196,6 +3196,11 @@ Commands:
                                 role, accessible name, ref_N id and state. On an https:// site that
                                 is not an assist host, the first request asks you to allow assist on
                                 that domain
+  find [options] <query>        Print the elements whose role, accessible name, text, placeholder or
+                                aria-label contains <query>, with the same ref_N ids as `assist
+                                browser read`
+  screenshot [options]          Capture the target tab's visible area to
+                                ~/.assist/browser/<host>-<timestamp>.png and print its path
   click [options] <ref>         Click the element with this ref_N id from `assist browser read`
                                 through synthetic pointer and mouse events, then print the tab URL
                                 once the page settles
@@ -3205,6 +3210,8 @@ Commands:
   navigate [options] <target>   Load an http(s) URL in the target tab (https:// is assumed when no
                                 scheme is given), or go back or forward, then print the tab URL once
                                 it settles
+  tabs [options]                List every open tab (id, window, URL and title; * marks each
+                                window's active tab), or open, close or focus one
   run [options]                 Show a script in an approval panel on the target tab and, once the
                                 user clicks Run, print its return value or error. The script is the
                                 body of an async function: `return` the value to print
@@ -3263,6 +3270,29 @@ Options:
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   -h, --help         display help for command
 
+=== assist browser find --help
+Usage: assist browser find [options] <query>
+
+Print the elements whose role, accessible name, text, placeholder or aria-label contains <query>,
+with the same ref_N ids as `assist browser read`
+
+Options:
+  --url <substring>  Target the most recently active tab whose URL contains this, instead of the
+                     focused window's active tab
+  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help         display help for command
+
+=== assist browser screenshot --help
+Usage: assist browser screenshot [options]
+
+Capture the target tab's visible area to ~/.assist/browser/<host>-<timestamp>.png and print its path
+
+Options:
+  --url <substring>  Target the most recently active tab whose URL contains this, instead of the
+                     focused window's active tab
+  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help         display help for command
+
 === assist browser click --help
 Usage: assist browser click [options] <ref>
 
@@ -3299,6 +3329,19 @@ Options:
                      focused window's active tab
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   -h, --help         display help for command
+
+=== assist browser tabs --help
+Usage: assist browser tabs [options]
+
+List every open tab (id, window, URL and title; * marks each window's active tab), or open, close or
+focus one
+
+Options:
+  --open <url>    Open an http(s) URL in a new tab
+  --close <id>    Close the tab with this id
+  --focus <id>    Make the tab with this id active and focus its window
+  --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help      display help for command
 
 === assist browser run --help
 Usage: assist browser run [options]

@@ -11,6 +11,7 @@ vi.mock("./loadCliReads", () => ({
 		}
 		if (cmd.startsWith("assist releases")) return "assist releases";
 		if (cmd.startsWith("assist sessions nodes")) return "assist sessions nodes";
+		if (cmd.startsWith("assist browser tabs")) return "assist browser tabs";
 		return undefined;
 	},
 	findCliWrite: (cmd: string) =>
@@ -123,6 +124,14 @@ describe("isApprovedRead", () => {
 			expect(
 				isApprovedRead("assist sessions nodes unlink pc-windows"),
 			).toBeUndefined();
+		});
+	});
+
+	describe("when the command is assist browser tabs", () => {
+		it("should approve listing tabs but not opening, closing or focusing one", () => {
+			expect(isApprovedRead("assist browser tabs")).toBeDefined();
+			for (const flag of ["--open https://x.com", "--close 4", "--focus 4"])
+				expect(isApprovedRead(`assist browser tabs ${flag}`)).toBeUndefined();
 		});
 	});
 

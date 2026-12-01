@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 import { lazyAction } from "../../shared/lazyAction";
-import { withTargetOptions } from "./withTargetOptions";
+import { SERVER_OPTION, withTargetOptions } from "./withTargetOptions";
 
 export function registerBrowserActions(command: Command): void {
 	withTargetOptions(
@@ -27,4 +27,18 @@ export function registerBrowserActions(command: Command): void {
 				"Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or forward, then print the tab URL once it settles",
 			),
 	).action(lazyAction(() => import("./browserNavigate"), "browserNavigate"));
+
+	command
+		.command("tabs")
+		.description(
+			"List every open tab (id, window, URL and title; * marks each window's active tab), or open, close or focus one",
+		)
+		.option("--open <url>", "Open an http(s) URL in a new tab")
+		.option("--close <id>", "Close the tab with this id")
+		.option(
+			"--focus <id>",
+			"Make the tab with this id active and focus its window",
+		)
+		.option(...SERVER_OPTION)
+		.action(lazyAction(() => import("./browserTabs"), "browserTabs"));
 }
