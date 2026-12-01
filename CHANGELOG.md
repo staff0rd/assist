@@ -1,3 +1,10 @@
+## [0.1282.2](https://github.com/staff0rd/assist/compare/v0.1282.1...v0.1282.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* grant window uses assist look ([542ebee](https://github.com/staff0rd/assist/commit/542ebee103be248641307a5660c88ef0d157d058))
+
 ## [0.1282.1](https://github.com/staff0rd/assist/compare/v0.1282.0...v0.1282.1) (2026-12-01)
 
 
