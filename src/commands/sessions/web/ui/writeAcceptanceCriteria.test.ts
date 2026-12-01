@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { splitAcceptanceCriteria } from "./splitAcceptanceCriteria";
 import { writeAcceptanceCriteria } from "./writeAcceptanceCriteria";
 
 describe("writeAcceptanceCriteria", () => {
@@ -76,6 +77,36 @@ describe("writeAcceptanceCriteria", () => {
 
 		expect(writeAcceptanceCriteria(body, [{ text: "one", depth: 0 }])).toBe(
 			body,
+		);
+	});
+});
+
+describe("writeAcceptanceCriteria escaping", () => {
+	it("escapes < and round trips through splitAcceptanceCriteria", () => {
+		const body = "## Acceptance criteria\n\n1. first";
+		const written = writeAcceptanceCriteria(body, [
+			{ text: "<<this format>>", depth: 0 },
+			{ text: "`Map<string>` stays", depth: 1 },
+			{ text: "no brackets", depth: 0 },
+		]);
+
+		expect(written).toBe(
+			[
+				"## Acceptance criteria",
+				"",
+				String.raw`1. \<\<this format>>`,
+				"   1. `Map<string>` stays",
+				"1. no brackets",
+			].join("\n"),
+		);
+		const section = splitAcceptanceCriteria(written);
+		expect(section?.items).toEqual([
+			{ text: "<<this format>>", depth: 0 },
+			{ text: "`Map<string>` stays", depth: 1 },
+			{ text: "no brackets", depth: 0 },
+		]);
+		expect(writeAcceptanceCriteria(written, section?.items ?? [])).toBe(
+			written,
 		);
 	});
 });

@@ -1,11 +1,12 @@
 import { acceptanceSectionSlice } from "./acceptanceSectionSlice";
+import { escapeCriterionText } from "./escapeCriterionText";
 import type { AcceptanceCriterion } from "./splitAcceptanceCriteria";
 
 const LEVEL_INDENT = "   ";
 
 function criterionLine({ text, depth }: AcceptanceCriterion): string {
 	const marker = `${LEVEL_INDENT.repeat(depth)}1.`;
-	return text === "" ? marker : `${marker} ${text}`;
+	return text === "" ? marker : `${marker} ${escapeCriterionText(text)}`;
 }
 
 export function writeAcceptanceCriteria(
