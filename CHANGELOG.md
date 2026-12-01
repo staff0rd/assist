@@ -1,3 +1,10 @@
+# [0.1279.0](https://github.com/staff0rd/assist/compare/v0.1278.0...v0.1279.0) (2026-12-01)
+
+
+### Features
+
+* expand all toggle on AC outline ([0d0de31](https://github.com/staff0rd/assist/commit/0d0de313a96f18d3e20e1889a68bad9c9e670a64))
+
 # [0.1278.0](https://github.com/staff0rd/assist/compare/v0.1277.0...v0.1278.0) (2026-12-01)
 
 
