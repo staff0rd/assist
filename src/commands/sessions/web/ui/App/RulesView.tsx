@@ -9,7 +9,7 @@ import { useRuleComments } from "./RulesView/useRuleComments";
 import { useRuleScopes } from "./RulesView/useRuleScopes";
 import { useRepoSelectionContext } from "../useRepoSelectionContext";
 import { RulesHeader } from "./RulesView/RulesHeader";
-import { scopeInEffect } from "./RulesView/scopeInEffect";
+import { useRuleFilter } from "./RulesView/useRuleFilter";
 
 type Props = {
 	sessions: SessionInfo[];
@@ -24,14 +24,18 @@ export function RulesView({ sessions, cardId, sendInput }: Props) {
 	const { failure, clearFailure, onDecide } = useRuleChangeFailure(decide);
 	const comments = useRuleComments(selectedCwd, sessions, cardId, sendInput);
 	const [selectedId, setSelectedId] = useState<string>();
-	const [path, setPath] = useState("");
+	const { filter, setFilter, entries, filtering } = useRuleFilter(scopes);
 	const reviewing = changes.length > 0;
 
 	return (
 		<PageShell
 			loading={loading}
 			header={
-				<RulesHeader cwd={selectedCwd} path={path} onPathChange={setPath} />
+				<RulesHeader
+					cwd={selectedCwd}
+					filter={filter}
+					onFilterChange={setFilter}
+				/>
 			}
 			isEmpty={scopes.length === 0}
 			emptyMessage={error ?? "No rule scopes found."}
@@ -45,9 +49,10 @@ export function RulesView({ sessions, cardId, sendInput }: Props) {
 				onClearSent={comments.clearSent}
 			/>
 			<RulesGrid
-				selected={scopes.find((scope) => scope.id === selectedId) ?? scopes[0]}
+				entries={entries}
+				filtering={filtering}
+				selectedId={selectedId}
 				onSelect={setSelectedId}
-				isInEffect={(scope) => scopeInEffect(scope, path, selectedCwd)}
 				actions={{ scopes, changes, onPropose: propose, comments }}
 				onDecide={onDecide}
 			/>

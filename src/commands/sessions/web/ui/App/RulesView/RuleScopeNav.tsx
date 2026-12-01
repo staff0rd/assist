@@ -2,15 +2,15 @@ import List from "@mui/material/List";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react";
-import type { RuleScope } from "../../../../../rules/types";
+import type { FilteredScope } from "./filterRuleScopes";
 import { scopeGroup } from "./scopeGroup";
 import { ScopeButton } from "./ScopeButton";
 
 type Props = {
-	scopes: RuleScope[];
+	entries: FilteredScope[];
+	filtering: boolean;
 	selectedId: string | undefined;
 	onSelect: (id: string) => void;
-	isInEffect: (scope: RuleScope) => boolean;
 };
 
 const groupSx = {
@@ -24,10 +24,10 @@ const groupSx = {
 } as const;
 
 export function RuleScopeNav({
-	scopes,
+	entries,
+	filtering,
 	selectedId,
 	onSelect,
-	isInEffect,
 }: Props) {
 	return (
 		<Paper
@@ -37,21 +37,21 @@ export function RuleScopeNav({
 			sx={{ p: 1 }}
 		>
 			<List dense disablePadding>
-				{scopes.map((scope, index) => {
-					const group = scopeGroup(scope);
+				{entries.map((entry, index) => {
+					const group = scopeGroup(entry.scope);
 					const startsGroup =
-						index === 0 || scopeGroup(scopes[index - 1]) !== group;
+						index === 0 || scopeGroup(entries[index - 1].scope) !== group;
 					return (
-						<Fragment key={scope.id}>
+						<Fragment key={entry.scope.id}>
 							{startsGroup && (
 								<Typography variant="caption" sx={groupSx}>
 									{group}
 								</Typography>
 							)}
 							<ScopeButton
-								scope={scope}
-								selected={scope.id === selectedId}
-								inEffect={isInEffect(scope)}
+								entry={entry}
+								filtering={filtering}
+								selected={entry.scope.id === selectedId}
 								onSelect={onSelect}
 							/>
 						</Fragment>

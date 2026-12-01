@@ -1,17 +1,17 @@
 import ListItemButton from "@mui/material/ListItemButton";
 import Typography from "@mui/material/Typography";
-import type { RuleScope } from "../../../../../rules/types";
+import type { FilteredScope } from "./filterRuleScopes";
 import { ScopeLabel } from "./ScopeLabel";
 
 export function ScopeButton({
-	scope,
+	entry: { scope, total },
+	filtering,
 	selected,
-	inEffect,
 	onSelect,
 }: {
-	scope: RuleScope;
+	entry: FilteredScope;
+	filtering: boolean;
 	selected: boolean;
-	inEffect: boolean;
 	onSelect: (id: string) => void;
 }) {
 	return (
@@ -19,23 +19,17 @@ export function ScopeButton({
 			selected={selected}
 			aria-current={selected}
 			onClick={() => onSelect(scope.id)}
-			title={inEffect ? undefined : "Not in effect for this path"}
-			data-in-effect={inEffect}
-			sx={[
-				{ borderRadius: 1, gap: 1, pl: 1 + scope.depth * 1.75, pr: 1 },
-				!inEffect && {
-					opacity: (t) => t.palette.action.disabledOpacity,
-				},
-			]}
+			sx={{ borderRadius: 1, gap: 1, pl: 1 + scope.depth * 1.75, pr: 1 }}
 		>
 			<ScopeLabel scope={scope} selected={selected} />
 			<Typography
 				component="span"
 				variant="caption"
 				color="text.secondary"
-				sx={{ fontVariantNumeric: "tabular-nums" }}
+				data-testid="scope-count"
+				sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}
 			>
-				{scope.rules.length}
+				{filtering ? `${scope.rules.length} / ${total}` : total}
 			</Typography>
 		</ListItemButton>
 	);

@@ -1,36 +1,40 @@
 import Box from "@mui/material/Box";
-import type { RuleScope } from "../../../../../rules/types";
 import type { RuleActions } from "./RuleActions";
 import { RuleChangeReviewPane } from "./RuleChangeReviewPane";
 import { RuleScopeNav } from "./RuleScopeNav";
 import { RuleScopePanel } from "./RuleScopePanel";
 import { rulesGridSx } from "./rulesGridSx";
+import { selectFilteredScope } from "./selectFilteredScope";
+import type { FilteredScope } from "./filterRuleScopes";
 import type { RuleChangeDecision } from "./useRuleChanges";
 
 type Props = {
-	selected: RuleScope | undefined;
+	entries: FilteredScope[];
+	filtering: boolean;
+	selectedId: string | undefined;
 	onSelect: (id: string) => void;
-	isInEffect: (scope: RuleScope) => boolean;
 	actions: RuleActions;
 	onDecide: (id: string, decision: RuleChangeDecision) => Promise<unknown>;
 };
 
 export function RulesGrid({
-	selected,
+	entries,
+	filtering,
+	selectedId,
 	onSelect,
-	isInEffect,
 	actions,
 	onDecide,
 }: Props) {
 	const { scopes, changes } = actions;
 	const reviewing = changes.length > 0;
+	const selected = selectFilteredScope(entries, selectedId);
 	return (
 		<Box sx={rulesGridSx(reviewing)}>
 			<RuleScopeNav
-				scopes={scopes}
+				entries={entries}
+				filtering={filtering}
 				selectedId={selected?.id}
 				onSelect={onSelect}
-				isInEffect={isInEffect}
 			/>
 			{selected && <RuleScopePanel scope={selected} actions={actions} />}
 			{reviewing && (

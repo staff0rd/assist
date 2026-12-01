@@ -2,16 +2,16 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { repoLabel } from "../repoLabel";
 import { raisedBgcolor } from "../../designSystem/raisedBgcolor";
-import { InEffectForInput } from "./InEffectForInput";
+import { RuleFilterInput } from "./RuleFilterInput";
 
 export function RulesHeader({
 	cwd,
-	path,
-	onPathChange,
+	filter,
+	onFilterChange,
 }: {
 	cwd: string;
-	path: string;
-	onPathChange: (path: string) => void;
+	filter: string;
+	onFilterChange: (filter: string) => void;
 }) {
 	return (
 		<Box
@@ -45,7 +45,7 @@ export function RulesHeader({
 					, by where it lives
 				</Typography>
 			</Box>
-			<InEffectForInput value={path} onChange={onPathChange} />
+			<RuleFilterInput value={filter} onChange={onFilterChange} />
 		</Box>
 	);
 }

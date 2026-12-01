@@ -2,13 +2,23 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { RuleScope } from "../../../../../rules/types";
+import { filterRuleScopes } from "./filterRuleScopes";
 import { RuleScopeNav } from "./RuleScopeNav";
-import { scopeInEffect } from "./scopeInEffect";
+import { selectFilteredScope } from "./selectFilteredScope";
 
 afterEach(cleanup);
 
 const scopes: RuleScope[] = [
-	{ id: "user-db", kind: "user-db", name: "User (db)", depth: 0, rules: [] },
+	{
+		id: "user-db",
+		kind: "user-db",
+		name: "User (db)",
+		depth: 0,
+		rules: [
+			{ code: "R1", text: "Commit before testing" },
+			{ code: "R2", text: "Keep replies short" },
+		],
+	},
 	{ id: "repo-db", kind: "repo-db", name: "Repo (db)", depth: 0, rules: [] },
 	{
 		id: "claude-md:",
@@ -16,25 +26,22 @@ const scopes: RuleScope[] = [
 		name: "CLAUDE.md",
 		dir: "",
 		depth: 0,
-		rules: [],
-	},
-	{
-		id: "claude-md:docs/",
-		kind: "claude-md",
-		name: "docs/CLAUDE.md",
-		dir: "docs/",
-		depth: 1,
-		rules: [],
+		rules: [
+			{ code: "R3", title: "Docs", text: "Ask before editing docs" },
+			{ code: "R4", text: "Use conventional commits" },
+			{ code: "R5", text: "Prefer pnpm" },
+		],
 	},
 ];
 
-function renderNav(path: string) {
+function renderNav(filter: string, selectedId = "user-db") {
+	const entries = filterRuleScopes(scopes, filter);
 	render(
 		<RuleScopeNav
-			scopes={scopes}
-			selectedId="user-db"
+			entries={entries}
+			filtering={filter !== ""}
+			selectedId={selectFilteredScope(entries, selectedId)?.id}
 			onSelect={() => {}}
-			isInEffect={(scope) => scopeInEffect(scope, path)}
 		/>,
 	);
 }
@@ -45,22 +52,39 @@ function scopeButton(name: string) {
 	return button;
 }
 
-describe("RuleScopeNav", () => {
-	it("dims only the scopes that do not reach the path", () => {
-		renderNav("src/index.ts");
+function count(name: string) {
+	return scopeButton(name).querySelector("[data-testid=scope-count]")
+		?.textContent;
+}
 
-		const dimmed = scopeButton("docs/CLAUDE.md");
-		expect(dimmed.dataset.inEffect).toBe("false");
-		expect(dimmed.title).toBe("Not in effect for this path");
-		for (const name of ["User (db)", "Repo (db)", "CLAUDE.md"]) {
-			expect(scopeButton(name).dataset.inEffect).toBe("true");
-		}
+describe("RuleScopeNav", () => {
+	it("lists every scope with its rule total when unfiltered", () => {
+		renderNav("");
+
+		expect(count("User (db)")).toBe("2");
+		expect(count("Repo (db)")).toBe("0");
+		expect(count("CLAUDE.md")).toBe("3");
 	});
 
-	it("keeps every scope in effect for a path under the nested directory", () => {
-		renderNav("docs/guide.md");
+	it("hides scopes without a match and shows matches / total", () => {
+		renderNav("commit");
 
-		expect(scopeButton("docs/CLAUDE.md").dataset.inEffect).toBe("true");
-		expect(scopeButton("docs/CLAUDE.md").title).toBe("");
+		expect(screen.queryByText("Repo (db)")).toBeNull();
+		expect(count("User (db)")).toBe("1 / 2");
+		expect(count("CLAUDE.md")).toBe("1 / 3");
+	});
+
+	it("selects the first remaining scope when the selected one is hidden", () => {
+		renderNav("docs");
+
+		expect(screen.queryByText("User (db)")).toBeNull();
+		expect(scopeButton("CLAUDE.md").getAttribute("aria-current")).toBe("true");
+	});
+
+	it("keeps the selected scope while it still matches", () => {
+		renderNav("commit", "claude-md:");
+
+		expect(scopeButton("CLAUDE.md").getAttribute("aria-current")).toBe("true");
+		expect(scopeButton("User (db)").getAttribute("aria-current")).toBe("false");
 	});
 });
