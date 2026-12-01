@@ -1,8 +1,12 @@
+import { formatOriginRepo } from "../formatOriginRepo";
 import { renderPhaseSection } from "../renderPhaseSection";
 import type { ProposedItem } from "./proposedItemSchema";
 
-export function renderProposedItem(item: ProposedItem): string {
-	const sections = [`**Type:** ${item.type}`];
+export function renderProposedItem(item: ProposedItem, origin: string): string {
+	const sections = [
+		`**Repo:** ${formatOriginRepo(origin)}`,
+		`**Type:** ${item.type}`,
+	];
 
 	if (item.summary) sections.push(`**Why:** ${item.summary}`);
 

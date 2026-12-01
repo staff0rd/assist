@@ -15,7 +15,8 @@ export async function reviewProposal(
 	confirmed: boolean,
 	revises?: number,
 ): Promise<StartApproval | null> {
-	const body = renderProposedItem(item);
+	const origin = getOrigin();
+	const body = renderProposedItem(item, origin);
 
 	if (sessionId) {
 		const decision = await awaitPreviewApproval("Backlog item preview", {
@@ -30,7 +31,7 @@ export async function reviewProposal(
 			kind: "backlog-item",
 			itemType: item.type,
 			canStart: true,
-			startOrigin: getOrigin(),
+			startOrigin: origin,
 		});
 		return toStartApproval(decision);
 	}

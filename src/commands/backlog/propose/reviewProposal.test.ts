@@ -10,6 +10,10 @@ import {
 import type { ProposedItem } from "./proposedItemSchema";
 import { reviewProposal } from "./reviewProposal";
 
+vi.mock("../shared", () => ({
+	getOrigin: () => "github.com/acme/widgets",
+}));
+
 vi.mock("../../sessions/shared/awaitPreviewApproval", () => ({
 	awaitPreviewApproval: vi.fn(),
 }));
@@ -57,6 +61,7 @@ describe("reviewProposal without a session id", () => {
 
 		expect(await reviewProposal(item, undefined, false)).toBeNull();
 		expect(output()).toContain("Draft only");
+		expect(output()).toContain("acme/widgets");
 	});
 
 	it("creates for a Codex agent with --confirmed", async () => {

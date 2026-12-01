@@ -1,3 +1,4 @@
+import { formatOriginRepo } from "../formatOriginRepo";
 import type { BacklogItem } from "../types";
 import { clampCurrentPhase } from "./clampCurrentPhase";
 import { diffPlan } from "./diffPlan";
@@ -18,6 +19,9 @@ export function renderPlanUpdate(
 ): string {
 	const note = clampNote(item, phases.length);
 	const diff = diffPlan(item.plan, phases, item.currentPhase);
-	const sections = note ? [note] : [];
+	const sections = item.origin
+		? [`**Repo:** ${formatOriginRepo(item.origin)}`]
+		: [];
+	if (note) sections.push(note);
 	return [...sections, ...renderPlanDiff(diff)].join("\n\n");
 }

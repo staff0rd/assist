@@ -163,4 +163,13 @@ describe("renderPlanUpdate", () => {
 		expect(body).toContain("### Phase 1: Read the payload (added)");
 		expect(body).not.toContain("## Removed phases");
 	});
+
+	it("names the repo the item belongs to", () => {
+		const body = renderPlanUpdate(
+			makeBacklogItem({ plan: [], origin: "github.com/acme/widgets" }),
+			[payload("Read the payload", ["Parse the JSON"])],
+		);
+
+		expect(body.split("\n\n")[0]).toBe("**Repo:** acme/widgets");
+	});
 });

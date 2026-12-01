@@ -6,6 +6,8 @@ import type { CaptureHome } from "./createCaptureHome";
 import { holdPreviewOpen } from "./holdPreviewOpen";
 import { openAskPreviewStep } from "./openAskPreviewStep";
 
+const CAPTURE_ORIGIN = "github.com/staff0rd/sandbox";
+
 export async function openPreviewStep(
 	capture: CaptureHome,
 	step: CaptureSetupStep,
@@ -24,7 +26,7 @@ export async function openPreviewStep(
 		await holdPreviewOpen(capture, session, {
 			kind: "backlog-item",
 			title: item.name,
-			body: renderProposedItem(item),
+			body: renderProposedItem(item, CAPTURE_ORIGIN),
 			prNumber: null,
 			itemType: item.type,
 			canStart: true,
