@@ -1,3 +1,10 @@
+## [0.1279.2](https://github.com/staff0rd/assist/compare/v0.1279.1...v0.1279.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* no double-escape on AC convert ([06baa1b](https://github.com/staff0rd/assist/commit/06baa1b24e8814b5d5940346c99bc4dc6e2f95cf))
+
 ## [0.1279.1](https://github.com/staff0rd/assist/compare/v0.1279.0...v0.1279.1) (2026-12-01)
 
 
