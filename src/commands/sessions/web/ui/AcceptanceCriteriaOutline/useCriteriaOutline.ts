@@ -12,11 +12,13 @@ export function useCriteriaOutline(
 	onChange: (items: AcceptanceCriterion[]) => void,
 ) {
 	const [focus, setFocus] = useState<CriterionFocus | null>(null);
-	const { collapsed, setRowCollapsed, onToggle } = useCriterionCollapse();
+	const { collapsed, setRowCollapsed, onToggle, remap } =
+		useCriterionCollapse();
 
 	const apply = (edit: CriteriaEdit | null, caret: CriterionCaret) => {
 		if (!edit) return;
 		onChange(edit.items);
+		remap(edit);
 		setFocus({ index: edit.index, caret });
 	};
 
@@ -35,7 +37,14 @@ export function useCriteriaOutline(
 				items.map((item, i) => (i === index ? { ...item, text } : item)),
 			),
 		onAdd: (index: number) =>
-			apply(insertCriterion(items, index, items[index].text, ""), "start"),
-		onDelete: (index: number) => apply(removeCriterion(items, index), "end"),
+			apply(
+				insertCriterion(items, index, collapsed, {
+					head: items[index].text,
+					tail: "",
+				}),
+				"start",
+			),
+		onDelete: (index: number) =>
+			apply(removeCriterion(items, index, collapsed), "end"),
 	};
 }

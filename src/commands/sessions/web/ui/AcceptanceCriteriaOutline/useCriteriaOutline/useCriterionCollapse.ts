@@ -1,4 +1,6 @@
 import { useState } from "react";
+import type { CriteriaEdit } from "../CriteriaEdit";
+import { remapCollapsed } from "../remapCollapsed";
 
 export function useCriterionCollapse() {
 	const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set());
@@ -14,6 +16,8 @@ export function useCriterionCollapse() {
 	return {
 		collapsed,
 		setRowCollapsed,
+		remap: (edit: CriteriaEdit) =>
+			setCollapsed((current) => remapCollapsed(current, edit)),
 		onToggle: (index: number) => setRowCollapsed(index, !collapsed.has(index)),
 	};
 }

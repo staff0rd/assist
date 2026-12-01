@@ -1,4 +1,6 @@
 import type { CriteriaEdit } from "../../../CriteriaEdit";
+import { rowOrigins } from "../../../rowOrigins";
+import { spliceBlock } from "../../../spliceBlock";
 import type { AcceptanceCriterion } from "../../../../splitAcceptanceCriteria";
 import { nextSibling, prevSibling, subtreeEnd } from "../../../subtreeEnd";
 
@@ -11,11 +13,10 @@ export function moveCriterion(
 		delta < 0 ? prevSibling(items, index) : nextSibling(items, index);
 	if (sibling < 0) return null;
 	const end = subtreeEnd(items, index);
-	const block = items.slice(index, end);
-	const rest = [...items.slice(0, index), ...items.slice(end)];
 	const at = delta < 0 ? sibling : subtreeEnd(items, sibling) - (end - index);
 	return {
-		items: [...rest.slice(0, at), ...block, ...rest.slice(at)],
+		items: spliceBlock(items, index, end, at),
 		index: at,
+		origins: spliceBlock(rowOrigins(items.length), index, end, at),
 	};
 }

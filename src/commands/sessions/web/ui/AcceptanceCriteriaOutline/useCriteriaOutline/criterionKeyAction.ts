@@ -16,7 +16,7 @@ export function criterionKeyAction(
 ): CriterionKeyAction | null {
 	return (
 		criterionCollapseKey(items, index, collapsed, event) ??
-		criterionEditKey(items, index, event) ??
+		criterionEditKey(items, index, collapsed, event) ??
 		criterionArrowFocus(visibleCriteria(items, collapsed), index, event)
 	);
 }
