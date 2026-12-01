@@ -1,3 +1,10 @@
+## [0.1271.2](https://github.com/staff0rd/assist/compare/v0.1271.1...v0.1271.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* honest refine push state, issue link ([b3df92a](https://github.com/staff0rd/assist/commit/b3df92ab92c3991fc11d21cb18acfa004f50b987))
+
 ## [0.1271.1](https://github.com/staff0rd/assist/compare/v0.1271.0...v0.1271.1) (2026-12-01)
 
 
