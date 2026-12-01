@@ -1,5 +1,6 @@
 import type { PrPreview, PreviewKind } from "../shared/SessionInfoBase";
 import { toAttachments } from "../shared/toAttachments";
+import { parsePreviewIssueTypes } from "./parsePreviewIssueTypes";
 import { parsePreviewMetadata } from "./parsePreviewMetadata";
 import { parsePreviewTitleLink } from "./parsePreviewTitleLink";
 
@@ -33,6 +34,10 @@ export function buildPrPreview(
 				? d.reviewAfter
 				: undefined,
 		metadata: parsePreviewMetadata(d.metadata),
+		issueTypes:
+			kind === "github-issue"
+				? parsePreviewIssueTypes(d.issueTypes)
+				: undefined,
 		screenshots: toAttachments(d.screenshots),
 	};
 }
