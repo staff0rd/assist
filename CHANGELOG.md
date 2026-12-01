@@ -1,3 +1,10 @@
+# [0.1271.0](https://github.com/staff0rd/assist/compare/v0.1270.0...v0.1271.0) (2026-12-01)
+
+
+### Features
+
+* number criteria lists on refine push ([37d46fa](https://github.com/staff0rd/assist/commit/37d46fa5c914ca2780e56ee18310fde2044f43f3))
+
 # [0.1270.0](https://github.com/staff0rd/assist/compare/v0.1269.0...v0.1270.0) (2026-12-01)
 
 
