@@ -2,6 +2,8 @@ import type { BrowserTab } from "./pickTargetTab";
 
 type Listener<T> = { addListener: (listener: (value: T) => void) => void };
 
+type SettlingTab = { url?: string; status?: string };
+
 type UserScriptInjectionResult = { result?: unknown; error?: string };
 
 export type UserScriptsApi = {
@@ -23,6 +25,10 @@ type BrowserApi = {
 	tabs: {
 		query: (filter: Record<string, unknown>) => Promise<BrowserTab[]>;
 		sendMessage: (tabId: number, message: unknown) => Promise<unknown>;
+		get?: (tabId: number) => Promise<SettlingTab>;
+		update?: (tabId: number, props: { url: string }) => Promise<unknown>;
+		goBack?: (tabId: number) => Promise<void>;
+		goForward?: (tabId: number) => Promise<void>;
 	};
 	windows?: {
 		getLastFocused: () => Promise<{ id?: number }>;

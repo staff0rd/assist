@@ -3196,6 +3196,15 @@ Commands:
                                 role, accessible name, ref_N id and state. On an https:// site that
                                 is not an assist host, the first request asks you to allow assist on
                                 that domain
+  click [options] <ref>         Click the element with this ref_N id from `assist browser read`
+                                through synthetic pointer and mouse events, then print the tab URL
+                                once the page settles
+  type [options] <ref> <text>   Replace the value of the field with this ref_N id with <text>,
+                                firing input and change events, then print the tab URL once the page
+                                settles
+  navigate [options] <target>   Load an http(s) URL in the target tab (https:// is assumed when no
+                                scheme is given), or go back or forward, then print the tab URL once
+                                it settles
   run [options]                 Show a script in an approval panel on the target tab and, once the
                                 user clicks Run, print its return value or error. The script is the
                                 body of an async function: `return` the value to print
@@ -3249,6 +3258,43 @@ assist on that domain
 
 Options:
   --interactive      List only controls (links, buttons, fields)
+  --url <substring>  Target the most recently active tab whose URL contains this, instead of the
+                     focused window's active tab
+  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help         display help for command
+
+=== assist browser click --help
+Usage: assist browser click [options] <ref>
+
+Click the element with this ref_N id from `assist browser read` through synthetic pointer and mouse
+events, then print the tab URL once the page settles
+
+Options:
+  --url <substring>  Target the most recently active tab whose URL contains this, instead of the
+                     focused window's active tab
+  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help         display help for command
+
+=== assist browser type --help
+Usage: assist browser type [options] <ref> <text>
+
+Replace the value of the field with this ref_N id with <text>, firing input and change events, then
+print the tab URL once the page settles
+
+Options:
+  --submit           Press Enter after typing
+  --url <substring>  Target the most recently active tab whose URL contains this, instead of the
+                     focused window's active tab
+  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help         display help for command
+
+=== assist browser navigate --help
+Usage: assist browser navigate [options] <target>
+
+Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or
+forward, then print the tab URL once it settles
+
+Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")

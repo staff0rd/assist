@@ -2,6 +2,8 @@ import type {
 	BrowserRequest,
 	ConsoleRequest,
 } from "../../../extension/browserLink/types";
+import { parseActionRequest } from "./parseActionRequest";
+import { parseNavigateRequest } from "./parseNavigateRequest";
 
 export function parseBrowserRequest(body: unknown): BrowserRequest | undefined {
 	const fields = (body ?? {}) as Record<string, unknown>;
@@ -9,6 +11,8 @@ export function parseBrowserRequest(body: unknown): BrowserRequest | undefined {
 	if (!optionalString(url)) return undefined;
 	if (op === "status" || op === "snapshot") return { op, url };
 	if (op === "console") return parseConsoleRequest(url, fields);
+	if (op === "click" || op === "type") return parseActionRequest(url, fields);
+	if (op === "navigate") return parseNavigateRequest(url, fields.to);
 	if (op === "read")
 		return interactive === undefined || typeof interactive === "boolean"
 			? { op, url, interactive }

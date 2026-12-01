@@ -1,8 +1,10 @@
 import { answerConsoleRequest } from "../consoleCapture/answerConsoleRequest";
 import { browserApi } from "./browserApi";
+import { navigateTab } from "./navigateTab";
 import { probeReply } from "./probeReply";
 import { resolveTargetTab } from "./resolveTargetTab";
 import { runApprovedScript } from "./runApprovedScript";
+import { settledTabUrl } from "./settledTabUrl";
 import {
 	BROWSER_PROBE_TYPE,
 	type BrowserReply,
@@ -19,6 +21,7 @@ export async function runBrowserRequest(
 		return answerConsoleRequest(request);
 	const tab = await resolveTargetTab(api, request.url);
 	if ("ok" in tab) return tab;
+	if (request.op === "navigate") return navigateTab(api, tab, request.to);
 	if (request.op === "console") return answerConsoleRequest(request, tab);
 	const askTab = () =>
 		api.tabs
@@ -27,5 +30,11 @@ export async function runBrowserRequest(
 			.catch(() => undefined);
 	if (request.op === "run")
 		return runApprovedScript(api, tab.id, tab.url, askTab, request.code);
-	return probeReply(request.op, tab.url, await askTab());
+	const reply = probeReply(request.op, tab.url, await askTab());
+	if (!reply.ok || (request.op !== "click" && request.op !== "type"))
+		return reply;
+	return {
+		ok: true,
+		result: { tabUrl: await settledTabUrl(api, tab.id, tab.url) },
+	};
 }

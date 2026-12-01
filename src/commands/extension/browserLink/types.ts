@@ -11,13 +11,21 @@ export type ConsoleRequest = {
 	limit?: number;
 };
 
+export type ActionRequest =
+	| { op: "click"; url?: string; ref: string }
+	| { op: "type"; url?: string; ref: string; text: string; submit?: boolean };
+
+type NavigateRequest = { op: "navigate"; url?: string; to: string };
+
 export type BrowserRequest =
 	| { op: "status"; url?: string }
 	| { op: "snapshot"; url?: string }
 	| ({ op: "inspect"; url?: string } & InspectQuery)
 	| { op: "run"; url?: string; code: string }
 	| { op: "read"; url?: string; interactive?: boolean }
-	| ConsoleRequest;
+	| ConsoleRequest
+	| ActionRequest
+	| NavigateRequest;
 
 export type BrowserOp = BrowserRequest["op"];
 
@@ -37,7 +45,12 @@ export type ProbeResults = {
 	run: RunOutcome;
 	console: ConsoleResult;
 	read: ReadResult;
+	click: ActionResult;
+	type: ActionResult;
+	navigate: ActionResult;
 };
+
+type ActionResult = Record<never, never>;
 
 type ReadResult = { tree: string };
 
@@ -62,6 +75,7 @@ export type ProbeAnswer = {
 		| ProbeResults["snapshot"]
 		| InspectResult
 		| ReadResult
+		| ActionResult
 		| { decision: RunDecision };
 };
 
