@@ -1,3 +1,10 @@
+## [0.1271.1](https://github.com/staff0rd/assist/compare/v0.1271.0...v0.1271.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* re-credit cycles with split cache ([10dd1da](https://github.com/staff0rd/assist/commit/10dd1da8ea2decdd8f50e72a5b65cf692b9a2d12))
+
 # [0.1271.0](https://github.com/staff0rd/assist/compare/v0.1270.0...v0.1271.0) (2026-12-01)
 
 
