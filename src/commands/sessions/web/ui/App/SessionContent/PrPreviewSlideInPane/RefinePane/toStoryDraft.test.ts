@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from "vitest";
 import { composeStoryBody } from "../../../../../../../github/issue/refine/composeStoryBody";
 import type { RefinePreviewStory } from "../../../../../../../github/issue/refine/RefinePreview";
 import { criterionTexts } from "./criterionTexts";
+import { refineDraftKey } from "./refineDraftKey";
 import { toRefineStory } from "./toRefineStory";
 import { toStoryDraft } from "./toStoryDraft";
 
@@ -44,6 +46,8 @@ function payload(): RefinePreviewStory {
 		openedBody: body,
 	};
 }
+
+afterEach(() => localStorage.clear());
 
 describe("toStoryDraft with nested criteria", () => {
 	it("opens each nested item as its own row at its depth", () => {
@@ -92,5 +96,65 @@ describe("toStoryDraft with nested criteria", () => {
 				)
 				.replace("Child c", "Child c\n   2. Child d"),
 		);
+	});
+});
+
+describe("toStoryDraft with a draft saved before nesting", () => {
+	function saveFlatDraft() {
+		const story = payload();
+		localStorage.setItem(
+			refineDraftKey(story),
+			JSON.stringify({
+				title: story.title,
+				narrative: { asA: "", iWant: "", soThat: "" },
+				criteria: [
+					{ text: criteria[0], depth: 0 },
+					{ text: "Parent two\n1. Child c edited", depth: 0 },
+					{ text: criteria[2], depth: 0 },
+				],
+				verdicts: { [criteria[0]]: "ok", [criteria[2]]: "work" },
+				threads: {
+					"Parent two\n1. Child c edited": [
+						{ from: "you", kind: "note", text: "Split it" },
+					],
+				},
+				flags: { "Parent two\n1. Child c edited": { reason: "Vague" } },
+				fixes: [],
+				appliedUpdates: [],
+				removal: null,
+			}),
+		);
+		return story;
+	}
+
+	it("re-nests flattened rows like a fresh payload, keeping edits", () => {
+		const draft = toStoryDraft(saveFlatDraft());
+		expect(draft.criteria).toEqual([
+			{ text: "Parent one", depth: 0 },
+			{ text: "Child a", depth: 1 },
+			{ text: "Child b", depth: 1 },
+			{ text: "Grandchild", depth: 2 },
+			{ text: "Parent two", depth: 0 },
+			{ text: "Child c edited", depth: 1 },
+			{ text: criteria[2], depth: 0 },
+		]);
+	});
+
+	it("keeps verdicts, threads and flags on their top-level criteria", () => {
+		const draft = toStoryDraft(saveFlatDraft());
+		const texts = criterionTexts(draft);
+		expect(draft.verdicts).toEqual({ [texts[0]]: "ok", [texts[2]]: "work" });
+		expect(Object.keys(draft.threads)).toEqual([texts[1]]);
+		expect(draft.flags).toEqual({ [texts[1]]: { reason: "Vague" } });
+	});
+
+	it("loads a draft saved by the current pane unchanged", () => {
+		const story = payload();
+		const saved = { ...toStoryDraft(story), verdicts: { "Parent one": "ok" } };
+		localStorage.setItem(refineDraftKey(story), JSON.stringify(saved));
+		const draft = toStoryDraft(story);
+		expect(draft.criteria).toEqual(saved.criteria);
+		expect(draft.verdicts).toEqual(saved.verdicts);
+		expect(draft.flags).toEqual(saved.flags);
 	});
 });

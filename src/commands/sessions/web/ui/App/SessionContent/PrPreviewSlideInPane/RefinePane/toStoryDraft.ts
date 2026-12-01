@@ -2,6 +2,7 @@ import type { RefinePreviewStory } from "../../../../../../../github/issue/refin
 import { criterionTexts } from "./criterionTexts";
 import { loadRefineDraft } from "./loadRefineDraft";
 import { refineDraftKey } from "./refineDraftKey";
+import { renestedDraft } from "./renestedDraft";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { nestedCriterionRows } from "./nestedCriterionRows";
 import { storySnapshot } from "./storySnapshot";
@@ -35,5 +36,10 @@ export function toStoryDraft(story: RefinePreviewStory): RefineStoryDraft {
 		removal: null,
 	};
 	const githubSnapshot = story.matchesGitHub ? storySnapshot(draft) : null;
-	return { ...draft, ...loadRefineDraft(storageKey), githubSnapshot };
+	const saved = loadRefineDraft(storageKey);
+	return {
+		...draft,
+		...(saved && renestedDraft(saved)),
+		githubSnapshot,
+	};
 }
