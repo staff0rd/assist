@@ -1,3 +1,10 @@
+## [0.1275.1](https://github.com/staff0rd/assist/compare/v0.1275.0...v0.1275.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* nest refine criteria on load and push ([f37139d](https://github.com/staff0rd/assist/commit/f37139de882c7cb1330ff402bf49fea7fbbfeda6))
+
 # [0.1275.0](https://github.com/staff0rd/assist/compare/v0.1274.0...v0.1275.0) (2026-12-01)
 
 
