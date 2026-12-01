@@ -1,3 +1,10 @@
+# [0.1273.0](https://github.com/staff0rd/assist/compare/v0.1272.0...v0.1273.0) (2026-12-01)
+
+
+### Features
+
+* collapse rows in the AC outliner ([766ffe8](https://github.com/staff0rd/assist/commit/766ffe8f43cc3ec19686fc41762c6c4bfbd34ce8))
+
 # [0.1272.0](https://github.com/staff0rd/assist/compare/v0.1271.3...v0.1272.0) (2026-12-01)
 
 
