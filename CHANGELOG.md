@@ -1,3 +1,10 @@
+# [0.1276.0](https://github.com/staff0rd/assist/compare/v0.1275.1...v0.1276.0) (2026-12-01)
+
+
+### Features
+
+* editable issue create previews ([1091e9a](https://github.com/staff0rd/assist/commit/1091e9ac7892c6f45c2d1594f820d6a5045b5973))
+
 ## [0.1275.1](https://github.com/staff0rd/assist/compare/v0.1275.0...v0.1275.1) (2026-12-01)
 
 
