@@ -16,7 +16,7 @@ export function registerOutputCommand(cmd: Command): void {
 			.option("-n, --lines <count>", "Number of lines", "200")
 			.option(
 				"--server [group]",
-				"Read the live server run for this repo's remote and group (default: default)",
+				"Read this repo's server run in <group>; a bare --server reads its live server in any group",
 			)
 			.action(lazyAction(() => import("./sessionOutput"), "sessionOutput")),
 		"/run-logs",

@@ -17,7 +17,7 @@ function resolveTarget(
 		return {
 			server: {
 				origin: getCurrentOrigin(process.cwd()),
-				group: server === true ? "default" : server,
+				...(server === true ? {} : { group: server }),
 			},
 		};
 	if (!sessionId) return "Pass a session id or --server [group]";

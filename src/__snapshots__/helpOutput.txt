@@ -4044,7 +4044,8 @@ Arguments:
 
 Options:
   -n, --lines <count>  Number of lines (default: "200")
-  --server [group]     Read the live server run for this repo's remote and group (default: default)
+  --server [group]     Read this repo's server run in <group>; a bare --server reads its live server
+                       in any group
   -h, --help           display help for command
 
 === assist sessions previews --help

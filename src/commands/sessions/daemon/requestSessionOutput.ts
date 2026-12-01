@@ -12,7 +12,7 @@ type OutputReply = {
 
 export type OutputTarget =
 	| { sessionId: string }
-	| { server: { origin: string; group: string } };
+	| { server: { origin: string; group?: string } };
 
 type SessionOutput = {
 	sessionId?: string;

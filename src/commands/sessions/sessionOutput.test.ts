@@ -75,13 +75,13 @@ describe("sessionOutput", () => {
 		expect(printed()).toEqual(["b", "c"]);
 	});
 
-	it("targets the default server group for the current repo's origin", async () => {
+	it("sends no group for a bare --server so the daemon searches every group", async () => {
 		requestMock.mockResolvedValue({ scrollback: "ready\n" });
 
 		await sessionOutput(undefined, { lines: "200", server: true });
 
 		expect(requestMock).toHaveBeenCalledWith({
-			server: { origin: "github.com/o/r", group: "default" },
+			server: { origin: "github.com/o/r" },
 		});
 		expect(printed()).toEqual(["ready"]);
 	});

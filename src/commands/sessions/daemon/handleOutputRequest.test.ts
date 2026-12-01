@@ -126,4 +126,25 @@ describe("output handler", () => {
 			},
 		]);
 	});
+
+	it("replies with an error listing live groups for a bare server target", () => {
+		const client = { send: vi.fn() };
+
+		messageHandlers.output(
+			client as never,
+			fakeManager(
+				serverRun("3", "default", "running", "api\n"),
+				serverRun("4", "docs", "running", "docs\n"),
+			),
+			{ server: { origin: "gh/o/r" } },
+		);
+
+		expect(sentMessages(client)).toEqual([
+			{
+				type: "session-output",
+				error:
+					"Live server runs for gh/o/r in several groups (default, docs); pass one with --server <group>",
+			},
+		]);
+	});
 });
