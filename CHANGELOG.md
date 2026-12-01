@@ -1,3 +1,10 @@
+# [0.1274.0](https://github.com/staff0rd/assist/compare/v0.1273.0...v0.1274.0) (2026-12-01)
+
+
+### Features
+
+* keep collapse through outliner edits ([b1608f6](https://github.com/staff0rd/assist/commit/b1608f60022b89e45981163c41cfd26dd05edfd5))
+
 # [0.1273.0](https://github.com/staff0rd/assist/compare/v0.1272.0...v0.1273.0) (2026-12-01)
 
 
