@@ -1,3 +1,10 @@
+## [0.1285.1](https://github.com/staff0rd/assist/compare/v0.1285.0...v0.1285.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* keep link alive while grant is open ([e80212a](https://github.com/staff0rd/assist/commit/e80212a1baad138046b20ad768bb95d2acfc11da))
+
 # [0.1285.0](https://github.com/staff0rd/assist/compare/v0.1284.0...v0.1285.0) (2026-12-01)
 
 
