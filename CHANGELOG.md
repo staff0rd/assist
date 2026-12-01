@@ -1,3 +1,10 @@
+# [0.1277.0](https://github.com/staff0rd/assist/compare/v0.1276.0...v0.1277.0) (2026-12-01)
+
+
+### Features
+
+* keep issue create edits on reject ([2e69ff6](https://github.com/staff0rd/assist/commit/2e69ff691371885b70b87cffa6b04711e7d2228f))
+
 # [0.1276.0](https://github.com/staff0rd/assist/compare/v0.1275.1...v0.1276.0) (2026-12-01)
 
 
