@@ -1,3 +1,12 @@
+## [0.1279.1](https://github.com/staff0rd/assist/compare/v0.1279.0...v0.1279.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* escape < in acceptance criteria ([3286ffd](https://github.com/staff0rd/assist/commit/3286ffd920367b47d649d704e09b631721b4ff68))
+* re-key applied fixes on re-nest ([c1b9c67](https://github.com/staff0rd/assist/commit/c1b9c67e51cacd5f8e0dd9d0a87f3ffc8d5c48f1))
+* re-nest flat criteria in saved drafts ([46396df](https://github.com/staff0rd/assist/commit/46396dfbd949635459229aea8692776680b7531e))
+
 # [0.1279.0](https://github.com/staff0rd/assist/compare/v0.1278.0...v0.1279.0) (2026-12-01)
 
 
