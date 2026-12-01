@@ -45,6 +45,14 @@ describe("resolveRepoLocation", () => {
 		).toEqual({ cwd: "/base/repo" });
 	});
 
+	it("adopts an existing checkout whose origin differs only by case", () => {
+		mockExists.mockReturnValue(true);
+		mockOrigin.mockReturnValue("github.com/makerxstudio/yoke");
+		expect(
+			resolveRepoLocation("github.com/MakerXStudio/yoke", undefined, "/base"),
+		).toEqual({ cwd: "/base/yoke" });
+	});
+
 	it("offers a clone target when the path holds a different repo", () => {
 		mockExists.mockReturnValue(true);
 		mockOrigin.mockReturnValue("github.com/org/other");

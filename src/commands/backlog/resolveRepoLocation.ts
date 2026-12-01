@@ -12,7 +12,11 @@ export function resolveRepoLocation(
 	if (knownCwd) return { cwd: knownCwd };
 	const target = cloneTargetDir(origin, baseDir);
 	if (!target) return {};
-	if (existsSync(target) && getCurrentOrigin(target) === origin)
+	if (existsSync(target) && sameOrigin(getCurrentOrigin(target), origin))
 		return { cwd: target };
 	return { cloneTarget: target };
+}
+
+function sameOrigin(a: string, b: string): boolean {
+	return a.toLowerCase() === b.toLowerCase();
 }
