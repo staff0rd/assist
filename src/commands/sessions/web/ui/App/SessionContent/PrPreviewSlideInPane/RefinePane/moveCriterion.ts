@@ -1,4 +1,5 @@
 import { criterionTexts } from "./criterionTexts";
+import { foldCriterionRows } from "./foldCriterionRows";
 import { newStoryDraft } from "./newStoryDraft";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { withCriterion } from "./withCriterion";
@@ -25,7 +26,11 @@ export function moveCriterion(
 		: newStoryDraft(from.repo);
 	if (!target) return null;
 	const { [text]: flag, ...flags } = from.flags;
-	const added = withCriterion(target, text, from.verdicts[text] ?? null);
+	const added = withCriterion(
+		target,
+		foldCriterionRows(from.criteria)[index],
+		from.verdicts[text] ?? null,
+	);
 	const to = flag
 		? { ...added, flags: { ...added.flags, [text]: flag } }
 		: added;

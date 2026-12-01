@@ -31,7 +31,7 @@ export function RefineCriterionRow({
 	const number = String(index + 1);
 	return (
 		<RefineCriterionItem verdict={story.verdicts[text] ?? null}>
-			<RefineCriterionText number={number} text={text} />
+			<RefineCriterionText number={number} story={story} index={index} />
 			<RefineCriterionControls
 				number={number}
 				verdict={story.verdicts[text] ?? null}

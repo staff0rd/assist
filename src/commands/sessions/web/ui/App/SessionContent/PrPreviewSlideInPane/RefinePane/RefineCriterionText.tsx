@@ -1,11 +1,15 @@
 import { Typography } from "@mui/material";
+import { foldCriterionRows } from "./foldCriterionRows";
+import type { RefineStoryDraft } from "./RefineStoryDraft";
 
 export function RefineCriterionText({
 	number,
-	text,
+	story,
+	index,
 }: {
 	number: string;
-	text: string;
+	story: RefineStoryDraft;
+	index: number;
 }) {
 	return (
 		<>
@@ -21,7 +25,7 @@ export function RefineCriterionText({
 				{`${number}.`}
 			</Typography>
 			<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", pt: 0.25 }}>
-				{text}
+				{foldCriterionRows(story.criteria)[index]}
 			</Typography>
 		</>
 	);

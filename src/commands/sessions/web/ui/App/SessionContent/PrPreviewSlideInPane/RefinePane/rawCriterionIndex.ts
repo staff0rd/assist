@@ -5,6 +5,6 @@ export function rawCriterionIndex(
 	index: number,
 ): number | undefined {
 	return story.criteria
-		.map((c, i) => (c.text.trim() ? i : -1))
+		.map((c, i) => (c.depth === 0 && c.text.trim() ? i : -1))
 		.filter((i) => i >= 0)[index];
 }

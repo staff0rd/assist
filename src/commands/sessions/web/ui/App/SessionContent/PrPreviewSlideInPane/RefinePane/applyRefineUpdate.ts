@@ -1,5 +1,7 @@
 import type { RefineCriterionUpdate } from "../../../../../../shared/RefineCriterionUpdate";
+import { subtreeEnd } from "../../../../AcceptanceCriteriaOutline/subtreeEnd";
 import { criterionTexts } from "./criterionTexts";
+import { nestedCriterionRows } from "./nestedCriterionRows";
 import { rawCriterionIndex } from "./rawCriterionIndex";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { withThreadEntry } from "./withThreadEntry";
@@ -12,12 +14,12 @@ function reviseCriterion(
 ): RefineStoryDraft {
 	const at = rawCriterionIndex(story, index);
 	const old = at === undefined ? undefined : story.criteria[at];
-	if (!old) return story;
-	const criteria = story.criteria.map((c, i) =>
-		i === at ? { ...c, text: revised } : c,
-	);
+	if (at === undefined || !old) return story;
+	const rows = nestedCriterionRows(revised);
+	const criteria = [...story.criteria];
+	criteria.splice(at, subtreeEnd(criteria, at) - at, ...rows);
 	const cleared = withVerdict(story, old.text.trim(), null);
-	return withVerdict({ ...cleared, criteria }, revised.trim(), null);
+	return withVerdict({ ...cleared, criteria }, rows[0].text.trim(), null);
 }
 
 export function applyRefineUpdate(

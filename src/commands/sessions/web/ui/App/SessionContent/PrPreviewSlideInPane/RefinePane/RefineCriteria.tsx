@@ -20,13 +20,13 @@ export function RefineCriteria({
 			<AcceptanceCriteriaOutline
 				items={story.criteria}
 				onChange={(criteria) => onChange({ ...story, criteria })}
-				rowExtra={(item, index) => {
+				rowExtra={(item) => {
 					const text = item.text.trim();
-					if (!text) return null;
+					if (!text || item.depth > 0) return null;
 					const number = criterionTexts(story).indexOf(text);
 					return (
 						<CriterionVerdict
-							number={String(index + 1)}
+							number={String(number + 1)}
 							value={story.verdicts[text] ?? null}
 							onChange={(verdict) => onVerdict(number, text, verdict, "")}
 						/>

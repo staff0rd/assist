@@ -1,5 +1,5 @@
 import type { RefineStory } from "../../../../../../../github/issue/refine/refineStoriesSchema";
-import { criterionTexts } from "./criterionTexts";
+import { foldCriterionRows } from "./foldCriterionRows";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 
 const trimmed = (value: string) => value.trim();
@@ -19,6 +19,6 @@ export function toRefineStory(story: RefineStoryDraft): RefineStory {
 		repo: story.repo,
 		title: trimmed(story.title),
 		...narrativeOf(story),
-		criteria: criterionTexts(story),
+		criteria: foldCriterionRows(story.criteria),
 	};
 }

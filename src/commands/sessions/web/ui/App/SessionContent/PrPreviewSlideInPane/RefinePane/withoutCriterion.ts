@@ -1,3 +1,4 @@
+import { subtreeEnd } from "../../../../AcceptanceCriteriaOutline/subtreeEnd";
 import { rawCriterionIndex } from "./rawCriterionIndex";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import { withVerdict } from "./withVerdict";
@@ -20,11 +21,12 @@ export function withoutCriterion(
 ): RefineStoryDraft {
 	const at = rawCriterionIndex(story, index);
 	const removed = at === undefined ? undefined : story.criteria[at];
-	if (!removed) return story;
+	if (at === undefined || !removed) return story;
 	const cleared = withVerdict(story, removed.text.trim(), null);
+	const end = subtreeEnd(story.criteria, at);
 	return {
 		...cleared,
-		criteria: story.criteria.filter((_, i) => i !== at),
+		criteria: story.criteria.filter((_, i) => i < at || i >= end),
 		threads: shiftThreads(story.threads, index),
 	};
 }
