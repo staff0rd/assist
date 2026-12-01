@@ -162,6 +162,22 @@ afterEach(() => {
 	delete process.env.ASSIST_SESSION_ID;
 });
 
+const TYPES = [
+	{ id: "IT_epic", name: "Epic" },
+	{ id: "IT_subtask", name: "Subtask" },
+];
+
+function webSession() {
+	process.env.ASSIST_SESSION = "1";
+	process.env.ASSIST_SESSION_ID = "s1";
+}
+
+function typeMutations() {
+	return runGhGraphqlJson.mock.calls.filter((call) =>
+		String(call[0]).includes("updateIssueIssueType"),
+	);
+}
+
 function exitThrows() {
 	vi.spyOn(process, "exit").mockImplementation((() => {
 		throw new Error("process.exit");
@@ -481,8 +497,11 @@ describe("createIssue --type", () => {
 		expect(request?.body).toBe("Details");
 		expect(request?.metadata).toEqual([
 			{ label: "Repository", value: "acme/widgets" },
-			{ label: "Type", value: "Epic" },
 		]);
+		expect(request?.issueTypes).toEqual({
+			options: ["Epic"],
+			selected: "Epic",
+		});
 
 		expect(execFileSync).toHaveBeenCalledWith(
 			"gh",
@@ -498,6 +517,101 @@ describe("createIssue --type", () => {
 			],
 			expect.anything(),
 		);
+	});
+
+	it("offers the owner's types with no type selected when --type is omitted", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+		runGhGraphqlJson.mockImplementation(graphqlReplies({ orgTypes: TYPES }));
+
+		await createIssue({ title: "Crash on load", body: "Details" });
+
+		expect(mockRequestPreviewDecision.mock.calls[0]?.[0].issueTypes).toEqual({
+			options: ["Epic", "Subtask"],
+			selected: null,
+		});
+		expect(typeMutations()).toEqual([]);
+	});
+
+	it("sets the type picked in the pane when --type is omitted", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			issueType: "Subtask",
+		});
+		runGhGraphqlJson.mockImplementation(graphqlReplies({ orgTypes: TYPES }));
+
+		await createIssue({ title: "Crash on load", body: "Details" });
+
+		expect(typeMutations()).toEqual([
+			[expect.any(String), { issueId: "I_1", issueTypeId: "IT_subtask" }],
+		]);
+	});
+
+	it("sets the type picked in the pane in place of --type", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			issueType: "Subtask",
+		});
+		runGhGraphqlJson.mockImplementation(graphqlReplies({ orgTypes: TYPES }));
+
+		await createIssue({
+			title: "Crash on load",
+			body: "Details",
+			type: "Epic",
+		});
+
+		expect(typeMutations()).toEqual([
+			[expect.any(String), { issueId: "I_1", issueTypeId: "IT_subtask" }],
+		]);
+	});
+
+	it("sets no type when the pane clears the --type value", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			issueType: null,
+		});
+		runGhGraphqlJson.mockImplementation(graphqlReplies({ orgTypes: TYPES }));
+
+		await createIssue({
+			title: "Crash on load",
+			body: "Details",
+			type: "Epic",
+		});
+
+		expect(typeMutations()).toEqual([]);
+	});
+
+	it("offers no Type control when the owner has no issue types", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+
+		await createIssue({ title: "Crash on load", body: "Details" });
+
+		expect(
+			mockRequestPreviewDecision.mock.calls[0]?.[0].issueTypes,
+		).toBeUndefined();
+		expect(execFileSync).toHaveBeenCalled();
+	});
+
+	it("fetches the owner's types once when --type is given", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+		runGhGraphqlJson.mockImplementation(graphqlReplies({ orgTypes: TYPES }));
+
+		await createIssue({
+			title: "Crash on load",
+			body: "Details",
+			type: "Epic",
+		});
+
+		expect(
+			runGhGraphqlJson.mock.calls.filter((call) =>
+				String(call[0]).includes("issueTypes("),
+			),
+		).toHaveLength(1);
 	});
 
 	it("applies the resolved type to the created issue", async () => {

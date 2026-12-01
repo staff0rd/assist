@@ -1,4 +1,5 @@
 import type { PreviewAttachment } from "../../../../../../shared/PreviewAttachment";
+import type { PreviewIssueTypes } from "../../../../../../shared/SessionInfoBase";
 import type { PrDecisionDetails } from "../../../../PrDecisionDetails";
 import type { PrChainDefaults } from "./usePrPane/usePrDecision/initialPrChain";
 
@@ -18,4 +19,5 @@ export type PrPaneOptions = {
 	chainDefaults: PrChainDefaults;
 	initialBody: string;
 	editable: boolean;
+	issueTypes: PreviewIssueTypes | undefined;
 };

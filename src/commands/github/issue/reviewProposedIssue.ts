@@ -4,7 +4,10 @@ import { dirname } from "node:path";
 import { awaitPreviewApproval } from "../../sessions/shared/awaitPreviewApproval";
 import type { PreviewDecision } from "../../sessions/shared/PreviewDecision";
 import type { PreviewAttachment } from "../../sessions/shared/PreviewAttachment";
-import type { PreviewMetadata } from "../../sessions/shared/SessionInfoBase";
+import type {
+	PreviewIssueTypes,
+	PreviewMetadata,
+} from "../../sessions/shared/SessionInfoBase";
 import { stageScreenshots } from "../../prs/stageScreenshots";
 import { newIssueDraftPath } from "./newIssueDraftPath";
 import { resolveIssueRepoTarget } from "./resolveIssueRepoTarget";
@@ -22,6 +25,7 @@ export async function reviewProposedIssue(
 	repo: string | undefined,
 	metadata: PreviewMetadata[] = [],
 	screenshots: PreviewAttachment[] = [],
+	issueTypes?: PreviewIssueTypes,
 ): Promise<ReviewedIssue | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return undefined;
@@ -39,6 +43,7 @@ export async function reviewProposedIssue(
 			prNumber: null,
 			kind: "github-issue",
 			metadata: metadata.length ? metadata : undefined,
+			issueTypes,
 			screenshots: screenshots.length
 				? await stageScreenshots(screenshots)
 				: undefined,

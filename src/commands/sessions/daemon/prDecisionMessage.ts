@@ -16,6 +16,7 @@ const FORWARDED = [
 	"dismissed",
 	"restart",
 	"answers",
+	"issueType",
 	"yolo",
 	"autopilot",
 ] as const;

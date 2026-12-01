@@ -27,5 +27,6 @@ export function previewPaneOptions(
 			reviewAfter: preview.reviewAfter ?? true,
 		},
 		initialBody: preview.body,
+		issueTypes: preview.issueTypes,
 	};
 }

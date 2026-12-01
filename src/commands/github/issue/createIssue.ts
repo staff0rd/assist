@@ -1,13 +1,10 @@
 import { rmSync } from "node:fs";
 import { validateProposedContent } from "../../../shared/validateProposedContent";
 import { appendScreenshots } from "../../prs/appendScreenshots";
-import { parseScreenshotSpecs } from "../../prs/parseScreenshotSpecs";
 import { applyCreatedIssueMetadata } from "./applyCreatedIssueMetadata";
-import { issuePreviewMetadata } from "./issuePreviewMetadata";
 import { readBodyArgument } from "../../prs/readBodyArgument";
-import { reviewProposedIssue } from "./reviewProposedIssue";
+import { reviewIssueCreation } from "./reviewIssueCreation";
 import { runGhIssueCreate } from "./runGhIssueCreate";
-import { preflightCreateIssue } from "./preflightCreateIssue";
 
 type CreateIssueOptions = {
 	title?: string;
@@ -39,18 +36,12 @@ export async function createIssue(options: CreateIssueOptions): Promise<void> {
 		body,
 	);
 
-	const screenshots = parseScreenshotSpecs(options.screenshot);
-	const resolved = preflightCreateIssue(options);
-
-	const decision = await reviewProposedIssue(
+	const { decision, resolved, attachments } = await reviewIssueCreation(
 		title,
 		body,
-		options.repo,
-		issuePreviewMetadata(resolved),
-		screenshots,
+		options,
 	);
 
-	const attachments = decision ? (decision.screenshots ?? []) : screenshots;
 	const output = runGhIssueCreate(
 		title,
 		appendScreenshots(decision?.body ?? body, attachments),

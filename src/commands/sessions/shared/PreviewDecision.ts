@@ -52,6 +52,7 @@ export type PreviewDecisionFields = {
 	dismissed?: boolean;
 	restart?: boolean;
 	answers?: Record<string, string>;
+	issueType?: string | null;
 	yolo?: boolean;
 	autopilot?: boolean;
 };

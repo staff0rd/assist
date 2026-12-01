@@ -4,10 +4,11 @@ import type {
 	PreviewReviewEvent,
 } from "./PreviewDecision";
 import { toAnswers } from "./toAnswers";
+import { toAutostartFields } from "./toAutostartFields";
 import { toAttachments } from "./toAttachments";
 import { toChecklist } from "./toChecklist";
+import { toIssueType } from "./toIssueType";
 import { toReviewComments } from "./toReviewComments";
-import { toStartTarget } from "./toStartTarget";
 import { toSelection } from "./toSelection";
 
 const REVIEW_EVENTS: PreviewReviewEvent[] = [
@@ -37,9 +38,7 @@ export function toPreviewDecision(
 		announceAfter: msg.announceAfter === true,
 		draft: typeof msg.draft === "boolean" ? msg.draft : undefined,
 		autoMerge: msg.autoMerge === true,
-		autostart: msg.autostart === true,
-		startOn: msg.autostart === true ? toStartTarget(msg.startOn) : undefined,
-		startYolo: msg.autostart === true && msg.startYolo === true,
+		...toAutostartFields(msg),
 		selection: toSelection(msg.selection),
 		checklist: toChecklist(msg.checklist),
 		reviewEvent: REVIEW_EVENTS.find((event) => event === msg.reviewEvent),
@@ -47,6 +46,7 @@ export function toPreviewDecision(
 		dismissed: msg.dismissed === true,
 		restart: msg.restart === true,
 		answers: toAnswers(msg.answers),
+		issueType: toIssueType(msg.issueType),
 		yolo: msg.yolo === true,
 		autopilot: msg.autopilot === true,
 	};

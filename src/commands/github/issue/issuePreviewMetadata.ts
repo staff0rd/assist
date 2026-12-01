@@ -5,11 +5,10 @@ export function issuePreviewMetadata(
 	resolved: CreateIssueMetadata | undefined,
 ): PreviewMetadata[] {
 	if (!resolved) return [];
-	const { target, issueType, parent, project, labels, milestone } = resolved;
+	const { target, parent, project, labels, milestone } = resolved;
 	const items: PreviewMetadata[] = [
 		{ label: "Repository", value: `${target.owner}/${target.repo}` },
 	];
-	if (issueType) items.push({ label: "Type", value: issueType.name });
 	if (parent)
 		items.push({
 			label: "Parent",

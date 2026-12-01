@@ -31,6 +31,7 @@ export type CreateIssueMetadata = {
 
 export function resolveCreateIssueMetadata(
 	options: CreateIssueMetadataOptions,
+	issueTypes?: IssueType[],
 ): CreateIssueMetadata | undefined {
 	if (!hasCreateIssueMetadataOptions(options)) return undefined;
 	const labels = options.label ?? [];
@@ -38,7 +39,10 @@ export function resolveCreateIssueMetadata(
 	return {
 		target,
 		issueType: options.type
-			? resolveIssueType(resolveOrgIssueTypes(target.owner), options.type)
+			? resolveIssueType(
+					issueTypes ?? resolveOrgIssueTypes(target.owner),
+					options.type,
+				)
 			: undefined,
 		parent: options.parent
 			? resolveCreateIssueParent(target, options.parent)

@@ -115,4 +115,22 @@ describe("parsePreviewDecision", () => {
 			expect(parsed({ draft: "yes" }).draft).toBeUndefined();
 		});
 	});
+
+	describe("the issueType field", () => {
+		it("reads a picked type name", () => {
+			expect(parsed({ issueType: "Subtask" }).issueType).toBe("Subtask");
+		});
+
+		it("reads null as no type rather than treating it as absent", () => {
+			expect(parsed({ issueType: null }).issueType).toBeNull();
+		});
+
+		it("is undefined when a client sends no issueType field", () => {
+			expect(parsed().issueType).toBeUndefined();
+		});
+
+		it("is undefined when the field is not a string", () => {
+			expect(parsed({ issueType: 3 }).issueType).toBeUndefined();
+		});
+	});
 });

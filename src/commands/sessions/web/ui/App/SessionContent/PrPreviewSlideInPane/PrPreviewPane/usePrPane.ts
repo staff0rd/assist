@@ -4,6 +4,8 @@ import { usePaneComments } from "./usePrPane/usePaneComments";
 import { usePaneScreenshots } from "./usePrPane/usePaneScreenshots";
 import { usePrDecision } from "./usePrPane/usePrDecision";
 import { useEditableBody } from "./usePrPane/useEditableBody";
+import { usePaneIssueType } from "./usePrPane/usePaneIssueType";
+import { withIssueType } from "./usePrPane/withIssueType";
 
 export function usePrPane(options: PrPaneOptions) {
 	const { requestId, sessionId, onDecision, isPr, chainDefaults } = options;
@@ -14,10 +16,11 @@ export function usePrPane(options: PrPaneOptions) {
 		edit.collapse,
 	);
 	const { decision: shotsForDecision, ...shots } = usePaneScreenshots(options);
+	const issueType = usePaneIssueType(options.issueTypes);
 	const decision = usePrDecision(
 		requestId,
 		sessionId,
-		onDecision,
+		withIssueType(onDecision, issueType),
 		isPr,
 		chainDefaults,
 		shotsForDecision,
@@ -31,6 +34,7 @@ export function usePrPane(options: PrPaneOptions) {
 		onDecide: decision.onDecide,
 		chain: decision.chain,
 		setChain: decision.setChain,
+		issueType,
 		...shots,
 	};
 }
