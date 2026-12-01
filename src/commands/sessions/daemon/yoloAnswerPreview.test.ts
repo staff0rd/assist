@@ -50,7 +50,7 @@ function run(
 	const coord = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
 	const waiter = makeClient();
 	coord.set(waiter, d);
-	return { session, waiter };
+	return { session, waiter, coord };
 }
 
 describe("yoloAnswerPreview", () => {
@@ -154,6 +154,32 @@ describe("yoloAnswerPreview", () => {
 		]);
 	});
 
+	it("answers a pending question once the session is switched to yolo", () => {
+		yolo.on = false;
+		const { session, waiter, coord } = run(
+			preview([question("A (Recommended)", "B")]),
+		);
+		expect(waiter.sent).toEqual([]);
+		session.yolo = true;
+		coord.answerYolo("1");
+		expect(session.pendingPrPreview).toBeUndefined();
+		expect(waiter.sent).toEqual([
+			expect.objectContaining({
+				type: "pr-decision",
+				yolo: true,
+				answers: { "Pick A (Recommended)?": "A (Recommended)" },
+			}),
+		]);
+	});
+
+	it("leaves a pending question alone when the session is switched off yolo", () => {
+		const { session, waiter, coord } = run(preview([question("C", "D")]));
+		session.yolo = false;
+		coord.answerYolo("1");
+		expect(session.pendingPrPreview?.requestId).toBe("r1");
+		expect(waiter.sent).toEqual([]);
+	});
+
 	it("ignores non-question previews", () => {
 		const { session, waiter } = run(
 			preview([question("A (Recommended)", "B")], "ask"),
@@ -195,6 +221,19 @@ describe("yoloAnswerPreview", () => {
 				check([{ number: 3, name: "Review" }]),
 				true,
 			);
+			expect(session.pendingPrPreview).toBeUndefined();
+			expect(waiter.sent).toEqual([
+				expect.objectContaining({ answers: { result: "works" } }),
+			]);
+		});
+
+		it("marks a pending mid-plan check Works once the session is switched to yolo", () => {
+			yolo.on = false;
+			const { session, waiter, coord } = run(
+				check([{ number: 3, name: "Review" }]),
+			);
+			session.yolo = true;
+			coord.answerYolo("1");
 			expect(session.pendingPrPreview).toBeUndefined();
 			expect(waiter.sent).toEqual([
 				expect.objectContaining({ answers: { result: "works" } }),
