@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { SessionInfo } from "../types";
 import { PageShell } from "./PageShell";
 import { RulesGrid } from "./RulesView/RulesGrid";
@@ -23,20 +22,13 @@ export function RulesView({ sessions, cardId, sendInput }: Props) {
 	const { changes, propose, decide } = useRuleChanges(selectedCwd, reload);
 	const { failure, clearFailure, onDecide } = useRuleChangeFailure(decide);
 	const comments = useRuleComments(selectedCwd, sessions, cardId, sendInput);
-	const [selectedId, setSelectedId] = useState<string>();
-	const { filter, setFilter, entries, filtering } = useRuleFilter(scopes);
+	const ruleFilter = useRuleFilter(scopes);
 	const reviewing = changes.length > 0;
 
 	return (
 		<PageShell
 			loading={loading}
-			header={
-				<RulesHeader
-					cwd={selectedCwd}
-					filter={filter}
-					onFilterChange={setFilter}
-				/>
-			}
+			header={<RulesHeader cwd={selectedCwd} ruleFilter={ruleFilter} />}
 			isEmpty={scopes.length === 0}
 			emptyMessage={error ?? "No rule scopes found."}
 			maxWidth={reviewing ? "xl" : "lg"}
@@ -49,10 +41,7 @@ export function RulesView({ sessions, cardId, sendInput }: Props) {
 				onClearSent={comments.clearSent}
 			/>
 			<RulesGrid
-				entries={entries}
-				filtering={filtering}
-				selectedId={selectedId}
-				onSelect={setSelectedId}
+				ruleFilter={ruleFilter}
 				actions={{ scopes, changes, onPropose: propose, comments }}
 				onDecide={onDecide}
 			/>

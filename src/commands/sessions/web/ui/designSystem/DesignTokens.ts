@@ -37,6 +37,7 @@ type ColorTokens = {
 	stripe: string;
 	track: string;
 	codeWash: string;
+	mark: { background: string; text: string };
 	overlay: { background: string; text: string };
 	scrim: string;
 	pushDim: string;

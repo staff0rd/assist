@@ -9,9 +9,11 @@ import { RuleScopeTop } from "./RuleScopeTop";
 
 export function RuleScopePanel({
 	scope,
+	pattern,
 	actions,
 }: {
 	scope: RuleScope;
+	pattern: RegExp | undefined;
 	actions: RuleActions;
 }) {
 	return (
@@ -37,6 +39,7 @@ export function RuleScopePanel({
 							key={`${scope.id}:${rule.code ?? ""}:${index}`}
 							rule={rule}
 							scope={scope}
+							pattern={pattern}
 							actions={actions}
 						/>
 					))}

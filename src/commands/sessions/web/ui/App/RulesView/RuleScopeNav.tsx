@@ -3,6 +3,7 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react";
 import type { FilteredScope } from "./filterRuleScopes";
+import { NoMatchingScope } from "./NoMatchingScope";
 import { scopeGroup } from "./scopeGroup";
 import { ScopeButton } from "./ScopeButton";
 
@@ -36,6 +37,7 @@ export function RuleScopeNav({
 			aria-label="Rule scopes"
 			sx={{ p: 1 }}
 		>
+			{entries.length === 0 && <NoMatchingScope />}
 			<List dense disablePadding>
 				{entries.map((entry, index) => {
 					const group = scopeGroup(entry.scope);

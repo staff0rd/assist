@@ -40,6 +40,7 @@ export const slateDesign: DesignTokens = {
 			stripe: raised,
 			track: "#2c3340",
 			codeWash: "rgba(255, 255, 255, 0.08)",
+			mark: { background: "rgba(242, 180, 90, 0.28)", text: "#ffd9a0" },
 			overlay: { background: raised, text: fg },
 			scrim: "rgba(0, 0, 0, 0.5)",
 			pushDim: "rgba(0, 0, 0, 0.35)",
@@ -125,6 +126,10 @@ export const slateDesign: DesignTokens = {
 			stripe: "rgba(0, 0, 0, 0.1)",
 			track: "rgba(0, 0, 0, 0.12)",
 			codeWash: "rgba(0, 0, 0, 0.06)",
+			mark: {
+				background: "rgba(255, 167, 38, 0.35)",
+				text: "rgba(0, 0, 0, 0.87)",
+			},
 			overlay: { background: "rgba(97, 97, 97, 0.92)", text: "#fff" },
 			onAppBar: {
 				...onAppBar,

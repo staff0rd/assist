@@ -6,8 +6,11 @@ import {
 	screen,
 	waitFor,
 } from "@testing-library/react";
+import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PendingRuleChange, RuleScope } from "../../../../../rules/types";
+import { createDesignTheme } from "../../designSystem/createDesignTheme";
+import { rulePattern } from "./rulePattern";
 import type { RuleActions } from "./RuleActions";
 import { RuleRow } from "./RuleRow";
 
@@ -30,7 +33,7 @@ const userDb: RuleScope = {
 	rules: [],
 };
 
-function renderRow(overrides: Partial<RuleActions> = {}) {
+function renderRow(overrides: Partial<RuleActions> = {}, pattern?: RegExp) {
 	const actions: RuleActions = {
 		scopes: [userDb, scope],
 		changes: [],
@@ -44,9 +47,16 @@ function renderRow(overrides: Partial<RuleActions> = {}) {
 		...overrides,
 	};
 	render(
-		<ul>
-			<RuleRow rule={rule} scope={scope} actions={actions} />
-		</ul>,
+		<ThemeProvider theme={createDesignTheme("dark")}>
+			<ul>
+				<RuleRow
+					rule={rule}
+					scope={scope}
+					pattern={pattern}
+					actions={actions}
+				/>
+			</ul>
+		</ThemeProvider>,
 	);
 	return actions;
 }
@@ -102,5 +112,27 @@ describe("RuleRow", () => {
 			(screen.getByRole("button", { name }) as HTMLButtonElement).disabled;
 		expect(disabled("Move Design system")).toBe(true);
 		expect(disabled("Delete Design system")).toBe(true);
+	});
+
+	const marks = () =>
+		[...document.querySelectorAll("mark")].map((mark) => mark.textContent);
+
+	it("highlights a code match ignoring case", () => {
+		renderRow({}, rulePattern("r9"));
+		expect(marks()).toEqual(["R9"]);
+	});
+
+	it("highlights what ? and * cover in the title and text", () => {
+		renderRow({}, rulePattern("s?s"));
+		expect(marks()).toEqual(["sys"]);
+		cleanup();
+		renderRow({}, rulePattern("tok*"));
+		expect(marks()).toEqual(["tok"]);
+	});
+
+	it("marks nothing without a filter", () => {
+		renderRow();
+
+		expect(document.querySelector("mark")).toBeNull();
 	});
 });

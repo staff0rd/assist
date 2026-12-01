@@ -17,12 +17,13 @@ import { ruleRowSx } from "./ruleRowSx";
 type Props = {
 	rule: RuleEntry;
 	scope: RuleScope;
+	pattern: RegExp | undefined;
 	actions: RuleActions;
 };
 
 const ACTIONS = "rule-actions";
 
-export function RuleRow({ rule, scope, actions }: Props) {
+export function RuleRow({ rule, scope, pattern, actions }: Props) {
 	const [mode, setMode] = useState<RuleRowMode>();
 	const pending = pendingChangeFor(actions.changes, scope.id, rule);
 	const label = rule.title ?? rule.code ?? rule.text;
@@ -35,9 +36,9 @@ export function RuleRow({ rule, scope, actions }: Props) {
 
 	return (
 		<Box component="li" sx={ruleRowSx(ACTIONS, !!mode)}>
-			<RuleCode code={rule.code} />
+			<RuleCode code={rule.code} pattern={pattern} />
 			<RuleCommentLayer rule={rule} scope={scope} comments={actions.comments}>
-				<RuleRowText rule={rule} pending={pending} />
+				<RuleRowText rule={rule} pending={pending} pattern={pattern} />
 			</RuleCommentLayer>
 			<RuleRowActions
 				className={ACTIONS}

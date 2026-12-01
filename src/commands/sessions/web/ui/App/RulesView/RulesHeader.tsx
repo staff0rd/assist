@@ -3,15 +3,14 @@ import Typography from "@mui/material/Typography";
 import { repoLabel } from "../repoLabel";
 import { raisedBgcolor } from "../../designSystem/raisedBgcolor";
 import { RuleFilterInput } from "./RuleFilterInput";
+import type { RuleFilter } from "./useRuleFilter";
 
 export function RulesHeader({
 	cwd,
-	filter,
-	onFilterChange,
+	ruleFilter,
 }: {
 	cwd: string;
-	filter: string;
-	onFilterChange: (filter: string) => void;
+	ruleFilter: RuleFilter;
 }) {
 	return (
 		<Box
@@ -45,7 +44,11 @@ export function RulesHeader({
 					, by where it lives
 				</Typography>
 			</Box>
-			<RuleFilterInput value={filter} onChange={onFilterChange} />
+			<RuleFilterInput
+				value={ruleFilter.filter}
+				hint={ruleFilter.hint}
+				onChange={ruleFilter.setFilter}
+			/>
 		</Box>
 	);
 }

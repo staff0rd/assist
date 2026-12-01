@@ -1,6 +1,13 @@
 import Typography from "@mui/material/Typography";
+import { Highlighted } from "./Highlighted";
 
-export function RuleCode({ code }: { code: string | undefined }) {
+export function RuleCode({
+	code,
+	pattern,
+}: {
+	code: string | undefined;
+	pattern: RegExp | undefined;
+}) {
 	return (
 		<Typography
 			variant="caption"
@@ -10,7 +17,7 @@ export function RuleCode({ code }: { code: string | undefined }) {
 				pt: 0.25,
 			}}
 		>
-			{code ?? "—"}
+			{code ? <Highlighted text={code} pattern={pattern} /> : "—"}
 		</Typography>
 	);
 }

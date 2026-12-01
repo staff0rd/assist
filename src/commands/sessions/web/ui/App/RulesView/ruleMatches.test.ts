@@ -30,4 +30,31 @@ describe("ruleMatches", () => {
 		expect(ruleMatches({ text: "Use pnpm" }, "pnpm")).toBe(true);
 		expect(ruleMatches({ text: "Use pnpm" }, "R1")).toBe(false);
 	});
+
+	it("treats * as any run of characters", () => {
+		expect(ruleMatches(rule, "doc*")).toBe(true);
+		expect(ruleMatches(rule, "docs*user")).toBe(true);
+		expect(ruleMatches(rule, "user*docs")).toBe(false);
+	});
+
+	it("treats ? as exactly one character", () => {
+		expect(ruleMatches({ code: "R16", text: "x" }, "R1?")).toBe(true);
+		expect(ruleMatches({ code: "R1", text: "x" }, "R1?")).toBe(false);
+	});
+
+	it("matches a token*theme spread across words", () => {
+		const styling = { text: "Take a token from the theme" };
+		expect(ruleMatches(styling, "token*theme")).toBe(true);
+		expect(ruleMatches(styling, "theme*token")).toBe(false);
+	});
+
+	it("escapes other regex characters", () => {
+		expect(ruleMatches({ text: "Use a.b" }, "a.b")).toBe(true);
+		expect(ruleMatches({ text: "Use axb" }, "a.b")).toBe(false);
+		expect(ruleMatches({ text: "f(x)" }, "(x")).toBe(true);
+	});
+
+	it("matches every rule for a lone *", () => {
+		expect(ruleMatches(rule, "*")).toBe(true);
+	});
 });

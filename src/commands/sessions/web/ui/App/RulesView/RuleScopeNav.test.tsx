@@ -87,4 +87,10 @@ describe("RuleScopeNav", () => {
 		expect(scopeButton("CLAUDE.md").getAttribute("aria-current")).toBe("true");
 		expect(scopeButton("User (db)").getAttribute("aria-current")).toBe("false");
 	});
+
+	it("says so when no scope has a matching rule", () => {
+		renderNav("zebra");
+
+		expect(screen.getByText("No scope has a matching rule.")).toBeTruthy();
+	});
 });
