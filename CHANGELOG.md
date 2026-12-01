@@ -1,3 +1,10 @@
+# [0.1278.0](https://github.com/staff0rd/assist/compare/v0.1277.0...v0.1278.0) (2026-12-01)
+
+
+### Features
+
+* collapse all button on AC outline ([57df0ca](https://github.com/staff0rd/assist/commit/57df0ca2822434408e4d359786f79d318abf288f))
+
 # [0.1277.0](https://github.com/staff0rd/assist/compare/v0.1276.0...v0.1277.0) (2026-12-01)
 
 
