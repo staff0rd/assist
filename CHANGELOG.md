@@ -1,3 +1,15 @@
+# [0.1285.0](https://github.com/staff0rd/assist/compare/v0.1284.0...v0.1285.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* keep issue types on daemon preview ([5b400be](https://github.com/staff0rd/assist/commit/5b400be6f58a8db2a060bc63d1a49021e49ae462))
+
+
+### Features
+
+* rule filter wildcards and highlights ([7b12dff](https://github.com/staff0rd/assist/commit/7b12dff8738a0695e5417f0358468bb5f4a4c6a4))
+
 # [0.1284.0](https://github.com/staff0rd/assist/compare/v0.1283.0...v0.1284.0) (2026-12-01)
 
 
