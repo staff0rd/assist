@@ -19,7 +19,13 @@ export function renderCriteriaList(
 		if (found !== -1) used.add(found);
 		const chunk =
 			found === -1
-				? renderCriterion(text, indent, number, eol)
+				? renderCriterion(
+						text,
+						indent,
+						number,
+						eol,
+						used.has(i) ? undefined : items[i]?.text,
+					)
 				: renumberCriterion(items[found], number, eol);
 		out.push(...chunk);
 		if (i < criteria.length - 1) out.push(...gapAfter(items, i));

@@ -1,6 +1,7 @@
 import type { BodyLine } from "./bodyLines";
 import type { CriterionItem } from "./CriterionItem";
 import { startCriterionItem } from "./startCriterionItem";
+import { contentColumn, continuationText } from "./continuationText";
 
 type CriteriaList = { start: number; end: number; items: CriterionItem[] };
 
@@ -19,6 +20,7 @@ export function parseCriteriaList(section: BodyLine[]): CriteriaList | null {
 	const items: CriterionItem[] = [];
 	let pending: BodyLine[] = [];
 	let end = start;
+	let column = 0;
 	for (let i = start; i < section.length; i += 1) {
 		const line = section[i];
 		if (isBlank(line)) {
@@ -31,13 +33,14 @@ export function parseCriteriaList(section: BodyLine[]): CriteriaList | null {
 			const previous = items[items.length - 1];
 			if (previous) previous.gap = pending;
 			items.push(startCriterionItem(line, m));
+			column = contentColumn(line.text, m);
 		} else if (
 			indent > base ||
 			(!m && pending.length === 0 && !HEADING.test(line.text))
 		) {
 			const current = items[items.length - 1];
 			current.lines.push(...pending, line);
-			current.text += `\n${line.text.trim()}`;
+			current.text += `\n${continuationText(line.text, column)}`;
 		} else break;
 		pending = [];
 		end = i + 1;
