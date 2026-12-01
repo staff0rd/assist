@@ -18,11 +18,20 @@ const shop = {
 function stub(
 	tabs: Record<string, unknown>,
 	windows: Record<string, unknown> = {},
+	screenshotsAllowed = true,
 ) {
 	vi.stubGlobal("browser", {
-		runtime: { getManifest: () => ({ version: "1.0.0" }) },
+		runtime: {
+			getManifest: () => ({ version: "1.0.0" }),
+			getURL: (path: string) => `moz-extension://x/${path}`,
+		},
 		tabs: { query: async () => [github, shop], ...tabs },
 		windows: { getLastFocused: async () => ({ id: 1 }), ...windows },
+		permissions: {
+			contains: async ({ origins }: { origins?: string[] }) =>
+				screenshotsAllowed && origins?.[0] === "<all_urls>",
+			getAll: async () => ({ origins: [] }),
+		},
 	});
 }
 
@@ -53,6 +62,22 @@ describe("runBrowserRequest screenshot", () => {
 			ok: false,
 			error: expect.stringContaining("<all_urls>"),
 		});
+	});
+
+	it("opens the screenshots grant window before capturing without <all_urls>", async () => {
+		const captureTab = vi.fn();
+		const create = vi.fn().mockResolvedValue({ id: undefined });
+		stub({ captureTab }, { create }, false);
+		await expect(
+			runBrowserRequest({ op: "screenshot" }),
+		).resolves.toMatchObject({
+			ok: false,
+			error: "assist was not allowed to take screenshots",
+		});
+		expect(create.mock.calls[0][0].url).toMatch(
+			/^moz-extension:\/\/x\/grant\.html\?domain=github\.com&id=.+&for=screenshots$/,
+		);
+		expect(captureTab).not.toHaveBeenCalled();
 	});
 
 	it("says the same when captureTab is withheld entirely", async () => {

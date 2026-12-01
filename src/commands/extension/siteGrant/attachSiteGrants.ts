@@ -2,34 +2,10 @@ import { grantedDomains } from "./grantedDomains";
 import { setSiteGrantDate, siteGrantDates } from "./siteGrantDates";
 import { siteOrigin } from "./siteOrigin";
 import { type SitePermissions, sitePermissions } from "./sitePermissions";
+import { SCREENSHOT_ORIGIN } from "./types";
+import { siteItem } from "./siteItem";
 
-function allowedOn(time: number | undefined): string {
-	if (time === undefined) return "";
-	const date = new Date(time).toLocaleDateString(undefined, {
-		day: "numeric",
-		month: "short",
-	});
-	return `Allowed ${date}`;
-}
-
-function siteItem(
-	domain: string,
-	time: number | undefined,
-	remove: () => void,
-): HTMLLIElement {
-	const item = document.createElement("li");
-	const name = document.createElement("code");
-	name.textContent = domain;
-	const when = document.createElement("span");
-	when.textContent = allowedOn(time);
-	const button = document.createElement("button");
-	button.type = "button";
-	button.textContent = "Remove";
-	button.setAttribute("aria-label", `Remove ${domain}`);
-	button.addEventListener("click", remove);
-	item.append(name, when, button);
-	return item;
-}
+const SCREENSHOTS_LABEL = "screenshots on any granted site";
 
 async function renderSites(
 	permissions: SitePermissions,
@@ -40,18 +16,25 @@ async function renderSites(
 		permissions.getAll(),
 		siteGrantDates(),
 	]);
-	const domains = grantedDomains(all.origins ?? []).sort();
+	const origins = all.origins ?? [];
+	const domains = grantedDomains(origins).sort();
 	const rerender = () => renderSites(permissions, list, empty);
-	list.replaceChildren(
-		...domains.map((domain) =>
-			siteItem(domain, dates[domain], async () => {
-				await permissions.remove({ origins: [siteOrigin(domain)] });
-				await setSiteGrantDate(domain, undefined);
+	const items = domains.map((domain) =>
+		siteItem(domain, dates[domain], async () => {
+			await permissions.remove({ origins: [siteOrigin(domain)] });
+			await setSiteGrantDate(domain, undefined);
+			await rerender();
+		}),
+	);
+	if (origins.includes(SCREENSHOT_ORIGIN))
+		items.push(
+			siteItem(SCREENSHOTS_LABEL, undefined, async () => {
+				await permissions.remove({ origins: [SCREENSHOT_ORIGIN] });
 				await rerender();
 			}),
-		),
-	);
-	empty.hidden = domains.length > 0;
+		);
+	list.replaceChildren(...items);
+	empty.hidden = items.length > 0;
 }
 
 export async function attachSiteGrants(

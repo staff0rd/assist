@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { grantPage } from "./grantPage";
+
+function load(search: string) {
+	const html = readFileSync("extension/grant.html", "utf8");
+	document.documentElement.innerHTML = html.replace(
+		/<script[^>]*><\/script>/,
+		"",
+	);
+	globalThis.history.replaceState(null, "", `/grant.html${search}`);
+	const request = vi.fn().mockResolvedValue(false);
+	const sendMessage = vi.fn().mockResolvedValue(undefined);
+	vi.stubGlobal("browser", {
+		permissions: { request },
+		runtime: { sendMessage },
+	});
+	vi.spyOn(globalThis, "close").mockImplementation(() => undefined);
+	grantPage(document);
+	return { request, sendMessage };
+}
+
+const visibleText = () =>
+	[...document.querySelectorAll<HTMLElement>("[data-for]")]
+		.filter((element) => !element.hidden)
+		.map((element) => element.textContent?.replace(/\s+/g, " ").trim());
+
+describe("grantPage", () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it("asks for the site's subdomains by default", () => {
+		const { request } = load("?domain=amazon.com.au&id=1&for=site");
+		expect(document.title).toBe("Let assist act on amazon.com.au?");
+		expect(visibleText()[0]).toBe("Let assist act on amazon.com.au?");
+		document.querySelector<HTMLButtonElement>("[data-allow]")?.click();
+		expect(request).toHaveBeenCalledWith({
+			origins: ["https://*.amazon.com.au/*"],
+		});
+	});
+
+	it("asks for <all_urls> in screenshots mode", () => {
+		const { request } = load("?domain=amazon.com.au&id=1&for=screenshots");
+		expect(document.title).toBe("Let assist take screenshots?");
+		expect(visibleText()).toContain("Allow screenshots");
+		expect(visibleText()).not.toContain("Allow amazon.com.au");
+		document.querySelector<HTMLButtonElement>("[data-allow]")?.click();
+		expect(request).toHaveBeenCalledWith({ origins: ["<all_urls>"] });
+	});
+});

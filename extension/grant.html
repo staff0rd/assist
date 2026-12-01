@@ -98,25 +98,37 @@
 				<path d="M2 12h20"></path>
 				<path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"></path>
 			</svg>
-			<h1>Let assist act on <span data-domain></span>?</h1>
+			<h1 data-for="site">Let assist act on <span data-domain></span>?</h1>
+			<h1 data-for="screenshots" hidden>Let assist take screenshots?</h1>
 		</header>
-		<p>
-			An agent ran <code>assist browser</code> on a
+		<p data-for="site">
+			An agent ran <code>assist browser</code> on your
 			<span data-domain></span> tab.
 		</p>
-		<p class="muted">
-			Once allowed, agents can read pages, click, type, navigate and take
-			screenshots on <span data-domain></span> without asking again. Purchases
-			and sign-ins happen as you.
+		<p data-for="site" class="muted">
+			Once allowed, agents can read pages, click, type and navigate on
+			<span data-domain></span> without asking again. Purchases and sign-ins
+			happen as you.
+		</p>
+		<p data-for="screenshots" hidden>
+			An agent ran <code>assist browser screenshot</code> on your
+			<span data-domain></span> tab.
+		</p>
+		<p data-for="screenshots" class="muted" hidden>
+			Firefox only lets an extension capture a tab once it may access every
+			site, so it will ask about all websites. assist still reads and acts only
+			on sites you allow one by one; this is used for screenshots alone.
 		</p>
 		<div class="grow"></div>
 		<p class="muted small">
-			Firefox asks you to confirm next. Remove the site any time in assist
-			options.
+			Firefox asks you to confirm next. Remove it any time in assist options.
 		</p>
 		<div class="actions">
 			<button type="button" data-deny>Deny</button>
-			<button type="button" data-allow>Allow <span data-domain></span></button>
+			<button type="button" data-allow>
+				<span data-for="site">Allow <span data-domain></span></span>
+				<span data-for="screenshots" hidden>Allow screenshots</span>
+			</button>
 		</div>
 		<script src="grant.js"></script>
 	</body>

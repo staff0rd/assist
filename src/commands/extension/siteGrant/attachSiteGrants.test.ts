@@ -62,4 +62,20 @@ describe("attachSiteGrants", () => {
 			document.querySelector<HTMLElement>("[data-sites-empty]")?.hidden,
 		).toBe(false);
 	});
+
+	it("lists the screenshots permission and revokes it on Remove", async () => {
+		const { remove } = stubBrowser(["https://*.amazon.com/*", "<all_urls>"]);
+		await attachSiteGrants();
+		expect(rows()).toEqual([
+			expect.stringMatching(/^amazon\.com/),
+			"screenshots on any granted siteRemove",
+		]);
+		document
+			.querySelector<HTMLButtonElement>(
+				'[aria-label="Remove screenshots on any granted site"]',
+			)
+			?.click();
+		await vi.waitFor(() => expect(rows()).toHaveLength(1));
+		expect(remove).toHaveBeenCalledWith({ origins: ["<all_urls>"] });
+	});
 });

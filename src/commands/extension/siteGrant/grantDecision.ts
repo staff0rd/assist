@@ -8,8 +8,6 @@ type GrantDecision =
 	| { kind: "ask"; domain: string }
 	| { kind: "unsupported" };
 
-const ALL_HTTPS = new Set(["https://*/*", "<all_urls>", "*://*/*"]);
-
 function httpsHost(url: string): string | undefined {
 	try {
 		const parsed = new URL(url);
@@ -26,10 +24,8 @@ export function grantDecision(
 	if (isAssistHost(url)) return { kind: "assist" };
 	const host = url ? httpsHost(url) : undefined;
 	if (!host) return { kind: "unsupported" };
-	const granted =
-		grantedOrigins.some((origin) => ALL_HTTPS.has(origin)) ||
-		grantedDomains(grantedOrigins).some(
-			(domain) => host === domain || host.endsWith(`.${domain}`),
-		);
+	const granted = grantedDomains(grantedOrigins).some(
+		(domain) => host === domain || host.endsWith(`.${domain}`),
+	);
 	return { kind: granted ? "granted" : "ask", domain: siteDomain(host) };
 }

@@ -54,7 +54,10 @@ type BrowserApi = {
 	};
 	storage?: { onChanged: Listener<Record<string, unknown>> };
 	permissions?: {
-		contains: (permissions: { permissions: string[] }) => Promise<boolean>;
+		contains: (permissions: {
+			permissions?: string[];
+			origins?: string[];
+		}) => Promise<boolean>;
 		getAll: () => Promise<{ origins?: string[] }>;
 	};
 	scripting?: {

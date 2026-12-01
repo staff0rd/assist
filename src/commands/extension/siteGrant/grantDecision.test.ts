@@ -31,6 +31,12 @@ describe("grantDecision", () => {
 		});
 	});
 
+	it("still asks per site when only the screenshots or all-sites permission is held", () => {
+		expect(
+			grantDecision("https://www.amazon.com/", ["<all_urls>", "https://*/*"]),
+		).toEqual({ kind: "ask", domain: "amazon.com" });
+	});
+
 	it("refuses pages that are not http or https", () => {
 		expect(grantDecision("about:addons", [])).toEqual({ kind: "unsupported" });
 		expect(grantDecision(undefined, [])).toEqual({ kind: "unsupported" });

@@ -33,7 +33,7 @@
 	"permissions": ["storage", "alarms", "tabs", "scripting"],
 	"optional_permissions": ["userScripts"],
 	"host_permissions": ["http://*/*"],
-	"optional_host_permissions": ["https://*/*"],
+	"optional_host_permissions": ["https://*/*", "<all_urls>"],
 	"action": {
 		"default_icon": {
 			"16": "icons/assist-16.png",

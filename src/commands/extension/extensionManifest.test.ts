@@ -41,10 +41,15 @@ describe("extension manifest", () => {
 	});
 
 	it("lets the user grant any https site, then reads its tab URL and injects into it", () => {
-		expect(manifest.optional_host_permissions).toEqual(["https://*/*"]);
+		expect(manifest.optional_host_permissions).toContain("https://*/*");
 		expect(manifest.permissions).toEqual(
 			expect.arrayContaining(["tabs", "scripting"]),
 		);
+	});
+
+	it("asks for <all_urls> only as an optional permission, for screenshots", () => {
+		expect(manifest.optional_host_permissions).toContain("<all_urls>");
+		expect(manifest.host_permissions).not.toContain("<all_urls>");
 	});
 
 	it("bundles every content script it declares", () => {

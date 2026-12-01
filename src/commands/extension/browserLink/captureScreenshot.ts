@@ -1,3 +1,4 @@
+import { screenshotGrantError } from "../siteGrant/screenshotGrantError";
 import type { browserApi } from "./browserApi";
 import type { BrowserReply } from "./types";
 
@@ -5,14 +6,16 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 const PNG_DATA_URL = "data:image/png;base64,";
 
-// why: Firefox may gate captureTab behind <all_urls> rather than the site's own host permission, which assist does not request
+// why: Firefox only exposes captureTab once <all_urls> is granted; a site's own host permission is not enough
 const NEEDS_ALL_URLS =
-	"Firefox would not capture the tab with only this site's permission (it wants <all_urls>, which assist does not request)";
+	"Firefox would not capture the tab without the screenshots permission (<all_urls>); allow it in the grant window or in assist options";
 
 export async function captureScreenshot(
 	api: Api,
 	tab: { id: number; url: string },
 ): Promise<BrowserReply> {
+	const grantError = await screenshotGrantError(api, tab.url);
+	if (grantError) return { ok: false, tabUrl: tab.url, error: grantError };
 	const capture = api.tabs.captureTab;
 	if (!capture)
 		return {
