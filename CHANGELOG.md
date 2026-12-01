@@ -1,3 +1,10 @@
+# [0.1282.0](https://github.com/staff0rd/assist/compare/v0.1281.0...v0.1282.0) (2026-12-01)
+
+
+### Features
+
+* screenshot asks for <all_urls> once ([db29d1c](https://github.com/staff0rd/assist/commit/db29d1c97b6cc2ae167f68ff09f9802ba04baf08))
+
 # [0.1281.0](https://github.com/staff0rd/assist/compare/v0.1280.0...v0.1281.0) (2026-12-01)
 
 
