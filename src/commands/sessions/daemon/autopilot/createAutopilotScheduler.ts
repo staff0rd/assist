@@ -15,6 +15,7 @@ import {
 	type AutopilotControlResult,
 	runAutopilotNow,
 } from "./runAutopilotNow";
+import { remapAutopilotRecord } from "./remapAutopilotRecord";
 import { setAutopilotPaused } from "./setAutopilotPaused";
 import { tickAutopilot } from "./tickAutopilot";
 
@@ -28,7 +29,7 @@ export function createAutopilotScheduler(
 	const tick = (): void => tickAutopilot(store, started);
 
 	return {
-		start(deps: AutopilotDeps): () => void {
+		start(deps: AutopilotDeps, restoredIds?: Map<string, string>): () => void {
 			started = {
 				deps,
 				runs: createAutopilotRuns(store, deps),
@@ -36,6 +37,7 @@ export function createAutopilotScheduler(
 				nudges: new Map(),
 			};
 			store.load();
+			if (restoredIds) remapAutopilotRecord(store, restoredIds);
 			tick();
 			const timer = setInterval(tick, CHECK_MS);
 			timer.unref();

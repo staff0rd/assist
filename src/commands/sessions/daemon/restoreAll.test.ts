@@ -52,12 +52,16 @@ describe("restoreAll", () => {
 		vi.clearAllMocks();
 		maxLive.mockReturnValue(24);
 		restoreSessionMock.mockImplementation(
-			(id: string, p: { name: string; launchedFrom?: string }) =>
+			(
+				id: string,
+				p: { name: string; launchedFrom?: string; autopilot?: string },
+			) =>
 				makeSession({
 					id,
 					name: p.name,
 					status: "running",
 					launchedFrom: p.launchedFrom,
+					autopilot: p.autopilot,
 				}),
 		);
 	});
@@ -308,6 +312,32 @@ describe("restoreAll", () => {
 		const last = entries.at(-1) as ReturnType<typeof persistedEntry>;
 		expect(daemonLogMock).toHaveBeenCalledWith(
 			`dropped persisted session id=${last.id} name=${JSON.stringify(last.name)} cwd=${last.cwd}: card refused`,
+		);
+	});
+
+	it("relinks a renumbered autopilot run's root id on its root and members", () => {
+		loadPersistedMock.mockReturnValue([
+			{ ...persistedEntry(10), autopilot: "10" },
+			{ ...persistedEntry(11), autopilot: "10" },
+			{ ...persistedEntry(12), autopilot: "99" },
+		]);
+		const { sessions, spawner } = harness();
+		const restoredIds = new Map<string, string>();
+
+		restoreAll(spawner, sessions, restoredIds);
+
+		expect([...restoredIds]).toEqual([
+			["10", "1"],
+			["11", "2"],
+			["12", "3"],
+		]);
+		expect([...sessions.values()].map((s) => s.autopilot)).toEqual([
+			"1",
+			"1",
+			"99",
+		]);
+		expect(daemonLogMock).toHaveBeenCalledWith(
+			"session 2 relinked to autopilot run 10 -> 1",
 		);
 	});
 });
