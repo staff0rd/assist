@@ -7,6 +7,8 @@ type CriteriaList = { start: number; end: number; items: CriterionItem[] };
 const ITEM =
 	/^([ \t]*)(?:(\d+)([.)])|([-*+]))(?:[ \t]+(\[[ xX]\]))?(?:[ \t]+(.*))?$/;
 
+const HEADING = /^ {0,3}#{1,6}(?:[ \t]|$)/;
+
 const isBlank = (line: BodyLine) => line.text.trim() === "";
 const indentOf = (text: string) => /^[ \t]*/.exec(text)?.[0].length ?? 0;
 
@@ -29,7 +31,10 @@ export function parseCriteriaList(section: BodyLine[]): CriteriaList | null {
 			const previous = items[items.length - 1];
 			if (previous) previous.gap = pending;
 			items.push(startCriterionItem(line, m));
-		} else if (indent > base && items.length > 0) {
+		} else if (
+			indent > base ||
+			(!m && pending.length === 0 && !HEADING.test(line.text))
+		) {
 			const current = items[items.length - 1];
 			current.lines.push(...pending, line);
 			current.text += `\n${line.text.trim()}`;

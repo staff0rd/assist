@@ -1,6 +1,6 @@
 import type { BodyLine } from "./bodyLines";
 
-export type CriterionMarker = {
+type CriterionMarker = {
 	indent: string;
 	number?: string;
 	delim?: string;

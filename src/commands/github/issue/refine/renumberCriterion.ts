@@ -1,5 +1,6 @@
 import type { BodyLine } from "./bodyLines";
 import type { CriterionItem } from "./CriterionItem";
+import { renderCriterion } from "./renderCriterion";
 
 export function renumberCriterion(
 	item: CriterionItem,
@@ -7,10 +8,12 @@ export function renumberCriterion(
 	eol: string,
 ): BodyLine[] {
 	const { marker } = item;
-	if (!marker.number || marker.number === String(number)) return item.lines;
+	if (marker.delim !== "." || marker.checkbox)
+		return renderCriterion(item.text, marker.indent, number, eol);
+	if (marker.number === String(number)) return item.lines;
 	const [first, ...rest] = item.lines;
 	const after = first.text.slice(
-		marker.indent.length + marker.number.length + (marker.delim?.length ?? 0),
+		marker.indent.length + (marker.number?.length ?? 0) + marker.delim.length,
 	);
 	return [
 		{

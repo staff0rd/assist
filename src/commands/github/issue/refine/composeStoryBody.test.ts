@@ -11,6 +11,7 @@ const {
 	givenWhenThen,
 	inlineNarrativeWithTrailer,
 	crlfWithQuestions,
+	checkboxGivenWhenThen,
 } = storyBodyFixtures;
 
 type Edit = Pick<RefineStory, "narrative" | "criteria">;
@@ -94,10 +95,24 @@ const fixtures: [string, string, Edit][] = [
 			],
 		},
 	],
+	[
+		"checkbox Given/When/Then items over unindented lines with a blank line between them",
+		checkboxGivenWhenThen,
+		{
+			criteria: [
+				"**Given** I have a profile,\n**When** I create a cover letter without providing a job,\n**Then** a draft letter is generated from my own details.",
+				"**Given** I have a job ad,\n**When** I create a cover letter for it,\n**Then** the letter addresses the job.",
+			],
+		},
+	],
 ];
 
+const numbered = fixtures.filter(([, body]) =>
+	[givenWhenThen, inlineNarrativeWithTrailer, crlfWithQuestions].includes(body),
+);
+
 describe("composeStoryBody round trip", () => {
-	it.each(fixtures)(
+	it.each(numbered)(
 		"leaves %s byte for byte when nothing was edited",
 		(_, body, edit) => {
 			expect(composeStoryBody(body, edit)).toBe(body);
@@ -105,8 +120,17 @@ describe("composeStoryBody round trip", () => {
 	);
 
 	it.each(fixtures)(
-		"changes only the edited criterion for %s",
+		"leaves %s byte for byte once its list is numbered",
 		(_, body, edit) => {
+			const reshaped = composeStoryBody(body, edit);
+			expect(composeStoryBody(reshaped, edit)).toBe(reshaped);
+		},
+	);
+
+	it.each(fixtures)(
+		"changes only the edited criterion for %s",
+		(_, original, edit) => {
+			const body = composeStoryBody(original, edit);
 			const criteria = [...edit.criteria];
 			criteria[0] = "A brand new first criterion.";
 			const after = composeStoryBody(body, { ...edit, criteria });
@@ -128,7 +152,8 @@ describe("composeStoryBody round trip", () => {
 
 describe("composeStoryBody edits", () => {
 	it("rewrites just the so-that clause of a three-line bold narrative", () => {
-		const [, body, edit] = fixtures[0];
+		const [, original, edit] = fixtures[0];
+		const body = composeStoryBody(original, edit);
 		const after = composeStoryBody(body, {
 			...edit,
 			narrative: { ...edit.narrative!, soThat: "I know why I kept it" },
@@ -139,25 +164,66 @@ describe("composeStoryBody edits", () => {
 		]);
 	});
 
-	it("keeps the item's checkbox and marker when a checkbox criterion is reworded", () => {
+	it("renders a checkbox list as a numbered list at the list's indent", () => {
 		const [, body, edit] = fixtures[2];
 		const after = composeStoryBody(body, {
 			...edit,
 			criteria: [edit.criteria[0], edit.criteria[1], "Staff downloads match."],
 		});
-		expect(changes(body, after)).toEqual([
-			"-  - [x] Staff downloads follow the same rule.",
-			"+  - [x] Staff downloads match.",
-		]);
+		expect(after).toBe(
+			[
+				"Receipts (PDF and Word) are always A4. Some regions use Letter paper.",
+				"",
+				"  ## Acceptance Criteria",
+				"  1. **Given** a Letter locale, **When** I export a receipt, **Then** it's on Letter (8.5 × 11 in).",
+				"  2. **Given** any other locale (e.g. Australia), **When** I export, **Then** it's still A4.",
+				"  3. Staff downloads match.",
+			].join("\n"),
+		);
 	});
 
-	it("appends a criterion in the list's own style and keeps 1. numbering", () => {
+	it("renumbers a repeated 1. list sequentially when a criterion is appended", () => {
 		const [, body, edit] = fixtures[1];
 		const after = composeStoryBody(body, {
 			...edit,
 			criteria: [...edit.criteria, "The reminder is logged"],
 		});
-		expect(after).toBe(`${body}\n1. The reminder is logged`);
+		expect(changes(body, after)).toEqual([
+			"-1. Tapping it sends the reader a message with the due date",
+			"+2. Tapping it sends the reader a message with the due date\n3. The reminder is logged",
+		]);
+	});
+
+	it("reads each checkbox Given/When/Then item over unindented lines as one criterion", () => {
+		const [, body, edit] = fixtures[6];
+		const after = composeStoryBody(body, edit);
+		expect(changes(body, after)).toEqual([
+			"-- [ ] **Given** I have a profile, \n**When** I create a cover letter without providing a job, \n**Then** a draft letter is generated from my own details.\n",
+			"+1. **Given** I have a profile,\n   **When** I create a cover letter without providing a job,\n   **Then** a draft letter is generated from my own details.\n",
+			"-- [ ] **Given** I have a job ad, \n**When** I create a cover letter for it, \n**Then** the letter addresses the job.\n",
+			"+2. **Given** I have a job ad,\n   **When** I create a cover letter for it,\n   **Then** the letter addresses the job.\n",
+		]);
+	});
+
+	it("replaces a checkbox Given/When/Then list in a heading of any level or casing without appending another", () => {
+		const [, body] = fixtures[6];
+		const after = composeStoryBody(body, {
+			criteria: ["Only this criterion."],
+		});
+		expect(after).toBe(
+			[
+				"A reader can draft a cover letter without a job ad.",
+				"",
+				"### ACCEPTANCE CRITERIA",
+				"",
+				"1. Only this criterion.",
+				"",
+				"## Notes",
+				"",
+				"- Tone follows the profile settings.",
+				"",
+			].join("\n"),
+		);
 	});
 
 	it("renumbers sequential items when criteria are reordered", () => {
@@ -204,7 +270,8 @@ describe("composeStoryBody edits", () => {
 	});
 
 	it("leaves the narrative alone when the payload has none", () => {
-		const [, body, edit] = fixtures[0];
+		const [, original, edit] = fixtures[0];
+		const body = composeStoryBody(original, edit);
 		const { narrative: _ignored, ...rest } = edit;
 		expect(composeStoryBody(body, rest)).toBe(body);
 	});

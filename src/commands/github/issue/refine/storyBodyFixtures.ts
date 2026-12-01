@@ -93,6 +93,25 @@ const crlfWithQuestions = [
 	"",
 ].join("\r\n");
 
+const checkboxGivenWhenThen = [
+	"A reader can draft a cover letter without a job ad.",
+	"",
+	"### ACCEPTANCE CRITERIA",
+	"",
+	"- [ ] **Given** I have a profile, ",
+	"**When** I create a cover letter without providing a job, ",
+	"**Then** a draft letter is generated from my own details.",
+	"",
+	"- [ ] **Given** I have a job ad, ",
+	"**When** I create a cover letter for it, ",
+	"**Then** the letter addresses the job.",
+	"",
+	"## Notes",
+	"",
+	"- Tone follows the profile settings.",
+	"",
+].join("\n");
+
 export const storyBodyFixtures = {
 	threeLineNarrative,
 	repeatedOnes,
@@ -100,4 +119,5 @@ export const storyBodyFixtures = {
 	givenWhenThen,
 	inlineNarrativeWithTrailer,
 	crlfWithQuestions,
+	checkboxGivenWhenThen,
 };
