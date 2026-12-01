@@ -1,3 +1,10 @@
+# [0.1275.0](https://github.com/staff0rd/assist/compare/v0.1274.0...v0.1275.0) (2026-12-01)
+
+
+### Features
+
+* per-session yolo toggle ([ed0abb5](https://github.com/staff0rd/assist/commit/ed0abb5d8fd33551fb83fb44d6bdcd47c0109fd7))
+
 # [0.1274.0](https://github.com/staff0rd/assist/compare/v0.1273.0...v0.1274.0) (2026-12-01)
 
 
