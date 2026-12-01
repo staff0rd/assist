@@ -7,6 +7,8 @@ import {
 	SITE_GRANT_TYPE,
 	type SiteGrantMessage,
 } from "./types";
+import { keepBackgroundAwake } from "./keepBackgroundAwake";
+import { showGrantSubject } from "./showGrantSubject";
 
 async function answer(id: string, allowed: boolean): Promise<void> {
 	const message: SiteGrantMessage = { type: SITE_GRANT_TYPE, id, allowed };
@@ -23,15 +25,9 @@ export function grantPage(root: Document = document): void {
 	const allow = root.querySelector<HTMLButtonElement>("[data-allow]");
 	const deny = root.querySelector<HTMLButtonElement>("[data-deny]");
 	if (!domain || !id || !allow || !deny) return;
+	keepBackgroundAwake();
 	const screenshots = params.get("for") === "screenshots";
-	root.title = screenshots
-		? "Let assist take screenshots?"
-		: `Let assist act on ${domain}?`;
-	for (const element of root.querySelectorAll("[data-domain]"))
-		element.textContent = domain;
-	for (const element of root.querySelectorAll<HTMLElement>("[data-for]"))
-		element.hidden =
-			element.dataset.for !== (screenshots ? "screenshots" : "site");
+	showGrantSubject(root, domain, screenshots);
 	allow.addEventListener("click", () => {
 		const request = sitePermissions()?.request({
 			origins: [screenshots ? SCREENSHOT_ORIGIN : siteOrigin(domain)],

@@ -27,7 +27,20 @@ const visibleText = () =>
 		.map((element) => element.textContent?.replace(/\s+/g, " ").trim());
 
 describe("grantPage", () => {
-	afterEach(() => vi.unstubAllGlobals());
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.useRealTimers();
+	});
+
+	it("pings the background while open so Firefox does not suspend it", () => {
+		vi.useFakeTimers();
+		const { sendMessage } = load("?domain=amazon.com.au&id=1&for=site");
+		vi.advanceTimersByTime(25_000);
+		expect(sendMessage).toHaveBeenCalledTimes(2);
+		expect(sendMessage).toHaveBeenCalledWith({
+			type: "assist-site-grant-keepalive",
+		});
+	});
 
 	it("asks for the site's subdomains by default", () => {
 		const { request } = load("?domain=amazon.com.au&id=1&for=site");

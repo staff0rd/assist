@@ -1,5 +1,9 @@
 export const SITE_GRANT_TYPE = "assist-site-grant";
 
+export const SITE_GRANT_KEEPALIVE_TYPE = "assist-site-grant-keepalive";
+
+export const SITE_GRANT_KEEPALIVE_MS = 10_000;
+
 export const SITE_GRANTS_KEY = "siteGrants";
 
 export const SCREENSHOT_ORIGIN = "<all_urls>";
