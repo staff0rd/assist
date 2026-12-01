@@ -29,5 +29,10 @@ export function renestedDraft(saved: SavedRefineDraft): SavedRefineDraft {
 		verdicts: rekeyed(saved.verdicts, renamed),
 		threads: rekeyed(saved.threads, renamed),
 		flags: rekeyed(saved.flags, renamed),
+		fixes: saved.fixes.map((fix) => ({
+			...fix,
+			original: renamed.get(fix.original) ?? fix.original,
+			texts: fix.texts.map((text) => renamed.get(text.trim()) ?? text),
+		})),
 	};
 }

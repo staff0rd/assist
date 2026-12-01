@@ -119,7 +119,14 @@ describe("toStoryDraft with a draft saved before nesting", () => {
 					],
 				},
 				flags: { "Parent two\n1. Child c edited": { reason: "Vague" } },
-				fixes: [],
+				fixes: [
+					{
+						label: "Split",
+						original: "Old\n1. Gone",
+						texts: ["Parent two\n1. Child c edited"],
+						at: 1,
+					},
+				],
 				appliedUpdates: [],
 				removal: null,
 			}),
@@ -146,6 +153,7 @@ describe("toStoryDraft with a draft saved before nesting", () => {
 		expect(draft.verdicts).toEqual({ [texts[0]]: "ok", [texts[2]]: "work" });
 		expect(Object.keys(draft.threads)).toEqual([texts[1]]);
 		expect(draft.flags).toEqual({ [texts[1]]: { reason: "Vague" } });
+		expect(draft.fixes[0].texts).toEqual([texts[1]]);
 	});
 
 	it("loads a draft saved by the current pane unchanged", () => {
