@@ -320,6 +320,16 @@ describe("RefinePane", () => {
 		]);
 	});
 
+	it("ends the preview without a story summary on Close", () => {
+		const onDecision = pane();
+		markGood(1);
+		fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+		const [decision, details] = onDecision.mock.calls[0];
+		expect(decision).toBe("approve");
+		expect(details.body).toBeUndefined();
+	});
+
 	it("sends a Needs work note to the agent at once and keeps the pane open", async () => {
 		const onDecision = pane(true);
 		const group = screen.getByRole("group", {

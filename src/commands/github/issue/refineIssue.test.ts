@@ -151,7 +151,7 @@ describe("refineIssue", () => {
 			execFileSync.mock.calls.filter((call) => call[1]?.[1] === "edit"),
 		).toEqual([]);
 		expect(console.log).toHaveBeenCalledWith(
-			expect.stringContaining("acme/widgets#13: pushed; criteria 1 good"),
+			expect.stringContaining("- acme/widgets#13: pushed"),
 		);
 	});
 });

@@ -30,6 +30,7 @@ export function RefinePane({
 			...miroDecisionDetails(),
 			body: JSON.stringify(refineOutcome(pane.stories)),
 		});
+	const close = () => onDecision("approve", miroDecisionDetails());
 
 	return (
 		<Box sx={prPreviewPaneSx}>
@@ -44,6 +45,7 @@ export function RefinePane({
 				total={pane.stories.length}
 				onSelect={pane.select}
 				onDone={done}
+				onClose={close}
 			/>
 			<CommentSentSnackbar sessionName={sentTo} onClose={clearSent} />
 		</Box>
