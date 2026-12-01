@@ -1,3 +1,11 @@
+## [0.1271.3](https://github.com/staff0rd/assist/compare/v0.1271.2...v0.1271.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* close previews on restart ([bea79ba](https://github.com/staff0rd/assist/commit/bea79ba7fc6c5f6d0496a4cd4441c5d3fdf6f731))
+* keep nested criteria indent on push ([1df829d](https://github.com/staff0rd/assist/commit/1df829dc1923ab03bb6caf6b6a95a3e45e505556))
+
 ## [0.1271.2](https://github.com/staff0rd/assist/compare/v0.1271.1...v0.1271.2) (2026-12-01)
 
 
