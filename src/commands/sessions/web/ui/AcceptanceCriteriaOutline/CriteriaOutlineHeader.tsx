@@ -1,4 +1,5 @@
 import UnfoldLessIcon from "@mui/icons-material/UnfoldLess";
+import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 import { Box, Button } from "@mui/material";
 import type { AcceptanceCriterion } from "../splitAcceptanceCriteria";
 import { parentCriteria } from "./parentCriteria";
@@ -16,22 +17,31 @@ const buttonSx = {
 
 export function CriteriaOutlineHeader({
 	items,
+	collapsed,
 	onCollapseAll,
+	onExpandAll,
 }: {
 	items: AcceptanceCriterion[];
+	collapsed: ReadonlySet<number>;
 	onCollapseAll: () => void;
+	onExpandAll: () => void;
 }) {
-	if (parentCriteria(items).length === 0) return null;
+	const parents = parentCriteria(items);
+	if (parents.length === 0) return null;
+	const allCollapsed = parents.every((index) => collapsed.has(index));
+	const label = allCollapsed ? "Expand all" : "Collapse all";
+	const Icon = allCollapsed ? UnfoldMoreIcon : UnfoldLessIcon;
 	return (
 		<Box sx={headerSx}>
 			<Button
 				size="small"
 				color="primary"
 				sx={buttonSx}
-				startIcon={<UnfoldLessIcon fontSize="inherit" />}
-				onClick={onCollapseAll}
+				aria-label={label}
+				startIcon={<Icon fontSize="inherit" />}
+				onClick={allCollapsed ? onExpandAll : onCollapseAll}
 			>
-				Collapse all
+				{label}
 			</Button>
 		</Box>
 	);

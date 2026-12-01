@@ -45,4 +45,35 @@ describe("AcceptanceCriteriaOutline collapse all", () => {
 		);
 		expect(screen.queryByRole("button", { name: "Collapse all" })).toBeNull();
 	});
+
+	it("switches to Expand all once every parent is collapsed and expands them all", () => {
+		const items = outline([0, "a"], [1, "a1"], [2, "a1a"], [0, "b"], [1, "b1"]);
+		const onChange = vi.fn();
+		render(<AcceptanceCriteriaOutline items={items} onChange={onChange} />);
+
+		fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+		expect(screen.queryByRole("button", { name: "Collapse all" })).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+
+		expect(visibleTexts()).toEqual(["a", "a1", "a1a", "b", "b1"]);
+		expect(screen.getByRole("button", { name: "Collapse all" })).toBeTruthy();
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it("reads Expand all once each parent is collapsed by its own chevron", () => {
+		render(
+			<AcceptanceCriteriaOutline
+				items={outline([0, "a"], [1, "a1"], [0, "b"])}
+				onChange={() => {}}
+			/>,
+		);
+		expect(screen.queryByRole("button", { name: "Expand all" })).toBeNull();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Collapse criterion 1" }),
+		);
+
+		expect(screen.getByRole("button", { name: "Expand all" })).toBeTruthy();
+	});
 });

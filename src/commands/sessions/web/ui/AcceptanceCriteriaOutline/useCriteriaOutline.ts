@@ -13,8 +13,14 @@ export function useCriteriaOutline(
 	onChange: (items: AcceptanceCriterion[]) => void,
 ) {
 	const [focus, setFocus] = useState<CriterionFocus | null>(null);
-	const { collapsed, setRowCollapsed, onToggle, remap, collapseAll } =
-		useCriterionCollapse();
+	const {
+		collapsed,
+		setRowCollapsed,
+		onToggle,
+		remap,
+		collapseAll,
+		expandAll,
+	} = useCriterionCollapse();
 
 	const apply = (edit: CriteriaEdit | null, caret: CriterionCaret) => {
 		if (!edit) return;
@@ -33,6 +39,7 @@ export function useCriteriaOutline(
 		}),
 		onToggle,
 		onCollapseAll: () => collapseAll(parentCriteria(items)),
+		onExpandAll: expandAll,
 		onDrop: (edit: CriteriaEdit) => apply(edit, "end"),
 		onText: (index: number, text: string) =>
 			onChange(

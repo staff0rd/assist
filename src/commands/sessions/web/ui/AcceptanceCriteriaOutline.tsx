@@ -37,7 +37,9 @@ export function AcceptanceCriteriaOutline({
 		>
 			<CriteriaOutlineHeader
 				items={rows}
+				collapsed={outline.collapsed}
 				onCollapseAll={outline.onCollapseAll}
+				onExpandAll={outline.onExpandAll}
 			/>
 			{visibleCriteria(rows, outline.collapsed).map((index) => (
 				<CriterionRow
