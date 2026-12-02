@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AutopilotRunItem } from "./AutopilotDeps";
+import type { UsageLevels } from "../../../../shared/usageLevels";
 import type { AutopilotRecord } from "./AutopilotRecord";
 import type { AutopilotSessionState } from "./autopilotSessionState";
 import { createAutopilotScheduler } from "./createAutopilotScheduler";
@@ -40,6 +41,7 @@ describe("createAutopilotScheduler", () => {
 	let itemStatus: Map<number, string>;
 	let prompted: string[];
 	let canPrompt: boolean;
+	let levels: UsageLevels;
 	let stop: () => void = () => {};
 
 	const deps = () => ({
@@ -55,6 +57,7 @@ describe("createAutopilotScheduler", () => {
 			prompted.push(id);
 			return canPrompt;
 		},
+		usageLevels: () => levels,
 		notify: (title: string, message: string) =>
 			notified.push(`${title}: ${message}`),
 		launch: () => {
@@ -84,6 +87,7 @@ describe("createAutopilotScheduler", () => {
 		prompted = [];
 		canPrompt = false;
 		notified = [];
+		levels = { five_hour: "ok", seven_day: "ok" };
 		targets = [target];
 	});
 
@@ -408,5 +412,53 @@ describe("createAutopilotScheduler", () => {
 		});
 		expect(saved()["/repo"].paused).toBe(false);
 		expect(notified).toEqual([]);
+	});
+
+	describe("usage gating", () => {
+		it("holds a due tick while a window is not green, recording it once", async () => {
+			levels = { five_hour: "warn", seven_day: "over" };
+			start();
+			await vi.advanceTimersByTimeAsync(5 * 60_000);
+			expect(launched).toBe(0);
+			expect(saved()["/repo"].ticks).toMatchObject([
+				{ outcome: "skipped", reason: "usage 5h warn, 7d over" },
+			]);
+		});
+
+		it("launches on the first check after both windows turn green", async () => {
+			start();
+			states.s1 = "ended";
+			levels = { five_hour: "ok", seven_day: "warn" };
+			await vi.advanceTimersByTimeAsync(30 * 60_000);
+			expect(launched).toBe(1);
+			levels = { five_hour: "ok", seven_day: "ok" };
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(launched).toBe(2);
+			expect(outcomes()).toEqual([
+				"launched",
+				"finished",
+				"skipped",
+				"launched",
+			]);
+		});
+
+		it("keeps a held follow-up due", async () => {
+			const scheduler = start();
+			scheduler.followUp("s1", 5 * 60_000);
+			states.s1 = "ended";
+			levels = { five_hour: "over", seven_day: "ok" };
+			await vi.advanceTimersByTimeAsync(10 * 60_000);
+			expect(saved()["/repo"].followUp).toBeDefined();
+			levels = { five_hour: "ok", seven_day: "ok" };
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(launched).toBe(2);
+		});
+
+		it("runs now regardless of usage", () => {
+			levels = { five_hour: "over", seven_day: "over" };
+			const scheduler = start();
+			expect(scheduler.runNow("/repo")).toEqual({ ok: true });
+			expect(launched).toBe(1);
+		});
 	});
 });

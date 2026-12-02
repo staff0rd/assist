@@ -41,7 +41,8 @@ export function createAutopilotStore(path: string = daemonPaths.autopilot) {
 		): void {
 			update(cwd, (next) => {
 				next.ticks.push({ at: new Date().toISOString(), ...tick });
-				if (tick.outcome !== "finished") next.followUp = undefined;
+				if (tick.outcome !== "finished" && !tick.blockedBy)
+					next.followUp = undefined;
 				mutate?.(next);
 			});
 		},

@@ -5,6 +5,7 @@ import {
 import { isPrimaryUsageAccount } from "../../../shared/harnessAdapters/isPrimaryUsageAccount";
 import type { HarnessKind } from "../../../shared/harnesses";
 import type { RateLimits } from "../../../shared/RateLimits";
+import { type UsageLevels, usageLevels } from "../../../shared/usageLevels";
 import { usageObservation } from "./usageObservation";
 
 export class ObservedLimits {
@@ -20,6 +21,13 @@ export class ObservedLimits {
 		const observation = usageObservation(harness, {});
 		if (!observation) return [];
 		return activeWindows(this.byAccount.get(observation.account), harness);
+	}
+
+	levels(harness: HarnessKind | undefined): UsageLevels {
+		const observation = usageObservation(harness, {});
+		return usageLevels(
+			observation ? this.byAccount.get(observation.account) : undefined,
+		);
 	}
 
 	greetings(): object[] {

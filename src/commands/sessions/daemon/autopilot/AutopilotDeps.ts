@@ -1,3 +1,5 @@
+import type { HarnessKind } from "../../../../shared/harnesses";
+import type { UsageLevels } from "../../../../shared/usageLevels";
 import type { AutopilotSessionState } from "./autopilotSessionState";
 import type { AutopilotTarget } from "./readAutopilotTarget";
 
@@ -53,6 +55,8 @@ export type AutopilotDeps = {
 	/** Backlog statuses of the given items, read from the database. */
 	itemStatuses?: (ids: number[]) => Promise<Map<number, string>>;
 	closeIdle?: (keep: Set<string>) => void;
+	/** The harness account's 5h/7d usage levels; unknown or reset readings are ok. */
+	usageLevels?: (harness?: HarnessKind) => UsageLevels;
 	/** Push a notification that the schedule paused on a failure. */
 	notify?: (title: string, message: string) => void;
 };

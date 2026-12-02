@@ -32,6 +32,17 @@ export function createAutopilotRuns(
 				reason,
 			});
 		},
+		/** Hold a due tick back on usage, recording it once per blocked period. */
+		blockOnUsage(cwd: string, reason: string): void {
+			if (store.repo(cwd).ticks.at(-1)?.blockedBy) return;
+			daemonLog(`autopilot: ${cwd} tick held, ${reason}`);
+			store.addTick(cwd, {
+				outcome: "skipped",
+				trigger: "scheduled",
+				reason,
+				blockedBy: "usage",
+			});
+		},
 	};
 }
 

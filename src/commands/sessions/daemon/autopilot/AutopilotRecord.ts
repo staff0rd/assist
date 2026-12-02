@@ -6,6 +6,8 @@ export type AutopilotTick = {
 	trigger?: "scheduled" | "manual";
 	sessionId?: string;
 	reason?: string;
+	/** A skip that held a due tick without consuming it, so the schedule stays due. */
+	blockedBy?: "usage";
 	/** On a finished tick: when the run started, the items it started and what it recorded. */
 	startedAt?: string;
 	items?: number[];
