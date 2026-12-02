@@ -1,8 +1,8 @@
 import { harnessCapability } from "../../../shared/harnessAdapters/harnessCapability";
 import { isPrimaryUsageAccount } from "../../../shared/harnessAdapters/isPrimaryUsageAccount";
 import type { HarnessKind } from "../../../shared/harnesses";
-import { resolveHarness } from "../../../shared/harnessAdapters/harnessLabel";
 import type { RateLimits } from "../../../shared/RateLimits";
+import { usageAccount } from "../../../shared/harnessAdapters/usageAccount";
 
 type UsageObservation = {
 	account: HarnessKind;
@@ -14,7 +14,7 @@ export function usageObservation(
 	harness: HarnessKind | undefined,
 	rateLimits: RateLimits,
 ): UsageObservation | undefined {
-	const account = resolveHarness(harness);
+	const account = usageAccount(harness);
 	if (!harnessCapability(account, "usage.rateLimits").supported)
 		return undefined;
 	if (isPrimaryUsageAccount(account))
