@@ -15,11 +15,16 @@ function mostRecent(tabs: BrowserTab[]): BrowserTab | undefined {
 	);
 }
 
+function isExtensionPage(tab: BrowserTab): boolean {
+	return /^(moz|chrome)-extension:/.test(tab.url ?? "");
+}
+
 export function pickTargetTab(
-	tabs: BrowserTab[],
+	allTabs: BrowserTab[],
 	focusedWindowId: number | undefined,
 	urlSubstring?: string,
 ): BrowserTab | undefined {
+	const tabs = allTabs.filter((tab) => !isExtensionPage(tab));
 	if (urlSubstring)
 		return mostRecent(tabs.filter((tab) => tab.url?.includes(urlSubstring)));
 	const active = tabs.filter((tab) => tab.active);

@@ -46,6 +46,18 @@ describe("pickTargetTab", () => {
 		expect(pickTargetTab(tabs, 2, "pull/3")?.id).toBe(4);
 	});
 
+	it("skips the extension's own pages, such as the grant window", () => {
+		const grant: BrowserTab = {
+			id: 5,
+			windowId: 3,
+			active: true,
+			lastAccessed: 900,
+			url: "moz-extension://abc/grant.html?domain=github.com",
+		};
+		expect(pickTargetTab([...tabs, grant], 3, "github.com")?.id).toBe(3);
+		expect(pickTargetTab([...tabs, grant], 3)?.id).toBe(1);
+	});
+
 	it("finds nothing when no URL matches", () => {
 		expect(pickTargetTab(tabs, 1, "gitlab")).toBeUndefined();
 	});
