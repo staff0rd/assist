@@ -1,3 +1,10 @@
+# [0.1287.0](https://github.com/staff0rd/assist/compare/v0.1286.0...v0.1287.0) (2026-12-02)
+
+
+### Features
+
+* show full session instructions payload ([8e9f09c](https://github.com/staff0rd/assist/commit/8e9f09c7e5acff5b6a75ff77297549accf4686b1))
+
 # [0.1286.0](https://github.com/staff0rd/assist/compare/v0.1285.2...v0.1286.0) (2026-12-02)
 
 
