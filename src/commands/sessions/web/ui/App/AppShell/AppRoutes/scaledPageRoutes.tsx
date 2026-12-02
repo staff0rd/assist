@@ -1,5 +1,5 @@
 import { Route } from "react-router";
-import { AdvicePayloadView } from "../../AdvicePayloadView";
+import { AdvicePayloadRoute } from "./AdvicePayloadRoute";
 import { AutopilotView } from "./AutopilotView";
 import { BackupsView } from "./BackupsView";
 import { ConfigView } from "../../ConfigView";
@@ -38,7 +38,10 @@ export function scaledPageRoutes(socket: SessionSocket) {
 			/>
 			<Route path="releases" element={<ReleasesView />} />
 			<Route path="rules" element={<RulesRoute socket={socket} />} />
-			<Route path="rules/payload" element={<AdvicePayloadView />} />
+			<Route
+				path="rules/payload"
+				element={<AdvicePayloadRoute socket={socket} />}
+			/>
 			<Route path="usage" element={<UsageHistoryView />} />
 			<Route path="backups" element={<BackupsView />} />
 			<Route path="config" element={<ConfigView />} />

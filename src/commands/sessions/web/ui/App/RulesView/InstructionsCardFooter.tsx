@@ -3,8 +3,14 @@ import Stack from "@mui/material/Stack";
 import { Link as RouterLink } from "react-router";
 import { InstructionsLegend } from "./InstructionsLegend";
 import type { PayloadBudget } from "./payloadBudget";
+import {
+	SuggestShorteningButton,
+	type SuggestShortening,
+} from "./SuggestShorteningButton";
 
-export function InstructionsCardFooter({ budget }: { budget: PayloadBudget }) {
+type Props = { budget: PayloadBudget; shortening: SuggestShortening };
+
+export function InstructionsCardFooter({ budget, shortening }: Props) {
 	return (
 		<Stack
 			direction="row"
@@ -16,14 +22,20 @@ export function InstructionsCardFooter({ budget }: { budget: PayloadBudget }) {
 			}}
 		>
 			<InstructionsLegend budget={budget} />
-			<Button
-				component={RouterLink}
-				to="/rules/payload"
-				variant="outlined"
-				size="small"
+			<Stack
+				direction="row"
+				sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}
 			>
-				View full payload
-			</Button>
+				<Button
+					component={RouterLink}
+					to="/rules/payload"
+					variant="outlined"
+					size="small"
+				>
+					View full payload
+				</Button>
+				<SuggestShorteningButton {...shortening} />
+			</Stack>
 		</Stack>
 	);
 }

@@ -4,14 +4,19 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink } from "react-router";
 import { repoLabel } from "../repoLabel";
-import { useCopyFeedback } from "../useCopyFeedback";
 import { InstructionsTotal } from "./InstructionsTotal";
 import type { PayloadBudget } from "./payloadBudget";
+import { PayloadHeaderActions } from "./PayloadHeaderActions";
+import type { SuggestShortening } from "./SuggestShorteningButton";
 
-type Props = { cwd: string; markdown: string; budget: PayloadBudget };
+type Props = {
+	cwd: string;
+	markdown: string;
+	budget: PayloadBudget;
+	shortening: SuggestShortening;
+};
 
-export function PayloadHeader({ cwd, markdown, budget }: Props) {
-	const { copied, copy } = useCopyFeedback(markdown);
+export function PayloadHeader({ cwd, markdown, budget, shortening }: Props) {
 	return (
 		<Box
 			component="header"
@@ -51,9 +56,7 @@ export function PayloadHeader({ cwd, markdown, budget }: Props) {
 				</Box>
 				<InstructionsTotal budget={budget} />
 			</Box>
-			<Button variant="outlined" size="small" onClick={copy}>
-				{copied ? "Copied" : "Copy"}
-			</Button>
+			<PayloadHeaderActions markdown={markdown} shortening={shortening} />
 		</Box>
 	);
 }

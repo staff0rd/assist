@@ -1,15 +1,23 @@
-import Box from "@mui/material/Box";
+import type { SessionInfo } from "../types";
 import { useRepoSelectionContext } from "../useRepoSelectionContext";
 import { PageShell } from "./PageShell";
+import { PayloadBody } from "./RulesView/PayloadBody";
 import { PayloadHeader } from "./RulesView/PayloadHeader";
-import { PayloadSectionNav } from "./RulesView/PayloadSectionNav";
-import { PayloadText } from "./RulesView/PayloadText";
 import { payloadBudget } from "./RulesView/payloadBudget";
+import { shorteningAction } from "./RulesView/shorteningAction";
 import { useAdvicePayload } from "./RulesView/useAdvicePayload";
+import { useRuleComments } from "./RulesView/useRuleComments";
 
-export function AdvicePayloadView() {
+type Props = {
+	sessions: SessionInfo[];
+	cardId: string | null;
+	sendInput: (sessionId: string, data: string) => void;
+};
+
+export function AdvicePayloadView({ sessions, cardId, sendInput }: Props) {
 	const { selectedCwd } = useRepoSelectionContext();
 	const payload = useAdvicePayload(selectedCwd, undefined);
+	const comments = useRuleComments(selectedCwd, sessions, cardId, sendInput);
 
 	if (!payload)
 		return (
@@ -29,6 +37,7 @@ export function AdvicePayloadView() {
 					cwd={selectedCwd}
 					markdown={payload.markdown}
 					budget={payloadBudget(payload)}
+					shortening={shorteningAction(comments, payload)}
 				/>
 			}
 			isEmpty={payload.chars === 0}
@@ -36,17 +45,7 @@ export function AdvicePayloadView() {
 			maxWidth="lg"
 			sx={{ maxWidth: { lg: 1240 } }}
 		>
-			<Box
-				sx={{
-					display: "flex",
-					flexWrap: "wrap",
-					gap: 2,
-					alignItems: "flex-start",
-				}}
-			>
-				<PayloadSectionNav payload={payload} />
-				<PayloadText payload={payload} />
-			</Box>
+			<PayloadBody payload={payload} comments={comments} />
 		</PageShell>
 	);
 }

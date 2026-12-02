@@ -1,9 +1,11 @@
 import { useState } from "react";
+import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import { pasteAndSubmit } from "../../../../shared/pasteAndSubmit";
 import type { SessionInfo } from "../../types";
 import { commentTarget } from "../commentTarget";
 import { formatRuleComment, type RuleComment } from "./formatRuleComment";
 import { formatScopeRuleRequest } from "./formatScopeRuleRequest";
+import { formatShorteningRequest } from "./formatShorteningRequest";
 
 type Sent = { to: string; subject: string };
 
@@ -11,8 +13,10 @@ export type RuleComments = {
 	cwd: string | undefined;
 	onComment?: ((comment: RuleComment) => void) | undefined;
 	onAddRule?: ((flag: string, note: string) => void) | undefined;
+	onSuggestShortening?: ((payload: AdvicePayload) => void) | undefined;
 	sessionName?: string | undefined;
 	unavailable?: string | undefined;
+	shorteningUnavailable?: string | undefined;
 	sent: Sent | null;
 	clearSent: () => void;
 };
@@ -44,8 +48,15 @@ export function useRuleComments(
 		onAddRule: session
 			? (flag, note) => send(formatScopeRuleRequest(flag, note), "Rule request")
 			: undefined,
+		onSuggestShortening: session
+			? (payload) =>
+					send(formatShorteningRequest(payload), "Shortening request")
+			: undefined,
 		sessionName: session?.name,
 		unavailable,
+		shorteningUnavailable: cardId
+			? unavailable
+			: "Select a session card to suggest shortening.",
 		sent,
 		clearSent: () => setSent(null),
 	};

@@ -6,6 +6,7 @@ import { InstructionsCardFooter } from "./InstructionsCardFooter";
 import { InstructionsMeter } from "./InstructionsMeter";
 import { InstructionsTotal } from "./InstructionsTotal";
 import type { PayloadBudget } from "./payloadBudget";
+import type { SuggestShortening } from "./SuggestShorteningButton";
 
 function overLimitWarning({ lastPreviewed }: PayloadBudget): string {
 	const unread = lastPreviewed
@@ -14,7 +15,9 @@ function overLimitWarning({ lastPreviewed }: PayloadBudget): string {
 	return `Over the limit, Claude Code saves the instructions to a file and shows sessions only a ~2 KB preview.${unread}`;
 }
 
-export function SessionInstructionsCard({ budget }: { budget: PayloadBudget }) {
+type Props = { budget: PayloadBudget; shortening: SuggestShortening };
+
+export function SessionInstructionsCard({ budget, shortening }: Props) {
 	return (
 		<Paper
 			variant="outlined"
@@ -42,7 +45,7 @@ export function SessionInstructionsCard({ budget }: { budget: PayloadBudget }) {
 					<InstructionsTotal budget={budget} />
 				</Stack>
 				<InstructionsMeter budget={budget} />
-				<InstructionsCardFooter budget={budget} />
+				<InstructionsCardFooter budget={budget} shortening={shortening} />
 				{budget.over > 0 && (
 					<Alert severity="error">{overLimitWarning(budget)}</Alert>
 				)}
