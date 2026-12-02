@@ -1,3 +1,10 @@
+# [0.1286.0](https://github.com/staff0rd/assist/compare/v0.1285.2...v0.1286.0) (2026-12-02)
+
+
+### Features
+
+* show session instructions budget ([733e5b7](https://github.com/staff0rd/assist/commit/733e5b70e521ef71737b37e0e4324910c39a924f))
+
 ## [0.1285.2](https://github.com/staff0rd/assist/compare/v0.1285.1...v0.1285.2) (2026-12-01)
 
 
