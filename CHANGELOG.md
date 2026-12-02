@@ -1,3 +1,10 @@
+## [0.1289.2](https://github.com/staff0rd/assist/compare/v0.1289.1...v0.1289.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* gate SDK ticks on plan usage ([aff5036](https://github.com/staff0rd/assist/commit/aff5036f92a24708fd9ae3460a2652b6f553a452))
+
 ## [0.1289.1](https://github.com/staff0rd/assist/compare/v0.1289.0...v0.1289.1) (2026-12-02)
 
 
