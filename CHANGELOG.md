@@ -1,3 +1,10 @@
+# [0.1288.0](https://github.com/staff0rd/assist/compare/v0.1287.0...v0.1288.0) (2026-12-02)
+
+
+### Features
+
+* suggest shortening session rules ([a27d812](https://github.com/staff0rd/assist/commit/a27d812ab85ddcdcc544242b759691d60d9400fd))
+
 # [0.1287.0](https://github.com/staff0rd/assist/compare/v0.1286.0...v0.1287.0) (2026-12-02)
 
 
