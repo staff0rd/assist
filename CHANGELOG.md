@@ -1,3 +1,10 @@
+## [0.1289.1](https://github.com/staff0rd/assist/compare/v0.1289.0...v0.1289.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* launch new session to shorten rules ([8d26e74](https://github.com/staff0rd/assist/commit/8d26e74fbe23163ed42a4113a9811e1df45c4095))
+
 # [0.1289.0](https://github.com/staff0rd/assist/compare/v0.1288.0...v0.1289.0) (2026-12-02)
 
 
