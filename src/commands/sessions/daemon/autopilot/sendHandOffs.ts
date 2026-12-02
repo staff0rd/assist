@@ -1,3 +1,4 @@
+import { formatLocalTime } from "../../../../shared/formatLocalTime";
 import { formatItemId } from "../../../backlog/formatItemId";
 import { daemonLog } from "../daemonLog";
 import type { AutopilotHeldMember } from "./AutopilotDeps";
@@ -41,7 +42,7 @@ export function sendHandOffs(
 			return;
 		}
 		daemonLog(
-			`autopilot: ${cwd} tick held by ${member.sessionId} on a background task (age ${age}); sent hand-off for the tick at ${nextTickAt}`,
+			`autopilot: ${cwd} tick held by ${member.sessionId} on a background task (age ${age}); sent hand-off for the tick at ${formatLocalTime(nextTickAt)}`,
 		);
 	}
 }

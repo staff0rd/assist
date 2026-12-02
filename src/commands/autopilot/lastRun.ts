@@ -1,3 +1,4 @@
+import { formatLocalTime } from "../../shared/formatLocalTime";
 import { requestDaemonReply } from "../sessions/daemon/requestDaemonReply";
 import type { AutopilotStatus } from "../sessions/daemon/autopilot/AutopilotStatus";
 import { formatLastRun } from "./formatLastRun";
@@ -17,6 +18,7 @@ export async function lastRun(): Promise<void> {
 		console.log(`No autopilot schedule is set for ${cwd}.`);
 		return;
 	}
-	const time = (iso: string) => new Date(iso).toLocaleString();
-	console.log(formatLastRun(reply.status, time).join("\n"));
+	console.log(
+		formatLastRun(reply.status, (iso) => formatLocalTime(iso)).join("\n"),
+	);
 }

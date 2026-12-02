@@ -1,3 +1,4 @@
+import { formatLocalTime } from "../../shared/formatLocalTime";
 import { parseDuration } from "../../shared/parseDuration";
 import { requestDaemonReply } from "../sessions/daemon/requestDaemonReply";
 import type { AutopilotFollowUpResult } from "../sessions/daemon/autopilot/requestAutopilotFollowUp";
@@ -24,6 +25,6 @@ export async function followUp(duration: string): Promise<void> {
 	if (!reply) return fail("the sessions daemon is not running");
 	if (!reply.ok) return fail(reply.error);
 	console.log(
-		`Next autopilot tick for ${reply.cwd} at ${new Date(reply.at).toLocaleString()}.`,
+		`Next autopilot tick for ${reply.cwd} at ${formatLocalTime(reply.at)}.`,
 	);
 }

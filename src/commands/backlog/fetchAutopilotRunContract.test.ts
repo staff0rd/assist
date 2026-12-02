@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { formatLocalTime } from "../../shared/formatLocalTime";
 import { requestDaemonReply } from "../sessions/daemon/requestDaemonReply";
 import { fetchAutopilotRunContract } from "./fetchAutopilotRunContract";
 
@@ -30,12 +31,13 @@ describe("fetchAutopilotRunContract", () => {
 			{ type: "autopilot-session", sessionId: "15" },
 			"autopilot-session",
 		);
+		const local = formatLocalTime("2026-11-24T19:55:56.000Z");
+		expect(contract).toContain(`The next tick runs at ${local}.`);
 		expect(contract).toContain(
-			"The next tick runs at 2026-11-24T19:55:56.000Z.",
+			`- A check that can't be made before ${local} belongs to that tick`,
 		);
-		expect(contract).toContain(
-			"- A check that can't be made before 2026-11-24T19:55:56.000Z belongs to that tick",
-		);
+		expect(contract).not.toContain("2026-11-24T19:55:56.000Z");
+		expect(contract).toContain("Write <time> in local time");
 		expect(contract).toContain("assist backlog comment a1921");
 		expect(contract).toContain(
 			"Handing a check to the tick counts as the user's instruction to complete",

@@ -28,6 +28,7 @@ Take the most recently finished item (from step 2) and judge it against the curr
 - Its prediction: what it said would change. Did it?
 - Each handed-off "Check at <time>: …" check whose time has passed: make the check now against the status output and record the verdict as an item comment, `assist backlog comment <id> "Checked <time>: <pass or fail> — <evidence>"`. A failed check is a finding for step 4.
 - A check whose time has not come yet stays open: note it and its time for the next tick, and do not wait for it.
+- Write every time you record (Check at, Checked, the summary's open checks) in local time with its zone abbreviation, e.g. `Wed 2 Dec 11:30 AEDT`, never a UTC or ISO string.
 
 ## 4. Take exactly one path
 

@@ -1,3 +1,4 @@
+import { formatLocalTime } from "../../../../shared/formatLocalTime";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -150,7 +151,9 @@ describe("autopilot tick held by a background wait", () => {
 		expect(prompts.map((p) => p.id)).toEqual(["15"]);
 		const [{ text }] = prompts;
 		expect(text).toContain("running 36m");
-		expect(text).toContain("The next tick runs at 2026-11-24T20:56:00.000Z");
+		expect(text).toContain(
+			`The next tick runs at ${formatLocalTime("2026-11-24T20:56:00.000Z")}.`,
+		);
 		expect(text).toContain('assist backlog comment a1921 "Check at <time>');
 		expect(text).toContain("finish the item and end");
 		expect(store.repo(target.cwd).ticks.at(-1)).toMatchObject({
@@ -161,7 +164,7 @@ describe("autopilot tick held by a background wait", () => {
 		});
 		expect(store.repo(target.cwd).paused).toBe(false);
 		expect(logs).toContain(
-			"autopilot: /repo tick held by 15 on a background task (age 36m); sent hand-off for the tick at 2026-11-24T20:56:00.000Z",
+			`autopilot: /repo tick held by 15 on a background task (age 36m); sent hand-off for the tick at ${formatLocalTime("2026-11-24T20:56:00.000Z")}`,
 		);
 	});
 
