@@ -2,6 +2,10 @@ import type { SessionInfo } from "../types";
 import { PageShell } from "./PageShell";
 import { RulesGrid } from "./RulesView/RulesGrid";
 import { RulesNotices } from "./RulesView/RulesNotices";
+import { SessionInstructionsCard } from "./RulesView/SessionInstructionsCard";
+import { payloadBudget } from "./RulesView/payloadBudget";
+import { charsByScope } from "./RulesView/charsByScope";
+import { useAdvicePayload } from "./RulesView/useAdvicePayload";
 import { useRuleChangeFailure } from "./RulesView/useRuleChangeFailure";
 import { useRuleChanges } from "./RulesView/useRuleChanges";
 import { useRuleComments } from "./RulesView/useRuleComments";
@@ -23,6 +27,7 @@ export function RulesView({ sessions, cardId, sendInput }: Props) {
 	const { failure, clearFailure, onDecide } = useRuleChangeFailure(decide);
 	const comments = useRuleComments(selectedCwd, sessions, cardId, sendInput);
 	const ruleFilter = useRuleFilter(scopes);
+	const payload = useAdvicePayload(selectedCwd, scopes);
 	const reviewing = changes.length > 0;
 
 	return (
@@ -40,7 +45,9 @@ export function RulesView({ sessions, cardId, sendInput }: Props) {
 				sent={comments.sent}
 				onClearSent={comments.clearSent}
 			/>
+			{payload && <SessionInstructionsCard budget={payloadBudget(payload)} />}
 			<RulesGrid
+				scopeChars={charsByScope(payload)}
 				ruleFilter={ruleFilter}
 				actions={{ scopes, changes, onPropose: propose, comments }}
 				onDecide={onDecide}

@@ -271,6 +271,7 @@ export const slateDesign: DesignTokens = {
 			newSessionDialogWidth: 720,
 			configSourceColumnWidth: 200,
 			chip: { height: 26, dot: 6 },
+			meter: { height: 10, swatch: 10, markerOverhang: 3 },
 			tabBar: {
 				height: 44,
 				icon: 20,
@@ -294,6 +295,7 @@ export const slateDesign: DesignTokens = {
 			newSessionDialogWidth: 720,
 			configSourceColumnWidth: 260,
 			chip: { height: 34, dot: 6 },
+			meter: { height: 12, swatch: 12, markerOverhang: 4 },
 			tabBar: {
 				height: 49,
 				icon: 26,

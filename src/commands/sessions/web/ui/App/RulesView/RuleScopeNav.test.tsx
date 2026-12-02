@@ -34,13 +34,18 @@ const scopes: RuleScope[] = [
 	},
 ];
 
-function renderNav(filter: string, selectedId = "user-db") {
+function renderNav(
+	filter: string,
+	selectedId = "user-db",
+	scopeChars?: Map<string, number>,
+) {
 	const entries = filterRuleScopes(scopes, filter);
 	render(
 		<RuleScopeNav
 			entries={entries}
 			filtering={filter !== ""}
 			selectedId={selectFilteredScope(entries, selectedId)?.id}
+			scopeChars={scopeChars}
 			onSelect={() => {}}
 		/>,
 	);
@@ -50,6 +55,11 @@ function scopeButton(name: string) {
 	const button = screen.getByText(name).closest<HTMLElement>("[role=button]");
 	if (!button) throw new Error(`No scope button for ${name}`);
 	return button;
+}
+
+function payloadChars(name: string) {
+	return scopeButton(name).querySelector("[data-testid=scope-payload-chars]")
+		?.textContent;
 }
 
 function count(name: string) {
@@ -92,5 +102,26 @@ describe("RuleScopeNav", () => {
 		renderNav("zebra");
 
 		expect(screen.getByText("No scope has a matching rule.")).toBeTruthy();
+	});
+
+	it("shows each advice.rules scope's chars and marks CLAUDE.md as not in the payload", () => {
+		renderNav(
+			"",
+			"user-db",
+			new Map([
+				["user-db", 1612],
+				["repo-db", 0],
+			]),
+		);
+
+		expect(payloadChars("User (db)")).toBe("1.6K");
+		expect(payloadChars("Repo (db)")).toBe("0");
+		expect(payloadChars("CLAUDE.md")).toBe("not in payload");
+	});
+
+	it("shows no payload chars until the payload loads", () => {
+		renderNav("");
+
+		expect(payloadChars("User (db)")).toBeUndefined();
 	});
 });

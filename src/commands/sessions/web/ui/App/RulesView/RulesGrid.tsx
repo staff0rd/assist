@@ -13,12 +13,14 @@ import type { RuleChangeDecision } from "./useRuleChanges";
 type Props = {
 	ruleFilter: RuleFilter;
 	actions: RuleActions;
+	scopeChars: Map<string, number> | undefined;
 	onDecide: (id: string, decision: RuleChangeDecision) => Promise<unknown>;
 };
 
 export function RulesGrid({
 	ruleFilter: { entries, filter, pattern },
 	actions,
+	scopeChars,
 	onDecide,
 }: Props) {
 	const [selectedId, setSelectedId] = useState<string>();
@@ -31,6 +33,7 @@ export function RulesGrid({
 				entries={entries}
 				filtering={!!pattern}
 				selectedId={selected?.id}
+				scopeChars={scopeChars}
 				onSelect={setSelectedId}
 			/>
 			{selected ? (

@@ -1,15 +1,9 @@
 import type { ConfigEntry } from "../../../../../../config/readConfigEntries";
-import { apiFetch } from "../../../apiFetch";
-import { withNode } from "../../../withNode";
+import { fetchCwdJson } from "../../../fetchCwdJson";
 
-export async function fetchEntries(
+export function fetchEntries(
 	cwd: string,
 	node?: string,
 ): Promise<ConfigEntry[]> {
-	const res = await apiFetch(
-		withNode(`/api/config?cwd=${encodeURIComponent(cwd)}`, node),
-	);
-	const body = await res.json();
-	if (!res.ok) throw new Error(body?.error ?? `HTTP ${res.status}`);
-	return body;
+	return fetchCwdJson("/api/config", cwd, node);
 }

@@ -51,6 +51,7 @@ import { listNewsItems } from "./listNewsItems";
 import { newsNavConfig } from "./newsNavConfig";
 import { nextItems } from "./next/nextItems";
 import { nextPickup } from "./next/nextPickup";
+import { getAdvicePayload } from "./getAdvicePayload";
 import { getRuleScopes } from "./getRuleScopes";
 import { getRuleChanges } from "./ruleChanges/getRuleChanges";
 import { postRuleChange } from "./ruleChanges/postRuleChange";
@@ -166,6 +167,7 @@ const routes: Record<string, Handler> = {
 	"GET /api/history/search": historySearch,
 	"GET /api/rules": listScopedRules,
 	"GET /api/rules/scopes": getRuleScopes,
+	"GET /api/rules/payload": getAdvicePayload,
 	"GET /api/rules/changes": getRuleChanges,
 	"POST /api/rules/changes": postRuleChange,
 	"POST /api/rules/changes/decide": postRuleChangeDecision,
