@@ -2,7 +2,7 @@ import Alert from "@mui/material/Alert";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { InstructionsLegend } from "./InstructionsLegend";
+import { InstructionsCardFooter } from "./InstructionsCardFooter";
 import { InstructionsMeter } from "./InstructionsMeter";
 import { InstructionsTotal } from "./InstructionsTotal";
 import type { PayloadBudget } from "./payloadBudget";
@@ -42,7 +42,7 @@ export function SessionInstructionsCard({ budget }: { budget: PayloadBudget }) {
 					<InstructionsTotal budget={budget} />
 				</Stack>
 				<InstructionsMeter budget={budget} />
-				<InstructionsLegend budget={budget} />
+				<InstructionsCardFooter budget={budget} />
 				{budget.over > 0 && (
 					<Alert severity="error">{overLimitWarning(budget)}</Alert>
 				)}

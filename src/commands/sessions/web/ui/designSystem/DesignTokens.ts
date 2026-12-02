@@ -106,7 +106,12 @@ type DensityTokens = {
 	newSessionDialogWidth: number;
 	configSourceColumnWidth: number;
 	chip: { height: number; dot: number };
-	meter: { height: number; swatch: number; markerOverhang: number };
+	meter: {
+		height: number;
+		swatch: number;
+		markerOverhang: number;
+		sectionBar: number;
+	};
 	tabBar: {
 		height: number;
 		icon: number;
