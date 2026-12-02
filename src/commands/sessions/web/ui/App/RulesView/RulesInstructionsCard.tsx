@@ -2,16 +2,16 @@ import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import { payloadBudget } from "./payloadBudget";
 import { SessionInstructionsCard } from "./SessionInstructionsCard";
 import { shorteningAction } from "./shorteningAction";
-import type { RuleComments } from "./useRuleComments";
+import type { ShorteningLauncher } from "./useShorteningLauncher";
 
-type Props = { payload: AdvicePayload | undefined; comments: RuleComments };
+type Props = { payload: AdvicePayload | undefined; launch: ShorteningLauncher };
 
-export function RulesInstructionsCard({ payload, comments }: Props) {
+export function RulesInstructionsCard({ payload, launch }: Props) {
 	if (!payload) return null;
 	return (
 		<SessionInstructionsCard
 			budget={payloadBudget(payload)}
-			shortening={shorteningAction(comments, payload)}
+			shortening={shorteningAction(launch, payload)}
 		/>
 	);
 }

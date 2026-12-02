@@ -1,4 +1,4 @@
-import type { SessionInfo } from "../types";
+import type { SessionSocket } from "../useSessionSocket";
 import { useRepoSelectionContext } from "../useRepoSelectionContext";
 import { PageShell } from "./PageShell";
 import { PayloadBody } from "./RulesView/PayloadBody";
@@ -6,18 +6,14 @@ import { PayloadHeader } from "./RulesView/PayloadHeader";
 import { payloadBudget } from "./RulesView/payloadBudget";
 import { shorteningAction } from "./RulesView/shorteningAction";
 import { useAdvicePayload } from "./RulesView/useAdvicePayload";
-import { useRuleComments } from "./RulesView/useRuleComments";
+import { useShorteningLauncher } from "./RulesView/useShorteningLauncher";
 
-type Props = {
-	sessions: SessionInfo[];
-	cardId: string | null;
-	sendInput: (sessionId: string, data: string) => void;
-};
+type Props = { createHarnessSession: SessionSocket["createHarnessSession"] };
 
-export function AdvicePayloadView({ sessions, cardId, sendInput }: Props) {
+export function AdvicePayloadView({ createHarnessSession }: Props) {
 	const { selectedCwd } = useRepoSelectionContext();
 	const payload = useAdvicePayload(selectedCwd, undefined);
-	const comments = useRuleComments(selectedCwd, sessions, cardId, sendInput);
+	const launch = useShorteningLauncher(selectedCwd, createHarnessSession);
 
 	if (!payload)
 		return (
@@ -37,7 +33,7 @@ export function AdvicePayloadView({ sessions, cardId, sendInput }: Props) {
 					cwd={selectedCwd}
 					markdown={payload.markdown}
 					budget={payloadBudget(payload)}
-					shortening={shorteningAction(comments, payload)}
+					shortening={shorteningAction(launch, payload)}
 				/>
 			}
 			isEmpty={payload.chars === 0}
@@ -45,7 +41,7 @@ export function AdvicePayloadView({ sessions, cardId, sendInput }: Props) {
 			maxWidth="lg"
 			sx={{ maxWidth: { lg: 1240 } }}
 		>
-			<PayloadBody payload={payload} comments={comments} />
+			<PayloadBody payload={payload} />
 		</PageShell>
 	);
 }

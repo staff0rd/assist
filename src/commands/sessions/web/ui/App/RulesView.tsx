@@ -1,30 +1,32 @@
-import type { SessionInfo } from "../types";
 import { PageShell } from "./PageShell";
 import { RulesGrid } from "./RulesView/RulesGrid";
 import { RulesNotices } from "./RulesView/RulesNotices";
 import { RulesInstructionsCard } from "./RulesView/RulesInstructionsCard";
 import { charsByScope } from "./RulesView/charsByScope";
-import { useAdvicePayload } from "./RulesView/useAdvicePayload";
 import { useRuleChangeFailure } from "./RulesView/useRuleChangeFailure";
 import { useRuleChanges } from "./RulesView/useRuleChanges";
-import { useRuleComments } from "./RulesView/useRuleComments";
 import { useRuleScopes } from "./RulesView/useRuleScopes";
+import { useAdvicePayload } from "./RulesView/useAdvicePayload";
+import {
+	type RulesSocket,
+	useRulesSessionActions,
+} from "./RulesView/useRulesSessionActions";
 import { useRepoSelectionContext } from "../useRepoSelectionContext";
 import { RulesHeader } from "./RulesView/RulesHeader";
 import { useRuleFilter } from "./RulesView/useRuleFilter";
 
-type Props = {
-	sessions: SessionInfo[];
-	cardId: string | null;
-	sendInput: (sessionId: string, data: string) => void;
-};
+type Props = { socket: RulesSocket; cardId: string | null };
 
-export function RulesView({ sessions, cardId, sendInput }: Props) {
+export function RulesView({ socket, cardId }: Props) {
 	const { selectedCwd } = useRepoSelectionContext();
 	const { scopes, loading, error, reload } = useRuleScopes(selectedCwd);
 	const { changes, propose, decide } = useRuleChanges(selectedCwd, reload);
 	const { failure, clearFailure, onDecide } = useRuleChangeFailure(decide);
-	const comments = useRuleComments(selectedCwd, sessions, cardId, sendInput);
+	const { comments, launch } = useRulesSessionActions(
+		selectedCwd,
+		socket,
+		cardId,
+	);
 	const ruleFilter = useRuleFilter(scopes);
 	const payload = useAdvicePayload(selectedCwd, scopes);
 	const reviewing = changes.length > 0;
@@ -44,7 +46,7 @@ export function RulesView({ sessions, cardId, sendInput }: Props) {
 				sent={comments.sent}
 				onClearSent={comments.clearSent}
 			/>
-			<RulesInstructionsCard payload={payload} comments={comments} />
+			<RulesInstructionsCard payload={payload} launch={launch} />
 			<RulesGrid
 				scopeChars={charsByScope(payload)}
 				ruleFilter={ruleFilter}

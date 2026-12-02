@@ -1,13 +1,13 @@
 import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import type { SuggestShortening } from "./SuggestShorteningButton";
-import type { RuleComments } from "./useRuleComments";
+import type { ShorteningLauncher } from "./useShorteningLauncher";
 
 export function shorteningAction(
-	{ onSuggestShortening, shorteningUnavailable }: RuleComments,
+	launch: ShorteningLauncher,
 	payload: AdvicePayload,
 ): SuggestShortening {
 	return {
-		onSuggest: onSuggestShortening && (() => onSuggestShortening(payload)),
-		unavailable: shorteningUnavailable,
+		onSuggest: launch && (() => launch(payload)),
+		unavailable: launch ? undefined : "Select a repo to suggest shortening.",
 	};
 }
