@@ -1,3 +1,10 @@
+## [0.1289.3](https://github.com/staff0rd/assist/compare/v0.1289.2...v0.1289.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* browser targets skip extension pages ([1f5375d](https://github.com/staff0rd/assist/commit/1f5375da1469a97bc3fa1fb7d3587469210bb756))
+
 ## [0.1289.2](https://github.com/staff0rd/assist/compare/v0.1289.1...v0.1289.2) (2026-12-02)
 
 
