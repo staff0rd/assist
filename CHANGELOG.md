@@ -1,3 +1,11 @@
+# [0.1289.0](https://github.com/staff0rd/assist/compare/v0.1288.0...v0.1289.0) (2026-12-02)
+
+
+### Features
+
+* hold autopilot ticks on usage ([6d24910](https://github.com/staff0rd/assist/commit/6d24910b0b9e2a8fb3cd1d863198ba4e20ee984e))
+* show autopilot times in local time ([1ac2ff5](https://github.com/staff0rd/assist/commit/1ac2ff52e15f4d5ce9f1dbf7f000e96bdb8a7f81))
+
 # [0.1288.0](https://github.com/staff0rd/assist/compare/v0.1287.0...v0.1288.0) (2026-12-02)
 
 
