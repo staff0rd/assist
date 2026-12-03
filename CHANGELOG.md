@@ -1,3 +1,10 @@
+# [0.1293.0](https://github.com/staff0rd/assist/compare/v0.1292.0...v0.1293.0) (2026-12-03)
+
+
+### Features
+
+* always bracket uncommitted counts ([aea0feb](https://github.com/staff0rd/assist/commit/aea0febed2fb71e7dc9c06b47fe0b6771c0af736))
+
 # [0.1292.0](https://github.com/staff0rd/assist/compare/v0.1291.0...v0.1292.0) (2026-12-03)
 
 
