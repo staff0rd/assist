@@ -1,48 +1,21 @@
-import { AcceptanceCriteriaOutline } from "../../../../AcceptanceCriteriaOutline";
-import { CriteriaSectionButton } from "../../../../CriteriaSectionButton";
 import { PreviewBody } from "./PrPreviewContent/PreviewBody";
 import { ScreenshotsSection } from "./PrPreviewContent/ScreenshotsSection";
 import type { usePrPane } from "./usePrPane";
-
-function criteriaParts(pane: ReturnType<typeof usePrPane>) {
-	const criteria = pane.criteria;
-	if (!criteria) return { content: pane.body };
-	const parts = { content: criteria.before, trailing: criteria.after };
-	if (criteria.kind === "outline")
-		return {
-			...parts,
-			control: (
-				<AcceptanceCriteriaOutline
-					items={criteria.items}
-					onChange={pane.onCriteriaChange}
-				/>
-			),
-		};
-	return {
-		...parts,
-		control: (
-			<CriteriaSectionButton
-				kind={criteria.kind}
-				onClick={
-					criteria.kind === "insert"
-						? pane.onCriteriaInsert
-						: pane.onCriteriaConvert
-				}
-			/>
-		),
-	};
-}
+import { criteriaParts } from "./PrPreviewContent/criteriaParts";
+import type { CriterionCommentSender } from "./PrPreviewContent/CriterionCommentSender";
 
 export function PrPreviewContent({
 	pane,
+	sender,
 	screenshots,
 }: {
 	pane: ReturnType<typeof usePrPane>;
+	sender?: CriterionCommentSender;
 	screenshots: boolean;
 }) {
 	return (
 		<PreviewBody
-			{...criteriaParts(pane)}
+			{...criteriaParts(pane, sender)}
 			ranges={pane.ranges}
 			wrapperRef={pane.wrapperRef}
 			contentRef={pane.contentRef}

@@ -35,7 +35,7 @@ export function PrPreviewPane({
 			<PrPreviewHeader preview={preview} draft={pane.chain.draft} />
 			<PreviewLinks preview={preview} />
 			<Divider />
-			<PrPreviewContent pane={pane} screenshots={screenshots} />
+			<PrPreviewContent pane={pane} sender={sender} screenshots={screenshots} />
 			<PrPreviewFooter
 				{...previewFooterProps({
 					preview,

@@ -17,6 +17,7 @@ export function CriterionRow({
 	dragging,
 	onGrip,
 	extra,
+	comment,
 }: CriterionRowProps) {
 	const collapsed = descendants > 0 && outline.collapsed.has(index);
 	const onToggle = () => outline.onToggle(index);
@@ -42,6 +43,7 @@ export function CriterionRow({
 				number={number}
 				text={item.text}
 				outline={outline}
+				comment={comment}
 			/>
 			{collapsed && (
 				<CriterionHiddenChip

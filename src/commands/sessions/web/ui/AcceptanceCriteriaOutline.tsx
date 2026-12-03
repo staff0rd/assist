@@ -1,15 +1,15 @@
 import { Box } from "@mui/material";
-import { criteriaOutlineSx } from "./AcceptanceCriteriaOutline/criteriaOutlineSx";
-import { type ReactNode, useRef } from "react";
-import { criterionNumbers } from "./AcceptanceCriteriaOutline/criterionNumbers";
+import { useRef } from "react";
+import type { AcceptanceCriteriaOutlineProps } from "./AcceptanceCriteriaOutline/AcceptanceCriteriaOutlineProps";
 import { CriteriaOutlineHeader } from "./AcceptanceCriteriaOutline/CriteriaOutlineHeader";
+import { CriteriaOutlineRows } from "./AcceptanceCriteriaOutline/CriteriaOutlineRows";
+import { criteriaOutlineSx } from "./AcceptanceCriteriaOutline/criteriaOutlineSx";
+import { CriterionCommentPopover } from "./AcceptanceCriteriaOutline/CriterionCommentPopover";
 import { CriterionDropLine } from "./AcceptanceCriteriaOutline/CriterionDropLine";
-import { CriterionRow } from "./AcceptanceCriteriaOutline/CriterionRow";
-import type { AcceptanceCriterion } from "./splitAcceptanceCriteria";
-import { subtreeEnd } from "./AcceptanceCriteriaOutline/subtreeEnd";
 import { useCriteriaOutline } from "./AcceptanceCriteriaOutline/useCriteriaOutline";
+import { useCriterionComment } from "./AcceptanceCriteriaOutline/useCriterionComment";
 import { useCriterionDrag } from "./AcceptanceCriteriaOutline/useCriterionDrag";
-import { visibleCriteria } from "./AcceptanceCriteriaOutline/visibleCriteria";
+import type { AcceptanceCriterion } from "./splitAcceptanceCriteria";
 
 const EMPTY_ROW: AcceptanceCriterion[] = [{ text: "", depth: 0 }];
 
@@ -17,16 +17,14 @@ export function AcceptanceCriteriaOutline({
 	items,
 	onChange,
 	rowExtra,
-}: {
-	items: AcceptanceCriterion[];
-	onChange: (items: AcceptanceCriterion[]) => void;
-	rowExtra?: (item: AcceptanceCriterion, index: number) => ReactNode;
-}) {
+	onComment,
+	commentUnavailable,
+}: AcceptanceCriteriaOutlineProps) {
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const rows = items.length > 0 ? items : EMPTY_ROW;
 	const outline = useCriteriaOutline(rows, onChange);
 	const { drag, onGrip } = useCriterionDrag(rows, listRef, outline.onDrop);
-	const numbers = criterionNumbers(rows.map((item) => item.depth));
+	const comment = useCriterionComment(onComment);
 
 	return (
 		<Box
@@ -41,20 +39,21 @@ export function AcceptanceCriteriaOutline({
 				onCollapseAll={outline.onCollapseAll}
 				onExpandAll={outline.onExpandAll}
 			/>
-			{visibleCriteria(rows, outline.collapsed).map((index) => (
-				<CriterionRow
-					key={`criterion-${index}`}
-					index={index}
-					number={numbers[index]}
-					item={rows[index]}
-					descendants={subtreeEnd(rows, index) - index - 1}
-					outline={outline}
-					dragging={drag?.from === index}
-					onGrip={onGrip(index)}
-					extra={rowExtra?.(rows[index], index)}
-				/>
-			))}
+			<CriteriaOutlineRows
+				rows={rows}
+				outline={outline}
+				drag={drag}
+				onGrip={onGrip}
+				rowExtra={rowExtra}
+				comment={comment.handlers}
+			/>
 			<CriterionDropLine drag={drag} />
+			{onComment && (
+				<CriterionCommentPopover
+					comment={comment}
+					unavailable={commentUnavailable}
+				/>
+			)}
 		</Box>
 	);
 }
