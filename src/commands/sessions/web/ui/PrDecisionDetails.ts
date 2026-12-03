@@ -18,7 +18,6 @@ export type PrDecisionDetails = PrPreviewChain &
 		| "dismissed"
 		| "restart"
 		| "answers"
-		| "issueType"
 	> & {
 		comments: PrPreviewComment[];
 		screenshots: PreviewAttachment[];

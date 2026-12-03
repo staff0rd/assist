@@ -39,11 +39,6 @@ export type PreviewMetadata = {
 	url?: string;
 };
 
-export type PreviewIssueTypes = {
-	options: string[];
-	selected: string | null;
-};
-
 export type PreviewTitleLink = {
 	reference: string;
 	url: string;
@@ -63,7 +58,6 @@ export type PrPreview = {
 	draft?: boolean;
 	reviewAfter?: boolean;
 	metadata?: PreviewMetadata[];
-	issueTypes?: PreviewIssueTypes;
 	screenshots?: PreviewAttachment[];
 	refineUpdates?: RefineCriterionUpdate[];
 };

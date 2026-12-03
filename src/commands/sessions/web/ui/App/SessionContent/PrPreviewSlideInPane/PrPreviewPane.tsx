@@ -4,7 +4,6 @@ import { PrPreviewContent } from "./PrPreviewPane/PrPreviewContent";
 import { PrPreviewFooter } from "./PrPreviewPane/PrPreviewFooter";
 import { PrPreviewHeader } from "../PrPreviewHeader";
 import type { PrPreviewPaneProps } from "./PrPreviewPaneProps";
-import { PreviewIssueTypeSelect } from "./PreviewIssueTypeSelect";
 import { PreviewLinks } from "./PreviewLinks";
 import { previewFooterProps } from "./PrPreviewPane/previewFooterProps";
 import { previewPaneOptions } from "./PrPreviewPane/previewPaneOptions";
@@ -35,7 +34,6 @@ export function PrPreviewPane({
 		<Box sx={prPreviewPaneSx} onDrop={pane.onDrop} onDragOver={pane.onDragOver}>
 			<PrPreviewHeader preview={preview} draft={pane.chain.draft} />
 			<PreviewLinks preview={preview} />
-			<PreviewIssueTypeSelect issueType={pane.issueType} />
 			<Divider />
 			<PrPreviewContent pane={pane} screenshots={screenshots} />
 			<PrPreviewFooter

@@ -115,32 +115,6 @@ describe("PhoneSessionPreview", () => {
 		expect(onDecision.mock.calls[0]?.[1].reason).toBeUndefined();
 	});
 
-	it("sets the issue type from the review sheet", () => {
-		const onDecision = renderPreview({
-			requestId: "r2",
-			title: "Crash on load",
-			body: "Details",
-			prNumber: null,
-			kind: "github-issue",
-			issueTypes: { options: ["Epic", "Subtask"], selected: "Epic" },
-		});
-		fireEvent.click(card().getByRole("button", { name: "Review" }));
-		const select = sheet().getByRole("combobox", { name: "Type" });
-		expect(select.textContent).toBe("Epic");
-
-		fireEvent.mouseDown(select);
-		fireEvent.click(
-			within(screen.getByRole("listbox")).getByRole("option", {
-				name: "Subtask",
-			}),
-		);
-		fireEvent.click(sheet().getByRole("button", { name: "Approve" }));
-		expect(onDecision).toHaveBeenCalledWith(
-			"approve",
-			expect.objectContaining({ issueType: "Subtask" }),
-		);
-	});
-
 	it("shows no node picker with a single node", () => {
 		renderPreview(backlogItem);
 		expect(card().queryByRole("button", { name: "Start on node" })).toBe(null);
