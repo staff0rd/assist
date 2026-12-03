@@ -1,3 +1,10 @@
+# [0.1291.0](https://github.com/staff0rd/assist/compare/v0.1290.2...v0.1291.0) (2026-12-03)
+
+
+### Features
+
+* comment on AC outliner text ([7f4e781](https://github.com/staff0rd/assist/commit/7f4e78165cf88e277651513bc85bb34335d40925))
+
 ## [0.1290.2](https://github.com/staff0rd/assist/compare/v0.1290.1...v0.1290.2) (2026-12-03)
 
 
