@@ -17,7 +17,7 @@ export function registerCreateIssue(issueCommand: Command): void {
 		)
 		.option(
 			"--type <name>",
-			"Native issue type to set on the new issue (e.g. Epic)",
+			"Native issue type to set on the new issue (e.g. Bug), chosen from the owner's issue types; omit when the owner has none",
 		)
 		.option(
 			"--parent <issue>",

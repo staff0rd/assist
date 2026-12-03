@@ -940,7 +940,8 @@ Options:
   --title <title>          Issue title
   --body <body>            Issue body, or - to read it from stdin
   -R, --repo <owner/repo>  Target repository (defaults to the current repo)
-  --type <name>            Native issue type to set on the new issue (e.g. Epic)
+  --type <name>            Native issue type to set on the new issue (e.g. Bug), chosen from the
+                           owner's issue types; omit when the owner has none
   --parent <issue>         Parent issue to file the new issue under, as owner/repo#number, a
                            github.com issue URL, or a bare number
   --project <number>       Number of the repo owner's GitHub Project to add the new issue to

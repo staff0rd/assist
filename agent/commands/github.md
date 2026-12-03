@@ -84,7 +84,15 @@ Create a new issue from a free-form request (e.g. `create bug against owner/repo
   Match the title exactly, then case-insensitively, and pass its `number`. Pass `--status <name>` only if the request names one.
 
 - **Milestone** — the milestone's title, passed as named; the command matches it against the repo's open milestones.
-- **Type** and **parent** — only if the request names them.
+- **Type** — always choose the type that fits the issue (e.g. Bug for a defect, Feature for an ask) from the repo owner's issue types and pass it with `--type`, without asking the user. List them with:
+
+  ```
+  gh api graphql -f query='{ organization(login: "<owner>") { issueTypes(first: 50) { nodes { name description } } } }' --jq '.data.organization.issueTypes.nodes' 2>&1
+  ```
+
+  Omit `--type` when the owner has no issue types (an empty list, or an error because the owner is a user, not an organization).
+
+- **Parent** — only if the request names it.
 - **Screenshots** — when you already have an image or video to include (e.g. a file the user pointed at on disk), pass it with `--screenshot '[Group/]Caption=path'`, once per file, rather than asking the user to drop it into the preview. It is attached under `## Screenshots` for you.
 
 If a named project, label or milestone doesn't match, list the available ones and ask the user which they meant (or whether to drop it). Never guess a near match or silently omit it. For a milestone, check `gh api repos/<owner>/<repo>/milestones --jq '.[].title'` before running, or relay the list the command prints when it rejects the name.
