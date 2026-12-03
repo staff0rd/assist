@@ -56,6 +56,7 @@ export function GitStatusLink({
 						scope="uncommitted"
 						groups={uncommitted}
 						bracketed
+						toggleChordHint={toggleChordHint && groups.length === 0}
 						countButton={countButton}
 					/>
 				)}

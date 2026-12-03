@@ -19,11 +19,10 @@ export function sessionDiffAffordance(
 ): SessionDiffAffordance | null {
 	if (!counts) return null;
 
-	const groups = toGroups(counts);
-	const uncommitted =
-		counts.hasCommits && counts.uncommitted
-			? toGroups(counts.uncommitted)
-			: undefined;
+	const groups = counts.hasCommits ? toGroups(counts) : [];
+	const uncommitted = counts.hasCommits
+		? counts.uncommitted && toGroups(counts.uncommitted)
+		: toGroups(counts.uncommitted ?? counts);
 
 	if (groups.length > 0 || (uncommitted?.length ?? 0) > 0)
 		return { kind: "counts", groups, uncommitted };

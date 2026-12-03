@@ -106,6 +106,12 @@ describe("SessionTopBarDiff", () => {
 		});
 	});
 
+	it("brackets a dirty working tree with no backlog change set", () => {
+		renderDiff({ new: ["a.ts"], modified: [], deleted: [] });
+
+		expect(screen.getByRole("button", { name: "(+1)" })).toBeTruthy();
+	});
+
 	it("offers a branch diff when a clean session is off the default branch", () => {
 		renderDiff(cleanFeatureBranch);
 

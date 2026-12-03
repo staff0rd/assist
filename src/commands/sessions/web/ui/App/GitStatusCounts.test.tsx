@@ -91,10 +91,30 @@ describe("GitStatusCounts", () => {
 		expect(controls()).toEqual(["+1"]);
 	});
 
-	it("shows a single unbracketed group when the item has no commits", () => {
+	it("brackets the working tree when the item has no commits", () => {
+		renderCounts({
+			new: ["a.ts"],
+			modified: ["b.ts"],
+			deleted: [],
+			uncommitted: { new: ["a.ts"], modified: ["b.ts", "c.ts"], deleted: [] },
+			hasCommits: false,
+		});
+
+		expect(controls()).toEqual(["(+1~2)"]);
+	});
+
+	it("brackets the working tree when there is no backlog change set", () => {
 		renderCounts({ new: [], modified: ["a.ts"], deleted: [] });
 
-		expect(controls()).toEqual(["~1"]);
+		expect(controls()).toEqual(["(~1)"]);
+	});
+
+	it("opens the uncommitted scope from a lone bracketed group", () => {
+		renderCounts({ new: [], modified: ["a.ts"], deleted: [] });
+
+		fireEvent.click(screen.getByRole("button", { name: "(~1)" }));
+
+		expect(openedPanel()?.scope).toBe("uncommitted");
 	});
 
 	it("renders nothing when there is nothing to show", () => {

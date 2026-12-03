@@ -21,7 +21,7 @@ describe("sessionDiffAffordance", () => {
 		expect(sessionDiffAffordance(null)).toBeNull();
 	});
 
-	it("offers the counts when there are changes", () => {
+	it("offers bare committed counts when the tree is clean", () => {
 		const affordance = sessionDiffAffordance({
 			...clean,
 			new: ["a.ts"],
@@ -38,6 +38,22 @@ describe("sessionDiffAffordance", () => {
 		});
 	});
 
+	it("offers committed counts with the dirty working tree bracketed", () => {
+		const affordance = sessionDiffAffordance({
+			...clean,
+			new: ["a.ts", "b.ts"],
+			uncommitted: { new: ["b.ts"], modified: [], deleted: [] },
+		});
+
+		expect(affordance).toEqual({
+			kind: "counts",
+			groups: [{ key: "new", prefix: "+", color: "success.main", count: 2 }],
+			uncommitted: [
+				{ key: "new", prefix: "+", color: "success.main", count: 1 },
+			],
+		});
+	});
+
 	it("offers the counts when only the working tree is dirty", () => {
 		const affordance = sessionDiffAffordance({
 			...clean,
@@ -45,6 +61,53 @@ describe("sessionDiffAffordance", () => {
 		});
 
 		expect(affordance?.kind).toBe("counts");
+	});
+
+	it("brackets the working tree of a change set with no commits", () => {
+		const affordance = sessionDiffAffordance({
+			new: ["a.ts"],
+			modified: ["b.ts"],
+			deleted: [],
+			uncommitted: { new: ["a.ts"], modified: ["b.ts", "c.ts"], deleted: [] },
+			hasCommits: false,
+		});
+
+		expect(affordance).toEqual({
+			kind: "counts",
+			groups: [],
+			uncommitted: [
+				{ key: "new", prefix: "+", color: "success.main", count: 1 },
+				{ key: "modified", prefix: "~", color: "warning.main", count: 2 },
+			],
+		});
+	});
+
+	it("brackets the top-level counts when there is no backlog change set", () => {
+		const affordance = sessionDiffAffordance({
+			new: [],
+			modified: ["a.ts"],
+			deleted: ["b.ts"],
+			...onBranch,
+		});
+
+		expect(affordance).toEqual({
+			kind: "counts",
+			groups: [],
+			uncommitted: [
+				{ key: "modified", prefix: "~", color: "warning.main", count: 1 },
+				{ key: "deleted", prefix: "-", color: "error.main", count: 1 },
+			],
+		});
+	});
+
+	it("offers the branch diff for a clean change set with no commits", () => {
+		expect(
+			sessionDiffAffordance({
+				...clean,
+				hasCommits: false,
+				...onBranch,
+			}),
+		).toEqual({ kind: "branch", defaultBranch: "origin/main" });
 	});
 
 	it("offers the branch diff for a clean non-default branch", () => {
