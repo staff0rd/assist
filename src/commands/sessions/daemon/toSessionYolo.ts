@@ -1,12 +1,17 @@
 import type { Session } from "./createSession";
+import { isBacklogRunSession, isRunPhaseSession } from "./isBacklogRunSession";
 import { sessionYolo } from "./sessionYolo";
 
 const yoloToggleCommands = new Set(["draft", "bug", "refine"]);
 
-/** The effective yolo state for sessions that offer the Yolo toggle; others skip the config read. */
-export function toSessionYolo(session: Session): boolean | undefined {
+function offersYoloToggle(session: Session): boolean {
+	if (isBacklogRunSession(session) || isRunPhaseSession(session)) return true;
 	const command =
 		session.commandType === "assist" ? session.assistArgs?.[0] : undefined;
-	if (!command || !yoloToggleCommands.has(command)) return undefined;
-	return sessionYolo(session);
+	return command !== undefined && yoloToggleCommands.has(command);
+}
+
+/** The effective yolo state for sessions that offer the Yolo toggle; others skip the config read. */
+export function toSessionYolo(session: Session): boolean | undefined {
+	return offersYoloToggle(session) ? sessionYolo(session) : undefined;
 }
