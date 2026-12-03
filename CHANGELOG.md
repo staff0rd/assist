@@ -1,3 +1,10 @@
+## [0.1290.1](https://github.com/staff0rd/assist/compare/v0.1290.0...v0.1290.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* report yolo state for backlog runs ([63411c6](https://github.com/staff0rd/assist/commit/63411c66fa7aef69188367f062ad268b9ca3ed3d))
+
 # [0.1290.0](https://github.com/staff0rd/assist/compare/v0.1289.3...v0.1290.0) (2026-12-03)
 
 
