@@ -2,7 +2,7 @@ import { depthsFromIndents, indentWidth } from "./depthsFromIndents";
 import type { AcceptanceCriterion } from "./splitAcceptanceCriteria";
 import { unescapeCriterionText } from "./unescapeCriterionText";
 
-const ORDERED_ITEM = /^([ \t]*)\d+[.)](?:[ \t]+(.*))?$/;
+export const ORDERED_ITEM = /^([ \t]*)\d+[.)](?:[ \t]+(.*))?$/;
 
 export function orderedItems(lines: string[]): AcceptanceCriterion[] | null {
 	const parsed: { width: number; text: string }[] = [];

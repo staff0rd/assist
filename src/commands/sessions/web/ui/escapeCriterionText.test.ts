@@ -51,3 +51,11 @@ describe("unescapeCriterionText", () => {
 		}
 	});
 });
+
+describe("unescapeCriterionText with escaped >", () => {
+	it("unescapes escaped > outside code spans", () => {
+		expect(unescapeCriterionText(String.raw`\<\<a\>\> ${"`b\\>`"}`)).toBe(
+			"<<a>> `b\\>`",
+		);
+	});
+});
