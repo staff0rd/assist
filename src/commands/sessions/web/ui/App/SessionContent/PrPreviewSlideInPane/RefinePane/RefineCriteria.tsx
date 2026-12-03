@@ -1,5 +1,6 @@
 import { AcceptanceCriteriaOutline } from "../../../../AcceptanceCriteriaOutline";
 import { CriterionVerdict } from "./CriterionVerdict";
+import type { RefineCriterionComments } from "./RefineCriterionComments";
 import { RefineCriteriaHeading } from "./RefineCriteriaHeading";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
 import type { RefineVerdictAction } from "./RefineVerdictAction";
@@ -9,10 +10,12 @@ export function RefineCriteria({
 	story,
 	onChange,
 	onVerdict,
+	comments,
 }: {
 	story: RefineStoryDraft;
 	onChange: (story: RefineStoryDraft) => void;
 	onVerdict: RefineVerdictAction;
+	comments: RefineCriterionComments | undefined;
 }) {
 	return (
 		<>
@@ -20,6 +23,8 @@ export function RefineCriteria({
 			<AcceptanceCriteriaOutline
 				items={story.criteria}
 				onChange={(criteria) => onChange({ ...story, criteria })}
+				onComment={comments?.onComment}
+				commentUnavailable={comments?.unavailable}
 				rowExtra={(item) => {
 					const text = item.text.trim();
 					if (!text || item.depth > 0) return null;

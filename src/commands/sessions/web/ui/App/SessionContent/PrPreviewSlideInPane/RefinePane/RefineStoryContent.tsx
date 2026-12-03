@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { QuestionCommentLayer } from "../../../QuestionCommentLayer";
 import type { HighLevelDiffComments } from "../HighLevelDiffComments";
 import { refineCommentFrom } from "./refineCommentFrom";
+import { criterionCommentsFor } from "./criterionCommentsFor";
 import { RefineStoryBody } from "./RefineStoryBody";
 
 export function RefineStoryContent({
@@ -19,7 +20,10 @@ export function RefineStoryContent({
 			build={(quote, note) => refineCommentFrom(story, quote, note)}
 		>
 			<Stack spacing={1.5}>
-				<RefineStoryBody {...body} />
+				<RefineStoryBody
+					{...body}
+					criterionComments={criterionCommentsFor(story, comments)}
+				/>
 			</Stack>
 		</QuestionCommentLayer>
 	);

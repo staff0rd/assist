@@ -1,3 +1,4 @@
+import type { RefineCriterionComments } from "./RefineCriterionComments";
 import type { RefineFixActions } from "./RefineFixActions";
 import type { RefineStoryActions } from "./RefineStoryActions";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
@@ -12,6 +13,7 @@ export function RefineStoryBody({
 	onChange,
 	onVerdict,
 	onFix,
+	criterionComments,
 }: {
 	story: RefineStoryDraft;
 	editing: boolean;
@@ -19,6 +21,7 @@ export function RefineStoryBody({
 	onChange: (story: RefineStoryDraft) => void;
 	onVerdict: RefineVerdictAction;
 	onFix: RefineFixActions;
+	criterionComments?: RefineCriterionComments;
 }) {
 	if (editing)
 		return (
@@ -27,6 +30,7 @@ export function RefineStoryBody({
 				onChange={onChange}
 				onVerdict={onVerdict}
 				onFix={onFix}
+				comments={criterionComments}
 			/>
 		);
 	return (

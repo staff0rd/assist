@@ -1,5 +1,6 @@
 import { Stack, Typography } from "@mui/material";
 import { RefineCriteria } from "./RefineCriteria";
+import type { RefineCriterionComments } from "./RefineCriterionComments";
 import type { RefineFixActions } from "./RefineFixActions";
 import { RefineNarrativeFields } from "./RefineNarrativeFields";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
@@ -10,11 +11,13 @@ export function RefineStoryEdit({
 	story,
 	onChange,
 	onVerdict,
+	comments,
 }: {
 	story: RefineStoryDraft;
 	onChange: (story: RefineStoryDraft) => void;
 	onVerdict: RefineVerdictAction;
 	onFix: RefineFixActions;
+	comments: RefineCriterionComments | undefined;
 }) {
 	return (
 		<Stack spacing={1.5} data-preview-skip>
@@ -26,7 +29,12 @@ export function RefineStoryEdit({
 				narrative={story.narrative}
 				onChange={(narrative) => onChange({ ...story, narrative })}
 			/>
-			<RefineCriteria story={story} onChange={onChange} onVerdict={onVerdict} />
+			<RefineCriteria
+				story={story}
+				onChange={onChange}
+				onVerdict={onVerdict}
+				comments={comments}
+			/>
 			<Typography variant="caption" sx={{ color: "text.disabled" }}>
 				Enter adds a criterion · Tab indents · Shift+Tab outdents · drag the
 				grip to reorder
