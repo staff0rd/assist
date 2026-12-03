@@ -1,3 +1,10 @@
+## [0.1290.2](https://github.com/staff0rd/assist/compare/v0.1290.1...v0.1290.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* report pane-edited issue bodies ([7228364](https://github.com/staff0rd/assist/commit/7228364e6ce7ab663555872a9c912a15242a6108))
+
 ## [0.1290.1](https://github.com/staff0rd/assist/compare/v0.1290.0...v0.1290.1) (2026-12-03)
 
 
