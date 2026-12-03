@@ -5,6 +5,7 @@ import { prepareIssueEdit } from "./prepareIssueEdit";
 import { pushUnchangedIssue } from "./pushUnchangedIssue";
 import { readProposedIssueBody } from "./readProposedIssueBody";
 import type { EditIssueMetadata } from "./resolveEditIssueMetadata";
+import { reportEditedBodyEdit } from "./reportEditedBodyEdit";
 import { reviewProposedIssueEdit } from "./reviewProposedIssueEdit";
 import { validateIssueBody } from "./validateIssueBody";
 
@@ -55,4 +56,6 @@ export async function previewIssueEdit(
 				(title === undefined && !metadata) || edited.body !== issue.fetchedBody,
 		},
 	);
+
+	reportEditedBodyEdit(issue.target, issue.body, edited.body);
 }

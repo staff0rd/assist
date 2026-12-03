@@ -3,6 +3,7 @@ import { validateProposedContent } from "../../../shared/validateProposedContent
 import { appendScreenshots } from "../../prs/appendScreenshots";
 import { applyCreatedIssueMetadata } from "./applyCreatedIssueMetadata";
 import { readBodyArgument } from "../../prs/readBodyArgument";
+import { reportCreatedBodyEdit } from "./reportCreatedBodyEdit";
 import { reviewIssueCreation } from "./reviewIssueCreation";
 import { runGhIssueCreate } from "./runGhIssueCreate";
 
@@ -42,9 +43,10 @@ export async function createIssue(options: CreateIssueOptions): Promise<void> {
 		options,
 	);
 
+	const created = appendScreenshots(decision?.body ?? body, attachments);
 	const output = runGhIssueCreate(
 		title,
-		appendScreenshots(decision?.body ?? body, attachments),
+		created,
 		options.repo,
 		resolved,
 		attachments,
@@ -53,4 +55,6 @@ export async function createIssue(options: CreateIssueOptions): Promise<void> {
 	if (decision) rmSync(decision.draftPath, { force: true });
 
 	if (resolved) applyCreatedIssueMetadata(output, resolved);
+
+	reportCreatedBodyEdit(output, body, decision?.body, created);
 }

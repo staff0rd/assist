@@ -280,6 +280,7 @@ describe("editIssue edited body", () => {
 
 	it("pushes the edited markdown rather than the fetched body", async () => {
 		webSession();
+		ghViewReturns(issueJson(), issueJson(), issueJson({ body: COLLAPSED }));
 		mockRequestPreviewDecision.mockResolvedValue({
 			decision: "approve",
 			body: COLLAPSED,
@@ -350,6 +351,54 @@ describe("editIssue edited body", () => {
 		await expect(editIssue("42", {})).rejects.toThrow("process.exit");
 
 		expect(ghCalls("edit")).toEqual([]);
+	});
+});
+
+describe("editIssue pane-edited body", () => {
+	const PUSHED_AT = "2026-08-01T05:00:00Z";
+
+	function logged(): string {
+		return vi
+			.mocked(console.log)
+			.mock.calls.map((c) => c.join(" "))
+			.join("\n");
+	}
+
+	it("says the body was edited and names the working file holding it", async () => {
+		webSession();
+		ghViewReturns(
+			issueJson(),
+			issueJson(),
+			issueJson({ body: "# History\n\nedited", updatedAt: PUSHED_AT }),
+		);
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			body: "# History\n\nedited",
+		});
+
+		await editIssue("42", { repo: "acme/widgets" });
+
+		expect(readFileSync(workingBodyPath(), "utf8")).toBe("# History\n\nedited");
+		expect(
+			JSON.parse(readFileSync(workingBodyPath().replace(/md$/, "json"), "utf8"))
+				.updatedAt,
+		).toBe(PUSHED_AT);
+		const output = logged();
+		expect(output).toContain("edited in the preview pane");
+		expect(output).toContain(workingBodyPath());
+	});
+
+	it("adds no note when the approved body matches the proposed one", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			body: "# History\n\nlots of noise",
+		});
+
+		await editIssue("42", { repo: "acme/widgets" });
+
+		expect(logged()).not.toContain("edited in the preview pane");
+		expect(ghCalls("view")).toHaveLength(2);
 	});
 });
 

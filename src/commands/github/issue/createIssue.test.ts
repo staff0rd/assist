@@ -451,6 +451,77 @@ describe("createIssue working draft", () => {
 	});
 });
 
+describe("createIssue pane-edited body", () => {
+	const CREATED_AT = "2026-12-03T04:27:26Z";
+
+	function workingFile(ext: string): string {
+		return join(
+			process.env.ASSIST_STORE_DIR ?? "",
+			"github-issues",
+			"acme",
+			"widgets",
+			`${CREATED_NUMBER}.${ext}`,
+		);
+	}
+
+	function logged(): string {
+		return vi
+			.mocked(console.log)
+			.mock.calls.map((c) => c.join(" "))
+			.join("\n");
+	}
+
+	beforeEach(() => {
+		webSession();
+		vi.mocked(execFileSync).mockImplementation(((
+			_command: string,
+			args: string[],
+		) =>
+			args[1] === "view"
+				? JSON.stringify({
+						title: "Crash on load",
+						body: "Edited details\n\n## Acceptance criteria\n\n1. TBC",
+						updatedAt: CREATED_AT,
+						url: ISSUE_URL,
+					})
+				: `${ISSUE_URL}\n`) as never);
+	});
+
+	it("names the working file holding the body as created", async () => {
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			body: "Edited details\n\n## Acceptance criteria\n\n1. TBC",
+		});
+
+		await createIssue({ title: "Crash on load", body: "Details" });
+
+		expect(readFileSync(workingFile("md"), "utf8")).toBe(
+			"Edited details\n\n## Acceptance criteria\n\n1. TBC",
+		);
+		expect(JSON.parse(readFileSync(workingFile("json"), "utf8"))).toEqual({
+			target: "acme/widgets#7",
+			updatedAt: CREATED_AT,
+		});
+		const output = logged();
+		expect(output).toContain(ISSUE_URL);
+		expect(output).toContain("edited in the preview pane");
+		expect(output).toContain(workingFile("md"));
+	});
+
+	it("prints only the issue URL when the body was approved unedited", async () => {
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			body: "Details",
+		});
+
+		await createIssue({ title: "Crash on load", body: "Details" });
+
+		expect(vi.mocked(console.log).mock.calls.at(-1)).toEqual([ISSUE_URL]);
+		expect(logged()).not.toContain("edited in the preview pane");
+		expect(existsSync(workingFile("md"))).toBe(false);
+	});
+});
+
 describe("createIssue --type", () => {
 	it("aborts before creating when the organisation has no such type", async () => {
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
