@@ -1,3 +1,15 @@
+# [0.1292.0](https://github.com/staff0rd/assist/compare/v0.1291.0...v0.1292.0) (2026-12-03)
+
+
+### Bug Fixes
+
+* escape criteria on load ([fcc361e](https://github.com/staff0rd/assist/commit/fcc361ed219f0aab053fb1847101fe8e365806ec))
+
+
+### Features
+
+* comment on refine edit-mode criteria ([e352241](https://github.com/staff0rd/assist/commit/e3522416e3b1564082f7d4036069700a4f0a164a))
+
 # [0.1291.0](https://github.com/staff0rd/assist/compare/v0.1290.2...v0.1291.0) (2026-12-03)
 
 
