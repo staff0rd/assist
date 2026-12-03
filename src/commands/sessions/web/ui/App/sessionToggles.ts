@@ -21,25 +21,32 @@ export function sessionToggles(session: SessionInfo): SessionToggle[] {
 			checked,
 			...(checked ? { caption: "will auto start" } : {}),
 		});
-		const yolo = session.yolo ?? false;
-		toggles.push({
-			key: "yolo",
-			label: "Yolo",
-			checked: yolo,
-			...(yolo ? { caption: "yolo" } : {}),
-		});
+		toggles.push(yoloToggle(session));
 	}
 
 	if (session.activity?.kind === "backlog") {
 		const checked = session.autoAdvance ?? true;
 		if (!isReviewPhase(session))
-			toggles.push({
-				key: "autoAdvance",
-				label: "Continue",
-				checked,
-				...(checked ? {} : { caption: "won't continue" }),
-			});
+			toggles.push(
+				{
+					key: "autoAdvance",
+					label: "Continue",
+					checked,
+					...(checked ? {} : { caption: "won't continue" }),
+				},
+				yoloToggle(session),
+			);
 	}
 
 	return toggles;
+}
+
+function yoloToggle(session: SessionInfo): SessionToggle {
+	const yolo = session.yolo ?? false;
+	return {
+		key: "yolo",
+		label: "Yolo",
+		checked: yolo,
+		...(yolo ? { caption: "yolo" } : {}),
+	};
 }

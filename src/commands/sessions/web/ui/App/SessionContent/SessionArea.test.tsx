@@ -483,7 +483,7 @@ describe("SessionArea top bar actions", () => {
 			lifecycle: { onSetAutoAdvance },
 		});
 
-		fireEvent.click(screen.getByRole("switch"));
+		fireEvent.click(screen.getByRole("switch", { name: "Continue" }));
 
 		expect(onSetAutoAdvance).toHaveBeenCalledWith("2", false);
 	});

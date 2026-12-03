@@ -86,7 +86,10 @@ describe("sessionToggles continue", () => {
 			sessionToggles(
 				makeSessionInfo({ commandType: "assist", activity: backlogActivity }),
 			),
-		).toEqual([{ key: "autoAdvance", label: "Continue", checked: true }]);
+		).toEqual([
+			{ key: "autoAdvance", label: "Continue", checked: true },
+			{ key: "yolo", label: "Yolo", checked: false },
+		]);
 		expect(
 			sessionToggles(
 				makeSessionInfo({
@@ -102,7 +105,49 @@ describe("sessionToggles continue", () => {
 				checked: false,
 				caption: "won't continue",
 			},
+			{ key: "yolo", label: "Yolo", checked: false },
 		]);
+	});
+});
+
+describe("sessionToggles backlog run yolo", () => {
+	it("checks and captions yolo on a backlog run that runs yolo", () => {
+		expect(
+			sessionToggles(
+				makeSessionInfo({
+					commandType: "assist",
+					activity: backlogActivity,
+					yolo: true,
+				}),
+			),
+		).toEqual([
+			{ key: "autoAdvance", label: "Continue", checked: true },
+			{ key: "yolo", label: "Yolo", checked: true, caption: "yolo" },
+		]);
+	});
+
+	it("leaves yolo unchecked and uncaptioned on a backlog run without yolo", () => {
+		expect(
+			sessionToggles(
+				makeSessionInfo({
+					commandType: "assist",
+					activity: backlogActivity,
+					yolo: false,
+				}),
+			).find((t) => t.key === "yolo"),
+		).toEqual({ key: "yolo", label: "Yolo", checked: false });
+	});
+
+	it("offers no yolo toggle in the review phase, even when the run is yolo", () => {
+		expect(
+			sessionToggles(
+				makeSessionInfo({
+					commandType: "assist",
+					activity: { ...backlogActivity, phase: 3 },
+					yolo: true,
+				}),
+			),
+		).toEqual([]);
 	});
 });
 

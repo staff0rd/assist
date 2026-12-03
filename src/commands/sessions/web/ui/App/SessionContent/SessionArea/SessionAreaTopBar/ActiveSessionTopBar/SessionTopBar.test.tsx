@@ -654,7 +654,7 @@ describe("SessionTopBar toggles", () => {
 
 		expect(screen.getByText("Continue")).toBeTruthy();
 
-		fireEvent.click(screen.getByRole("switch"));
+		fireEvent.click(screen.getByRole("switch", { name: "Continue" }));
 
 		expect(onSetAutoAdvance).toHaveBeenCalledWith(false);
 	});
@@ -681,6 +681,21 @@ describe("SessionTopBar toggles", () => {
 			makeSessionInfo({
 				commandType: "assist",
 				assistArgs: ["draft"],
+				yolo: true,
+			}),
+			{ onSetYolo },
+		);
+
+		fireEvent.click(screen.getByRole("switch", { name: "Yolo" }));
+
+		expect(onSetYolo).toHaveBeenCalledWith(false);
+	});
+
+	it("switches a yolo backlog run's yolo off", () => {
+		const onSetYolo = vi.fn();
+		renderTopBar(
+			makeSessionInfo({
+				activity: { kind: "backlog", startedAt: 0, phase: 1, totalPhases: 3 },
 				yolo: true,
 			}),
 			{ onSetYolo },

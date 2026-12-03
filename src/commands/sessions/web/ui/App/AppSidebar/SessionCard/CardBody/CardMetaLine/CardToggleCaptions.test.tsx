@@ -27,4 +27,43 @@ describe("CardToggleCaptions", () => {
 		expect(screen.queryByText("yolo")).toBeNull();
 		expect(container.innerHTML).toBe("");
 	});
+
+	it("captions a backlog run card yolo while its yolo switch is on", () => {
+		render(
+			<CardToggleCaptions
+				toggles={sessionToggles(
+					makeSessionInfo({
+						commandType: "assist",
+						activity: {
+							kind: "backlog",
+							startedAt: 0,
+							phase: 1,
+							totalPhases: 3,
+						},
+						yolo: true,
+					}),
+				)}
+			/>,
+		);
+		expect(screen.getByText("yolo")).toBeTruthy();
+	});
+
+	it("shows no yolo caption on a backlog run card while yolo is off", () => {
+		render(
+			<CardToggleCaptions
+				toggles={sessionToggles(
+					makeSessionInfo({
+						commandType: "assist",
+						activity: {
+							kind: "backlog",
+							startedAt: 0,
+							phase: 1,
+							totalPhases: 3,
+						},
+					}),
+				)}
+			/>,
+		);
+		expect(screen.queryByText("yolo")).toBeNull();
+	});
 });
