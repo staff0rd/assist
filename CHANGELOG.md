@@ -1,3 +1,16 @@
+# [0.1290.0](https://github.com/staff0rd/assist/compare/v0.1289.3...v0.1290.0) (2026-12-03)
+
+
+### Bug Fixes
+
+* show Yolo toggle on backlog runs ([dc34c54](https://github.com/staff0rd/assist/commit/dc34c54374a05d205e161b3be213116c999bf8f7))
+
+
+### Features
+
+* github skill has agent pick the issue type ([c6ce908](https://github.com/staff0rd/assist/commit/c6ce908ddce78e0250d9a54c4125c3e8ef5d19c9))
+* read-only Type row in issue preview ([045acfe](https://github.com/staff0rd/assist/commit/045acfe3f207b5828b699970a82b3891fae68b08))
+
 ## [0.1289.3](https://github.com/staff0rd/assist/compare/v0.1289.2...v0.1289.3) (2026-12-02)
 
 
