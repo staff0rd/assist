@@ -1,3 +1,10 @@
+# [0.1311.0](https://github.com/staff0rd/assist/compare/v0.1310.1...v0.1311.0) (2026-12-04)
+
+
+### Features
+
+* list devices when no iPhone matches ([159c594](https://github.com/staff0rd/assist/commit/159c59446d868535f61f29431c1e7c13aa84e1df))
+
 ## [0.1310.1](https://github.com/staff0rd/assist/compare/v0.1310.0...v0.1310.1) (2026-12-04)
 
 
