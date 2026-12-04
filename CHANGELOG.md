@@ -1,3 +1,10 @@
+# [0.1308.0](https://github.com/staff0rd/assist/compare/v0.1307.0...v0.1308.0) (2026-12-04)
+
+
+### Features
+
+* add ios:deploy to run on the iPhone ([c28518c](https://github.com/staff0rd/assist/commit/c28518c25260c8f86628326afb20f24688033aaf))
+
 # [0.1307.0](https://github.com/staff0rd/assist/compare/v0.1306.2...v0.1307.0) (2026-12-04)
 
 
