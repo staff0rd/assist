@@ -1,3 +1,10 @@
+# [0.1301.0](https://github.com/staff0rd/assist/compare/v0.1300.0...v0.1301.0) (2026-12-04)
+
+
+### Features
+
+* skip Review for Refresh docs items ([752cf76](https://github.com/staff0rd/assist/commit/752cf76ef95a664e0e3057e2dc668884a408d5cf))
+
 # [0.1300.0](https://github.com/staff0rd/assist/compare/v0.1299.4...v0.1300.0) (2026-12-04)
 
 
