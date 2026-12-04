@@ -5,7 +5,10 @@ export type FooterProps = {
 	submitLabel: string;
 	disabled?: boolean;
 	loading?: boolean;
-	onClick?: (e: MouseEvent) => void;
+	clickHandlers?: {
+		onClick: (e: MouseEvent<HTMLButtonElement>) => void;
+		onContextMenu: (e: MouseEvent<HTMLButtonElement>) => void;
+	};
 };
 
 export const FOOTER_HINTS = [
@@ -20,12 +23,12 @@ export function SubmitButton({
 	submitLabel,
 	disabled = false,
 	loading = false,
-	onClick,
+	clickHandlers,
 }: FooterProps) {
 	return (
 		<Button
 			type="submit"
-			onClick={onClick}
+			{...clickHandlers}
 			variant="contained"
 			disabled={disabled}
 			loading={loading}

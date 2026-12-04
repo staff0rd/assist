@@ -9,6 +9,7 @@ import {
 import type { useDraftRepos } from "./useDraftRepos";
 import { submitFlagsFor } from "./useDraftSubmit/submitFlagsFor";
 import { useQueuedSubmit } from "./useDraftSubmit/useQueuedSubmit";
+import { withMacCtrlClick } from "../../../../withMacCtrlClick";
 
 type DraftTarget = ReturnType<typeof useDraftRepos>["target"];
 
@@ -30,8 +31,11 @@ export function useDraftSubmit(
 			clicked.current = {};
 			requestSubmit(flags);
 		},
-		onSubmitClick: (e: MouseEvent) => {
-			clicked.current = submitFlagsFor(e);
-		},
+		submitClickHandlers: withMacCtrlClick(
+			(e: MouseEvent<HTMLButtonElement>) => {
+				clicked.current = submitFlagsFor(e);
+				if (e.type === "contextmenu") e.currentTarget.form?.requestSubmit();
+			},
+		),
 	};
 }

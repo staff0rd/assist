@@ -3,6 +3,7 @@ import NoteAddIcon from "@mui/icons-material/NoteAddOutlined";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import { useRequestNewSession } from "../../../../../../../useRequestNewSession";
+import { withMacCtrlClick } from "../../../../../../withMacCtrlClick";
 
 const buttonSx = { color: "primary.main" } as const;
 const iconSx = { fontSize: 16 } as const;
@@ -32,7 +33,7 @@ export function AssistNewSessionButtons({
 				size="small"
 				title={`Draft in assist from session ${id}`}
 				aria-label="Draft in assist"
-				onClick={() => open("draft")}
+				{...withMacCtrlClick<HTMLButtonElement>(() => open("draft"))}
 				sx={buttonSx}
 			>
 				<NoteAddIcon sx={iconSx} />
@@ -41,7 +42,7 @@ export function AssistNewSessionButtons({
 				size="small"
 				title={`Bug in assist from session ${id}`}
 				aria-label="Bug in assist"
-				onClick={() => open("bug")}
+				{...withMacCtrlClick<HTMLButtonElement>(() => open("bug"))}
 				sx={buttonSx}
 			>
 				<BugReportIcon sx={iconSx} />

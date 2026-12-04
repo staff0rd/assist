@@ -1,21 +1,21 @@
-import type { MouseEvent } from "react";
 import type { NewSessionDraft } from "../useNewSessionDraft";
 import { NewSessionFooter } from "./NewSessionFooter";
+import type { FooterProps } from "./NewSessionFooter/SubmitButton";
 import { useSubmitLabel } from "./useSubmitLabel";
 
 export function DraftFooter({
 	draft,
 	targetKind,
-	onClick,
+	clickHandlers,
 }: {
 	draft: NewSessionDraft;
 	targetKind: string;
-	onClick: (e: MouseEvent) => void;
+	clickHandlers: FooterProps["clickHandlers"];
 }) {
 	return (
 		<NewSessionFooter
 			submitLabel={useSubmitLabel(targetKind, draft.mode)}
-			onClick={onClick}
+			clickHandlers={clickHandlers}
 			disabled={targetKind === "blocked"}
 			loading={draft.modePending}
 		/>

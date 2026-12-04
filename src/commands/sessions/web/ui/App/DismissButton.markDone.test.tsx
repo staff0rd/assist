@@ -17,8 +17,11 @@ vi.mock("../../../../backlog/web/ui/api", () => ({
 vi.mock("../clientFailures/reportCaughtError", () => ({
 	reportCaughtError: vi.fn(),
 }));
+let mac = false;
+vi.mock("./isMacPlatform", () => ({ isMacPlatform: () => mac }));
 
 beforeEach(() => {
+	mac = false;
 	vi.mocked(updateItemStatus).mockReset();
 	vi.mocked(updateItemStatus).mockResolvedValue({} as never);
 });
@@ -116,5 +119,46 @@ describe("DismissButton Shift+Ctrl mark done", () => {
 		expect(onDismiss).not.toHaveBeenCalled();
 		expect(onDismissAll).not.toHaveBeenCalled();
 		expect(onDismissChildren).not.toHaveBeenCalled();
+	});
+
+	it("marks done on a mac Ctrl+click context menu without the menu", async () => {
+		mac = true;
+		const { button, onDismiss } = renderButton(BACKLOG);
+
+		const shown = fireEvent.contextMenu(button, {
+			shiftKey: true,
+			ctrlKey: true,
+			button: 0,
+		});
+
+		expect(shown).toBe(false);
+		expect(updateItemStatus).toHaveBeenCalledWith(3, "done", "/repo", "box");
+		await waitFor(() =>
+			expect(onDismiss).toHaveBeenCalledWith({ closeServerRuns: true }),
+		);
+	});
+
+	it("leaves a plain right-click context menu alone on mac", () => {
+		mac = true;
+		const { button, onDismissAll } = renderButton(BACKLOG);
+
+		const shown = fireEvent.contextMenu(button, { button: 2 });
+
+		expect(shown).toBe(true);
+		expect(updateItemStatus).not.toHaveBeenCalled();
+		expect(onDismissAll).not.toHaveBeenCalled();
+	});
+
+	it("leaves a Ctrl+click context menu alone off mac", () => {
+		const { button } = renderButton(BACKLOG);
+
+		const shown = fireEvent.contextMenu(button, {
+			shiftKey: true,
+			ctrlKey: true,
+			button: 0,
+		});
+
+		expect(shown).toBe(true);
+		expect(updateItemStatus).not.toHaveBeenCalled();
 	});
 });

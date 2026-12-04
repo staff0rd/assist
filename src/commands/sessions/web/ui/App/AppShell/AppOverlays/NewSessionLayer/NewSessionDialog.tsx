@@ -23,7 +23,7 @@ export function NewSessionDialog({
 	const { harness, harnesses, model } = useDraftHarness(draft);
 	const { target, cloneState } = useDraftRepos(draft.node, draft.cwd);
 
-	const { onSubmit, onSubmitClick } = useDraftSubmit(
+	const { onSubmit, submitClickHandlers } = useDraftSubmit(
 		draft,
 		{ harness, model: model?.model },
 		target,
@@ -53,7 +53,7 @@ export function NewSessionDialog({
 				<DraftFooter
 					draft={draft}
 					targetKind={target.kind}
-					onClick={onSubmitClick}
+					clickHandlers={submitClickHandlers}
 				/>
 			</LoadingFieldset>
 		</NewSessionDialogFrame>

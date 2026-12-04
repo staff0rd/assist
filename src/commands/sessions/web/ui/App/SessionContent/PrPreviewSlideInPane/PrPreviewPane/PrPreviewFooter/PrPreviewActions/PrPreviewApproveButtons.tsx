@@ -2,6 +2,7 @@ import { Button, Tooltip } from "@mui/material";
 import type { MouseEvent } from "react";
 import type { PreviewStartTarget } from "../../../../../../../../shared/PreviewDecision";
 import { usePreviewPrimaryAction } from "../../../../../usePreviewPrimaryAction";
+import { withMacCtrlClick } from "../../../../../withMacCtrlClick";
 import { StartNodePicker } from "./PrPreviewApproveButtons/StartNodePicker";
 import { useStartNodeChoice } from "./PrPreviewApproveButtons/useStartNodeChoice";
 import { ApproveShortcuts } from "./PrPreviewApproveButtons/ApproveShortcuts";
@@ -34,8 +35,9 @@ export function PrPreviewApproveButtons({
 				Approve
 			</Button>
 		);
-	const onClick = (e: MouseEvent) =>
-		e.shiftKey ? onApproveAndStart(startNode.target, e.ctrlKey) : onApprove();
+	const clickHandlers = withMacCtrlClick((e: MouseEvent) =>
+		e.shiftKey ? onApproveAndStart(startNode.target, e.ctrlKey) : onApprove(),
+	);
 	return (
 		<>
 			{startNode.nodes && startNode.target && (
@@ -50,7 +52,7 @@ export function PrPreviewApproveButtons({
 				<Button
 					color="primary"
 					variant="contained"
-					onClick={onClick}
+					{...clickHandlers}
 					{...primary}
 				>
 					{label}
