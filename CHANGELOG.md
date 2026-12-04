@@ -1,3 +1,10 @@
+## [0.1306.1](https://github.com/staff0rd/assist/compare/v0.1306.0...v0.1306.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* resolve backlog origins without blocking ([4c57bb2](https://github.com/staff0rd/assist/commit/4c57bb2da57078a0d17bc4e63b326ac9194b2eb9))
+
 # [0.1306.0](https://github.com/staff0rd/assist/compare/v0.1305.0...v0.1306.0) (2026-12-04)
 
 
