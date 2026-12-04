@@ -1,12 +1,10 @@
 import { expandTilde } from "../../shared/expandTilde";
 import { loadConfig } from "../../shared/loadConfig";
+import { countOpenItemsByOrigin } from "./countOpenItemsByOrigin";
 import { cwdsByOrigin } from "./cwdsByOrigin";
-import { loadItemSummaries } from "./loadItemSummaries";
 import { originDisplayLabels } from "./originDisplayLabels";
 import { resolveRepoLocationAsync } from "./resolveRepoLocation";
 import { getReady } from "./shared";
-
-const completedStatuses = new Set(["done", "wontdo"]);
 
 type RepoSummary = {
 	origin: string;
@@ -23,15 +21,10 @@ export async function loadRepoSummaries(
 	dir?: string,
 ): Promise<RepoSummary[]> {
 	const { orm } = await getReady(dir);
-	const summaries = await loadItemSummaries(orm, undefined);
-
-	const openCounts = new Map<string, number>();
-	for (const item of summaries) {
-		if (!item.origin || completedStatuses.has(item.status)) continue;
-		openCounts.set(item.origin, (openCounts.get(item.origin) ?? 0) + 1);
-	}
-
-	const cwdByOrigin = await cwdsByOrigin(knownCwds);
+	const [openCounts, cwdByOrigin] = await Promise.all([
+		countOpenItemsByOrigin(orm),
+		cwdsByOrigin(knownCwds),
+	]);
 
 	const labels = originDisplayLabels([...openCounts.keys()]);
 	const baseDir = expandTilde(loadConfig().clone.baseDir);

@@ -10,6 +10,7 @@ import {
 	planTasks,
 } from "../../shared/db/schema";
 import { loadItemSummaries } from "./loadItemSummaries";
+import type { SummaryFilter } from "./summaryWhere";
 import { parallelPhasesEnabled } from "./phaseRun/parallelPhasesEnabled";
 
 vi.mock("./phaseRun/parallelPhasesEnabled", () => ({
@@ -175,5 +176,24 @@ describe("loadItemSummaries", () => {
 		const summaries = await loadItemSummaries(orm, "a");
 
 		expect(summaries.map((s) => s.id)).toEqual([1]);
+	});
+
+	it("filters by status and id in the query", async () => {
+		await orm.insert(items).values([
+			{ id: 1, origin: "a", name: "Todo", status: "todo" },
+			{ id: 2, origin: "a", name: "Doing", status: "in-progress" },
+			{ id: 3, origin: "a", name: "Done", status: "done" },
+			{ id: 4, origin: "a", name: "Dropped", status: "wontdo" },
+		]);
+
+		const ids = async (filter: SummaryFilter) =>
+			(await loadItemSummaries(orm, "a", filter)).map((s) => s.id);
+
+		expect(await ids({ statuses: ["todo", "in-progress"] })).toEqual([1, 2]);
+		expect(await ids({ statuses: ["done", "wontdo"] })).toEqual([3, 4]);
+		expect(await ids({})).toEqual([1, 2, 3, 4]);
+		expect(await ids({ statuses: ["todo", "done"], ids: [1, 2, 3] })).toEqual([
+			1, 3,
+		]);
 	});
 });

@@ -69,99 +69,39 @@ describe("listItems", () => {
 		});
 	});
 
-	describe("when the filter is todo (default)", () => {
-		it("lists only todo and in-progress items", async () => {
-			mockLoadBacklog.mockResolvedValue([
-				makeBacklogItemSummary({ id: 1, status: "todo" }),
-				makeBacklogItemSummary({ id: 2, status: "done" }),
-				makeBacklogItemSummary({ id: 3, status: "in-progress" }),
-				makeBacklogItemSummary({ id: 4, status: "wontdo" }),
-			]);
-			const { req, res, getJson } = makeReqRes("/api/items");
+	describe("status filter", () => {
+		const open = ["todo", "in-progress"];
+		const completed = ["done", "wontdo"];
+
+		it.each([
+			["/api/items", open],
+			["/api/items?filter=bogus", open],
+			["/api/items?filter=done", completed],
+			["/api/items?filter=all", undefined],
+		])("passes %s's statuses to the list query", async (url, statuses) => {
+			mockLoadBacklog.mockResolvedValue([]);
+			const { req, res } = makeReqRes(url);
 
 			await listItems(req, res);
 
-			expect(getJson().map((item) => item.id)).toEqual([3, 1]);
+			expect(mockLoadBacklog).toHaveBeenCalledWith("/server/repo", statuses);
 		});
 
-		it("excludes completed items from search results", async () => {
-			mockSearchBacklog.mockResolvedValue([
-				makeBacklogItemSummary({ id: 5, status: "todo" }),
-				makeBacklogItemSummary({ id: 6, status: "done" }),
-			]);
-			const { req, res, getJson } = makeReqRes("/api/items?q=foo");
+		it.each([
+			["/api/items?q=foo", open],
+			["/api/items?q=foo&filter=done", completed],
+			["/api/items?q=foo&filter=all", undefined],
+		])("passes %s's statuses to the search query", async (url, statuses) => {
+			mockSearchBacklog.mockResolvedValue([]);
+			const { req, res } = makeReqRes(url);
 
 			await listItems(req, res);
 
-			expect(getJson().map((item) => item.id)).toEqual([5]);
-		});
-
-		it("falls back to todo when the filter param is unrecognised", async () => {
-			mockLoadBacklog.mockResolvedValue([
-				makeBacklogItemSummary({ id: 1, status: "todo" }),
-				makeBacklogItemSummary({ id: 2, status: "done" }),
-			]);
-			const { req, res, getJson } = makeReqRes("/api/items?filter=bogus");
-
-			await listItems(req, res);
-
-			expect(getJson().map((item) => item.id)).toEqual([1]);
-		});
-	});
-
-	describe("when the filter is done", () => {
-		it("lists only done and wontdo items", async () => {
-			mockLoadBacklog.mockResolvedValue([
-				makeBacklogItemSummary({ id: 1, status: "todo" }),
-				makeBacklogItemSummary({ id: 2, status: "done" }),
-				makeBacklogItemSummary({ id: 3, status: "in-progress" }),
-				makeBacklogItemSummary({ id: 4, status: "wontdo" }),
-			]);
-			const { req, res, getJson } = makeReqRes("/api/items?filter=done");
-
-			await listItems(req, res);
-
-			expect(getJson().map((item) => item.id)).toEqual([4, 2]);
-		});
-
-		it("keeps only completed items in search results", async () => {
-			mockSearchBacklog.mockResolvedValue([
-				makeBacklogItemSummary({ id: 5, status: "todo" }),
-				makeBacklogItemSummary({ id: 6, status: "done" }),
-			]);
-			const { req, res, getJson } = makeReqRes("/api/items?q=foo&filter=done");
-
-			await listItems(req, res);
-
-			expect(getJson().map((item) => item.id)).toEqual([6]);
-		});
-	});
-
-	describe("when the filter is all", () => {
-		it("lists every item regardless of status", async () => {
-			mockLoadBacklog.mockResolvedValue([
-				makeBacklogItemSummary({ id: 1, status: "todo" }),
-				makeBacklogItemSummary({ id: 2, status: "done" }),
-				makeBacklogItemSummary({ id: 3, status: "in-progress" }),
-				makeBacklogItemSummary({ id: 4, status: "wontdo" }),
-			]);
-			const { req, res, getJson } = makeReqRes("/api/items?filter=all");
-
-			await listItems(req, res);
-
-			expect(getJson().map((item) => item.id)).toEqual([4, 3, 2, 1]);
-		});
-
-		it("includes completed items in search results", async () => {
-			mockSearchBacklog.mockResolvedValue([
-				makeBacklogItemSummary({ id: 5, status: "todo" }),
-				makeBacklogItemSummary({ id: 6, status: "done" }),
-			]);
-			const { req, res, getJson } = makeReqRes("/api/items?q=foo&filter=all");
-
-			await listItems(req, res);
-
-			expect(getJson().map((item) => item.id)).toEqual([6, 5]);
+			expect(mockSearchBacklog).toHaveBeenCalledWith(
+				"foo",
+				"/server/repo",
+				statuses,
+			);
 		});
 	});
 
@@ -175,7 +115,10 @@ describe("listItems", () => {
 
 			await listItems(req, res);
 
-			expect(mockSearchBacklog).toHaveBeenCalledWith("foo", "/server/repo");
+			expect(mockSearchBacklog).toHaveBeenCalledWith("foo", "/server/repo", [
+				"todo",
+				"in-progress",
+			]);
 			expect(getJson().map((item) => item.id)).toEqual([9, 5]);
 			expect(mockLoadBacklog).not.toHaveBeenCalled();
 		});
@@ -188,7 +131,10 @@ describe("listItems", () => {
 
 			await listItems(req, res);
 
-			expect(mockLoadBacklog).toHaveBeenCalledWith("/repos/other");
+			expect(mockLoadBacklog).toHaveBeenCalledWith("/repos/other", [
+				"todo",
+				"in-progress",
+			]);
 		});
 	});
 });

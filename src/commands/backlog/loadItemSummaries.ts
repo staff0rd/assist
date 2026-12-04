@@ -6,6 +6,7 @@ import { planPhaseRuns } from "../../shared/db/planPhaseRuns";
 import { phaseUsageTotals } from "../../shared/db/phaseUsageTotals";
 import { parallelPhasesEnabled } from "./phaseRun/parallelPhasesEnabled";
 import { rowToItemSummary } from "./rowToItemSummary";
+import { type SummaryFilter, summaryWhere } from "./summaryWhere";
 import type { BacklogItemSummary } from "./types";
 
 /**
@@ -18,6 +19,7 @@ import type { BacklogItemSummary } from "./types";
 export async function loadItemSummaries(
 	orm: Db,
 	origin?: string,
+	filter: SummaryFilter = {},
 ): Promise<BacklogItemSummary[]> {
 	const usageTotals = phaseUsageTotals(orm);
 	const phaseCounts = planPhaseCounts(orm);
@@ -45,7 +47,7 @@ export async function loadItemSummaries(
 		.leftJoin(usageTotals, eq(usageTotals.itemId, items.id))
 		.leftJoin(phaseCounts, eq(phaseCounts.itemId, items.id))
 		.leftJoin(phaseRuns, eq(phaseRuns.itemId, items.id))
-		.where(origin === undefined ? undefined : eq(items.origin, origin))
+		.where(summaryWhere(origin, filter))
 		.orderBy(asc(items.id));
 	if (parallelPhasesEnabled()) return rows.map(rowToItemSummary);
 	return rows.map((row) =>

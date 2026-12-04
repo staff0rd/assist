@@ -8,17 +8,16 @@ import type { BacklogItem } from "./types";
 /**
  * Load a single item and its relations, or `undefined` if it does not exist.
  * Relations are fetched with the same batched queries as {@link ./loadAllItems},
- * scoped to this one id — a fixed handful of round-trips, never the whole backlog.
+ * scoped to this one id and issued alongside the item row, so the whole load is
+ * a single round-trip, never the whole backlog.
  */
 export async function loadItem(
 	orm: Db,
 	id: number,
 ): Promise<BacklogItem | undefined> {
-	const [row] = await orm.select().from(items).where(eq(items.id, id));
-	if (!row) return undefined;
-	const rel = await loadRelations(orm, [id], {
-		includeUsage: true,
-		includeGitRefs: true,
-	});
-	return rowToItem(row, rel);
+	const [[row], rel] = await Promise.all([
+		orm.select().from(items).where(eq(items.id, id)),
+		loadRelations(orm, [id], { includeUsage: true, includeGitRefs: true }),
+	]);
+	return row ? rowToItem(row, rel) : undefined;
 }

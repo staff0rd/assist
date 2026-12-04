@@ -15,14 +15,16 @@ export async function getItemById(
 	const result = await findItemOr404(res, id, requestDir(req));
 	if (!result) return;
 	const item: BacklogItemDetail = withReviewPhase(result.item);
-	const conversations = await itemConversations(item);
+	const [conversations, docsRefreshFor] = await Promise.all([
+		itemConversations(item),
+		loadLinkTargets(
+			result.orm,
+			(item.links ?? [])
+				.filter((l) => l.type === "docs-refresh")
+				.map((l) => l.targetId),
+		),
+	]);
 	if (conversations.length > 0) item.conversations = conversations;
-	const docsRefreshFor = await loadLinkTargets(
-		result.orm,
-		(item.links ?? [])
-			.filter((l) => l.type === "docs-refresh")
-			.map((l) => l.targetId),
-	);
 	if (docsRefreshFor.length > 0) item.docsRefreshFor = docsRefreshFor;
 	respondJson(res, 200, item);
 }
