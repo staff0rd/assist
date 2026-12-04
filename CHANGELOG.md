@@ -1,3 +1,10 @@
+# [0.1306.0](https://github.com/staff0rd/assist/compare/v0.1305.0...v0.1306.0) (2026-12-04)
+
+
+### Features
+
+* idle-compact SDK sessions ([596f0ec](https://github.com/staff0rd/assist/commit/596f0ec56b5df5e5e074929242dd46f6e05180e7))
+
 # [0.1305.0](https://github.com/staff0rd/assist/compare/v0.1304.0...v0.1305.0) (2026-12-04)
 
 
