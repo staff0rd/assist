@@ -1,13 +1,9 @@
 import { validateProposedContent } from "../../../shared/validateProposedContent";
 import type { BatchIssue } from "./createIssueBatchSchema";
-import {
-	type CreateIssueMetadata,
-	resolveCreateIssueMetadata,
-} from "./resolveCreateIssueMetadata";
-
-export type ResolvedBatchIssue = BatchIssue & {
-	resolved: CreateIssueMetadata | undefined;
-};
+import { orderBatchByParent } from "./groupBatchByParent";
+import { resolveBatchParentTitles } from "./resolveBatchParentTitles";
+import type { ResolvedBatchIssue } from "./ResolvedBatchIssue";
+import { resolveCreateIssueMetadata } from "./resolveCreateIssueMetadata";
 
 export function batchIssueLabel(index: number, title: string): string {
 	return `Issue ${index + 1} ("${title}")`;
@@ -56,5 +52,5 @@ export function resolveCreateIssueBatch(
 		for (const failure of failures) console.error(`  ${failure}`);
 		process.exit(1);
 	}
-	return resolved;
+	return orderBatchByParent(resolveBatchParentTitles(resolved));
 }

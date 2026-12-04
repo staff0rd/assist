@@ -40,7 +40,11 @@ function issueReply(world: GraphqlWorld, number: unknown): string {
 	const found = number === CREATED_NUMBER || (world.parentExists ?? true);
 	const id = number === CREATED_NUMBER ? "I_1" : "I_parent";
 	return JSON.stringify({
-		data: { repository: { issue: found ? { id } : null } },
+		data: {
+			repository: {
+				issue: found ? { id, title: `Parent ${String(number)}` } : null,
+			},
+		},
 	});
 }
 

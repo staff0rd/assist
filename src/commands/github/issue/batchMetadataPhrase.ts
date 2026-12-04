@@ -1,5 +1,7 @@
 import type { PreviewMetadata } from "../../sessions/shared/SessionInfoBase";
 
+export const BATCH_SEPARATOR = " · ";
+
 const PHRASES: Record<string, string> = {
 	Repository: "in",
 	Type: "type",

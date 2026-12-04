@@ -186,13 +186,61 @@ describe("createIssue --json batch", () => {
 		expect(request.kind).toBe("github-issue");
 		expect(request.title).toBe("Create 3 GitHub issues");
 		expect(request.body).toContain(
-			"1. Implement · type Task · parent [acme/widgets#5](https://github.com/acme/widgets/issues/5) · assigned octocat",
+			"## [#5 Parent 5](https://github.com/acme/widgets/issues/5)\n\n1. Implement · type Task · assigned octocat",
 		);
+		expect(request.body).toContain("## No parent\n\n2. Test AC");
 		expect(request.body).toContain("2. Test AC · labelled qa, uat");
 		expect(request.body).toContain("   Run every criterion");
 		expect(request.body).toContain("3. Deploy to UAT · assigned hubot");
 		expect(request.body).not.toContain("_No body_");
 		expect(ghCreateCalls()).toHaveLength(3);
+	});
+
+	it("groups the batch by parent, reading each parent's title once, and creates in the previewed order", async () => {
+		webSession();
+		createReturnsInOrder(7, 8, 9, 10);
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+		stdinIssues([
+			{ title: "Release notes" },
+			{ title: "Implement", parent: 5 },
+			{ title: "Design", parent: 6 },
+			{ title: "Test AC", parent: 5 },
+		]);
+
+		await createIssue({ json: "-" });
+
+		const [request] = mockRequestPreviewDecision.mock.calls[0] ?? [];
+		expect((request as { body: string }).body).toBe(
+			[
+				"**Repository:** acme/widgets",
+				"",
+				"## [#5 Parent 5](https://github.com/acme/widgets/issues/5)",
+				"",
+				"1. Implement",
+				"2. Test AC",
+				"",
+				"## [#6 Parent 6](https://github.com/acme/widgets/issues/6)",
+				"",
+				"3. Design",
+				"",
+				"## No parent",
+				"",
+				"4. Release notes",
+			].join("\n"),
+		);
+		expect(ghCreateCalls().map((args) => args[3])).toEqual([
+			"Implement",
+			"Test AC",
+			"Design",
+			"Release notes",
+		]);
+		const titleReads = runGhGraphqlJson.mock.calls.filter((call) =>
+			String(call[0]).includes("{ title }"),
+		);
+		expect(titleReads.map((call) => call[1])).toEqual([
+			{ owner: "acme", repo: "widgets", number: 5 },
+			{ owner: "acme", repo: "widgets", number: 6 },
+		]);
 	});
 
 	it("lists the repository of an issue that has no other metadata", async () => {

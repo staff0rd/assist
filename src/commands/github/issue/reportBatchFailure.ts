@@ -1,7 +1,5 @@
-import {
-	batchIssueLabel,
-	type ResolvedBatchIssue,
-} from "./resolveCreateIssueBatch";
+import type { ResolvedBatchIssue } from "./ResolvedBatchIssue";
+import { batchIssueLabel } from "./resolveCreateIssueBatch";
 
 type BatchFailure = {
 	index: number;

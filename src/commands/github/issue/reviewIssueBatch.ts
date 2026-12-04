@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { awaitPreviewApproval } from "../../sessions/shared/awaitPreviewApproval";
 import { batchIssuePreviewBody } from "./batchIssuePreviewBody";
-import type { ResolvedBatchIssue } from "./resolveCreateIssueBatch";
+import type { ResolvedBatchIssue } from "./ResolvedBatchIssue";
 
 function refuse(message: string): never {
 	console.error(

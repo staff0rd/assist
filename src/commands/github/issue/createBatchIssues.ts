@@ -3,7 +3,7 @@ import { applyResolvedIssueMetadata } from "./applyCreatedIssueMetadata";
 import { ghIssueCreateArgs } from "./ghIssueCreateArgs";
 import { parseCreatedIssueUrl } from "./parseCreatedIssueUrl";
 import { reportBatchFailure } from "./reportBatchFailure";
-import type { ResolvedBatchIssue } from "./resolveCreateIssueBatch";
+import type { ResolvedBatchIssue } from "./ResolvedBatchIssue";
 
 function describeGhFailure(error: unknown): string {
 	const { message, stderr } = error as { message?: string; stderr?: unknown };
