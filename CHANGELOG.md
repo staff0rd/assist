@@ -1,3 +1,10 @@
+## [0.1298.2](https://github.com/staff0rd/assist/compare/v0.1298.1...v0.1298.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* report approved batch while it runs ([aceecc1](https://github.com/staff0rd/assist/commit/aceecc12d53eec41eeffa97b7e8c3a2c51b0e44e))
+
 ## [0.1298.1](https://github.com/staff0rd/assist/compare/v0.1298.0...v0.1298.1) (2026-12-04)
 
 
