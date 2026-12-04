@@ -1,22 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { applyCheckBump } from "./askCheck/applyCheckBump";
 import { formatAskCheckAnswer } from "./askCheck/formatAskCheckAnswer";
 import { formatCheckDismissal } from "./askCheck/formatCheckDismissal";
 import { rejectInvalidCheck } from "./askCheck/rejectInvalidCheck";
 import { requireCheckSession } from "./askCheck/requireCheckSession";
-import { resolveCheckBump } from "./askCheck/resolveCheckBump";
 import { readJsonPayload } from "./backlog/readJsonPayload";
-import {
-	askCheckInputSchema,
-	CHECK_RESULT_KEY,
-} from "./sessions/shared/askCheckInputSchema";
+import { askCheckInputSchema } from "./sessions/shared/askCheckInputSchema";
 import { autoAnsweredBy } from "./sessions/shared/autoAnsweredBy";
 import { awaitPreviewApproval } from "./sessions/shared/awaitPreviewApproval";
 
-export async function askCheck(options: {
-	json: string;
-	check?: string;
-}): Promise<void> {
+export async function askCheck(options: { json: string }): Promise<void> {
 	const check = await readJsonPayload(
 		options.json,
 		askCheckInputSchema,
@@ -24,7 +16,6 @@ export async function askCheck(options: {
 	);
 	rejectInvalidCheck(check);
 	const sessionId = await requireCheckSession();
-	const bump = await resolveCheckBump(options.check);
 
 	const decision = await awaitPreviewApproval(
 		check.title,
@@ -32,9 +23,7 @@ export async function askCheck(options: {
 			sessionId,
 			requestId: randomUUID(),
 			title: check.title,
-			body: JSON.stringify(
-				bump ? { ...check, laterPhases: bump.laterPhases } : check,
-			),
+			body: JSON.stringify(check),
 			prNumber: null,
 			kind: "check",
 		},
@@ -45,10 +34,11 @@ export async function askCheck(options: {
 		console.error(formatCheckDismissal(decision.answers));
 		process.exit(1);
 	}
-	const answers = decision.answers ?? {};
 	console.log(
-		bump && answers[CHECK_RESULT_KEY] === "later"
-			? await applyCheckBump(bump, check.title, answers)
-			: formatAskCheckAnswer(check.title, answers, autoAnsweredBy(decision)),
+		formatAskCheckAnswer(
+			check.title,
+			decision.answers ?? {},
+			autoAnsweredBy(decision),
+		),
 	);
 }

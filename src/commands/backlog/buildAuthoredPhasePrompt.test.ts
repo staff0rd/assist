@@ -164,14 +164,13 @@ describe("buildAuthoredPhasePrompt", () => {
 				{ commitBeforePhaseEnd: false, askCheck: true },
 			);
 
-			expect(prompt).toContain("assist ask-check --check <n> --json -");
+			expect(prompt).toContain("assist ask-check --json -");
+			expect(prompt).not.toContain("--check");
 			expect(prompt).not.toContain("background task");
 			expect(prompt).toContain("'Asking for a manual check' advice says");
 			expect(prompt).toContain("Keep your chat summary to a few lines");
 			expect(prompt).toContain("1. click the button");
-			expect(prompt).toContain(
-				'If a check comes back "moved to phase <m>", the user moved it to that later phase: treat it as resolved for this phase',
-			);
+			expect(prompt).not.toContain("moved to phase");
 			expect(prompt.indexOf("/commit")).toBeLessThan(
 				prompt.indexOf("assist ask-check"),
 			);

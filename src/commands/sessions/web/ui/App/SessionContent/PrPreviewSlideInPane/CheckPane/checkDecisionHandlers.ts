@@ -7,8 +7,8 @@ export function checkDecisionHandlers(
 	onDecision: QuestionDecision,
 ): Pick<CheckActionsProps, "onResult" | "onDismiss"> {
 	return {
-		onResult: (result, note, phase) =>
-			onDecision("approve", checkAnswerDetails(result, note, phase)),
+		onResult: (result, note) =>
+			onDecision("approve", checkAnswerDetails(result, note)),
 		onDismiss: (note) => onDecision("reject", checkDismissDetails(note)),
 	};
 }

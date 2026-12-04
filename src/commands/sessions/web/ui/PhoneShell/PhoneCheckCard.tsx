@@ -41,10 +41,7 @@ export function PhoneCheckCard({
 		<Box sx={{ ...cardSx, pb }} data-testid="phone-check-card">
 			<PhoneCheckBody check={check} phase={phase} />
 			<Box sx={{ flex: 1 }} />
-			<PhoneCheckActions
-				laterPhases={check.laterPhases}
-				{...checkDecisionHandlers(onDecision)}
-			/>
+			<PhoneCheckActions {...checkDecisionHandlers(onDecision)} />
 		</Box>
 	);
 }

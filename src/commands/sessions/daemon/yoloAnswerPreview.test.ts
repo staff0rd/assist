@@ -189,65 +189,25 @@ describe("yoloAnswerPreview", () => {
 	});
 
 	describe("checks", () => {
-		function check(laterPhases?: unknown[]) {
+		function check() {
 			return {
 				...preview([], "check"),
 				title: "Check",
 				body: JSON.stringify({
 					title: "It works",
 					steps: ["Do it"],
-					...(laterPhases ? { laterPhases } : {}),
 				}),
 			};
 		}
 
-		it("marks a mid-plan check Works", () => {
-			const { session, waiter } = run(check([{ number: 3, name: "Review" }]));
-			expect(session.pendingPrPreview).toBeUndefined();
-			expect(waiter.sent).toEqual([
-				expect.objectContaining({
-					type: "pr-decision",
-					requestId: "r1",
-					decision: "approve",
-					yolo: true,
-					answers: { result: "works" },
-				}),
-			]);
-		});
-
-		it("marks a mid-plan check Works for a yolo session when yolo is off", () => {
-			yolo.on = false;
-			const { session, waiter } = run(
-				check([{ number: 3, name: "Review" }]),
-				true,
-			);
-			expect(session.pendingPrPreview).toBeUndefined();
-			expect(waiter.sent).toEqual([
-				expect.objectContaining({ answers: { result: "works" } }),
-			]);
-		});
-
-		it("marks a pending mid-plan check Works once the session is switched to yolo", () => {
-			yolo.on = false;
-			const { session, waiter, coord } = run(
-				check([{ number: 3, name: "Review" }]),
-			);
-			session.yolo = true;
-			coord.answerYolo("1");
-			expect(session.pendingPrPreview).toBeUndefined();
-			expect(waiter.sent).toEqual([
-				expect.objectContaining({ answers: { result: "works" } }),
-			]);
-		});
-
-		it("leaves a check with no later phases outside Review for the user", () => {
-			const { session, waiter } = run(check([]));
+		it("leaves a check outside Review for the user, even in yolo", () => {
+			const { session, waiter } = run(check());
 			expect(session.pendingPrPreview?.requestId).toBe("r1");
 			expect(waiter.sent).toEqual([]);
 		});
 
 		it("marks a Review-phase check Works", () => {
-			const { session, waiter } = run(check([]), false, true);
+			const { session, waiter } = run(check(), false, true);
 			expect(session.pendingPrPreview).toBeUndefined();
 			expect(waiter.sent).toEqual([
 				expect.objectContaining({
@@ -261,20 +221,7 @@ describe("yoloAnswerPreview", () => {
 
 		it("leaves a Review-phase check for the user when yolo is off", () => {
 			yolo.on = false;
-			const { session, waiter } = run(check([]), false, true);
-			expect(session.pendingPrPreview?.requestId).toBe("r1");
-			expect(waiter.sent).toEqual([]);
-		});
-
-		it("leaves an ad-hoc check for the user", () => {
-			const { session, waiter } = run(check());
-			expect(session.pendingPrPreview?.requestId).toBe("r1");
-			expect(waiter.sent).toEqual([]);
-		});
-
-		it("leaves a mid-plan check for the user when yolo is off", () => {
-			yolo.on = false;
-			const { session, waiter } = run(check([{ number: 3, name: "Review" }]));
+			const { session, waiter } = run(check(), false, true);
 			expect(session.pendingPrPreview?.requestId).toBe("r1");
 			expect(waiter.sent).toEqual([]);
 		});

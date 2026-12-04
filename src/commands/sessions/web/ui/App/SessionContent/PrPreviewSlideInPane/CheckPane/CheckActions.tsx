@@ -3,13 +3,8 @@ import { useState } from "react";
 import { usePreviewPrimaryAction } from "../../../usePreviewPrimaryAction";
 import type { CheckActionsProps } from "./CheckActionsProps";
 import { CheckNoteField } from "./CheckNoteField";
-import { LaterPhaseButton } from "./LaterPhaseButton";
 
-export function CheckActions({
-	laterPhases,
-	onResult,
-	onDismiss,
-}: CheckActionsProps) {
+export function CheckActions({ onResult, onDismiss }: CheckActionsProps) {
 	const [note, setNote] = useState("");
 	const primary = usePreviewPrimaryAction();
 	return (
@@ -28,12 +23,6 @@ export function CheckActions({
 				<Button variant="tonal" onClick={() => onDismiss(note)}>
 					Dismiss
 				</Button>
-				{laterPhases.length > 0 && (
-					<LaterPhaseButton
-						phases={laterPhases}
-						onPick={(phase) => onResult("later", note, phase)}
-					/>
-				)}
 				<Button
 					color="error"
 					variant="outlined"

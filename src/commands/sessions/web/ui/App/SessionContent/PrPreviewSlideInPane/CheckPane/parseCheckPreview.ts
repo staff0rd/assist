@@ -1,7 +1,4 @@
-import type {
-	CheckPreview,
-	LaterPhase,
-} from "../../../../../../shared/askCheckInputSchema";
+import type { AskCheckInput } from "../../../../../../shared/askCheckInputSchema";
 
 function strings(value: unknown): string[] {
 	return Array.isArray(value)
@@ -9,18 +6,10 @@ function strings(value: unknown): string[] {
 		: [];
 }
 
-function laterPhases(value: unknown): LaterPhase[] {
-	if (!Array.isArray(value)) return [];
-	return value.filter(
-		(item): item is LaterPhase =>
-			typeof item?.number === "number" && typeof item?.name === "string",
-	);
-}
-
-export function parseCheckPreview(body: string): CheckPreview {
+export function parseCheckPreview(body: string): AskCheckInput {
 	try {
 		const parsed = JSON.parse(body) as Partial<
-			Record<keyof CheckPreview, unknown>
+			Record<keyof AskCheckInput, unknown>
 		>;
 		return {
 			title: typeof parsed?.title === "string" ? parsed.title : "",
@@ -29,9 +18,8 @@ export function parseCheckPreview(body: string): CheckPreview {
 			...(typeof parsed?.changed === "string"
 				? { changed: parsed.changed }
 				: {}),
-			laterPhases: laterPhases(parsed?.laterPhases),
 		};
 	} catch {
-		return { title: "", steps: [], before: [], laterPhases: [] };
+		return { title: "", steps: [], before: [] };
 	}
 }

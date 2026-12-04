@@ -36,10 +36,7 @@ export function CheckPane({
 				</CheckCommentLayer>
 			</Box>
 			<Divider />
-			<CheckActions
-				laterPhases={check.laterPhases}
-				{...checkDecisionHandlers(onDecision)}
-			/>
+			<CheckActions {...checkDecisionHandlers(onDecision)} />
 			<CommentSentSnackbar
 				sessionName={sentTo}
 				subject="Question"
