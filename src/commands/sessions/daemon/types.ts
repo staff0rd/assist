@@ -4,6 +4,7 @@ import type { SessionProcess } from "../../../shared/harnessAdapters/types";
 import type { HarnessKind } from "../../../shared/harnesses";
 import type {
 	CommandType,
+	WrapUpStage,
 	PrPreview,
 	SessionInfoBase,
 	SessionTransfer,
@@ -13,6 +14,8 @@ import type { ScreenMirror } from "./createScreenMirror";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
 import type { SessionInterruption } from "./SessionInterruption";
 import type { StateWatcher } from "./worktree/watchGitState";
+
+type WrapUp = { stage: WrapUpStage; prompt: string };
 
 export type SessionStatus =
 	| "running"
@@ -107,6 +110,7 @@ export type Session = SdkViewState & {
 	autopilot?: string;
 	starred?: boolean;
 	leftovers?: string[];
+	pendingWrapUp?: WrapUp;
 	divergenceEscalation?: boolean;
 	design?: boolean;
 	auto?: boolean;

@@ -9,6 +9,7 @@ export function setLeftovers(
 	const s = sessions.get(id);
 	if (!s) return false;
 	s.leftovers = leftovers.length > 0 ? leftovers : undefined;
+	s.pendingWrapUp = undefined;
 	daemonLog(`session ${id} wrap-up leftovers: ${leftovers.length}`);
 	return true;
 }

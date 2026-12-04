@@ -25,6 +25,7 @@ export function SessionGroupSection({
 	return (
 		<Box sx={containerSx}>
 			<GroupHeader
+				groupKey={groupKey}
 				label={label}
 				sessions={sessions}
 				collapsed={collapsed}

@@ -36,3 +36,20 @@ describe("set-leftovers", () => {
 		]);
 	});
 });
+
+describe("set-leftovers after a wrap-up", () => {
+	it("ends the session's wrap-up", () => {
+		const s = makeSession({
+			status: "waiting",
+			pendingWrapUp: { stage: "sent", prompt: "/wrap-up" },
+		});
+		const { m } = managerWith(s);
+
+		sessionSettingHandlers["set-leftovers"]({} as never, m, {
+			sessionId: s.id,
+			leftovers: ["commit retro.md"],
+		});
+
+		expect(toSessionInfo(s).wrapUp).toBeUndefined();
+	});
+});

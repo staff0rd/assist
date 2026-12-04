@@ -18,6 +18,7 @@ export function restoreBase(id: string, persisted: PersistedSession) {
 		initialPrompt: persisted.initialPrompt,
 		starred: persisted.starred,
 		leftovers: persisted.leftovers,
+		pendingWrapUp: persisted.pendingWrapUp,
 		divergenceEscalation: persisted.divergenceEscalation,
 		design: persisted.design,
 		auto: persisted.auto,

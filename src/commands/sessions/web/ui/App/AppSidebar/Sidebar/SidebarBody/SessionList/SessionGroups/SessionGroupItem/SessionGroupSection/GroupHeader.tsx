@@ -5,6 +5,8 @@ import {
 } from "./GroupHeader/GroupCloseButton";
 import { GroupStatusTally } from "./GroupHeader/GroupStatusTally";
 import { GroupToggle } from "./GroupHeader/GroupToggle";
+import { GroupWrapUpButton } from "./GroupHeader/GroupWrapUpButton";
+import { GroupWrapUpTally } from "./GroupHeader/GroupWrapUpTally";
 import type { SessionInfo } from "../../../../../../../../types";
 
 const headerSx = {
@@ -20,6 +22,7 @@ const headerSx = {
 } as const;
 
 export function GroupHeader({
+	groupKey,
 	label,
 	sessions,
 	collapsed,
@@ -27,6 +30,7 @@ export function GroupHeader({
 	onToggle,
 	onDismiss,
 }: {
+	groupKey: string;
 	label: string;
 	sessions: SessionInfo[];
 	collapsed: boolean;
@@ -43,6 +47,12 @@ export function GroupHeader({
 				collapsed={collapsed}
 				pinned={pinned}
 				onToggle={onToggle}
+			/>
+			<GroupWrapUpTally groupKey={groupKey} sessions={sessions} />
+			<GroupWrapUpButton
+				groupKey={groupKey}
+				label={label}
+				sessions={sessions}
 			/>
 			<GroupCloseButton
 				label={label}

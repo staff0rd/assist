@@ -6,6 +6,9 @@ import type { PreviewAttachment } from "./PreviewAttachment";
 import type { RepoGroup } from "./RepoGroup";
 import type { SdkViewState } from "./SdkViewState";
 
+/** queued: waiting for the session to go idle; sent: awaiting its verdict. */
+export type WrapUpStage = "queued" | "sent";
+
 export type CommandType = "claude" | "run" | "assist";
 
 export type PrPreviewComment = {
@@ -94,6 +97,7 @@ export type SessionInfoBase = SdkViewState & {
 	yolo?: boolean;
 	starred?: boolean;
 	leftovers?: string[];
+	wrapUp?: WrapUpStage;
 	usedPct?: number;
 	design?: boolean;
 	pendingPrPreview?: PrPreview;

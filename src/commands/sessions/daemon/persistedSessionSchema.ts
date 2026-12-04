@@ -27,6 +27,9 @@ export const persistedSessionSchema = z.object({
 	activity: activitySchema.optional(),
 	starred: z.boolean().optional(),
 	leftovers: z.array(z.string()).optional(),
+	pendingWrapUp: z
+		.object({ stage: z.enum(["queued", "sent"]), prompt: z.string() })
+		.optional(),
 	watcher: z.boolean().optional(),
 	divergenceEscalation: z.boolean().optional(),
 	design: z.boolean().optional(),

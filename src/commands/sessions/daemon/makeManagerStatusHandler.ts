@@ -1,6 +1,7 @@
 import type { Session } from "./createSession";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
 import { flushDeferredResults } from "./flushDeferredResults";
+import { advanceWrapUp } from "./wrapUp/advanceWrapUp";
 import { makeStatusChangeHandler } from "./makeStatusChangeHandler";
 import {
 	queuedTransferTrigger,
@@ -17,6 +18,7 @@ export function makeManagerStatusHandler(
 		notify: () => host.update(() => true),
 		idle: (session) => {
 			flushDeferredResults(session, host);
+			if (advanceWrapUp(session, host)) host.update(() => true);
 			void transfer(session);
 		},
 	});

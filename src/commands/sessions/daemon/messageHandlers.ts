@@ -25,14 +25,12 @@ import { handleRestartWebServer } from "./handleRestartWebServer";
 import { handleSessionYolo } from "./handleSessionYolo";
 import { handleSetStatus } from "./handleSetStatus";
 import { handleSubscribeLogs } from "./handleSubscribeLogs";
-import { handleTypeKeys } from "./handleTypeKeys";
-import { handleTypePrompt } from "./handleTypePrompt";
-import { handleTypePromptToWriter } from "./handleTypePromptToWriter";
 import { inboxHandlers } from "./inbox/inboxHandlers";
 import { handleUserActivity } from "./handleUserActivity";
 import { lifecycleHandlers } from "./lifecycleHandlers";
 import { pinHandlers } from "./pins/pinHandlers";
 import { previewHandlers } from "./previewHandlers";
+import { promptHandlers } from "./promptHandlers";
 import { retryHandlers } from "./retryHandlers";
 import { type Handler, routed } from "./routed";
 import { viewerHandlers } from "./viewerHandlers";
@@ -80,13 +78,11 @@ export const messageHandlers: Record<string, Handler> = {
 	"codex-usage": handleCodexUsage,
 	...viewerHandlers,
 	...pinHandlers,
-	"type-prompt": handleTypePrompt,
-	"type-keys": handleTypeKeys,
+	...promptHandlers,
 	"sdk-launch": handleSdkLaunch,
 	"sdk-shell": handleSdkShell,
 	"sdk-shell-stop": handleSdkShellStop,
 	"sdk-shell-discard": handleSdkShellDiscard,
-	"type-prompt-to-writer": handleTypePromptToWriter,
 	...retryHandlers,
 	dismiss: handleDismiss,
 	discard: routed((_client, m, d) => m.discardSession(d.sessionId as string)),

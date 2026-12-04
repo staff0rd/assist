@@ -1,19 +1,11 @@
 import CloseIcon from "@mui/icons-material/Close";
 import IconButton from "@mui/material/IconButton";
+import { groupHeaderButtonSx } from "./groupHeaderButtonSx";
 import { ConfirmDialog } from "../../../../../../../../../../../../backlog/web/ui/components/ConfirmDialog";
 import { StopCardActivation } from "../../../../../../../../../StopCardActivation";
 import { useShiftSkipConfirm } from "../../../../../../../../../useShiftSkipConfirm";
 
 export const groupCloseClassName = "group-close";
-
-const buttonSx = {
-	p: "2px",
-	my: "-2px",
-	opacity: 0,
-	color: "text.disabled",
-	"&:hover": { color: "text.primary" },
-	"&:focus-visible": { opacity: 1 },
-} as const;
 
 export function GroupCloseButton({
 	label,
@@ -39,7 +31,7 @@ export function GroupCloseButton({
 				className={groupCloseClassName}
 				{...triggerHandlers}
 				title={withHint(`Close all sessions in ${label}`)}
-				sx={buttonSx}
+				sx={groupHeaderButtonSx}
 			>
 				<CloseIcon sx={{ fontSize: 14 }} />
 			</IconButton>

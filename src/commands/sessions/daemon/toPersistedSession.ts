@@ -25,6 +25,7 @@ export function toPersistedSession(session: Session): PersistedSession {
 		activity: session.activity,
 		starred: session.starred,
 		leftovers: session.leftovers,
+		pendingWrapUp: session.pendingWrapUp,
 		divergenceEscalation: session.divergenceEscalation,
 		design: session.design,
 		auto: session.auto,

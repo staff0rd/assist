@@ -3,13 +3,10 @@ import {
 	createRunAction,
 	inputAction,
 	interruptSessionAction,
-	setAutoAdvanceAction,
-	setYoloAction,
-	setAutoApproveAction,
-	setStarredAction,
 	stopSessionAction,
 } from "../resumeSessionAction";
 import { prDecisionAction } from "./useSessionActions/prDecisionAction";
+import { useSettingActions } from "./useSessionActions/useSettingActions";
 import { useLaunchActions } from "./useSessionActions/useLaunchActions";
 import { useTransferActions } from "./useSessionActions/useTransferActions";
 import { useLifecycleActions } from "./useSessionActions/useLifecycleActions";
@@ -34,10 +31,7 @@ export function useSessionActions(
 		sendInput: useMemo(() => inputAction(send), [send]),
 		sendResize: useMemo(() => resizeAction(send), [send]),
 		sendPrDecision: useMemo(() => prDecisionAction(send), [send]),
-		setAutoApprove: useMemo(() => setAutoApproveAction(send), [send]),
-		setAutoAdvance: useMemo(() => setAutoAdvanceAction(send), [send]),
-		setYolo: useMemo(() => setYoloAction(send), [send]),
-		setStarred: useMemo(() => setStarredAction(send), [send]),
+		...useSettingActions(send),
 		stopSession: useMemo(() => stopSessionAction(send), [send]),
 		interruptSession: useMemo(() => interruptSessionAction(send), [send]),
 		dequeueMessage: useMemo(() => dequeueMessageAction(send), [send]),

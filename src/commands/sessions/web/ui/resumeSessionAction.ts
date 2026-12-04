@@ -121,6 +121,11 @@ export function setStarredAction(send: SendFn) {
 		send({ type: "set-starred", sessionId: id, starred });
 }
 
+export function wrapUpGroupAction(send: SendFn) {
+	return (sessionIds: string[], note: string) =>
+		send({ type: "wrap-up", sessionIds, note });
+}
+
 export function inputAction(send: SendFn) {
 	return (sessionId: string, data: string) =>
 		send({ type: "input", sessionId, data, viewerId });
