@@ -1,3 +1,10 @@
+# [0.1298.0](https://github.com/staff0rd/assist/compare/v0.1297.0...v0.1298.0) (2026-12-04)
+
+
+### Features
+
+* group batch issue preview by parent ([b5ab7db](https://github.com/staff0rd/assist/commit/b5ab7db4ffbe6c44455fc40e1ccec2f4129a12ce))
+
 # [0.1297.0](https://github.com/staff0rd/assist/compare/v0.1296.0...v0.1297.0) (2026-12-04)
 
 
