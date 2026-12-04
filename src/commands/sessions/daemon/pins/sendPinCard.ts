@@ -1,4 +1,5 @@
 import { type SessionClient, sendTo } from "../broadcast";
+import { fallBackToDesktop } from "./fallBackToDesktop";
 import type { PinCards } from "./PinCards";
 import type { PinCardContent } from "./pinCardContent";
 
@@ -18,6 +19,10 @@ export function sendPinCard(
 		client,
 		...(relayKey && { relayKey }),
 		approve,
+	});
+	client.onClose?.(() => {
+		const card = cards.take(cardId);
+		if (card) fallBackToDesktop(card, "lost its iOS app connection");
 	});
 	sendTo(client, { type: "unlock-pin", cardId, ...shown });
 }

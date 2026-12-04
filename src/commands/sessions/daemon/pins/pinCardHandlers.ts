@@ -1,9 +1,8 @@
 import { sendTo } from "../broadcast";
-import { daemonLog } from "../daemonLog";
 import type { Handler } from "../routed";
 import { approveSessionPin } from "./approveSessionPin";
+import { fallBackToDesktop } from "./fallBackToDesktop";
 import { handleUnlockPinConfirmed } from "./handleUnlockPinConfirmed";
-import { showPinNotification } from "./showPinNotification";
 
 const approveFromApp: Handler = async (client, m, d) => {
 	const card = m.links.pins.cards.take(d.cardId);
@@ -14,11 +13,7 @@ const approveFromApp: Handler = async (client, m, d) => {
 
 const dismissFromApp: Handler = (_client, m, d) => {
 	const card = m.links.pins.cards.take(d.cardId);
-	if (!card) return;
-	const shown = showPinNotification(card.title, card.message);
-	daemonLog(
-		`unlock-pin: ${card.area} PIN card dismissed in the iOS app; desktop notification ${shown ? "shown" : "not shown"}`,
-	);
+	if (card) fallBackToDesktop(card, "dismissed in the iOS app");
 };
 
 const approveRelayed: Handler = async (client, m, d) => {

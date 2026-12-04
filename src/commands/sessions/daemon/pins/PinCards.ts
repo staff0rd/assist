@@ -3,7 +3,7 @@ import type { SessionClient } from "../broadcast";
 
 const CARD_TTL_MS = 30 * 60_000;
 
-type PinCard = {
+export type PinCard = {
 	area: string;
 	pin: string;
 	title: string;

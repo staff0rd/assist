@@ -211,6 +211,27 @@ describe("PIN card on the iOS app viewing a local session", () => {
 		expect(approveUnlockPin).not.toHaveBeenCalled();
 	});
 
+	it("falls back to the desktop notification when the app connection closes", () => {
+		const { manager, phone } = setup();
+		const closers: (() => void)[] = [];
+		phone.client.onClose = (listener) => closers.push(listener);
+		notifyPin(manager);
+		const { cardId } = phone.reply("unlock-pin") as Msg;
+
+		for (const close of closers) close();
+
+		expect(showNotification).toHaveBeenCalledWith({
+			title: "assist docs unlock: a1 Story (phase 2)",
+			message: expect.stringContaining(PIN),
+		});
+		expectPinOnlyIn(phone.raw, []);
+		dispatchMessage(phone.client, manager, {
+			type: "unlock-pin-dismiss",
+			cardId,
+		});
+		expect(showNotification).toHaveBeenCalledTimes(1);
+	});
+
 	it("clears the card when the PIN is confirmed outside the app", () => {
 		const { manager, phone, desktop } = setup();
 		notifyPin(manager);
