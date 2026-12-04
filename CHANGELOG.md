@@ -1,3 +1,15 @@
+# [0.1307.0](https://github.com/staff0rd/assist/compare/v0.1306.2...v0.1307.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* arm idle compaction on resume ([fd1c5f8](https://github.com/staff0rd/assist/commit/fd1c5f8b29a4f838de10cd5c0c8e335f7d3a3de0))
+
+
+### Features
+
+* wrap up every session in a group ([1dcc8c4](https://github.com/staff0rd/assist/commit/1dcc8c4d43970fdb2d07ee72a81119cd66e57a66))
+
 ## [0.1306.2](https://github.com/staff0rd/assist/compare/v0.1306.1...v0.1306.2) (2026-12-04)
 
 
