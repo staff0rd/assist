@@ -1,3 +1,4 @@
+import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 import type { TranscriptMessage } from "../../../../../types";
 import { SentShellRow } from "../SentShellRow";
@@ -6,28 +7,50 @@ import { ToolRow } from "./TranscriptRow/ToolRow";
 import { restartLabel } from "./TranscriptRow/restartLabel";
 import { TranscriptDivider } from "./TranscriptRow/TranscriptDivider";
 
+const dimmedSx = { opacity: 0.4, transition: "opacity 160ms" } as const;
+
 export function TranscriptRow({
 	message,
 	term,
 	actions,
+	footer,
+	dimmed,
 }: {
 	message: TranscriptMessage;
 	term: string;
 	actions?: ReactNode;
+	footer?: ReactNode;
+	dimmed?: boolean;
+}) {
+	if (message.role === "user" || message.role === "assistant")
+		return (
+			<TextRow
+				role={message.role}
+				text={message.text}
+				term={term}
+				actions={actions}
+				footer={footer}
+				dimmed={dimmed}
+			/>
+		);
+	return dimmed ? (
+		<Box sx={dimmedSx}>
+			<OtherRow message={message} />
+		</Box>
+	) : (
+		<OtherRow message={message} />
+	);
+}
+
+function OtherRow({
+	message,
+}: {
+	message: Exclude<TranscriptMessage, { role: "user" | "assistant" }>;
 }) {
 	if (message.role === "interrupt")
 		return <TranscriptDivider label="Interrupted by you" />;
 	if (message.role === "restart")
 		return <TranscriptDivider label={restartLabel(message.killed)} />;
 	if (message.role === "shell") return <SentShellRow {...message} />;
-	if (message.role === "tool")
-		return <ToolRow tool={message.tool} target={message.target} />;
-	return (
-		<TextRow
-			role={message.role}
-			text={message.text}
-			term={term}
-			actions={actions}
-		/>
-	);
+	return <ToolRow tool={message.tool} target={message.target} />;
 }

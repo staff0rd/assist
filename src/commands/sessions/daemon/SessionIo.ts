@@ -1,3 +1,4 @@
+import { bindDrivenConversation } from "./bindDrivenConversation";
 import type { SessionClient } from "./broadcast";
 import type { ViewerClaim } from "./claimViewer";
 import { findDocsSession } from "./findDocsSession";
@@ -5,7 +6,8 @@ import type { WriteTarget } from "./lastWriteTimes";
 import type { NodeLinks } from "./links/NodeLinks";
 import { releaseViewer } from "./releaseViewer";
 import type { OnStatusChange, Session } from "./types";
-import { type ResizeViewer, resizeSession } from "./resizeSession";
+import { resizeAndNotify } from "./resizeAndNotify";
+import type { ResizeViewer } from "./resizeSession";
 import { flushPendingPrompts } from "./flushPendingPrompts";
 import { type SessionSender, sessionSender } from "./sessionSender";
 import { typeKeysIntoSession } from "./typeKeysIntoSession";
@@ -23,6 +25,14 @@ export class SessionIo {
 		private readonly notify: () => void,
 		private readonly links: NodeLinks,
 	) {}
+
+	rebind = (session: Session, conversationId: string): void =>
+		bindDrivenConversation(
+			session,
+			conversationId,
+			this.notify,
+			this.onStatusChange(),
+		);
 
 	trackViewer(client: SessionClient, d: Record<string, unknown>): void {
 		if (typeof d.viewerId !== "string") return;
@@ -87,12 +97,6 @@ export class SessionIo {
 		this.write(id, data, {});
 
 	resize(id: string, cols: number, rows: number, viewer?: ResizeViewer): void {
-		const s = this.sessions.get(id);
-		const before = `${s?.cols}x${s?.rows}`;
-		resizeSession(this.sessions, id, cols, rows, {
-			...viewer,
-			onClaim: this.notify,
-		});
-		if (s && `${s.cols}x${s.rows}` !== before) this.notify();
+		resizeAndNotify(this.sessions, { id, cols, rows }, this.notify, viewer);
 	}
 }

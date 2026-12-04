@@ -4,6 +4,7 @@ import type { LiveTranscripts, SessionInfo } from "../../../types";
 import { TranscriptArea } from "./TranscriptArea";
 import { SdkTail } from "./TranscriptArea/SdkTail";
 import { usePendingSendCount } from "./usePendingSendCount";
+import { useSessionRewind } from "./useSessionRewind";
 
 export type FetchSessionTranscript = (sessionId: string) => void;
 export type InterruptSession = (sessionId: string) => void;
@@ -44,6 +45,7 @@ export function LiveTranscriptArea({
 		transcriptRevision,
 	]);
 	const sendCount = usePendingSendCount(session.sdkPending);
+	const onRewind = useSessionRewind(session, fetchSessionTranscript);
 	const transcript = liveTranscripts[id] ?? null;
 	return (
 		<TranscriptArea
@@ -54,6 +56,7 @@ export function LiveTranscriptArea({
 			followSignal={sendCount}
 			commentLayer={commentLayer}
 			onTooVerbose={onTooVerbose}
+			onRewind={onRewind}
 		/>
 	);
 }

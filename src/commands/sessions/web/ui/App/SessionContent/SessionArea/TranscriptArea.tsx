@@ -1,4 +1,5 @@
 import type { OnTooVerbose } from "./TranscriptArea/TranscriptPane/useReplyActions";
+import type { OnRewind } from "./TranscriptArea/TranscriptPane/rewind/useRewindConfirm";
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 import { TranscriptPane } from "./TranscriptArea/TranscriptPane";
@@ -16,6 +17,7 @@ export function TranscriptArea({
 	followSignal,
 	commentLayer,
 	onTooVerbose,
+	onRewind,
 }: {
 	sessionId: string;
 	node?: string;
@@ -25,6 +27,7 @@ export function TranscriptArea({
 	followSignal?: number;
 	commentLayer?: (content: ReactNode) => ReactNode;
 	onTooVerbose?: OnTooVerbose;
+	onRewind?: OnRewind;
 }) {
 	const term = useTranscriptHighlightTerm();
 	const ready = transcript?.sessionId === sessionId;
@@ -44,6 +47,7 @@ export function TranscriptArea({
 					followSignal={followSignal}
 					commentLayer={commentLayer}
 					onTooVerbose={onTooVerbose}
+					onRewind={onRewind}
 				/>
 			</Box>
 		</TranscriptNodeContext.Provider>

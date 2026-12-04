@@ -15,6 +15,7 @@ import { useTransferActions } from "./useSessionActions/useTransferActions";
 import { useLifecycleActions } from "./useSessionActions/useLifecycleActions";
 import { outputAction } from "./useSessionActions/outputAction";
 import { dequeueMessageAction } from "../dequeueMessageAction";
+import { rewindMessageAction } from "../rewindMessageAction";
 import { runShellCommandAction } from "../runShellCommandAction";
 import { stopShellCommandAction } from "../stopShellCommandAction";
 import { discardShellResultAction } from "../discardShellResultAction";
@@ -40,6 +41,7 @@ export function useSessionActions(
 		stopSession: useMemo(() => stopSessionAction(send), [send]),
 		interruptSession: useMemo(() => interruptSessionAction(send), [send]),
 		dequeueMessage: useMemo(() => dequeueMessageAction(send), [send]),
+		rewindMessage: useMemo(() => rewindMessageAction(send), [send]),
 		runShellCommand: useMemo(() => runShellCommandAction(send), [send]),
 		stopShellCommand: useMemo(() => stopShellCommandAction(send), [send]),
 		discardShellResult: useMemo(() => discardShellResultAction(send), [send]),

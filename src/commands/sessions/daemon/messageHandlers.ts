@@ -6,6 +6,7 @@ import { autopilotHandlers } from "./autopilot/autopilotHandlers";
 import { sendTo } from "./broadcast";
 import { handleHelloRequest } from "./handleHelloRequest";
 import { handleDequeue } from "./handleDequeue";
+import { handleRewind } from "./handleRewind";
 import { handleInterrupt } from "./handleInterrupt";
 import { handleSdkLaunch } from "./sdk/handleSdkLaunch";
 import { handleSdkShell } from "./shell/handleSdkShell";
@@ -92,6 +93,7 @@ export const messageHandlers: Record<string, Handler> = {
 	stop: routed((_client, m, d) => m.stopSession(d.sessionId as string)),
 	interrupt: handleInterrupt,
 	dequeue: handleDequeue,
+	rewind: handleRewind,
 	...transferHandlers,
 	...sessionSettingHandlers,
 	"set-active": (_client, m, d) =>

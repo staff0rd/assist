@@ -150,7 +150,14 @@ export type ConversationLaunch = {
 };
 
 export type ConversationEvent =
-	| { kind: "message"; role: "user" | "assistant"; text: string; at?: string }
+	| {
+			kind: "message";
+			role: "user" | "assistant";
+			text: string;
+			at?: string;
+			uuid?: string;
+			rewindTo?: string;
+	  }
 	| {
 			kind: "tool";
 			tool: string;

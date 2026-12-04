@@ -5,6 +5,7 @@ import { useScrollToFirstMark } from "./TranscriptPane/useScrollToFirstMark";
 import type { TranscriptMessage } from "../../../../types";
 import { TranscriptItems } from "./TranscriptPane/TranscriptItems";
 import type { OnTooVerbose } from "./TranscriptPane/useReplyActions";
+import type { OnRewind } from "./TranscriptPane/rewind/useRewindConfirm";
 
 export function TranscriptPane({
 	messages,
@@ -15,6 +16,7 @@ export function TranscriptPane({
 	followSignal,
 	commentLayer = (content) => content,
 	onTooVerbose,
+	onRewind,
 }: {
 	messages: TranscriptMessage[];
 	loading: boolean;
@@ -24,6 +26,7 @@ export function TranscriptPane({
 	followSignal?: number;
 	commentLayer?: (content: ReactNode) => ReactNode;
 	onTooVerbose?: OnTooVerbose;
+	onRewind?: OnRewind;
 }) {
 	const scrollRef = useScrollToFirstMark(messages, term, follow, followSignal);
 
@@ -42,6 +45,7 @@ export function TranscriptPane({
 							messages={messages}
 							term={term}
 							onTooVerbose={onTooVerbose}
+							onRewind={onRewind}
 						/>
 						{tail}
 					</>,

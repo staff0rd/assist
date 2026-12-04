@@ -15,6 +15,7 @@ import {
 	DiscardShellResultContext,
 	type DiscardShellResult,
 } from "./useDiscardShellResult";
+import { RewindMessageContext, type RewindMessage } from "./useRewindMessage";
 import {
 	DequeueMessageContext,
 	type DequeueMessage,
@@ -22,12 +23,14 @@ import {
 
 export function QueuedMessageProviders({
 	dequeue,
+	rewind,
 	runShell,
 	stopShell,
 	discardShell,
 	children,
 }: {
 	dequeue: DequeueMessage;
+	rewind?: RewindMessage;
 	runShell: RunShellCommand;
 	stopShell: StopShellCommand;
 	discardShell: DiscardShellResult;
@@ -40,7 +43,9 @@ export function QueuedMessageProviders({
 				<RunShellCommandContext.Provider value={runShell}>
 					<StopShellCommandContext.Provider value={stopShell}>
 						<DiscardShellResultContext.Provider value={discardShell}>
-							{children}
+							<RewindMessageContext.Provider value={rewind}>
+								{children}
+							</RewindMessageContext.Provider>
 						</DiscardShellResultContext.Provider>
 					</StopShellCommandContext.Provider>
 				</RunShellCommandContext.Provider>

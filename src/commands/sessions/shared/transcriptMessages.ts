@@ -50,7 +50,15 @@ export function transcriptMessages(
 	return reader.events(entries).flatMap((event): TranscriptMessage[] => {
 		const reply = claimReply(unclaimed, event);
 		if (reply && event.kind === "message")
-			return [{ role: "user", text: reply.text, sent: event.text }];
+			return [
+				{
+					role: "user",
+					text: reply.text,
+					sent: event.text,
+					...(event.uuid && { uuid: event.uuid }),
+					...(event.rewindTo && { rewindTo: event.rewindTo }),
+				},
+			];
 		return eventTranscriptMessages(event);
 	});
 }

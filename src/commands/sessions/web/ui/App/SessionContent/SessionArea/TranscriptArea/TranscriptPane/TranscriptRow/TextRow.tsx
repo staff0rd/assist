@@ -2,8 +2,7 @@ import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 import { parseSessionMessage } from "../../../../../../../../shared/parseSessionMessage";
 import { queuedRowActionsClassName } from "../../QueuedRowActions";
-import { TextRowBody } from "./TextRow/TextRowBody";
-import { TextRowLabel } from "./TextRow/TextRowLabel";
+import { TextRowContent } from "./TextRow/TextRowContent";
 
 const actions = `.${queuedRowActionsClassName}`;
 
@@ -19,12 +18,16 @@ export function TextRow({
 	term,
 	queued,
 	actions,
+	footer,
+	dimmed,
 }: {
 	role: "user" | "assistant";
 	text: string;
 	term: string;
 	queued?: boolean;
 	actions?: ReactNode;
+	footer?: ReactNode;
+	dimmed?: boolean;
 }) {
 	const isUser = role === "user";
 	const sender = isUser ? parseSessionMessage(text) : null;
@@ -49,16 +52,17 @@ export function TextRow({
 				...revealActionsSx,
 			}}
 		>
-			<TextRowLabel
+			<TextRowContent
 				isUser={isUser}
 				accent={accent}
 				sender={sender}
+				text={text}
+				term={term}
 				queued={queued}
 				actions={actions}
+				dimmed={dimmed}
 			/>
-			<Box sx={{ opacity: queued ? 0.65 : 1 }}>
-				<TextRowBody isUser={isUser} text={sender?.body ?? text} term={term} />
-			</Box>
+			{footer}
 		</Box>
 	);
 }

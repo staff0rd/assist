@@ -12,6 +12,7 @@ export function SocketShellProviders({
 	return (
 		<QueuedMessageProviders
 			dequeue={socket.dequeueMessage}
+			rewind={socket.rewindMessage}
 			runShell={socket.runShellCommand}
 			stopShell={socket.stopShellCommand}
 			discardShell={socket.discardShellResult}

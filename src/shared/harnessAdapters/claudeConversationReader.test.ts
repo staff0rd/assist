@@ -41,6 +41,7 @@ describe("claudeConversationReader", () => {
 			role: "user",
 			text: "/refine a1339",
 			at: "2026-10-30T11:32:31.287Z",
+			uuid: "a19bb8ad-f87d-4b74-bfe7-ec861368d48e",
 		});
 		expect(events[1]).toMatchObject({
 			kind: "tool",
@@ -81,6 +82,8 @@ describe("claudeConversationReader", () => {
 				role: "user",
 				text: "gimme url\n\nalso /draft a market explorer so i can check buy/sell prices myslf",
 				at: "2026-11-18T11:29:57.434Z",
+				uuid: "d371b4da-3329-42a4-8dc0-b8ce678c8731",
+				rewindTo: "459ed822-336c-41c7-be10-1ffd88725844",
 			},
 			expect.objectContaining({
 				text: expect.stringMatching(/^is this separate to a1794/),

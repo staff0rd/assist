@@ -50,6 +50,7 @@ const relays: Record<string, Relay> = {
 	"session-transcript": relayWithNodeSessionId,
 	transcript: relayReply,
 	dequeued: relayReply,
+	rewound: relayReply,
 	"type-prompt-result": relayReply,
 	"refine-update-result": relayReply,
 	limits: (state, msg) =>

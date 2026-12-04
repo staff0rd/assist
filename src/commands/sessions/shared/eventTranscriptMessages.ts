@@ -4,7 +4,13 @@ import type { TranscriptMessage } from "./TranscriptMessage";
 export function eventTranscriptMessages(
 	event: ConversationEvent,
 ): TranscriptMessage[] {
-	if (event.kind === "message") return [{ role: event.role, text: event.text }];
+	if (event.kind === "message") {
+		const { role, text, uuid, rewindTo } = event;
+		if (role === "assistant") return [{ role, text }];
+		return [
+			{ role, text, ...(uuid && { uuid }), ...(rewindTo && { rewindTo }) },
+		];
+	}
 	if (event.kind === "tool")
 		return [
 			{

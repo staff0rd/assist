@@ -9,6 +9,7 @@ import { handleRunConflict } from "./handleWsMessage/handleRunConflict";
 import { handleSessions } from "./handleWsMessage/handleSessions";
 import { handleSnapshot } from "./handleWsMessage/handleSnapshot";
 import { dequeueReplies } from "../../../../dequeueReplies";
+import { rewindReplies } from "../../../../rewindReplies";
 import { inboxStore } from "../../../../../App/AppShell/AppRoutes/InboxView/inboxStore";
 import type {
 	HistoricalSession,
@@ -51,6 +52,11 @@ const wsHandlers: Record<string, (msg: Msg, d: WsDispatch) => void> = {
 	output: handleOutput,
 	snapshot: handleSnapshot,
 	dequeued: (msg) => dequeueReplies.settle(msg.requestId, msg.removed === true),
+	rewound: (msg) =>
+		rewindReplies.settle(msg.requestId, {
+			ok: msg.ok === true,
+			...(typeof msg.reason === "string" && { reason: msg.reason }),
+		}),
 };
 
 export function handleWsMessage(msg: Msg, d: WsDispatch): void {

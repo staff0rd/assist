@@ -7,6 +7,7 @@ import {
 import { transcriptTailFingerprint } from "../../commands/sessions/shared/transcriptTailFingerprint";
 import { claudeArtifactResultUrls } from "./claudeArtifactResultUrls";
 import { claudeEntryEvents } from "./claudeEntryEvents";
+import { claudeRewindPoints } from "./claudeRewindPoints";
 import { claudeUnrecognisedShapes } from "./claudeUnrecognisedShapes";
 import type { ConversationReader } from "./types";
 
@@ -22,7 +23,10 @@ export const claudeConversationReader: ConversationReader = {
 			: null,
 	events: (entries) => {
 		const resultUrls = claudeArtifactResultUrls(entries);
-		return entries.flatMap((entry) => claudeEntryEvents(entry, resultUrls));
+		const withRewindPoint = claudeRewindPoints(entries);
+		return entries.flatMap((entry) =>
+			withRewindPoint(entry, claudeEntryEvents(entry, resultUrls)),
+		);
 	},
 	lifecycle: (entries, options) => ({
 		status: deriveTranscriptStatus(entries, options),
