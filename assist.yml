@@ -219,6 +219,10 @@ run:
     args:
       - run
       - ios:build
+  - name: ios:deploy
+    command: bash
+    args:
+      - scripts/ios-deploy.sh
   - name: ios:open
     command: npm
     args:
