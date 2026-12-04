@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
+import type { BacklogFilter } from "../../../../../backlog/web/parseBacklogFilter";
 import { backlogLoadHandlers } from "../../../../../backlog/web/ui/backlogLoadHandlers";
 import { startBacklogPolling } from "../../../../../backlog/web/ui/startBacklogPolling";
 import type { BacklogItemSummary } from "../../../../../backlog/web/ui/types";
 
-export function usePhoneBacklogItems(cwd: string | undefined) {
+export function usePhoneBacklogItems(
+	cwd: string | undefined,
+	filter: BacklogFilter,
+) {
 	const [items, setItems] = useState<BacklogItemSummary[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const [loadedCwd, setLoadedCwd] = useState(cwd);
+	const [loadedKey, setLoadedKey] = useState({ cwd, filter });
 
-	if (cwd !== loadedCwd) {
-		setLoadedCwd(cwd);
+	if (cwd !== loadedKey.cwd || filter !== loadedKey.filter) {
+		setLoadedKey({ cwd, filter });
 		setItems([]);
 		setLoading(true);
 		setError(null);
@@ -20,10 +24,10 @@ export function usePhoneBacklogItems(cwd: string | undefined) {
 		if (!cwd) return;
 		return startBacklogPolling(
 			cwd,
-			"todo",
+			filter,
 			backlogLoadHandlers({ setItems, setLoading, setError }),
 		);
-	}, [cwd]);
+	}, [cwd, filter]);
 
 	return { items, loading, error };
 }
