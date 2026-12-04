@@ -1,3 +1,10 @@
+## [0.1302.2](https://github.com/staff0rd/assist/compare/v0.1302.1...v0.1302.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* restore house icon for clone badge ([c482124](https://github.com/staff0rd/assist/commit/c48212481f3bfc8a79ecc11a12b9c1564236e8fe))
+
 ## [0.1302.1](https://github.com/staff0rd/assist/compare/v0.1302.0...v0.1302.1) (2026-12-04)
 
 
