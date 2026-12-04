@@ -1,3 +1,12 @@
+## [0.1293.2](https://github.com/staff0rd/assist/compare/v0.1293.1...v0.1293.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* append reappearing session groups ([719ec32](https://github.com/staff0rd/assist/commit/719ec32341b908b49665c60077e87c1863c835c7))
+* bump dompurify for GHSA-hrxw ([0da9ac7](https://github.com/staff0rd/assist/commit/0da9ac75f5b650efa13de67d8d2d54742e67010b))
+* retry hotkeys on mid-fetch reconnect ([ca9d038](https://github.com/staff0rd/assist/commit/ca9d038bc59a0f9edd22723d45e2823a7e220d39))
+
 ## [0.1293.1](https://github.com/staff0rd/assist/compare/v0.1293.0...v0.1293.1) (2026-12-04)
 
 
