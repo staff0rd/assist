@@ -86,4 +86,22 @@ describe("toAutopilotItemView", () => {
 			deletions: 3,
 		});
 	});
+
+	it("counts no Review phase for a Refresh docs item", () => {
+		const view = toAutopilotItemView(
+			item({
+				plan: [phase("Refresh docs")],
+				links: [{ type: "docs-refresh", targetId: 3 }],
+				currentPhase: 1,
+			}),
+			recorded,
+			diff,
+		);
+		expect(view).toMatchObject({
+			phase: 1,
+			totalPhases: 1,
+			donePhases: 0,
+			remaining: [],
+		});
+	});
 });

@@ -102,6 +102,7 @@ export type BacklogItem = {
 	gitRefs?: GitRef[];
 	conversations?: Conversation[];
 	docsRefreshFor?: LinkedItem[];
+	links?: { type: string }[];
 };
 
 export type LinkedItem = {

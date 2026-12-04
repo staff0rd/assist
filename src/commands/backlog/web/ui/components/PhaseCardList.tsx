@@ -3,9 +3,8 @@ import type { PhaseRuns, PhaseSession, PhaseUsage, PlanPhase } from "../types";
 import { PhaseCard } from "./PhaseCard";
 import { phaseDependencies } from "./phaseDependencies";
 import {
+	displayedPhases,
 	phaseStatus,
-	REVIEW_PHASE,
-	reviewPhaseIndex,
 	sessionsByPhase,
 	usageByPhase,
 } from "./sessionsByPhase";
@@ -18,6 +17,7 @@ export type PhaseCardListProps = {
 	usage?: PhaseUsage[];
 	sessions?: PhaseSession[];
 	onRewind?: () => Promise<void>;
+	skipsReview?: boolean;
 };
 
 export function PhaseCardList({
@@ -28,17 +28,15 @@ export function PhaseCardList({
 	usage,
 	sessions,
 	onRewind,
+	skipsReview,
 }: PhaseCardListProps) {
 	const byPhase = usageByPhase(usage);
 	const sessionsFor = sessionsByPhase(sessions);
-	const reviewIdx = reviewPhaseIndex(phases);
-	const reviewSessions = (sessions ?? []).filter(
-		(s) => s.phaseIdx >= reviewIdx,
-	);
-	const allPhases =
-		reviewIdx === phases.length && reviewSessions.length > 0
-			? [...phases, REVIEW_PHASE]
-			: phases;
+	const {
+		phases: allPhases,
+		reviewIdx,
+		reviewSessions,
+	} = displayedPhases(phases, sessions, skipsReview);
 	return (
 		<Stack spacing={1.5}>
 			{allPhases.map((phase, i) => (

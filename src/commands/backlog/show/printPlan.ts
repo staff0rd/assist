@@ -1,37 +1,8 @@
 import chalk from "chalk";
 import { REVIEW_PHASE_NAME } from "../buildPhasePrompt";
-import type { BacklogItem, PhaseSession, PlanPhase } from "../types";
-import { printPhaseTasks } from "./printPhaseTasks";
-
-function phaseHeader(index: number, name: string, isCurrent: boolean): string {
-	const phaseNumber = index + 1;
-	const marker = isCurrent ? chalk.green("▶ ") : "  ";
-	const label = isCurrent
-		? chalk.green.bold(`Phase ${phaseNumber}: ${name}`)
-		: `${chalk.bold(`Phase ${phaseNumber}:`)} ${name}`;
-	return `${marker}${label}`;
-}
-
-function printPhaseSessions(sessions: PhaseSession[]): void {
-	if (sessions.length === 0) return;
-	console.log(`      ${chalk.dim("Sessions:")}`);
-	for (const s of sessions) {
-		console.log(
-			`        ${chalk.dim(`- ${s.hostname} / ${s.osUser} / ${s.claudeSessionId}`)}`,
-		);
-	}
-}
-
-function printPhase(
-	phase: PlanPhase,
-	index: number,
-	isCurrent: boolean,
-	sessions: PhaseSession[],
-): void {
-	console.log(phaseHeader(index, phase.name, isCurrent));
-	printPhaseTasks(phase, index + 1);
-	printPhaseSessions(sessions);
-}
+import { isDocsRefreshItem } from "../isDocsRefreshItem";
+import type { BacklogItem, PlanPhase } from "../types";
+import { phaseHeader, printPhase, printPhaseSessions } from "./printPhase";
 
 function reviewPhaseIndex(plan: PlanPhase[]): number {
 	return plan.at(-1)?.name === REVIEW_PHASE_NAME
@@ -53,7 +24,9 @@ export function printPlan(item: BacklogItem): void {
 	if (!item.plan || item.plan.length === 0) return;
 
 	const plan = item.plan;
-	const reviewIdx = reviewPhaseIndex(plan);
+	const reviewIdx = isDocsRefreshItem(item)
+		? Number.POSITIVE_INFINITY
+		: reviewPhaseIndex(plan);
 	console.log(chalk.bold("Plan"));
 	for (const [i, phase] of plan.entries()) {
 		const isCurrent = item.currentPhase === i + 1;

@@ -81,4 +81,27 @@ describe("PlanSection", () => {
 		expect(phaseNumberOf("Review")).toBe("2");
 		expect(screen.getByText("host-r / carol / sess-review")).toBeTruthy();
 	});
+
+	it("renders no Review card for a Refresh docs item", () => {
+		const sessions: PhaseSession[] = [
+			{
+				phaseIdx: 1,
+				claudeSessionId: "sess-review",
+				hostname: "host-r",
+				osUser: "carol",
+			},
+		];
+
+		render(
+			<PlanSection
+				phases={[{ name: "Refresh docs", tasks: [{ task: "update" }] }]}
+				currentPhase={2}
+				sessions={sessions}
+				skipsReview
+			/>,
+		);
+
+		expect(screen.queryByText(/Review$/)).toBeNull();
+		expect(screen.queryByText("host-r / carol / sess-review")).toBeNull();
+	});
 });

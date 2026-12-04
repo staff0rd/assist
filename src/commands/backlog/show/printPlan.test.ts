@@ -127,4 +127,26 @@ describe("printPlan", () => {
 		expect(sessionIdx).toBeGreaterThan(secondIdx);
 		expect(sessionIdx).toBeGreaterThan(firstIdx);
 	});
+
+	it("prints only the authored phase for a Refresh docs item", () => {
+		printPlan(
+			makeBacklogItem({
+				plan: [{ name: "Refresh docs", tasks: [{ task: "update" }] }],
+				links: [{ type: "docs-refresh", targetId: 7 }],
+				phaseSessions: [
+					{
+						phaseIdx: 1,
+						claudeSessionId: "sess-review",
+						hostname: "host-r",
+						osUser: "carol",
+					},
+				],
+			}),
+		);
+
+		const out = output();
+		expect(out).toContain("Phase 1: Refresh docs");
+		expect(out).not.toContain("Review");
+		expect(out).not.toContain("sess-review");
+	});
 });

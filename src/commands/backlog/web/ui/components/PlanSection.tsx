@@ -20,6 +20,7 @@ export function PlanSection({
 	usage,
 	sessions,
 	onRewind,
+	skipsReview,
 }: PhaseCardListProps) {
 	if (phases.length === 0) return null;
 	return (
@@ -38,6 +39,7 @@ export function PlanSection({
 				usage={usage}
 				sessions={sessions}
 				onRewind={onRewind}
+				skipsReview={skipsReview}
 			/>
 		</Box>
 	);

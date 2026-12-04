@@ -176,4 +176,21 @@ describe("itemNavSections", () => {
 			["upcoming", undefined],
 		]);
 	});
+
+	it("never appends a Review row for a Refresh docs item", () => {
+		const sections = itemNavSections(
+			makeBacklogItem({
+				plan: [{ name: "Refresh docs", tasks: [] }],
+				links: [{ type: "docs-refresh", targetId: 7 }],
+				phaseSessions: [
+					{ phaseIdx: 1, claudeSessionId: "s", hostname: "h", osUser: "u" },
+				],
+			}),
+		);
+
+		expect(sections.map((s) => s.title ?? s.label)).toEqual([
+			"Phases",
+			"Refresh docs",
+		]);
+	});
 });

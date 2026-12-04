@@ -1,7 +1,8 @@
+import { isDocsRefreshItem } from "../../../isDocsRefreshItem";
 import type { BacklogItem, PhaseStatus } from "../types";
 import { ITEM_SECTION_IDS, phaseAnchor } from "./itemSectionAnchor";
 import { phaseNavCaption } from "./phaseNavCaption";
-import { phaseStatus, REVIEW_PHASE, reviewPhaseIndex } from "./sessionsByPhase";
+import { displayedPhases, phaseStatus } from "./sessionsByPhase";
 
 export type ItemNavSection = {
 	id: string;
@@ -15,11 +16,11 @@ export type ItemNavSection = {
 function planSections(item: BacklogItem): ItemNavSection[] {
 	const phases = item.plan ?? [];
 	if (phases.length === 0) return [];
-	const reviewIdx = reviewPhaseIndex(phases);
-	const hasReview =
-		reviewIdx === phases.length &&
-		(item.phaseSessions ?? []).some((s) => s.phaseIdx >= reviewIdx);
-	const allPhases = hasReview ? [...phases, REVIEW_PHASE] : phases;
+	const { phases: allPhases } = displayedPhases(
+		phases,
+		item.phaseSessions,
+		isDocsRefreshItem(item),
+	);
 	return [
 		{ id: ITEM_SECTION_IDS.plan, label: "Phases" },
 		...allPhases.map((phase, i) => {

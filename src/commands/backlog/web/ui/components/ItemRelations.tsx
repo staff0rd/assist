@@ -1,3 +1,4 @@
+import { isDocsRefreshItem } from "../../../isDocsRefreshItem";
 import type { BacklogItem } from "../types";
 import { ActivitySection } from "./ActivitySection";
 import { CommentsSection } from "./CommentsSection";
@@ -29,6 +30,7 @@ export function ItemRelations({
 					usage={item.phaseUsage}
 					sessions={item.phaseSessions}
 					onRewind={onRewind}
+					skipsReview={isDocsRefreshItem(item)}
 				/>
 			)}
 			<ActivitySection

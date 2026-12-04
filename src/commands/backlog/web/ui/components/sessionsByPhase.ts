@@ -6,12 +6,30 @@ import type {
 	PlanPhase,
 } from "../types";
 
-export const REVIEW_PHASE: PlanPhase = { name: "Review", tasks: [] };
+const REVIEW_PHASE: PlanPhase = { name: "Review", tasks: [] };
 
-export function reviewPhaseIndex(phases: PlanPhase[]): number {
+function reviewPhaseIndex(phases: PlanPhase[]): number {
 	return phases.at(-1)?.name === REVIEW_PHASE.name
 		? phases.length - 1
 		: phases.length;
+}
+
+/** The phases the item page lists: the plan plus a virtual Review card once review sessions exist, which Refresh docs items never get. */
+export function displayedPhases(
+	phases: PlanPhase[],
+	sessions: PhaseSession[] = [],
+	skipsReview = false,
+): { phases: PlanPhase[]; reviewIdx: number; reviewSessions: PhaseSession[] } {
+	if (skipsReview)
+		return { phases, reviewIdx: Number.POSITIVE_INFINITY, reviewSessions: [] };
+	const reviewIdx = reviewPhaseIndex(phases);
+	const reviewSessions = sessions.filter((s) => s.phaseIdx >= reviewIdx);
+	const virtual = reviewIdx === phases.length && reviewSessions.length > 0;
+	return {
+		phases: virtual ? [...phases, REVIEW_PHASE] : phases,
+		reviewIdx,
+		reviewSessions,
+	};
 }
 
 export function phaseStatus(
