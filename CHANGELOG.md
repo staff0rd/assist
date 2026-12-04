@@ -1,3 +1,10 @@
+## [0.1306.2](https://github.com/staff0rd/assist/compare/v0.1306.1...v0.1306.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* query only what backlog reads need ([17030c0](https://github.com/staff0rd/assist/commit/17030c0e127b005e226d8a3e8d5bec990bdb11cd))
+
 ## [0.1306.1](https://github.com/staff0rd/assist/compare/v0.1306.0...v0.1306.1) (2026-12-04)
 
 
