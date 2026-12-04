@@ -8,25 +8,14 @@ import {
 import { HistoryNotice } from "./HistoryList/HistoryNotice";
 import { HistorySearchResults } from "./HistoryList/HistorySearchResults";
 import { useHistorySearch } from "./HistoryList/useHistorySearch";
-import {
-	repoGroupCwd,
-	repoGroupKey,
-	repoKeyForCwd,
-} from "../../../../repoGroupKey";
+import { historyForRepo } from "./HistoryList/historyForRepo";
 import { useRepoSelectionContext } from "../../../../useRepoSelectionContext";
 
 export function HistoryList({ sessions, ...handlers }: HistoryCardsProps) {
 	const { selectedCwd, selectedNode } = useRepoSelectionContext();
 	const { query, setQuery } = useHistorySearchQuery();
 	const search = useHistorySearch(selectedCwd, selectedNode, query);
-	const selectedKey = repoKeyForCwd(selectedCwd, sessions);
-	// why: uniqueRepos renders one row per clone even if two groups disagree on origin, so match the clone too or the suppressed group's sessions become unreachable
-	const filtered = selectedCwd
-		? sessions.filter(
-				(s) =>
-					repoGroupKey(s) === selectedKey || repoGroupCwd(s) === selectedCwd,
-			)
-		: [];
+	const filtered = historyForRepo(sessions, selectedCwd, selectedNode);
 
 	return (
 		<Box

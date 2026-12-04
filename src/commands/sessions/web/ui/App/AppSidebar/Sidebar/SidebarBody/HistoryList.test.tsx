@@ -26,6 +26,7 @@ afterEach(() => {
 });
 
 const group = { origin: "host/org/assist", clone: "/git/assist" };
+const sortGroup = { origin: "host/org/sort.js", clone: "/git/sort.js" };
 
 function session(
 	name: string,
@@ -121,6 +122,34 @@ describe("HistoryList", () => {
 
 		expect(screen.getByText("live")).toBeTruthy();
 		expect(screen.getByText("reaped")).toBeTruthy();
+	});
+
+	it("lists only the selected node's repo when clone paths repeat across nodes", () => {
+		const onNode = (s: HistoricalSession, node?: string) => ({ ...s, node });
+		const sessions = [
+			onNode(session("local assist", "/git/assist", group)),
+			onNode(session("local sort", "/git/sort.js", sortGroup), undefined),
+			onNode(session("remote sort", "/git/sort.js", sortGroup), "ubuntu"),
+			onNode(session("remote assist", "/git/assist", group), "ubuntu"),
+			onNode(
+				session("other repo same path", "/git/sort.js", {
+					origin: "host/org/fork",
+					clone: "/git/sort.js",
+				}),
+				"win",
+			),
+		];
+
+		renderList(sessions, "/git/sort.js", null, { selectedNode: "ubuntu" });
+
+		expect(screen.getByText("remote sort")).toBeTruthy();
+		for (const name of [
+			"local assist",
+			"local sort",
+			"remote assist",
+			"other repo same path",
+		])
+			expect(screen.queryByText(name)).toBeNull();
 	});
 
 	it("falls back to the cwd for sessions with no resolved group", () => {
