@@ -21,10 +21,20 @@ const mockUpdateCommentsCache = vi.fn();
 vi.mock("./listComments/updateCommentsCache", () => ({
 	updateCommentsCache: (...args: unknown[]) => mockUpdateCommentsCache(...args),
 }));
+const mockFetchReview = vi.fn();
+vi.mock("./fetchReview", () => ({
+	fetchReview: (...args: unknown[]) => mockFetchReview(...args),
+}));
+const mockMarkReviewHandledLocally = vi.fn();
+vi.mock("./markReviewHandledLocally", () => ({
+	markReviewHandledLocally: (...args: unknown[]) =>
+		mockMarkReviewHandledLocally(...args),
+}));
 
 import { listComments } from "./listComments";
 import { prs } from "./prs";
 import { reply } from "./reply";
+import { reviewAck } from "./reviewAck";
 import { threadTarget } from "./threadTarget";
 import type { LineComment } from "./types";
 
@@ -121,8 +131,13 @@ describe.each([
 				"prNumber=7",
 			]),
 		);
-		expect(calls[2][2]).toBe(`repos/${slug}/pulls/7/reviews`);
-		expect(calls[3][2]).toBe(replyEndpoint);
+		const endpoints = calls.slice(2).map((args) => args[2]);
+		expect(endpoints).toEqual(
+			expect.arrayContaining([`repos/${slug}/pulls/7/reviews`, replyEndpoint]),
+		);
+		expect(endpoints.every((path) => path.startsWith(`repos/${slug}/`))).toBe(
+			true,
+		);
 		expect(mockUpdateCommentsCache).toHaveBeenCalledWith(
 			base.org,
 			base.repo,
@@ -146,6 +161,21 @@ describe.each([
 
 		expect(ghCalls()[0]).toEqual(viewArgs);
 		expect(mockSpawnSync.mock.calls[0][1][1]).toBe(replyEndpoint);
+	});
+
+	it("should acknowledge a review on the base repo's PR", () => {
+		reviewAck(55);
+
+		expect(mockFetchReview).toHaveBeenCalledWith(
+			`repos/${slug}/pulls/7/reviews`,
+			55,
+		);
+		expect(mockMarkReviewHandledLocally).toHaveBeenCalledWith(
+			base.org,
+			base.repo,
+			7,
+			55,
+		);
 	});
 
 	it("should key the thread target and its replies off the base repo", () => {
