@@ -19,6 +19,8 @@ function setup(overrides: Partial<RewindDeps> = {}) {
 		bind: vi.fn((s: Session, id: string) => {
 			s.claudeSessionId = id;
 		}),
+		halt: vi.fn(async () => {}),
+		resumable: vi.fn((s: Session) => s.claudeSessionId),
 		restart: vi.fn(() => ({ ok: true })),
 		...overrides,
 	};
@@ -43,6 +45,34 @@ describe("rewindSession", () => {
 		expect(bound).toHaveBeenCalledWith("forked");
 		expect(session.sdkQueued).toBeUndefined();
 		expect(deps.restart).toHaveBeenCalledWith("4");
+	});
+
+	it("halts the running turn before forking", async () => {
+		const order: string[] = [];
+		const { session, deps } = setup({
+			halt: vi.fn(async () => {
+				order.push("halt");
+			}),
+			fork: vi.fn(async () => {
+				order.push("fork");
+				return { sessionId: "forked" };
+			}),
+		});
+		await rewindSession(session, "r2", deps);
+		expect(order).toEqual(["halt", "fork"]);
+		expect(deps.halt).toHaveBeenCalledWith(session);
+	});
+
+	it("rebinds the previous conversation without restarting when the fork isn't resumable", async () => {
+		const { session, deps } = setup({ resumable: vi.fn(() => undefined) });
+		const result = await rewindSession(session, "r2", deps);
+		expect(result).toEqual({
+			ok: false,
+			reason: "the forked conversation forked isn't resumable",
+		});
+		expect(session.claudeSessionId).toBe("old");
+		expect(session.sdkQueued).toEqual(["queued"]);
+		expect(deps.restart).not.toHaveBeenCalled();
 	});
 
 	it("leaves the session on its conversation when the fork fails", async () => {

@@ -1,16 +1,15 @@
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
-import type { RestartResult } from "./restartManagedSession";
+import { type ForkSwitchDeps, switchToFork } from "./switchToFork";
 
 export type RewindResult = { ok: true } | { ok: false; reason: string };
 
-export type RewindDeps = {
+export type RewindDeps = ForkSwitchDeps & {
 	fork: (
 		conversationId: string,
 		options: { dir?: string; upToMessageId: string },
 	) => Promise<{ sessionId: string }>;
-	bind: (session: Session, conversationId: string) => void;
-	restart: (id: string) => RestartResult;
+	halt: (session: Session) => Promise<void>;
 };
 
 const fail = (session: Session, reason: string): RewindResult => {
@@ -34,6 +33,7 @@ export async function rewindSession(
 	daemonLog(
 		`session ${session.id} rewind requested: conversation ${previous} up to ${rewindTo}`,
 	);
+	await deps.halt(session);
 	let forked: string;
 	try {
 		forked = (
@@ -43,14 +43,8 @@ export async function rewindSession(
 		const message = error instanceof Error ? error.message : String(error);
 		return fail(session, `couldn't fork the conversation: ${message}`);
 	}
-	deps.bind(session, forked);
-	session.sdkQueued = undefined;
-	session.sdkPending = undefined;
-	const restarted = deps.restart(session.id);
-	if (!restarted.ok) {
-		deps.bind(session, previous);
-		return fail(session, restarted.reason ?? "the session didn't restart");
-	}
+	const refused = switchToFork(session, { previous, forked }, deps);
+	if (refused) return fail(session, refused);
 	daemonLog(
 		`session ${session.id} rewound: conversation ${previous} forked to ${forked}`,
 	);

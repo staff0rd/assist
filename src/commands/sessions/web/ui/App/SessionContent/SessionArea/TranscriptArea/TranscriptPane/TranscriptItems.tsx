@@ -22,7 +22,7 @@ export function TranscriptItems({
 	const items = groupToolRuns(messages);
 	const replyActions = useReplyActions(items, onTooVerbose);
 	const rewind = useRewindConfirm(items, onRewind);
-	return items.map((item, index) => {
+	const rows = items.map((item, index) => {
 		if (item.kind === "tools") {
 			const row = <ToolRunRow key={item.key} calls={item.calls} />;
 			return rewind.doomed(index) ? (
@@ -46,4 +46,10 @@ export function TranscriptItems({
 			/>
 		);
 	});
+	return (
+		<>
+			{rows}
+			{rewind.toast}
+		</>
+	);
 }

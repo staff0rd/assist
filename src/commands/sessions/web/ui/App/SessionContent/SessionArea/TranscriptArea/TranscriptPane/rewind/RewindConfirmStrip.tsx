@@ -19,20 +19,18 @@ const stripSx = {
 export function RewindConfirmStrip({
 	later,
 	busy,
-	error,
 	onCancel,
 	onConfirm,
 }: {
 	later: number;
 	busy: boolean;
-	error?: string;
 	onCancel: () => void;
 	onConfirm: () => void;
 }) {
 	return (
 		<Box role="group" aria-label="Confirm delete" sx={stripSx}>
 			<Box component="span" sx={{ flex: "1 1 220px", minWidth: 0 }}>
-				{error ? `Couldn't delete: ${error}` : rewindPrompt(later)}
+				{rewindPrompt(later)}
 			</Box>
 			<Button size="small" variant="outlined" onClick={onCancel}>
 				Cancel

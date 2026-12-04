@@ -1,6 +1,8 @@
 import { forkSession } from "@anthropic-ai/claude-agent-sdk";
+import { harnessAdapter } from "../../../shared/harnessAdapters/harnessAdapter";
 import { sendTo } from "./broadcast";
 import { daemonLog } from "./daemonLog";
+import { haltSdkTurn } from "./haltSdkTurn";
 import { routed } from "./routed";
 import { type RewindResult, rewindSession } from "./rewindSession";
 
@@ -17,6 +19,8 @@ export const handleRewind = routed((client, m, d) => {
 	void rewindSession(session, String(d.rewindTo), {
 		fork: forkSession,
 		bind: m.io.rebind,
+		halt: haltSdkTurn,
+		resumable: (s) => harnessAdapter(s.harness).conversation.findResumable(s),
 		restart: (sessionId) => m.restart(sessionId),
 	}).then(reply);
 });

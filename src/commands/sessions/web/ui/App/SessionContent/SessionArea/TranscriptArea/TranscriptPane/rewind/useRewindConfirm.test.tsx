@@ -104,12 +104,14 @@ describe("transcript rewind button", () => {
 		);
 	});
 
-	it("keeps the strip open with the reason when the rewind fails", async () => {
+	it("closes the strip and shows the reason in an error toast when the rewind fails", async () => {
 		renderPane(vi.fn(async () => ({ ok: false, reason: "fork failed" })));
 		fireEvent.click(deleteButtons()[0]);
 		fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 		expect(
-			await screen.findByText("Couldn't delete: fork failed"),
+			await screen.findByText("Couldn't delete the message: fork failed"),
 		).toBeTruthy();
+		expect(screen.queryByRole("group", { name: "Confirm delete" })).toBeNull();
+		expect(deleteButtons().length).toBeGreaterThan(0);
 	});
 });
