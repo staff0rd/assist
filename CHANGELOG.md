@@ -1,3 +1,10 @@
+# [0.1312.0](https://github.com/staff0rd/assist/compare/v0.1311.0...v0.1312.0) (2026-12-04)
+
+
+### Features
+
+* add /ios:deploy command ([1c80d0d](https://github.com/staff0rd/assist/commit/1c80d0d460424d090d73e58958f137cb53fad099))
+
 # [0.1311.0](https://github.com/staff0rd/assist/compare/v0.1310.1...v0.1311.0) (2026-12-04)
 
 
