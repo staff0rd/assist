@@ -1,3 +1,10 @@
+# [0.1304.0](https://github.com/staff0rd/assist/compare/v0.1303.0...v0.1304.0) (2026-12-04)
+
+
+### Features
+
+* done/wontdo glyphs, empty states ([de8b171](https://github.com/staff0rd/assist/commit/de8b1715e4a646d819aa9c63371a1c57ff8af106))
+
 # [0.1303.0](https://github.com/staff0rd/assist/compare/v0.1302.3...v0.1303.0) (2026-12-04)
 
 
