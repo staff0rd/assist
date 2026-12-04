@@ -1,3 +1,10 @@
+## [0.1302.3](https://github.com/staff0rd/assist/compare/v0.1302.2...v0.1302.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* scope History tab to selected node ([0d620ca](https://github.com/staff0rd/assist/commit/0d620ca2e8a0349ac1939f4fc4eb08f001a9cb27))
+
 ## [0.1302.2](https://github.com/staff0rd/assist/compare/v0.1302.1...v0.1302.2) (2026-12-04)
 
 
