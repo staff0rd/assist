@@ -1,3 +1,10 @@
+# [0.1310.0](https://github.com/staff0rd/assist/compare/v0.1309.0...v0.1310.0) (2026-12-04)
+
+
+### Features
+
+* clear PIN cards confirmed elsewhere ([84e576b](https://github.com/staff0rd/assist/commit/84e576b44d37ea3640abc2a3c86fa98a106482e9))
+
 # [0.1309.0](https://github.com/staff0rd/assist/compare/v0.1308.1...v0.1309.0) (2026-12-04)
 
 
