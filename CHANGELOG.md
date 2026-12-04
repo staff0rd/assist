@@ -1,3 +1,10 @@
+## [0.1308.1](https://github.com/staff0rd/assist/compare/v0.1308.0...v0.1308.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* wrap-up tally for linked-node groups ([8948bc8](https://github.com/staff0rd/assist/commit/8948bc862cefba7ecb66d484b224b0d180220dda))
+
 # [0.1308.0](https://github.com/staff0rd/assist/compare/v0.1307.0...v0.1308.0) (2026-12-04)
 
 
