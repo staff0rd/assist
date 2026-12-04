@@ -50,6 +50,7 @@ const wsHandlers: Record<string, (msg: Msg, d: WsDispatch) => void> = {
 	"unlock-pin": (msg) => pinCardStore.show(msg),
 	"unlock-pin-result": (msg) =>
 		pinCardStore.resolve(msg.cardId, msg.approved ? "approved" : "failed"),
+	"unlock-pin-cleared": (msg) => pinCardStore.closeCard(msg.cardId),
 	"run-conflict": handleRunConflict,
 	limits: handleLimits,
 	clear: handleClear,

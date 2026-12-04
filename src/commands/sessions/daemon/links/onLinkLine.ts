@@ -3,6 +3,7 @@ import { acceptPeerHello } from "./acceptPeerHello";
 import type { LinkContext } from "./LinkContext";
 import { relayLinkMessage } from "./relayLinkMessage";
 import { setLinkState } from "./setLinkState";
+import { clearRelayedPinCard } from "./clearRelayedPinCard";
 import { showRelayedPin } from "./showRelayedPin";
 import { blockLink, disconnectLink, failLink } from "./teardownLink";
 
@@ -44,5 +45,6 @@ export function onLinkLine(ctx: LinkContext, line: string): void {
 		return ctx.deps.pins.settleDelivery(`approve:${msg.requestId}`, {
 			delivered: msg.approved === true,
 		});
+	if (msg.type === "relayed-pin-cleared") return clearRelayedPinCard(ctx, msg);
 	relayLinkMessage(ctx.relay, msg);
 }

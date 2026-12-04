@@ -11,7 +11,12 @@ type Waiter = {
 	timer: ReturnType<typeof setTimeout>;
 };
 
-type RelayedCard = { sessionId: string; area: string; peer: SessionClient };
+type RelayedCard = {
+	sessionId: string;
+	area: string;
+	pin: string;
+	peer: SessionClient;
+};
 
 export class PinRelay {
 	private readonly deliveries = new Map<string, Waiter>();
@@ -63,5 +68,17 @@ export class PinRelay {
 		if (card?.peer !== peer) return undefined;
 		this.relayedCards.delete(requestId);
 		return card;
+	}
+
+	/** Takes the relayed cards whose PIN was confirmed on this node, returning their request ids. */
+	takeConfirmedRelayed(
+		area: string,
+		pin: string,
+	): { requestId: string; peer: SessionClient }[] {
+		const settled = [...this.relayedCards].filter(
+			([, card]) => card.area === area && card.pin === pin,
+		);
+		for (const [requestId] of settled) this.relayedCards.delete(requestId);
+		return settled.map(([requestId, { peer }]) => ({ requestId, peer }));
 	}
 }

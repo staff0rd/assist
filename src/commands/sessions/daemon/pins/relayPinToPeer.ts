@@ -32,6 +32,7 @@ export function relayPinToPeer(
 				m.links.pins.holdRelayedCard(String(requestId), {
 					sessionId,
 					area: String(area),
+					pin: String(pin),
 					peer,
 				});
 			reply(delivered ? node : undefined, delivered && app);

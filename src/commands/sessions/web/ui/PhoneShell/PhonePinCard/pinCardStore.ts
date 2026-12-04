@@ -66,6 +66,10 @@ export const pinCardStore = {
 		cards.set(sessionId, { ...card, outcome });
 		emit();
 	},
+	closeCard(cardId: unknown): void {
+		const card = findByCardId(cardId);
+		if (card) pinCardStore.close(card.sessionId);
+	},
 	close(sessionId: string): void {
 		if (cards.delete(sessionId)) emit();
 	},

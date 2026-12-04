@@ -211,6 +211,44 @@ describe("PIN card on the iOS app viewing a local session", () => {
 		expect(approveUnlockPin).not.toHaveBeenCalled();
 	});
 
+	it("clears the card when the PIN is confirmed outside the app", () => {
+		const { manager, phone, desktop } = setup();
+		notifyPin(manager);
+		const { cardId } = phone.reply("unlock-pin") as Msg;
+		const confirmer = cli();
+
+		dispatchMessage(confirmer.client, manager, {
+			type: "unlock-pin-confirmed",
+			area: "docs",
+			pin: PIN,
+		});
+
+		expect(confirmer.reply("unlock-pin-confirmed-ack")).toBeDefined();
+		expect(phone.reply("unlock-pin-cleared")).toEqual({
+			type: "unlock-pin-cleared",
+			cardId,
+		});
+		expectPinOnlyIn(phone.raw, [desktop.raw]);
+		dispatchMessage(phone.client, manager, {
+			type: "unlock-pin-dismiss",
+			cardId,
+		});
+		expect(showNotification).not.toHaveBeenCalled();
+	});
+
+	it("keeps the card when a different PIN is confirmed", () => {
+		const { manager, phone } = setup();
+		notifyPin(manager);
+
+		dispatchMessage(cli().client, manager, {
+			type: "unlock-pin-confirmed",
+			area: "docs",
+			pin: "999",
+		});
+
+		expect(phone.reply("unlock-pin-cleared")).toBeUndefined();
+	});
+
 	it("notifies locally when the active viewer is not the app", () => {
 		const { manager, phone } = setup(false);
 
@@ -275,6 +313,40 @@ describe("PIN card relayed to the app on a linked viewer node", () => {
 			}),
 		);
 		expect(approveUnlockPin).toHaveBeenCalledWith("docs", PIN);
+	});
+
+	it("clears the app card when the PIN is confirmed on the session's node", async () => {
+		const { wsl, windows, phone } = await linkedPair();
+		const agent = notifyPin(windows);
+		await vi.waitFor(() =>
+			expect(agent.reply("notify-pin-result")).toMatchObject({ app: true }),
+		);
+		const { cardId } = phone.reply("unlock-pin") as Msg;
+
+		dispatchMessage(cli().client, windows, {
+			type: "unlock-pin-confirmed",
+			area: "docs",
+			pin: PIN,
+		});
+
+		await vi.waitFor(() =>
+			expect(phone.reply("unlock-pin-cleared")).toEqual({
+				type: "unlock-pin-cleared",
+				cardId,
+			}),
+		);
+		expectPinOnlyIn(phone.raw, []);
+		dispatchMessage(phone.client, wsl, {
+			type: "unlock-pin-approve",
+			cardId,
+			pin: PIN,
+		});
+		await vi.waitFor(() =>
+			expect(phone.reply("unlock-pin-result")).toMatchObject({
+				approved: false,
+			}),
+		);
+		expect(approveUnlockPin).not.toHaveBeenCalled();
 	});
 
 	it("refuses a relayed approval the session's node never issued", async () => {

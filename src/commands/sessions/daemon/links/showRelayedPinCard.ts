@@ -8,6 +8,9 @@ type Msg = Record<string, unknown>;
 
 const APPROVE_TIMEOUT_MS = 30_000;
 
+export const relayKey = (node: string, requestId: string): string =>
+	`${node}:${requestId}`;
+
 function approveOverLink(ctx: LinkContext, requestId: string) {
 	return (pin: string) =>
 		new Promise<boolean>((resolve) => {
@@ -32,6 +35,12 @@ export function showRelayedPinCard(ctx: LinkContext, msg: Msg): boolean {
 		msg,
 	);
 	if (!client || !content) return false;
-	sendPinCard(client, pins.cards, content, approveOverLink(ctx, requestId));
+	sendPinCard(
+		client,
+		pins.cards,
+		content,
+		approveOverLink(ctx, requestId),
+		relayKey(ctx.spec.name, requestId),
+	);
 	return true;
 }

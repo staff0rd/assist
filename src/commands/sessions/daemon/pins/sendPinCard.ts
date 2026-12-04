@@ -8,7 +8,16 @@ export function sendPinCard(
 	cards: PinCards,
 	{ title, message, ...shown }: PinCardContent,
 	approve: (pin: string) => Promise<boolean>,
+	relayKey?: string,
 ): void {
-	const cardId = cards.open({ area: shown.area, title, message, approve });
+	const cardId = cards.open({
+		area: shown.area,
+		pin: shown.pin,
+		title,
+		message,
+		client,
+		...(relayKey && { relayKey }),
+		approve,
+	});
 	sendTo(client, { type: "unlock-pin", cardId, ...shown });
 }

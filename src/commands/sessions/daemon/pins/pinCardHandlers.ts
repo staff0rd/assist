@@ -2,6 +2,7 @@ import { sendTo } from "../broadcast";
 import { daemonLog } from "../daemonLog";
 import type { Handler } from "../routed";
 import { approveSessionPin } from "./approveSessionPin";
+import { handleUnlockPinConfirmed } from "./handleUnlockPinConfirmed";
 import { showPinNotification } from "./showPinNotification";
 
 const approveFromApp: Handler = async (client, m, d) => {
@@ -37,4 +38,5 @@ export const pinCardHandlers: Record<string, Handler> = {
 	"unlock-pin-approve": approveFromApp,
 	"unlock-pin-dismiss": dismissFromApp,
 	"relayed-pin-approve": approveRelayed,
+	"unlock-pin-confirmed": handleUnlockPinConfirmed,
 };

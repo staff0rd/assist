@@ -85,4 +85,14 @@ describe("PhonePinCard", () => {
 		expect(screen.getByRole("status").textContent).toContain("Approved");
 		expect(pinCardStore.get("3")?.pin).toBe("");
 	});
+
+	it("clears when the unlock is confirmed elsewhere", () => {
+		renderCard();
+		showPin();
+
+		act(() => pinCardStore.closeCard("c1"));
+
+		expect(screen.queryByTestId("phone-pin-card")).toBeNull();
+		expect(pinCardStore.get("3")).toBeUndefined();
+	});
 });

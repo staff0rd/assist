@@ -3,6 +3,7 @@ import chalk from "chalk";
 import { currentExecutionIdentity } from "../../shared/currentExecutionIdentity";
 import type { ExecutionIdentity } from "../../shared/harnessAdapters/types";
 import { sweepRestrictedDir } from "../codeComment/sweepRestrictedDir";
+import { announceUnlockConfirmed } from "../notify/announceUnlockConfirmed";
 import { approveSchemaUnlock } from "./approveSchemaUnlock";
 import { getSchemaUnlockPinPath } from "./getSchemaUnlockPinPath";
 import {
@@ -41,5 +42,7 @@ export async function schemaConfirm(pin: string): Promise<void> {
 	}
 	unlinkSync(getSchemaUnlockPinPath(pin));
 	const approved = await approveSchemaUnlock(state);
-	if (approved) console.log(chalk.green(approved));
+	if (!approved) return;
+	console.log(chalk.green(approved));
+	await announceUnlockConfirmed("schema", pin);
 }
