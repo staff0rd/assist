@@ -1,3 +1,10 @@
+# [0.1297.0](https://github.com/staff0rd/assist/compare/v0.1296.0...v0.1297.0) (2026-12-04)
+
+
+### Features
+
+* compact batch issue preview ([b62c893](https://github.com/staff0rd/assist/commit/b62c893f22e65a705440c4c434b13ca500e7fa71))
+
 # [0.1296.0](https://github.com/staff0rd/assist/compare/v0.1295.0...v0.1296.0) (2026-12-04)
 
 
