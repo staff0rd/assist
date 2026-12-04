@@ -1,3 +1,10 @@
+## [0.1299.3](https://github.com/staff0rd/assist/compare/v0.1299.2...v0.1299.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* fork before halting a rewind ([4043a3f](https://github.com/staff0rd/assist/commit/4043a3f03a8fd509e2511e9da4df33b44a44827a))
+
 ## [0.1299.2](https://github.com/staff0rd/assist/compare/v0.1299.1...v0.1299.2) (2026-12-04)
 
 
