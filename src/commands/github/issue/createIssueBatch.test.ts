@@ -169,7 +169,7 @@ describe("createIssue --json batch", () => {
 		expect(mutations.some((q) => q.includes("addSubIssue"))).toBe(true);
 	});
 
-	it("previews the whole batch once, every issue with its title, body and metadata", async () => {
+	it("previews the whole batch once, one line per issue with its differing metadata and body", async () => {
 		webSession();
 		createReturnsInOrder(7, 8, 9);
 		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
@@ -185,17 +185,13 @@ describe("createIssue --json batch", () => {
 		};
 		expect(request.kind).toBe("github-issue");
 		expect(request.title).toBe("Create 3 GitHub issues");
-		expect(request.body).toContain("## 1. Implement");
-		expect(request.body).toContain("- **Type:** Task");
 		expect(request.body).toContain(
-			"- **Parent:** [acme/widgets#5](https://github.com/acme/widgets/issues/5)",
+			"1. Implement · type Task · parent [acme/widgets#5](https://github.com/acme/widgets/issues/5) · assigned octocat",
 		);
-		expect(request.body).toContain("- **Assignees:** octocat");
-		expect(request.body).toContain("## 2. Test AC");
-		expect(request.body).toContain("- **Labels:** qa, uat");
-		expect(request.body).toContain("Run every criterion");
-		expect(request.body).toContain("## 3. Deploy to UAT");
-		expect(request.body).toContain("- **Assignees:** hubot");
+		expect(request.body).toContain("2. Test AC · labelled qa, uat");
+		expect(request.body).toContain("   Run every criterion");
+		expect(request.body).toContain("3. Deploy to UAT · assigned hubot");
+		expect(request.body).not.toContain("_No body_");
 		expect(ghCreateCalls()).toHaveLength(3);
 	});
 
@@ -211,8 +207,7 @@ describe("createIssue --json batch", () => {
 			body: string;
 		};
 		const { body } = request;
-		expect(body).toContain("- **Repository:** acme/widgets");
-		expect(body).toContain("_No body_");
+		expect(body).toBe("1. Implement · in acme/widgets");
 	});
 
 	it("creates nothing when the batch is rejected", async () => {

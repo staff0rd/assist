@@ -1,0 +1,25 @@
+import type { PreviewMetadata } from "../../sessions/shared/SessionInfoBase";
+
+const PHRASES: Record<string, string> = {
+	Repository: "in",
+	Type: "type",
+	Parent: "parent",
+	Project: "project",
+	Status: "status",
+	Labels: "labelled",
+	Milestone: "milestone",
+	Assignees: "assigned",
+};
+
+function linked({ value, url }: PreviewMetadata): string {
+	return url ? `[${value}](${url})` : value;
+}
+
+export function sharedMetadataEntry(item: PreviewMetadata): string {
+	return `**${item.label}:** ${linked(item)}`;
+}
+
+export function batchMetadataPhrase(item: PreviewMetadata): string {
+	const phrase = PHRASES[item.label] ?? item.label.toLowerCase();
+	return `${phrase} ${linked(item)}`;
+}
