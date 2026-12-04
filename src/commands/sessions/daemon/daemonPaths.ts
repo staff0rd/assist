@@ -27,4 +27,5 @@ export const daemonPaths = {
 	promptJournal: join(DAEMON_DIR, "prompt-journal.jsonl"),
 	transcriptEchoes: join(DAEMON_DIR, "transcript-echoes"),
 	autopilot: join(DAEMON_DIR, "autopilot.json"),
+	observedLimits: join(DAEMON_DIR, "observed-limits.json"),
 };

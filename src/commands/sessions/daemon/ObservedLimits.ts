@@ -6,14 +6,23 @@ import { isPrimaryUsageAccount } from "../../../shared/harnessAdapters/isPrimary
 import type { HarnessKind } from "../../../shared/harnesses";
 import type { RateLimits } from "../../../shared/RateLimits";
 import { type UsageLevels, usageLevels } from "../../../shared/usageLevels";
+import { readObservedLimits } from "./readObservedLimits";
 import { usageObservation } from "./usageObservation";
+import { writeObservedLimits } from "./writeObservedLimits";
 
 export class ObservedLimits {
-	private readonly byAccount = new Map<HarnessKind, RateLimits>();
+	private readonly byAccount: Map<HarnessKind, RateLimits>;
+
+	// why: with a path the readings survive a daemon restart, so autopilot's first tick still sees a yellow window
+	constructor(private readonly path?: string) {
+		this.byAccount = path ? readObservedLimits(path) : new Map();
+	}
 
 	observe(harness: HarnessKind | undefined, rateLimits: RateLimits) {
 		const observation = usageObservation(harness, rateLimits);
-		if (observation) this.byAccount.set(observation.account, rateLimits);
+		if (!observation) return observation;
+		this.byAccount.set(observation.account, rateLimits);
+		if (this.path) writeObservedLimits(this.path, this.byAccount);
 		return observation;
 	}
 

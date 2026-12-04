@@ -14,7 +14,7 @@ export { persistUsagePeak } from "./persistUsagePeak";
 // replay to each newcomer. Extends Set so existing broadcast call sites keep
 // passing it directly.
 export class ClientHub extends Set<SessionClient> {
-	private readonly limits = new ObservedLimits();
+	private readonly limits: ObservedLimits;
 	// why: log delivery is opt-in so browser tabs aren't spammed; only connections that ask via subscribe-logs receive daemonLog lines.
 	private readonly logSubscribers = new Set<SessionClient>();
 	private readonly peers = new Map<SessionClient, string | undefined>();
@@ -27,8 +27,10 @@ export class ClientHub extends Set<SessionClient> {
 			rateLimits: RateLimits,
 			harness?: HarnessKind,
 		) => void,
+		limitsPath?: string,
 	) {
 		super();
+		this.limits = new ObservedLimits(limitsPath);
 	}
 
 	updateLimits(rateLimits: RateLimits): void {

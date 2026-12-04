@@ -4,6 +4,7 @@ import { ActiveSelection } from "./ActiveSelection";
 import type { SessionClient } from "./broadcast";
 import { notifySessions } from "./notifySessions";
 import { SessionIo } from "./SessionIo";
+import { daemonPaths } from "./daemonPaths";
 import { ClientHub, persistUsagePeak } from "./ClientHub";
 import type { AssistSessionMeta } from "./createAssistSession";
 import type { Session, SessionInfo } from "./createSession";
@@ -53,7 +54,10 @@ export class SessionManager {
 	// why: dispatch calls active.set() on card click; broadcasts include active.toJSON()
 	readonly active = new ActiveSelection(() => this.notify());
 	readonly verify = new VerifyTracker(this.sessions, () => this.notify());
-	readonly clients = new ClientHub(persistUsagePeak);
+	readonly clients = new ClientHub(
+		persistUsagePeak,
+		daemonPaths.observedLimits,
+	);
 	private readonly idCounter = { next: 1 };
 	private shuttingDown = false;
 

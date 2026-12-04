@@ -8,6 +8,7 @@ import type { AutopilotRecord } from "./AutopilotRecord";
 import type { AutopilotSessionState } from "./autopilotSessionState";
 import { createAutopilotScheduler } from "./createAutopilotScheduler";
 import { createAutopilotStore } from "./createAutopilotStore";
+import { ObservedLimits } from "../ObservedLimits";
 
 const target = {
 	cwd: "/repo",
@@ -452,6 +453,36 @@ describe("createAutopilotScheduler", () => {
 			levels = { five_hour: "ok", seven_day: "ok" };
 			await vi.advanceTimersByTimeAsync(60_000);
 			expect(launched).toBe(2);
+		});
+
+		it("holds the first tick after a restart on a restored warn reading", async () => {
+			const limitsPath = join(dir, "observed-limits.json");
+			new ObservedLimits(limitsPath).observe(undefined, {
+				five_hour: {
+					used_percentage: 70,
+					resets_at: Math.floor(Date.now() / 1000) + 3600,
+				},
+			});
+			levels = new ObservedLimits(limitsPath).levels(undefined);
+			start();
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(launched).toBe(0);
+			expect(saved()["/repo"].ticks).toMatchObject([
+				{ outcome: "skipped", reason: "usage 5h warn" },
+			]);
+		});
+
+		it("launches the first tick after a restart when the restored window has reset", async () => {
+			const limitsPath = join(dir, "observed-limits.json");
+			new ObservedLimits(limitsPath).observe(undefined, {
+				five_hour: {
+					used_percentage: 99,
+					resets_at: Math.floor(Date.now() / 1000) - 60,
+				},
+			});
+			levels = new ObservedLimits(limitsPath).levels(undefined);
+			start();
+			expect(launched).toBe(1);
 		});
 
 		it("runs now regardless of usage", () => {
