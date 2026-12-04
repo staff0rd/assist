@@ -1,3 +1,10 @@
+## [0.1299.4](https://github.com/staff0rd/assist/compare/v0.1299.3...v0.1299.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* disable iOS shake to undo ([743702c](https://github.com/staff0rd/assist/commit/743702cc965969b1e929365c5918f62d2c05c4ee))
+
 ## [0.1299.3](https://github.com/staff0rd/assist/compare/v0.1299.2...v0.1299.3) (2026-12-04)
 
 
