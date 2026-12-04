@@ -1,3 +1,10 @@
+## [0.1298.1](https://github.com/staff0rd/assist/compare/v0.1298.0...v0.1298.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* name the item a batch comment is on ([9693be6](https://github.com/staff0rd/assist/commit/9693be63f16c1aacc9d41e522ec0b2c426db4b0b))
+
 # [0.1298.0](https://github.com/staff0rd/assist/compare/v0.1297.0...v0.1298.0) (2026-12-04)
 
 
