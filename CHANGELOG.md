@@ -1,3 +1,10 @@
+# [0.1302.0](https://github.com/staff0rd/assist/compare/v0.1301.0...v0.1302.0) (2026-12-04)
+
+
+### Features
+
+* hide Review for Refresh docs plans ([2e5518e](https://github.com/staff0rd/assist/commit/2e5518e4d448b4de3fe6c7dd292e8835d0c12014))
+
 # [0.1301.0](https://github.com/staff0rd/assist/compare/v0.1300.0...v0.1301.0) (2026-12-04)
 
 
