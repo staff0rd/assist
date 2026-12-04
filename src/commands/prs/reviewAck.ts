@@ -1,7 +1,8 @@
 import { azureDevopsRemote } from "../review/azureDevopsRemote";
 import { fetchReview } from "./fetchReview";
 import { markReviewHandledLocally } from "./markReviewHandledLocally";
-import { getCurrentPrNumber, getRepoInfo, isGhNotInstalled } from "./shared";
+import { getBaseRepoInfo } from "./getBaseRepoInfo";
+import { getCurrentPrNumber, isGhNotInstalled } from "./shared";
 
 function fail(message: string): never {
 	console.error(`Error: ${message}`);
@@ -16,7 +17,7 @@ export function reviewAck(reviewId: number): void {
 
 	try {
 		const prNumber = getCurrentPrNumber();
-		const { org, repo } = getRepoInfo();
+		const { org, repo } = getBaseRepoInfo();
 		fetchReview(`repos/${org}/${repo}/pulls/${prNumber}/reviews`, reviewId);
 		markReviewHandledLocally(org, repo, prNumber, reviewId);
 		console.log(

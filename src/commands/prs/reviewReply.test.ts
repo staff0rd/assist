@@ -21,7 +21,9 @@ vi.mock("../sessions/shared/requestPreviewDecision", () => ({
 vi.mock("./shared", () => ({
 	isGhNotInstalled: () => false,
 	getCurrentPrNumber: () => 5,
-	getRepoInfo: () => ({ org: "o", repo: "r" }),
+}));
+vi.mock("./getBaseRepoInfo", () => ({
+	getBaseRepoInfo: () => ({ org: "o", repo: "r" }),
 }));
 
 import { reviewReply } from "./reviewReply";
