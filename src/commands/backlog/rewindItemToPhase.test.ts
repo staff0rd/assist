@@ -133,6 +133,24 @@ describe("rewindItemToPhase", () => {
 		});
 	});
 
+	it("should not offer a Review phase for a Refresh docs item", async () => {
+		const result = await rewindItemToPhase(
+			orm,
+			makeBacklogItem({
+				id: 1,
+				status: "done",
+				currentPhase: 5,
+				plan: threePhasePlan,
+				links: [{ type: "docs-refresh", targetId: 7 }],
+			}),
+			4,
+			"Reopening for review",
+		);
+
+		expect(result.ok).toBe(false);
+		expect(mockUpdateCurrentPhase).not.toHaveBeenCalled();
+	});
+
 	it("should reject if target phase is not earlier than current", async () => {
 		const result = await rewindItemToPhase(
 			orm,

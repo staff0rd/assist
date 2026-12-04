@@ -337,6 +337,51 @@ describe("run", () => {
 		});
 	});
 
+	describe("when the item is a Refresh docs item", () => {
+		const docsPlan: PlanPhase[] = [
+			{ name: "Refresh docs", tasks: [{ task: "Ask the user to review" }] },
+		];
+
+		function prepareDocsRefresh(startPhase = 0): void {
+			const item = makeBacklogItem({
+				plan: docsPlan,
+				links: [{ type: "docs-refresh", targetId: 7 }],
+			});
+			mockPrepareRun.mockReturnValue({ item, plan: docsPlan, startPhase });
+		}
+
+		it("runs only its authored phase without launching a review", async () => {
+			prepareDocsRefresh();
+			mockExecutePhase.mockResolvedValueOnce(advance);
+
+			await run("1");
+
+			expect(mockExecutePhase).toHaveBeenCalledTimes(1);
+			const phases: PlanPhase[] = mockExecutePhase.mock.calls[0][2];
+			expect(phases.map((p) => p.name)).toEqual(["Refresh docs"]);
+		});
+
+		it("marks an item whose phase did not mark itself done as done", async () => {
+			prepareDocsRefresh();
+			mockExecutePhase.mockResolvedValueOnce(advance);
+
+			const result = await run("1");
+
+			expect(result).toBe(true);
+			expect(mockSetStatus).toHaveBeenCalledWith("1", "done");
+		});
+
+		it("finishes without a review when resumed after its phase", async () => {
+			prepareDocsRefresh(1);
+
+			const result = await run("1");
+
+			expect(result).toBe(true);
+			expect(mockExecutePhase).not.toHaveBeenCalled();
+			expect(mockSetStatus).toHaveBeenCalledWith("1", "done");
+		});
+	});
+
 	describe("when an authored phase fails", () => {
 		it("should not run the review phase", async () => {
 			const item = makeBacklogItem({ plan });

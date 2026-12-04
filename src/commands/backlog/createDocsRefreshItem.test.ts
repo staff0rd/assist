@@ -90,6 +90,18 @@ describe("createDocsRefreshItem", () => {
 		expect(tasks?.at(-1)).toContain("before committing");
 	});
 
+	it("commits and marks the item done itself once the user approves", async () => {
+		const a = await addStory("Add widgets");
+
+		const id = await createDocsRefreshItem(orm, ORIGIN, [a], false);
+		const task = (await loadItem(orm, id))?.plan?.[0].tasks.at(-1)?.task;
+		const label = formatItemId(id);
+
+		expect(task).toContain("Once the user approves, run /commit");
+		expect(task).toContain(`assist backlog done ${label} "<summary>"`);
+		expect(task).toContain(`assist backlog phase-done ${label} 1 "<summary>"`);
+	});
+
 	it("links each changed page to the docs preview in the approval", async () => {
 		const a = await addStory("Add widgets");
 
