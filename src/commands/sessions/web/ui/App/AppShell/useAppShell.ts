@@ -28,7 +28,7 @@ export function useAppShell() {
 		onSelect: socket.selectSession,
 	});
 	const { launch, viewLaunchedSession } = useSessionLaunch(socket);
-	useLoadHotkeyBindings();
+	useLoadHotkeyBindings(socket.reconnecting);
 	const sidebarCollapse = useSidebarCollapsed();
 	trackChangedValues("shell", {
 		...socket,
