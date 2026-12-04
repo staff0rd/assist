@@ -1,3 +1,10 @@
+# [0.1309.0](https://github.com/staff0rd/assist/compare/v0.1308.1...v0.1309.0) (2026-12-04)
+
+
+### Features
+
+* show unlock PINs in the iOS app ([0da108d](https://github.com/staff0rd/assist/commit/0da108d96f7293de39990029c4f3a7f8f6a46249))
+
 ## [0.1308.1](https://github.com/staff0rd/assist/compare/v0.1308.0...v0.1308.1) (2026-12-04)
 
 
