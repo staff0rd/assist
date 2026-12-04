@@ -18,6 +18,13 @@ export class ViewerConnections {
 		return dropped.filter((id) => !this.isHeld(id));
 	}
 
+	clientFor(viewerId: string): SessionClient | undefined {
+		let holder: SessionClient | undefined;
+		for (const [client, ids] of this.byClient)
+			if (ids.has(viewerId)) holder = client;
+		return holder;
+	}
+
 	private isHeld(viewerId: string): boolean {
 		for (const ids of this.byClient.values())
 			if (ids.has(viewerId)) return true;

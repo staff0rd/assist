@@ -2,44 +2,32 @@ import { sendTo } from "../broadcast";
 import { daemonLog } from "../daemonLog";
 import type { Handler } from "../routed";
 import { pinNotificationTarget } from "./pinNotificationTarget";
-
-const DELIVERY_TIMEOUT_MS = 5_000;
+import { relayPinToPeer } from "./relayPinToPeer";
+import { showLocalPinCard } from "./showLocalPinCard";
 
 export const handleNotifyPin: Handler = (client, m, d) => {
 	const { sessionId, requestId, area } = d;
-	const reply = (node?: string) =>
-		sendTo(client, { type: "notify-pin-result", requestId, node });
+	const reply = (node?: string, app?: boolean) =>
+		sendTo(client, {
+			type: "notify-pin-result",
+			requestId,
+			node,
+			...(app && { app }),
+		});
+	const session =
+		typeof sessionId === "string" ? m.session(sessionId) : undefined;
+	const localNode = m.links.localNode();
 	const target = pinNotificationTarget(
-		m.localSessions().find((s) => s.id === sessionId)?.activeViewerNode,
-		m.links.localNode(),
+		session?.activeViewerNode,
+		localNode,
 		(node) => m.clients.peerFor(node),
 	);
-	if (target.kind === "local") {
-		daemonLog(
-			`notify-pin: session ${sessionId} ${target.reason}; ${area} PIN notifies locally`,
-		);
-		return reply();
-	}
+	if (target.kind === "peer" && session)
+		return relayPinToPeer(m, session, target, d, reply);
+	if (session && showLocalPinCard(m, session, d)) return reply(localNode, true);
+	const reason = target.kind === "local" ? target.reason : "is not live here";
 	daemonLog(
-		`notify-pin: session ${sessionId} relaying ${area} PIN notification to ${target.node}`,
+		`notify-pin: session ${sessionId} ${reason}; ${area} PIN notifies locally`,
 	);
-	m.links.pins.awaitDelivery(
-		String(requestId),
-		DELIVERY_TIMEOUT_MS,
-		(delivered) => {
-			daemonLog(
-				`notify-pin: session ${sessionId} ${area} PIN ${delivered ? `shown on ${target.node}` : `not shown on ${target.node}; notifying locally`}`,
-			);
-			reply(delivered ? target.node : undefined);
-		},
-	);
-	const { title, message, pin } = d;
-	sendTo(target.peer, {
-		type: "notify-pin",
-		requestId,
-		area,
-		pin,
-		title,
-		message,
-	});
+	reply();
 };

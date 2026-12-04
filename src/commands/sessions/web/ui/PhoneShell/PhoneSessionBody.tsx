@@ -8,7 +8,7 @@ import { pendingCheck } from "./pendingCheck";
 import { pendingPreview } from "./pendingPreview";
 import { pendingQuestion } from "./pendingQuestion";
 import type { usePhoneSessionIo } from "./usePhoneSessionIo";
-import { PhoneSessionAsk } from "./PhoneSessionAsk";
+import { PhoneSessionPin } from "./PhoneSessionPin";
 
 const terminalSx = {
 	flex: 1,
@@ -56,7 +56,7 @@ export function PhoneSessionBody(props: {
 					/>
 				)}
 			</Box>
-			<PhoneSessionAsk {...props} />
+			<PhoneSessionPin {...props} />
 		</SocketShellProviders>
 	);
 }

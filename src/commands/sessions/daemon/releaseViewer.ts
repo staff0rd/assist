@@ -13,6 +13,7 @@ export function releaseViewer(
 		);
 		s.activeViewer = undefined;
 		s.activeViewerNode = undefined;
+		s.activeViewerApp = undefined;
 		released = true;
 	}
 	return released;

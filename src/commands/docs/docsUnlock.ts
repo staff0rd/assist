@@ -3,6 +3,7 @@ import { resolveSessionItemId } from "../../shared/resolveSessionItemId";
 import { formatItemId } from "../backlog/formatItemId";
 import { findOneItem } from "../backlog/shared";
 import { issueUnlockPin } from "../notify/issueUnlockPin";
+import { pinConfirmVerb, pinDeliveryTarget } from "../notify/pinDeliveryTarget";
 import { getDocsUnlockPinPath } from "./getDocsUnlockPinPath";
 
 function fail(message: string): void {
@@ -27,14 +28,14 @@ export async function docsUnlock(): Promise<void> {
 	const phase = found.item.currentPhase ?? 1;
 	const label = `${formatItemId(itemId)} ${found.item.name} (phase ${phase})`;
 
-	const { delivered, node } = await issueUnlockPin({
+	const delivery = await issueUnlockPin({
 		area: "docs",
 		label,
 		pinPath: getDocsUnlockPinPath,
 		state: { itemId, phase },
 	});
 
-	if (!delivered) {
+	if (!delivery.delivered) {
 		fail(
 			"Could not deliver the confirmation pin via notification.\nDocs cannot be unlocked until the notification channel works.",
 		);
@@ -42,6 +43,6 @@ export async function docsUnlock(): Promise<void> {
 	}
 
 	console.log(
-		`A confirmation pin was sent to the user's desktop notifications${node ? ` on ${node}, the node controlling this session` : ""}.\nTo let this phase of ${label} edit docs pages and screenshots, the user runs in this session:\n${chalk.cyan("  assist docs confirm <PIN>")}\nWait for the user to confirm before editing docs.`,
+		`A confirmation pin was sent to ${pinDeliveryTarget(delivery)}.\nTo let this phase of ${label} edit docs pages and screenshots, the user ${pinConfirmVerb(delivery)} in this session:\n${chalk.cyan("  assist docs confirm <PIN>")}\nWait for the user to confirm before editing docs.`,
 	);
 }

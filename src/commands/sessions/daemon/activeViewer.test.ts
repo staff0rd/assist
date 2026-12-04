@@ -38,6 +38,17 @@ describe("active viewer", () => {
 		expect(pty.resize).toHaveBeenCalledWith(120, 40);
 	});
 
+	it("records whether the claiming viewer is the iOS app", () => {
+		const { session, sessions } = liveSession();
+
+		resizeSession(sessions, "1", 120, 40, { viewerId: "a", viewerApp: true });
+		expect(session.activeViewerApp).toBe(true);
+
+		resizeSession(sessions, "1", 120, 40, { viewerId: "b", claim: true });
+		expect(session.activeViewer).toBe("b");
+		expect(session.activeViewerApp).toBeUndefined();
+	});
+
 	it("ignores resizes from an inactive viewer", () => {
 		const { pty, session, sessions } = liveSession({ activeViewer: "a" });
 

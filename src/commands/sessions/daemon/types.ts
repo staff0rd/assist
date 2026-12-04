@@ -135,6 +135,7 @@ export type Session = SdkViewState & {
 	rows?: number;
 	activeViewer?: string;
 	activeViewerNode?: string;
+	activeViewerApp?: boolean;
 	usedPct?: number;
 	activeMsFlushedForStretch?: { since: number; ms: number };
 	activeMsFlushChain?: Promise<void>;

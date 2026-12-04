@@ -40,5 +40,6 @@ export async function schemaConfirm(pin: string): Promise<void> {
 		return;
 	}
 	unlinkSync(getSchemaUnlockPinPath(pin));
-	await approveSchemaUnlock(state);
+	const approved = await approveSchemaUnlock(state);
+	if (approved) console.log(chalk.green(approved));
 }

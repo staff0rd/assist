@@ -9,15 +9,19 @@ type PinNotification = {
 	pin: string;
 	title: string;
 	message: string;
+	label?: string;
+	phase?: number;
 };
 
-type PinDelivery = { delivered: boolean; node?: string };
+type ViewerDelivery = { node: string; app?: boolean };
 
-type RouteReply = { requestId?: string; node?: string };
+type PinDelivery = { delivered: boolean } & Partial<ViewerDelivery>;
+
+type RouteReply = { requestId?: string; node?: string; app?: boolean };
 
 async function relayToViewerNode(
 	notification: PinNotification,
-): Promise<string | undefined> {
+): Promise<ViewerDelivery | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (!sessionId) return undefined;
 	const requestId = randomUUID();
@@ -26,15 +30,15 @@ async function relayToViewerNode(
 		"notify-pin-result",
 		ROUTE_TIMEOUT_MS,
 	);
-	if (reply?.requestId !== requestId) return undefined;
-	return reply.node;
+	if (reply?.requestId !== requestId || !reply.node) return undefined;
+	return { node: reply.node, app: reply.app === true || undefined };
 }
 
 export async function deliverPinNotification(
 	notification: PinNotification,
 ): Promise<PinDelivery> {
-	const node = await relayToViewerNode(notification);
-	if (node) return { delivered: true, node };
+	const viewer = await relayToViewerNode(notification);
+	if (viewer) return { delivered: true, ...viewer };
 	const { title, message } = notification;
 	return { delivered: showNotification({ title, message }) };
 }

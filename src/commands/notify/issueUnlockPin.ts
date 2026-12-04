@@ -11,7 +11,7 @@ type UnlockPinRequest = {
 	state: Record<string, unknown>;
 };
 
-type UnlockPinDelivery = { delivered: boolean; node?: string };
+type UnlockPinDelivery = { delivered: boolean; node?: string; app?: boolean };
 
 export async function issueUnlockPin({
 	area,
@@ -28,6 +28,8 @@ export async function issueUnlockPin({
 	const delivery = await deliverPinNotification({
 		area,
 		pin,
+		label,
+		phase: typeof state.phase === "number" ? state.phase : undefined,
 		title: `assist ${area} unlock: ${label}`,
 		message: `Pin ${pin} — run: assist ${area} confirm ${pin}`,
 	});

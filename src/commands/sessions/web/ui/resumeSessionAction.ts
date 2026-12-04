@@ -1,5 +1,5 @@
 import type { DismissOptions } from "./types";
-import { viewerId } from "./viewerId";
+import { viewerFields } from "./viewerFields";
 
 type SendFn = (msg: object) => void;
 
@@ -128,5 +128,5 @@ export function wrapUpGroupAction(send: SendFn) {
 
 export function inputAction(send: SendFn) {
 	return (sessionId: string, data: string) =>
-		send({ type: "input", sessionId, data, viewerId });
+		send({ type: "input", sessionId, data, ...viewerFields });
 }

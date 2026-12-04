@@ -1,5 +1,5 @@
 import type { ResizeMode } from "./ResizeFn";
-import { viewerId } from "./viewerId";
+import { viewerFields } from "./viewerFields";
 
 type SendFn = (msg: object) => void;
 
@@ -10,7 +10,7 @@ export function resizeAction(send: SendFn) {
 			sessionId,
 			cols,
 			rows,
-			viewerId,
+			...viewerFields,
 			claim: mode === "claim",
 			refresh: mode === "refresh",
 		});

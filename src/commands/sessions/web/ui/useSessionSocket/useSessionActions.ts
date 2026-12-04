@@ -17,6 +17,7 @@ import { runShellCommandAction } from "../runShellCommandAction";
 import { stopShellCommandAction } from "../stopShellCommandAction";
 import { discardShellResultAction } from "../discardShellResultAction";
 import { resizeAction } from "../resizeAction";
+import { pinCardActions } from "../pinCardActions";
 
 type SendFn = (msg: object) => boolean;
 type OutputHandler = (data: string) => void;
@@ -41,6 +42,7 @@ export function useSessionActions(
 		discardShellResult: useMemo(() => discardShellResultAction(send), [send]),
 		startRun: useMemo(() => createRunAction(send), [send]),
 		...useTransferActions(send),
+		...useMemo(() => pinCardActions(send), [send]),
 	};
 
 	const onOutput = useMemo(

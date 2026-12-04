@@ -7,6 +7,7 @@ import { viewed } from "./viewed";
 const viewerOf = (d: Msg): ViewerClaim => ({
 	viewerId: d.viewerId as string | undefined,
 	viewerNode: d.viewerNode as string | undefined,
+	...(d.viewerApp === true && { viewerApp: true }),
 });
 
 export const viewerHandlers: Record<string, Handler> = {

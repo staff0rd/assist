@@ -40,5 +40,9 @@ export function onLinkLine(ctx: LinkContext, line: string): void {
 	if (msg.type === "hello") return onHello(ctx, msg);
 	if (!ctx.greeted) return;
 	if (msg.type === "notify-pin") return showRelayedPin(ctx, msg);
+	if (msg.type === "relayed-pin-approved")
+		return ctx.deps.pins.settleDelivery(`approve:${msg.requestId}`, {
+			delivered: msg.approved === true,
+		});
 	relayLinkMessage(ctx.relay, msg);
 }

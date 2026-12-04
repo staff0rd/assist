@@ -13,12 +13,9 @@ import { type SessionSender, sessionSender } from "./sessionSender";
 import { typeKeysIntoSession } from "./typeKeysIntoSession";
 import { typePromptIntoSession } from "./typePromptIntoSession";
 import { type TypePromptReply, typePromptReply } from "./typePromptReply";
-import { ViewerConnections } from "./ViewerConnections";
 import { writeToSession } from "./writeToSession";
 
 export class SessionIo {
-	private readonly viewers = new ViewerConnections();
-
 	constructor(
 		private readonly sessions: Map<string, Session>,
 		private readonly onStatusChange: () => OnStatusChange,
@@ -36,13 +33,13 @@ export class SessionIo {
 
 	trackViewer(client: SessionClient, d: Record<string, unknown>): void {
 		if (typeof d.viewerId !== "string") return;
-		this.viewers.track(client, d.viewerId);
+		this.links.pins.viewers.track(client, d.viewerId);
 		d.viewerNode ??= this.links.localNode();
 	}
 
 	viewerLeft(client: SessionClient, viewerId?: string): void {
 		let released = false;
-		for (const id of this.viewers.releaseUnheld(client, viewerId)) {
+		for (const id of this.links.pins.viewers.releaseUnheld(client, viewerId)) {
 			released = releaseViewer(this.sessions, id) || released;
 			this.links.viewerLeft(client, id);
 		}

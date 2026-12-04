@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { getDocsUnlockPinPath } from "./getDocsUnlockPinPath";
 
-type DocsUnlockPinState = { pin: string; itemId: number; phase: number };
+export type DocsUnlockPinState = { pin: string; itemId: number; phase: number };
 
 function isPositiveInteger(value: unknown): boolean {
 	return Number.isInteger(value) && (value as number) > 0;

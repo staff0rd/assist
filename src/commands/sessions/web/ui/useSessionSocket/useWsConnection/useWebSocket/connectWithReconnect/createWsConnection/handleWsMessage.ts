@@ -10,6 +10,7 @@ import { handleSessions } from "./handleWsMessage/handleSessions";
 import { handleSnapshot } from "./handleWsMessage/handleSnapshot";
 import { dequeueReplies } from "../../../../dequeueReplies";
 import { rewindReplies } from "../../../../rewindReplies";
+import { pinCardStore } from "../../../../../PhoneShell/PhonePinCard/pinCardStore";
 import { inboxStore } from "../../../../../App/AppShell/AppRoutes/InboxView/inboxStore";
 import type {
 	HistoricalSession,
@@ -46,6 +47,9 @@ const wsHandlers: Record<string, (msg: Msg, d: WsDispatch) => void> = {
 		void inboxStore.refreshStatus();
 	},
 	"inbox-activity": () => void inboxStore.refreshStatus(),
+	"unlock-pin": (msg) => pinCardStore.show(msg),
+	"unlock-pin-result": (msg) =>
+		pinCardStore.resolve(msg.cardId, msg.approved ? "approved" : "failed"),
 	"run-conflict": handleRunConflict,
 	limits: handleLimits,
 	clear: handleClear,

@@ -1,30 +1,30 @@
-import { showNotification } from "../../../notify/showNotification";
 import { daemonLog } from "../daemonLog";
+import { showPinNotification } from "../pins/showPinNotification";
 import type { LinkContext } from "./LinkContext";
 import { sendToLink } from "./setLinkState";
+import { showRelayedPinCard } from "./showRelayedPinCard";
 
 type Msg = Record<string, unknown>;
 
-function tryShow(title: unknown, message: unknown): boolean {
-	if (typeof title !== "string" || typeof message !== "string") return false;
-	try {
-		return showNotification({ title, message });
-	} catch {
-		return false;
-	}
-}
-
 export function showRelayedPin(ctx: LinkContext, msg: Msg): void {
 	const node = ctx.spec.name;
-	const { area } = msg;
+	const { area, requestId } = msg;
 	const valid = typeof area === "string";
-	const delivered = valid && tryShow(msg.title, msg.message);
+	if (valid && showRelayedPinCard(ctx, msg)) {
+		daemonLog(
+			`link ${node} ws: ${area} PIN for a session on ${node} shown in the iOS app viewing it`,
+		);
+		sendToLink(ctx, {
+			type: "notify-pin-result",
+			requestId,
+			delivered: true,
+			app: true,
+		});
+		return;
+	}
+	const delivered = valid && showPinNotification(msg.title, msg.message);
 	daemonLog(
 		`link ${node} ws: ${valid ? area : "malformed"} PIN notification for a session on ${node} ${delivered ? "shown" : "not shown"}`,
 	);
-	sendToLink(ctx, {
-		type: "notify-pin-result",
-		requestId: msg.requestId,
-		delivered,
-	});
+	sendToLink(ctx, { type: "notify-pin-result", requestId, delivered });
 }
