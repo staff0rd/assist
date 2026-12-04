@@ -63,10 +63,29 @@ type GraphqlWorld = {
 	labels?: string[];
 	milestones?: string[];
 	parentExists?: boolean;
+	assignable?: string[];
+	viewer?: string;
 };
 
 function graphqlReplies(world: GraphqlWorld = {}) {
 	return (query: string, variables?: Record<string, unknown>) => {
+		if (query.includes("assignableUsers(")) {
+			const wanted = String(variables?.query).toLowerCase();
+			return JSON.stringify({
+				data: {
+					repository: {
+						assignableUsers: {
+							nodes: (world.assignable ?? [])
+								.filter((login) => login.toLowerCase().includes(wanted))
+								.map((login) => ({ login })),
+						},
+					},
+				},
+			});
+		}
+		if (query.includes("viewer {")) {
+			return JSON.stringify({ data: { viewer: { login: world.viewer } } });
+		}
 		if (query.includes("milestones(first:")) {
 			return JSON.stringify({
 				data: {
@@ -1187,6 +1206,70 @@ describe("createIssue --milestone", () => {
 				"acme/widgets",
 				"--milestone",
 				"Sprint 4",
+			],
+			expect.anything(),
+		);
+	});
+});
+
+describe("createIssue --assignee", () => {
+	it("aborts before previewing or creating when a login can't be assigned", async () => {
+		webSession();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		runGhGraphqlJson.mockImplementation(
+			graphqlReplies({ assignable: ["alice", "alicia"] }),
+		);
+
+		await expect(
+			createIssue({
+				title: "Test AC",
+				body: "",
+				repo: "acme/widgets",
+				assignee: ["alice", "mallory"],
+			}),
+		).rejects.toThrow("process.exit");
+
+		const output = errorSpy.mock.calls.map((c) => c.join(" ")).join("\n");
+		expect(output).toContain("mallory can't be assigned in acme/widgets");
+		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+		expect(execFileSync).not.toHaveBeenCalled();
+	});
+
+	it("previews the assignees and passes each login to gh", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+		runGhGraphqlJson.mockImplementation(
+			graphqlReplies({ assignable: ["Alice", "alicia", "bob"], viewer: "bob" }),
+		);
+
+		await createIssue({
+			title: "Test AC",
+			body: "",
+			repo: "acme/widgets",
+			assignee: ["alice", "@me"],
+		});
+
+		const request = mockRequestPreviewDecision.mock.calls[0]?.[0];
+		expect(request?.metadata).toEqual([
+			{ label: "Repository", value: "acme/widgets" },
+			{ label: "Assignees", value: "Alice, bob" },
+		]);
+		expect(execFileSync).toHaveBeenCalledWith(
+			"gh",
+			[
+				"issue",
+				"create",
+				"--title",
+				"Test AC",
+				"--body",
+				"",
+				"--repo",
+				"acme/widgets",
+				"--assignee",
+				"Alice",
+				"--assignee",
+				"bob",
 			],
 			expect.anything(),
 		);

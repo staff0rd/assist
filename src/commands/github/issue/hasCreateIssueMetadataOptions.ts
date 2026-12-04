@@ -6,6 +6,7 @@ export type CreateIssueMetadataOptions = {
 	status?: string;
 	label?: string[];
 	milestone?: string;
+	assignee?: string[];
 };
 
 export function hasCreateIssueMetadataOptions(
@@ -21,6 +22,7 @@ export function hasCreateIssueMetadataOptions(
 		options.parent ||
 		options.project ||
 		options.label?.length ||
-		options.milestone,
+		options.milestone ||
+		options.assignee?.length,
 	);
 }

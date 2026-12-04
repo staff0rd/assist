@@ -5,6 +5,7 @@ import {
 	type CreateIssueMetadataOptions,
 	hasCreateIssueMetadataOptions,
 } from "./hasCreateIssueMetadataOptions";
+import { resolveIssueAssignees } from "./resolveIssueAssignees";
 import { resolveIssueLabels } from "./resolveIssueLabels";
 import { resolveIssueMilestone } from "./resolveIssueMilestone";
 import {
@@ -27,6 +28,7 @@ export type CreateIssueMetadata = {
 	project?: CreateIssueProject;
 	labels?: string[];
 	milestone?: string;
+	assignees?: string[];
 };
 
 export function resolveCreateIssueMetadata(
@@ -34,6 +36,7 @@ export function resolveCreateIssueMetadata(
 ): CreateIssueMetadata | undefined {
 	if (!hasCreateIssueMetadataOptions(options)) return undefined;
 	const labels = options.label ?? [];
+	const assignees = options.assignee ?? [];
 	const target = resolveIssueRepoTarget(options.repo);
 	return {
 		target,
@@ -49,6 +52,9 @@ export function resolveCreateIssueMetadata(
 		labels: labels.length ? resolveIssueLabels(target, labels) : undefined,
 		milestone: options.milestone
 			? resolveIssueMilestone(target, options.milestone)
+			: undefined,
+		assignees: assignees.length
+			? resolveIssueAssignees(target, assignees)
 			: undefined,
 	};
 }

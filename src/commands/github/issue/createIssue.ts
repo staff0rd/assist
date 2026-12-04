@@ -17,11 +17,12 @@ type CreateIssueOptions = {
 	status?: string;
 	label?: string[];
 	milestone?: string;
+	assignee?: string[];
 	screenshot?: string[];
 };
 
 const USAGE =
-	"Usage: assist github issue create --title <title> --body <body|-> [-R <owner>/<repo>] [--type <name>] [--parent <issue>] [--project <number>] [--status <name>] [--label <name>] [--milestone <name>] [--screenshot '[Group/]Caption=path']";
+	"Usage: assist github issue create --title <title> --body <body|-> [-R <owner>/<repo>] [--type <name>] [--parent <issue>] [--project <number>] [--status <name>] [--label <name>] [--milestone <name>] [--assignee <login>] [--screenshot '[Group/]Caption=path']";
 
 export async function createIssue(options: CreateIssueOptions): Promise<void> {
 	if (!options.title || options.body === undefined) {
