@@ -17,29 +17,44 @@ xcrun devicectl list devices --json-output "$work/devices.json" >/dev/null
 device="$(IOS_DEVICE="${IOS_DEVICE:-}" node -e '
 const devices = require(process.argv[1]).result.devices;
 const wanted = process.env.IOS_DEVICE;
-const available = devices.filter(
-  (d) =>
-    d.hardwareProperties?.deviceType === "iPhone" &&
-    d.hardwareProperties?.reality === "physical" &&
-    d.connectionProperties?.pairingState === "paired" &&
-    d.connectionProperties?.transportType,
-);
+const isAvailable = (d) =>
+  d.hardwareProperties?.deviceType === "iPhone" &&
+  d.hardwareProperties?.reality === "physical" &&
+  d.connectionProperties?.pairingState === "paired" &&
+  Boolean(d.connectionProperties?.transportType);
+const available = devices.filter(isAvailable);
 const match = wanted
-  ? available.find((d) => [d.identifier, d.hardwareProperties.udid, d.deviceProperties.name].includes(wanted))
+  ? available.find((d) => [d.identifier, d.hardwareProperties?.udid, d.deviceProperties?.name].includes(wanted))
   : available[0];
-if (match) console.log([match.identifier, match.hardwareProperties.udid, match.deviceProperties.name].join("\t"));
-' "$work/devices.json")"
-
-if [[ -z "$device" ]]; then
-  if [[ -n "${IOS_DEVICE:-}" ]]; then
-    echo "No available paired iPhone matches IOS_DEVICE=$IOS_DEVICE." >&2
-  else
-    echo "No paired iPhone is available." >&2
-  fi
-  echo "Connect the iPhone by USB (or the same Wi-Fi), unlock it, trust this Mac and enable Developer Mode," >&2
-  echo "pair it in Xcode > Window > Devices and Simulators, then check 'xcrun devicectl list devices'." >&2
-  exit 1
-fi
+if (match) {
+  console.log([match.identifier, match.hardwareProperties.udid, match.deviceProperties.name].join("\t"));
+  process.exit(0);
+}
+const err = (line) => console.error(line);
+err(wanted ? `No available paired iPhone matches IOS_DEVICE=${wanted}.` : "No paired iPhone is available.");
+err("");
+if (devices.length === 0) err("devicectl sees no devices.");
+else {
+  err("devicectl sees:");
+  for (const d of devices) {
+    const h = d.hardwareProperties ?? {};
+    const c = d.connectionProperties ?? {};
+    const state = [
+      h.deviceType ?? "unknown type",
+      h.reality ?? "unknown reality",
+      c.pairingState ?? "unknown pairing",
+      c.transportType ? `via ${c.transportType}` : "not connected",
+      isAvailable(d) ? "available" : "unavailable",
+    ].join(", ");
+    err(`  - ${d.deviceProperties?.name ?? "(unnamed)"} (${d.identifier}): ${state}`);
+  }
+}
+err("");
+err("Connect the iPhone by USB (or the same Wi-Fi), unlock it, trust this Mac and enable Developer Mode,");
+err("pair it in Xcode > Window > Devices and Simulators, then check \x27xcrun devicectl list devices\x27.");
+if (wanted) err("IOS_DEVICE takes a device identifier, UDID or name from the list above.");
+process.exit(1);
+' "$work/devices.json")" || exit 1
 IFS=$'\t' read -r device_id device_udid device_name <<<"$device"
 echo "Using $device_name ($device_id)"
 
