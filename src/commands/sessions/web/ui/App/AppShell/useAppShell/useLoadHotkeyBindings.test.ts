@@ -68,6 +68,23 @@ describe("useLoadHotkeyBindings", () => {
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
+	it("retries when the socket reconnects while the first request is in flight", async () => {
+		let fail: (error: Error) => void = () => {};
+		fetchMock.mockImplementationOnce(
+			() => new Promise((_, reject) => (fail = reject)),
+		);
+		fetchMock.mockResolvedValue(succeed());
+		const { rerender } = render();
+
+		rerender({ reconnecting: true });
+		rerender({ reconnecting: false });
+		fail(new TypeError("Failed to fetch"));
+
+		await waitFor(() => expect(hotkeyBindingsStore.get()).toBe(configured));
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(reportCaughtError).not.toHaveBeenCalled();
+	});
+
 	it("records a failure that persists after reconnect", async () => {
 		const error = new TypeError("Failed to fetch");
 		fetchMock.mockRejectedValue(error);

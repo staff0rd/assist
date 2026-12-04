@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import type { HotkeyBindings } from "../../../../../../../shared/hotkeys/defaultHotkeys";
 import { apiFetch } from "../../../apiFetch";
 import { reportCaughtError } from "../../../clientFailures/reportCaughtError";
@@ -22,23 +22,42 @@ async function fetchBindings(isRetry: boolean): Promise<Outcome> {
 	return "done";
 }
 
+type LoadState = {
+	awaitingReconnect: RefObject<boolean>;
+	wasReconnecting: RefObject<boolean>;
+	reconnects: RefObject<number>;
+};
+
+function load(state: LoadState, isRetry: boolean): void {
+	const reconnectsAtStart = state.reconnects.current;
+	void fetchBindings(isRetry).then((outcome) => {
+		if (outcome !== "network-error") return;
+		const reconnectedMeanwhile = state.reconnects.current !== reconnectsAtStart;
+		if (reconnectedMeanwhile && !state.wasReconnecting.current)
+			load(state, true);
+		else state.awaitingReconnect.current = true;
+	});
+}
+
 export function useLoadHotkeyBindings(reconnecting: boolean): void {
 	const awaitingReconnect = useRef(false);
 	const wasReconnecting = useRef(reconnecting);
+	const reconnects = useRef(0);
+	const state = useRef<LoadState>({
+		awaitingReconnect,
+		wasReconnecting,
+		reconnects,
+	}).current;
 
-	useEffect(() => {
-		void fetchBindings(false).then((outcome) => {
-			awaitingReconnect.current = outcome === "network-error";
-		});
-	}, []);
+	useEffect(() => load(state, false), [state]);
 
 	useEffect(() => {
 		const reconnected = wasReconnecting.current && !reconnecting;
 		wasReconnecting.current = reconnecting;
-		if (!reconnected || !awaitingReconnect.current) return;
+		if (!reconnected) return;
+		reconnects.current += 1;
+		if (!awaitingReconnect.current) return;
 		awaitingReconnect.current = false;
-		void fetchBindings(true).then((outcome) => {
-			awaitingReconnect.current = outcome === "network-error";
-		});
-	}, [reconnecting]);
+		load(state, true);
+	}, [reconnecting, state]);
 }
