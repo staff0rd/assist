@@ -1,3 +1,10 @@
+# [0.1295.0](https://github.com/staff0rd/assist/compare/v0.1294.0...v0.1295.0) (2026-12-04)
+
+
+### Features
+
+* assign issues on create ([7652bea](https://github.com/staff0rd/assist/commit/7652beaa72e5fefd78917cf056fbfcc52894e802))
+
 # [0.1294.0](https://github.com/staff0rd/assist/compare/v0.1293.2...v0.1294.0) (2026-12-04)
 
 
