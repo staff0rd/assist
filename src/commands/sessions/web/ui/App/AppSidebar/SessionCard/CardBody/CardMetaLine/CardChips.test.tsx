@@ -86,19 +86,26 @@ describe("CardChips clone badge", () => {
 	it("badges the clone session when a worktree sibling is visible", () => {
 		renderBadgeCard([clone, worktree], clone);
 
-		expect(screen.getByLabelText("Clone — /home/me/assist")).toBeTruthy();
+		const badge = screen.getByLabelText("Clone — /home/me/assist");
+		expect(badge.getAttribute("data-testid")).toBe("HomeOutlinedIcon");
+		expect(screen.queryByText("clone")).toBeNull();
 	});
 
 	it("leaves a worktree session unbadged", () => {
 		renderBadgeCard([clone, worktree], worktree);
 
 		expect(screen.queryByLabelText("Clone — /home/me/assist")).toBeNull();
+		expect(screen.queryByTestId("HomeOutlinedIcon")).toBeNull();
 	});
 
 	it("badges the clone when it is the repo's only session", () => {
 		renderBadgeCard([clone], clone);
 
-		expect(screen.getByLabelText("Clone — /home/me/assist")).toBeTruthy();
+		expect(
+			screen
+				.getByLabelText("Clone — /home/me/assist")
+				.getAttribute("data-testid"),
+		).toBe("HomeOutlinedIcon");
 	});
 
 	it("leaves a session with no repo group unbadged", () => {
