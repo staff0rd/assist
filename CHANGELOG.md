@@ -1,3 +1,10 @@
+## [0.1302.1](https://github.com/staff0rd/assist/compare/v0.1302.0...v0.1302.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* persist observed usage limits ([fa07b50](https://github.com/staff0rd/assist/commit/fa07b500d5a1e0c51cac94ea5ea093d90304a3a8))
+
 # [0.1302.0](https://github.com/staff0rd/assist/compare/v0.1301.0...v0.1302.0) (2026-12-04)
 
 
