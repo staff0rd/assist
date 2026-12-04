@@ -954,6 +954,8 @@ Options:
                            list); each must be assignable in the target repo (default: [])
   --screenshot <spec>      Attach an image or video as '[Group/]Caption=path' under ## Screenshots
                            (repeatable) (default: [])
+  --json <file|->          Create several issues under one approval: a JSON array of issues, or -
+                           for stdin (see below); not combined with the other options
   -h, --help               display help for command
 
 There is no What/Why/How template: an issue reports a problem, and the target repo's own issue template is unknowable from here. Write the body as the repo's maintainers would expect. An issue that needs no body (e.g. a sub-task) can be created with --body "", or --body - with empty stdin.
@@ -962,6 +964,7 @@ When you already have an image or video to include (e.g. a file the user pointed
 --type, --parent, --project, --status, --label, --milestone and --assignee are all resolved before the preview, so an unknown name, a login that can't be assigned in the target repo, an unreadable parent, a missing project scope or --status without --project creates nothing.
 A bare --parent number is read against --repo, or the current repo; a parent in another repository is allowed.
 The project scope is needed for --project: gh auth refresh -h github.com -s project
+Batch create: --json takes an array of issues, each {title, body?, repo?, type?, parent?, project?, status?, labels?, milestone?, assignees?} with the same meaning as the flags (body defaults to empty; labels and assignees are arrays or comma-separated strings). Every issue is resolved first, and if any fails to resolve nothing is previewed or created. In a web session the whole batch is previewed under one approval, each issue a section with its metadata listed under it; the batch is created exactly as previewed, so change the JSON rather than editing the pane. On approval the issues are created in order and each URL is printed; the first failure stops the batch and lists the issues created before it and those not created. --screenshot is not available in a batch.
 
 === assist github issue edit --help
 Usage: assist github issue edit [options] <number>

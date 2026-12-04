@@ -4,27 +4,17 @@ import { appendScreenshots } from "../../prs/appendScreenshots";
 import { applyCreatedIssueMetadata } from "./applyCreatedIssueMetadata";
 import { readBodyArgument } from "../../prs/readBodyArgument";
 import { reportCreatedBodyEdit } from "./reportCreatedBodyEdit";
+import type { CreateIssueOptions } from "./CreateIssueOptions";
+import { createIssueBatch } from "./createIssueBatch";
 import { reviewIssueCreation } from "./reviewIssueCreation";
 import { runGhIssueCreate } from "./runGhIssueCreate";
 
-type CreateIssueOptions = {
-	title?: string;
-	body?: string;
-	repo?: string;
-	type?: string;
-	parent?: string;
-	project?: string;
-	status?: string;
-	label?: string[];
-	milestone?: string;
-	assignee?: string[];
-	screenshot?: string[];
-};
-
 const USAGE =
-	"Usage: assist github issue create --title <title> --body <body|-> [-R <owner>/<repo>] [--type <name>] [--parent <issue>] [--project <number>] [--status <name>] [--label <name>] [--milestone <name>] [--assignee <login>] [--screenshot '[Group/]Caption=path']";
+	"Usage: assist github issue create --title <title> --body <body|-> [-R <owner>/<repo>] [--type <name>] [--parent <issue>] [--project <number>] [--status <name>] [--label <name>] [--milestone <name>] [--assignee <login>] [--screenshot '[Group/]Caption=path']\n       assist github issue create --json <file|->";
 
 export async function createIssue(options: CreateIssueOptions): Promise<void> {
+	if (options.json !== undefined)
+		return createIssueBatch(options.json, options);
 	if (!options.title || options.body === undefined) {
 		console.error(USAGE);
 		process.exit(1);

@@ -42,121 +42,12 @@ vi.mock("./readGhTokenScopes", () => ({
 }));
 
 import { createIssue } from "./createIssue";
-
-const ISSUE_URL = "https://github.com/acme/widgets/issues/7";
-const CREATED_NUMBER = 7;
-
-const STATUS_FIELD = {
-	id: "F_status",
-	options: [
-		{ id: "OPT_backlog", name: "Backlog" },
-		{ id: "OPT_done", name: "Done" },
-	],
-};
-
-const PROJECT = { id: "PVT_1", title: "Roadmap", field: STATUS_FIELD };
-
-type GraphqlWorld = {
-	orgTypes?: { id: string; name: string }[];
-	project?: { id: string; title: string; field?: unknown } | null;
-	projectRoot?: "organization" | "user";
-	labels?: string[];
-	milestones?: string[];
-	parentExists?: boolean;
-	assignable?: string[];
-	viewer?: string;
-};
-
-function graphqlReplies(world: GraphqlWorld = {}) {
-	return (query: string, variables?: Record<string, unknown>) => {
-		if (query.includes("assignableUsers(")) {
-			const wanted = String(variables?.query).toLowerCase();
-			return JSON.stringify({
-				data: {
-					repository: {
-						assignableUsers: {
-							nodes: (world.assignable ?? [])
-								.filter((login) => login.toLowerCase().includes(wanted))
-								.map((login) => ({ login })),
-						},
-					},
-				},
-			});
-		}
-		if (query.includes("viewer {")) {
-			return JSON.stringify({ data: { viewer: { login: world.viewer } } });
-		}
-		if (query.includes("milestones(first:")) {
-			return JSON.stringify({
-				data: {
-					repository: {
-						milestones: {
-							nodes: (world.milestones ?? []).map((title) => ({ title })),
-							pageInfo: { hasNextPage: false, endCursor: null },
-						},
-					},
-				},
-			});
-		}
-		if (query.includes("labels(first:")) {
-			return JSON.stringify({
-				data: {
-					repository: {
-						labels: {
-							nodes: (world.labels ?? []).map((name) => ({ name })),
-							pageInfo: { hasNextPage: false, endCursor: null },
-						},
-					},
-				},
-			});
-		}
-		if (query.includes("issueTypes")) {
-			return JSON.stringify({
-				data: { organization: { issueTypes: { nodes: world.orgTypes ?? [] } } },
-			});
-		}
-		if (query.includes("projectV2(number:")) {
-			const root = query.includes("organization(login:")
-				? "organization"
-				: "user";
-			const found = root === (world.projectRoot ?? "organization");
-			return JSON.stringify({
-				data: { [root]: found ? { projectV2: world.project ?? null } : null },
-			});
-		}
-		if (query.includes("issue(number:")) {
-			if (variables?.number === CREATED_NUMBER) {
-				return JSON.stringify({
-					data: { repository: { issue: { id: "I_1" } } },
-				});
-			}
-			const found = world.parentExists ?? true;
-			return JSON.stringify({
-				data: { repository: { issue: found ? { id: "I_parent" } : null } },
-			});
-		}
-		if (query.includes("addSubIssue")) {
-			return JSON.stringify({
-				data: { addSubIssue: { subIssue: { id: "I_1" } } },
-			});
-		}
-		if (query.includes("addProjectV2ItemById")) {
-			return JSON.stringify({
-				data: { addProjectV2ItemById: { item: { id: "PVTI_1" } } },
-			});
-		}
-		if (query.includes("updateProjectV2ItemFieldValue")) {
-			return JSON.stringify({
-				data: {
-					updateProjectV2ItemFieldValue: { projectV2Item: { id: "PVTI_1" } },
-				},
-			});
-		}
-		return JSON.stringify({
-			data: { updateIssueIssueType: { issue: { id: "I_1" } } },
-		});
-	};
-}
+import {
+	CREATED_NUMBER,
+	graphqlReplies,
+	ISSUE_URL,
+	PROJECT,
+} from "./createIssueFixtures/graphqlReplies";
 
 beforeEach(() => {
 	vi.mocked(execFileSync).mockReset();

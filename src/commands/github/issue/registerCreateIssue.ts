@@ -1,7 +1,7 @@
 import type { Command } from "commander";
 import { collect } from "../../prs/collect";
-import { minGhAttachVersion } from "../../prs/minGhAttachVersion";
 import { collectLabels } from "./collectLabels";
+import { createIssueHelpText } from "./createIssueHelpText";
 import { internalCommand } from "../../../shared/internalCommand";
 import { lazyAction } from "../../../shared/lazyAction";
 
@@ -56,10 +56,11 @@ export function registerCreateIssue(issueCommand: Command): void {
 			collect,
 			[],
 		)
-		.addHelpText(
-			"after",
-			`\nThere is no What/Why/How template: an issue reports a problem, and the target repo's own issue template is unknowable from here. Write the body as the repo's maintainers would expect. An issue that needs no body (e.g. a sub-task) can be created with --body "", or --body - with empty stdin.\nIn an assist web session the title and body are previewed for approve/reject first (with inline comments); nothing is created until it is approved. The reviewer can edit the body in the pane (an ## Acceptance criteria list opens in the outliner), and approval creates the issue with the edited body. The pane's markdown is kept in a working file under ~/.assist/github-issues/<owner>/<repo>/ named after the title; a rejection names that file — revise it in place and re-run with --body - < <file> rather than recomposing the body.\nWhen you already have an image or video to include (e.g. a file the user pointed at), pass it with --screenshot '[Group/]Caption=path' (once per file) rather than asking the reviewer to drop it in; a missing file or an extension gh cannot attach fails before anything is previewed. In a web session it arrives pre-staged in the preview, and the reviewer may also drop or paste more screenshots or video into the pane; on approval gh attaches them all (gh ${minGhAttachVersion}+) under a ## Screenshots section of the issue body automatically, and on rejection the reviewer's stay attached and reappear in the preview you re-propose. Outside a web session the --screenshot files are attached directly. Never author a ## Screenshots section yourself.\n--type, --parent, --project, --status, --label, --milestone and --assignee are all resolved before the preview, so an unknown name, a login that can't be assigned in the target repo, an unreadable parent, a missing project scope or --status without --project creates nothing.\nA bare --parent number is read against --repo, or the current repo; a parent in another repository is allowed.\nThe project scope is needed for --project: gh auth refresh -h github.com -s project`,
+		.option(
+			"--json <file|->",
+			"Create several issues under one approval: a JSON array of issues, or - for stdin (see below); not combined with the other options",
 		)
+		.addHelpText("after", createIssueHelpText)
 		.action(lazyAction(() => import("./createIssue"), "createIssue"));
 	internalCommand(createCommand, "/github create");
 }

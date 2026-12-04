@@ -6,7 +6,11 @@ import { parseCreatedIssueUrl } from "./parseCreatedIssueUrl";
 import type { CreateIssueMetadata } from "./resolveCreateIssueMetadata";
 import { setProjectItemStatus } from "./setProjectItemStatus";
 
-export function applyCreatedIssueMetadata(
+function describe(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+export function applyResolvedIssueMetadata(
 	createOutput: string,
 	metadata: CreateIssueMetadata,
 ): void {
@@ -36,9 +40,19 @@ export function applyCreatedIssueMetadata(
 			}
 		}
 	} catch (error) {
-		const message = error instanceof Error ? error.message : String(error);
+		throw new Error(`${step} failed: ${describe(error)}`);
+	}
+}
+
+export function applyCreatedIssueMetadata(
+	createOutput: string,
+	metadata: CreateIssueMetadata,
+): void {
+	try {
+		applyResolvedIssueMetadata(createOutput, metadata);
+	} catch (error) {
 		console.error(
-			`The issue was created at ${createOutput.trim()}, but ${step} failed: ${message}`,
+			`The issue was created at ${createOutput.trim()}, but ${describe(error)}`,
 		);
 		process.exit(1);
 	}
