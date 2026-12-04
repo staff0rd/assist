@@ -1,3 +1,10 @@
+## [0.1299.2](https://github.com/staff0rd/assist/compare/v0.1299.1...v0.1299.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* halt the turn and toast failed rewinds ([e12517c](https://github.com/staff0rd/assist/commit/e12517c6cf5a11f3f8b3060aaaf7171f219d294f))
+
 ## [0.1299.1](https://github.com/staff0rd/assist/compare/v0.1299.0...v0.1299.1) (2026-12-04)
 
 
