@@ -1,4 +1,5 @@
 import type { PendingComment } from "./PendingComment";
+import { commentLocation } from "./commentLocation";
 import { rangeToOffsets } from "./rangeToOffsets";
 
 export function pendingFromRange(
@@ -9,5 +10,6 @@ export function pendingFromRange(
 	const { start, end } = rangeToOffsets(content, range);
 	if (!quote || start === end) return null;
 	const rect = range.getBoundingClientRect();
-	return { quote, top: rect.bottom, left: rect.left, start, end };
+	const on = commentLocation(content, range.startContainer);
+	return { quote, top: rect.bottom, left: rect.left, start, end, on };
 }

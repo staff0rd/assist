@@ -6,6 +6,7 @@ export function formatPreviewComments(comments: PrPreviewComment[]): string[] {
 			.split("\n")
 			.map((line) => `  > ${line}`)
 			.join("\n");
-		return `${i + 1}. On:\n${quoted}\n   Comment: ${c.note}\n`;
+		const on = c.on ? ` ${c.on}` : "";
+		return `${i + 1}. On${on}:\n${quoted}\n   Comment: ${c.note}\n`;
 	});
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { awaitPreviewApproval } from "../../sessions/shared/awaitPreviewApproval";
+import { printApprovedComments } from "../../sessions/shared/printApprovedComments";
 import { batchIssuePreviewBody } from "./batchIssuePreviewBody";
 import type { ResolvedBatchIssue } from "./ResolvedBatchIssue";
 
@@ -27,6 +28,7 @@ export async function reviewIssueBatch(
 			body,
 			prNumber: null,
 			kind: "github-issue",
+			locateComments: true,
 		},
 		{
 			rejectionAdvice:
@@ -37,4 +39,5 @@ export async function reviewIssueBatch(
 		refuse("The batch preview was edited in the pane.");
 	if (decision.screenshots?.length)
 		refuse("Screenshots were added to the batch preview.");
+	if (decision.comments?.length) printApprovedComments(decision);
 }

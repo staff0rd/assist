@@ -18,4 +18,5 @@ export type PrPaneOptions = {
 	chainDefaults: PrChainDefaults;
 	initialBody: string;
 	editable: boolean;
+	locateComments: boolean;
 };

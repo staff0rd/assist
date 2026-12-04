@@ -34,5 +34,6 @@ export function buildPrPreview(
 				: undefined,
 		metadata: parsePreviewMetadata(d.metadata),
 		screenshots: toAttachments(d.screenshots),
+		locateComments: d.locateComments === true ? true : undefined,
 	};
 }

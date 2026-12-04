@@ -11,6 +11,7 @@ export type CommandType = "claude" | "run" | "assist";
 export type PrPreviewComment = {
 	quote: string;
 	note: string;
+	on?: string;
 };
 
 export type PreviewKind =
@@ -60,6 +61,7 @@ export type PrPreview = {
 	metadata?: PreviewMetadata[];
 	screenshots?: PreviewAttachment[];
 	refineUpdates?: RefineCriterionUpdate[];
+	locateComments?: boolean;
 };
 
 export type SessionInfoBase = SdkViewState & {

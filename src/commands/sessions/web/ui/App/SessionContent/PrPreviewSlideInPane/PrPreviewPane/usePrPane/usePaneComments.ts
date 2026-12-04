@@ -8,6 +8,7 @@ export function usePaneComments(
 	requestId: string,
 	supersedes: string | undefined,
 	collapse: (quote: string) => void,
+	locate: boolean,
 ) {
 	const {
 		wrapperRef,
@@ -32,6 +33,7 @@ export function usePaneComments(
 		add,
 		collapse,
 		clear,
+		locate,
 	);
 
 	return {

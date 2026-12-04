@@ -6,6 +6,7 @@ export function usePaneSelectionActions(
 	add: (comment: PersistedComment) => void,
 	collapse: (quote: string) => void,
 	clear: () => void,
+	locate: boolean,
 ) {
 	return {
 		onAdd: (note: string) => {
@@ -15,6 +16,7 @@ export function usePaneSelectionActions(
 					note,
 					start: pending.start,
 					end: pending.end,
+					...(locate && pending.on ? { on: pending.on } : {}),
 				});
 			clear();
 		},

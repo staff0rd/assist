@@ -10,6 +10,7 @@ export type PersistedComment = {
 	note: string;
 	start: number;
 	end: number;
+	on?: string;
 };
 
 const PREFIX = "assist:pr-preview-comments:";

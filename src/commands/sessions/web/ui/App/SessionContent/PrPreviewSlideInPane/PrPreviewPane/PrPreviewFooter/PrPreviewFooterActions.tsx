@@ -1,5 +1,6 @@
 import type { PrPreviewFooterProps } from "../PrPreviewFooterProps";
 import { PrPreviewActions } from "./PrPreviewActions";
+import { sentComment } from "./sentComment";
 
 export function PrPreviewFooterActions({
 	comments,
@@ -21,7 +22,7 @@ export function PrPreviewFooterActions({
 	| "startOrigin"
 	| "onChainChange"
 >) {
-	const sent = () => comments.map((c) => ({ quote: c.quote, note: c.note }));
+	const sent = () => comments.map(sentComment);
 	return (
 		<PrPreviewActions
 			commentCount={comments.length}

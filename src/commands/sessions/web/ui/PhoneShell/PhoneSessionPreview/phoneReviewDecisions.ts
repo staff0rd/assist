@@ -1,5 +1,6 @@
 import type { PreviewStartTarget } from "../../../../shared/PreviewDecision";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { sentComment } from "../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/PrPreviewFooter/sentComment";
 import type { usePrPane } from "../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/usePrPane";
 
 export function phoneReviewDecisions(
@@ -8,8 +9,7 @@ export function phoneReviewDecisions(
 	pane: ReturnType<typeof usePrPane>,
 	sending: boolean,
 ) {
-	const sent = () =>
-		pane.comments.map((c) => ({ quote: c.quote, note: c.note }));
+	const sent = () => pane.comments.map(sentComment);
 	return {
 		canStart: preview.kind === "backlog-item" && preview.canStart === true,
 		startOrigin: preview.startOrigin,

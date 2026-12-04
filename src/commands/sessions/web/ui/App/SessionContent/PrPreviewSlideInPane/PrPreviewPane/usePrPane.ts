@@ -12,6 +12,7 @@ export function usePrPane(options: PrPaneOptions) {
 		requestId,
 		options.supersedes,
 		edit.collapse,
+		options.locateComments,
 	);
 	const { decision: shotsForDecision, ...shots } = usePaneScreenshots(options);
 	const decision = usePrDecision(
