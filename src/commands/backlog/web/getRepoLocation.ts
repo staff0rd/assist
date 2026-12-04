@@ -2,12 +2,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { expandTilde } from "../../../shared/expandTilde";
 import { loadConfig } from "../../../shared/loadConfig";
 import { respondJson } from "../../../shared/web";
-import { resolveRepoLocation } from "../resolveRepoLocation";
+import { resolveRepoLocationAsync } from "../resolveRepoLocation";
 
-export function getRepoLocation(
+export async function getRepoLocation(
 	req: IncomingMessage,
 	res: ServerResponse,
-): void {
+): Promise<void> {
 	const origin = new URL(req.url ?? "/", "http://localhost").searchParams.get(
 		"origin",
 	);
@@ -16,5 +16,9 @@ export function getRepoLocation(
 		return;
 	}
 	const baseDir = expandTilde(loadConfig().clone.baseDir);
-	respondJson(res, 200, resolveRepoLocation(origin, undefined, baseDir));
+	respondJson(
+		res,
+		200,
+		await resolveRepoLocationAsync(origin, undefined, baseDir),
+	);
 }

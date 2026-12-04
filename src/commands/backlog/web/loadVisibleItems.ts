@@ -4,6 +4,7 @@ import {
 	searchBacklogSummaries,
 } from "../loadBacklogSummaries";
 import type { BacklogItemSummary, BacklogStatus } from "../types";
+import { requestDir } from "./applyCwdFromReq";
 import { type BacklogFilter, parseBacklogFilter } from "./parseBacklogFilter";
 
 const doneStatuses = new Set<BacklogStatus>(["done", "wontdo"]);
@@ -27,8 +28,9 @@ export async function loadVisibleItems(
 	const params = new URL(req.url ?? "/", "http://localhost").searchParams;
 	const q = params.get("q");
 	const filter = parseBacklogFilter(params.get("filter"));
+	const dir = requestDir(req);
 	const loaded = q
-		? await searchBacklogSummaries(q)
-		: await loadBacklogSummaries();
+		? await searchBacklogSummaries(q, dir)
+		: await loadBacklogSummaries(dir);
 	return loaded.filter((item) => matchesFilter(item.status, filter));
 }

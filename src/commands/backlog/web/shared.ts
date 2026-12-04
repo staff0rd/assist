@@ -6,7 +6,6 @@ import { getReady } from "../shared";
 import type { BacklogItem } from "../types";
 import { updateStarred } from "../updateStarred";
 import { updateStatus } from "../updateStatus";
-import { applyCwdFromReq } from "./applyCwdFromReq";
 import { loadVisibleItems } from "./loadVisibleItems";
 import { parseStarBody, parseStatusBody } from "./parseStatusBody";
 
@@ -14,14 +13,17 @@ export async function listItems(
 	req: IncomingMessage,
 	res: ServerResponse,
 ): Promise<void> {
-	applyCwdFromReq(req);
 	const items = await loadVisibleItems(req);
 	// The web view lists newest-first, reversing the ascending-id CLI ordering.
 	respondJson(res, 200, items.slice().reverse());
 }
 
-export async function findItemOr404(res: ServerResponse, id: number) {
-	const { orm } = await getReady();
+export async function findItemOr404(
+	res: ServerResponse,
+	id: number,
+	dir?: string,
+) {
+	const { orm } = await getReady(dir);
 	const item = await loadItem(orm, id);
 	if (!item) {
 		respondJson(res, 404, { error: "Not found" });

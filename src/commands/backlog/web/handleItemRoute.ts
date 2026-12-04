@@ -38,7 +38,7 @@ const routes: ItemRoute[] = [
 	{
 		pattern: /^\/api\/items\/(a?\d+)$/,
 		method: "GET",
-		run: (_req, res, m) => getItemById(res, itemId(m)),
+		run: (req, res, m) => getItemById(req, res, itemId(m)),
 	},
 	{
 		pattern: /^\/api\/items\/(a?\d+)$/,
@@ -60,7 +60,7 @@ export async function handleItemRoute(
 	for (const route of routes) {
 		const match = pathname.match(route.pattern);
 		if (match && req.method === route.method) {
-			applyCwdFromReq(req);
+			if (route.method !== "GET") applyCwdFromReq(req);
 			await route.run(req, res, match);
 			return true;
 		}

@@ -1,16 +1,18 @@
-import type { ServerResponse } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../shared/web";
 import { loadLinkTargets } from "../show/loadLinkTargets";
 import type { BacklogItemDetail } from "../types";
+import { requestDir } from "./applyCwdFromReq";
 import { itemConversations } from "./itemConversations";
 import { withReviewPhase } from "./withReviewPhase";
 import { findItemOr404 } from "./shared";
 
 export async function getItemById(
+	req: IncomingMessage,
 	res: ServerResponse,
 	id: number,
 ): Promise<void> {
-	const result = await findItemOr404(res, id);
+	const result = await findItemOr404(res, id, requestDir(req));
 	if (!result) return;
 	const item: BacklogItemDetail = withReviewPhase(result.item);
 	const conversations = await itemConversations(item);

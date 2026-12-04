@@ -1,16 +1,13 @@
 import { execFileSync } from "node:child_process";
+import { type GitResult, gitInvocation, remoteNames } from "./gitInvocation";
 
-// why: a windows-origin repo (C:\…) must run git natively over interop — the WSL process can't chdir into a Windows path, so it would otherwise derive a different origin than the Windows host and its backlog queries would find no items
-function runGit(cwd: string, args: string[]): { ok: boolean; out: string } {
-	const windows = /^[A-Za-z]:[\\/]/.test(cwd);
-	const file = windows ? "git.exe" : "git";
-	const argv = windows ? ["-C", cwd, ...args] : args;
+function runGit(cwd: string, args: string[]): GitResult {
+	const { file, argv, options } = gitInvocation(cwd, args);
 	try {
 		const out = execFileSync(file, argv, {
+			...options,
 			encoding: "utf8",
-			windowsHide: true,
 			stdio: ["ignore", "pipe", "pipe"],
-			...(windows ? {} : { cwd }),
 		}).trim();
 		return { ok: true, out };
 	} catch {
@@ -36,10 +33,7 @@ export function remoteUrl(cwd: string): { url: string | null; ok: boolean } {
 	const remotes = runGit(cwd, ["remote"]);
 	if (!remotes.ok) return { url: null, ok: false };
 	let failed = false;
-	for (const remote of remotes.out
-		.split("\n")
-		.map((r) => r.trim())
-		.filter(Boolean)) {
+	for (const remote of remoteNames(remotes.out)) {
 		const url = runGit(cwd, ["remote", "get-url", remote]);
 		if (url.out) return { url: url.out, ok: true };
 		if (!url.ok) failed = true;

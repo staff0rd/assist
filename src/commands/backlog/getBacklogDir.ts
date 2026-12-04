@@ -8,5 +8,10 @@ export function setBacklogDir(dir: string | undefined): void {
 }
 
 export function getBacklogDir(): string {
-	return _backlogDir ?? findBacklogUp(process.cwd()) ?? getProjectRoot();
+	return _backlogDir ?? defaultBacklogDir();
+}
+
+/** The backlog dir for this process, ignoring any per-request {@link setBacklogDir}. */
+export function defaultBacklogDir(): string {
+	return findBacklogUp(process.cwd()) ?? getProjectRoot();
 }

@@ -7,6 +7,10 @@ function isReadableFromThisProcess(cwd: string): boolean {
 	return process.platform === "win32" || !WINDOWS_PATH.test(cwd);
 }
 
+export function isOutsideRepo(cwd: string): boolean {
+	return isReadableFromThisProcess(cwd) && findRepoRoot(cwd) === null;
+}
+
 function stripLeadingSlashes(path: string): string {
 	return path.replace(/^\/+/, "");
 }
@@ -66,8 +70,7 @@ export type OriginResolution = {
  * (note: separate clones without a shared remote do NOT share a backlog).
  */
 export function resolveCurrentOrigin(cwd: string): OriginResolution {
-	if (isReadableFromThisProcess(cwd) && findRepoRoot(cwd) === null)
-		return { origin: `local:${cwd}`, stable: false };
+	if (isOutsideRepo(cwd)) return { origin: `local:${cwd}`, stable: false };
 	const remote = remoteUrl(cwd);
 	if (remote.url) return { origin: normalizeOrigin(remote.url), stable: true };
 	const root = tryGit(cwd, ["rev-parse", "--show-toplevel"]);

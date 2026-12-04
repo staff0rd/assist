@@ -5,7 +5,7 @@ import { getDb } from "../../shared/db/getDb";
 import { deleteItem } from "./deleteItem";
 import { formatItemId, parseItemId } from "./formatItemId";
 import { getBacklogDir } from "./getBacklogDir";
-import { getCurrentOrigin } from "./getCurrentOrigin";
+import { getCachedOrigin, getCachedOriginAsync } from "./getCachedOrigin";
 import { loadAllItems } from "./loadAllItems";
 import { loadItem } from "./loadItem";
 import { saveAllItems } from "./saveAllItems";
@@ -15,7 +15,7 @@ import { updateStatus } from "./updateStatus";
 
 /** The normalized git origin key for the repository the command is running in. */
 export function getOrigin(): string {
-	return getCurrentOrigin(getBacklogDir());
+	return getCachedOrigin(getBacklogDir());
 }
 
 /**
@@ -23,10 +23,9 @@ export function getOrigin(): string {
  * the current repository on first use. Mutation commands call this directly to
  * obtain the Drizzle client for targeted writes without loading the whole backlog.
  */
-export async function getReady(): Promise<{ orm: Db }> {
+export async function getReady(dir = getBacklogDir()): Promise<{ orm: Db }> {
 	const orm = await getDb();
-	const dir = getBacklogDir();
-	await ensureMigrated(orm, dir, getCurrentOrigin(dir));
+	await ensureMigrated(orm, dir, await getCachedOriginAsync(dir));
 	return { orm };
 }
 

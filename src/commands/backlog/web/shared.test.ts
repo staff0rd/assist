@@ -19,8 +19,8 @@ vi.mock("../loadBacklogSummaries", () => ({
 	searchBacklogSummaries: vi.fn(),
 }));
 
-vi.mock("./applyCwdFromReq", () => ({
-	applyCwdFromReq: vi.fn(),
+vi.mock("../getBacklogDir", () => ({
+	defaultBacklogDir: () => "/server/repo",
 }));
 
 import {
@@ -175,9 +175,20 @@ describe("listItems", () => {
 
 			await listItems(req, res);
 
-			expect(mockSearchBacklog).toHaveBeenCalledWith("foo");
+			expect(mockSearchBacklog).toHaveBeenCalledWith("foo", "/server/repo");
 			expect(getJson().map((item) => item.id)).toEqual([9, 5]);
 			expect(mockLoadBacklog).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("when the request names a cwd", () => {
+		it("loads that repo's items without the process-wide backlog dir", async () => {
+			mockLoadBacklog.mockResolvedValue([]);
+			const { req, res } = makeReqRes("/api/items?cwd=%2Frepos%2Fother");
+
+			await listItems(req, res);
+
+			expect(mockLoadBacklog).toHaveBeenCalledWith("/repos/other");
 		});
 	});
 });

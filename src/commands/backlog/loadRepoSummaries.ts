@@ -1,9 +1,9 @@
 import { expandTilde } from "../../shared/expandTilde";
 import { loadConfig } from "../../shared/loadConfig";
-import { getCurrentOrigin } from "./getCurrentOrigin";
+import { cwdsByOrigin } from "./cwdsByOrigin";
 import { loadItemSummaries } from "./loadItemSummaries";
 import { originDisplayLabels } from "./originDisplayLabels";
-import { resolveRepoLocation } from "./resolveRepoLocation";
+import { resolveRepoLocationAsync } from "./resolveRepoLocation";
 import { getReady } from "./shared";
 
 const completedStatuses = new Set(["done", "wontdo"]);
@@ -20,8 +20,9 @@ type RepoSummary = {
 export async function loadRepoSummaries(
 	currentOrigin: string,
 	knownCwds: string[] = [],
+	dir?: string,
 ): Promise<RepoSummary[]> {
-	const { orm } = await getReady();
+	const { orm } = await getReady(dir);
 	const summaries = await loadItemSummaries(orm, undefined);
 
 	const openCounts = new Map<string, number>();
@@ -30,18 +31,14 @@ export async function loadRepoSummaries(
 		openCounts.set(item.origin, (openCounts.get(item.origin) ?? 0) + 1);
 	}
 
-	const cwdByOrigin = new Map<string, string>();
-	for (const cwd of knownCwds) {
-		const origin = getCurrentOrigin(cwd);
-		if (!cwdByOrigin.has(origin)) cwdByOrigin.set(origin, cwd);
-	}
+	const cwdByOrigin = await cwdsByOrigin(knownCwds);
 
 	const labels = originDisplayLabels([...openCounts.keys()]);
 	const baseDir = expandTilde(loadConfig().clone.baseDir);
 
-	return [...openCounts.entries()]
-		.map(([origin, openCount]) => {
-			const { cwd, cloneTarget } = resolveRepoLocation(
+	const repos = await Promise.all(
+		[...openCounts.entries()].map(async ([origin, openCount]) => {
+			const { cwd, cloneTarget } = await resolveRepoLocationAsync(
 				origin,
 				cwdByOrigin.get(origin),
 				baseDir,
@@ -54,6 +51,7 @@ export async function loadRepoSummaries(
 				cwd,
 				cloneTarget,
 			};
-		})
-		.sort((a, b) => a.displayName.localeCompare(b.displayName));
+		}),
+	);
+	return repos.sort((a, b) => a.displayName.localeCompare(b.displayName));
 }

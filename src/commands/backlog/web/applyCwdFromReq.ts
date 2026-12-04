@@ -1,5 +1,10 @@
 import type { IncomingMessage } from "node:http";
-import { setBacklogDir } from "../getBacklogDir";
+import { defaultBacklogDir, setBacklogDir } from "../getBacklogDir";
+
+function cwdParam(req: IncomingMessage): string | undefined {
+	const url = new URL(req.url ?? "/", "http://localhost");
+	return url.searchParams.get("cwd") ?? undefined;
+}
 
 /**
  * Point the backlog at the repo named by the request's `cwd` query param, or
@@ -7,6 +12,13 @@ import { setBacklogDir } from "../getBacklogDir";
  * the backlog so each request operates on its own repo's origin.
  */
 export function applyCwdFromReq(req: IncomingMessage): void {
-	const url = new URL(req.url ?? "/", "http://localhost");
-	setBacklogDir(url.searchParams.get("cwd") ?? undefined);
+	setBacklogDir(cwdParam(req));
+}
+
+/**
+ * The repo dir a request targets, without touching the process-wide backlog
+ * dir, so concurrent requests for different repos can't race.
+ */
+export function requestDir(req: IncomingMessage): string {
+	return cwdParam(req) ?? defaultBacklogDir();
 }

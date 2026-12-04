@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../shared/web";
-import { getCurrentOrigin } from "../getCurrentOrigin";
+import { getCachedOriginAsync } from "../getCachedOrigin";
 import { loadRepoSummaries } from "../loadRepoSummaries";
-import { getOrigin } from "../shared";
+import { requestDir } from "./applyCwdFromReq";
 
 export async function getBacklogSummary(
 	req: IncomingMessage,
@@ -11,7 +11,8 @@ export async function getBacklogSummary(
 	const url = new URL(req.url ?? "/", "http://localhost");
 	const cwd = url.searchParams.get("cwd") ?? undefined;
 	const knownCwds = url.searchParams.getAll("knownCwd");
-	const currentOrigin = cwd ? getCurrentOrigin(cwd) : getOrigin();
+	const dir = requestDir(req);
+	const currentOrigin = await getCachedOriginAsync(dir);
 	const allCwds = cwd ? [cwd, ...knownCwds] : knownCwds;
-	respondJson(res, 200, await loadRepoSummaries(currentOrigin, allCwds));
+	respondJson(res, 200, await loadRepoSummaries(currentOrigin, allCwds, dir));
 }

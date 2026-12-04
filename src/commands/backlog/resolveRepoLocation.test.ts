@@ -2,8 +2,12 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as fsMockModule from "../../test/mocks/fsMock";
+import { getCachedOriginAsync } from "./getCachedOrigin";
 import { getCurrentOrigin } from "./getCurrentOrigin";
-import { resolveRepoLocation } from "./resolveRepoLocation";
+import {
+	resolveRepoLocation,
+	resolveRepoLocationAsync,
+} from "./resolveRepoLocation";
 
 vi.mock("node:fs", async () =>
 	(
@@ -11,9 +15,11 @@ vi.mock("node:fs", async () =>
 	).fsMock(),
 );
 vi.mock("./getCurrentOrigin", () => ({ getCurrentOrigin: vi.fn() }));
+vi.mock("./getCachedOrigin", () => ({ getCachedOriginAsync: vi.fn() }));
 
 const mockExists = vi.mocked(existsSync);
 const mockOrigin = vi.mocked(getCurrentOrigin);
+const mockCachedOrigin = vi.mocked(getCachedOriginAsync);
 
 afterEach(() => vi.clearAllMocks());
 
@@ -60,5 +66,36 @@ describe("resolveRepoLocation", () => {
 		expect(
 			resolveRepoLocation("github.com/org/repo", undefined, "/base"),
 		).toEqual({ cloneTarget: resolve("/base/repo") });
+	});
+});
+
+describe("resolveRepoLocationAsync", () => {
+	it("adopts an existing checkout via the memoised async lookup", async () => {
+		mockExists.mockReturnValue(true);
+		mockCachedOrigin.mockResolvedValue("github.com/org/repo");
+		expect(
+			await resolveRepoLocationAsync("github.com/org/repo", undefined, "/base"),
+		).toEqual({ cwd: resolve("/base/repo") });
+		expect(mockCachedOrigin).toHaveBeenCalledWith(resolve("/base/repo"));
+		expect(mockOrigin).not.toHaveBeenCalled();
+	});
+
+	it("offers a clone target when the path holds a different repo", async () => {
+		mockExists.mockReturnValue(true);
+		mockCachedOrigin.mockResolvedValue("github.com/org/other");
+		expect(
+			await resolveRepoLocationAsync("github.com/org/repo", undefined, "/base"),
+		).toEqual({ cloneTarget: resolve("/base/repo") });
+	});
+
+	it("skips git entirely when the cwd is already known", async () => {
+		expect(
+			await resolveRepoLocationAsync(
+				"github.com/org/repo",
+				"/work/repo",
+				"/base",
+			),
+		).toEqual({ cwd: "/work/repo" });
+		expect(mockCachedOrigin).not.toHaveBeenCalled();
 	});
 });
