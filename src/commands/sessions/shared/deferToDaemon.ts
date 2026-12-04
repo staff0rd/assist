@@ -4,8 +4,13 @@ import { deferredRunEnv } from "./deferredRunEnv";
 import { defersPreviewWait } from "./defersPreviewWait";
 import { pendingPreviewMessage } from "./pendingPreviewMessage";
 import { previewCommandKey } from "./previewCommandKey";
+import { runningCommandMessage } from "./runningCommandMessage";
 
-type DeferReply = { accepted?: boolean; pendingPreview?: string };
+type DeferReply = {
+	accepted?: boolean;
+	pendingPreview?: string;
+	runningCommand?: string;
+};
 
 /* why: a Claude (SDK) or daemon-hosted terminal session takes the decision as
  * its next user turn, so the daemon blocks on the preview in place of this
@@ -30,6 +35,10 @@ export async function deferToDaemon(
 	);
 	if (reply?.pendingPreview !== undefined) {
 		console.error(pendingPreviewMessage(reply.pendingPreview));
+		process.exit(1);
+	}
+	if (reply?.runningCommand !== undefined) {
+		console.error(runningCommandMessage(reply.runningCommand));
 		process.exit(1);
 	}
 	if (!reply?.accepted) return false;

@@ -112,6 +112,8 @@ describe("defer-command handler", () => {
 				env: request.env,
 			},
 			expect.any(Function),
+			undefined,
+			expect.any(Function),
 		);
 		expect(replies(client)).toEqual([
 			{ type: "defer-command-result", accepted: true },
@@ -396,5 +398,86 @@ describe("defer-command with a pending preview", () => {
 			{ type: "defer-command-result", accepted: true },
 		]);
 		expect(sessions.get("7")?.deferredCommands).toHaveLength(2);
+	});
+});
+
+const url = "https://github.com/acme/widgets/issues/7";
+
+describe("defer-command approved and still running", () => {
+	const batch = {
+		...request,
+		argv: ["github", "issue", "create", "--json", "issues.json"],
+		previewKey: "github issue create",
+	};
+	const approvedLine =
+		"Approved and now running: creating 9 GitHub issues one after another. Don't re-run this command: its result arrives as a further message when it finishes.";
+
+	function progress(output: string) {
+		(mockRun.mock.calls[0][3] as (o: string) => void)(output);
+	}
+
+	beforeEach(() => {
+		mockRun.mockReset().mockReturnValue(123);
+	});
+
+	it("tells the agent straight away once the preview is approved, then the result when it finishes", () => {
+		const sdk = { send: vi.fn() };
+		handleDeferCommand({ send: vi.fn() }, managerWith(sdk).manager, batch);
+
+		progress("Awaiting your approval…\nApproved and now run");
+		expect(sdk.send).not.toHaveBeenCalled();
+
+		progress(`Awaiting your approval…\n${approvedLine}\n`);
+		progress(`Awaiting your approval…\n${approvedLine}\n${url}\n`);
+
+		expect(sdk.send).toHaveBeenCalledTimes(1);
+		expect(sdk.send).toHaveBeenCalledWith(
+			`\`assist github issue create\` was approved and is still running:\n\n${approvedLine}`,
+		);
+
+		finishWith({ output: `${approvedLine}\n${url}\n`, exitCode: 0 });
+
+		expect(sdk.send).toHaveBeenCalledTimes(2);
+		expect(sdk.send).toHaveBeenLastCalledWith(
+			expect.stringContaining(
+				`finished with exit code 0:\n\n${approvedLine}\n${url}`,
+			),
+		);
+	});
+
+	it("refuses a re-run of the same command while the approved one is still running", () => {
+		const { sessions, manager } = managerWith({ send: vi.fn() });
+		handleDeferCommand({ send: vi.fn() }, manager, batch);
+		progress(`${approvedLine}\n`);
+		const client = { send: vi.fn() };
+
+		handleDeferCommand(client, manager, batch);
+
+		expect(mockRun).toHaveBeenCalledTimes(1);
+		expect(replies(client)).toEqual([
+			{
+				type: "defer-command-result",
+				accepted: false,
+				runningCommand: "github issue create",
+			},
+		]);
+		expect(sessions.get("7")?.deferredCommands).toHaveLength(1);
+	});
+
+	it("lets another command open its preview while the approved one runs", () => {
+		const { manager } = managerWith({ send: vi.fn() });
+		handleDeferCommand({ send: vi.fn() }, manager, batch);
+		progress(`${approvedLine}\n`);
+		const client = { send: vi.fn() };
+
+		handleDeferCommand(client, manager, {
+			...request,
+			argv: ["prs", "wontfix", "11", "out of scope"],
+			previewKey: "prs wontfix 11",
+		});
+
+		expect(replies(client)).toEqual([
+			{ type: "defer-command-result", accepted: true },
+		]);
 	});
 });

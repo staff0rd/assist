@@ -4,9 +4,8 @@ import { deferredCommandEnv } from "./deferredCommandEnv";
 import { deferredCommandLabel } from "./deferredCommandLabel";
 import type { Handler } from "./routed";
 import { refuseConflictingPreview } from "./refuseConflictingPreview";
-import { runDeferredCommand } from "./runDeferredCommand";
-import { trackDeferredCommand } from "./trackDeferredCommand";
-import { deliverDeferredResult } from "./deliverDeferredResult";
+import { refuseRunningApproved } from "./refuseRunningApproved";
+import { startDeferredCommand } from "./startDeferredCommand";
 
 export const handleDeferCommand: Handler = (client, m, d) => {
 	const id = String(d.sessionId);
@@ -25,6 +24,7 @@ export const handleDeferCommand: Handler = (client, m, d) => {
 		sendTo(client, { type: "defer-command-result", accepted: false });
 		return;
 	}
+	if (refuseRunningApproved(session, client, d, label)) return;
 	if (refuseConflictingPreview(session, client, d, label)) return;
 	const env = (d.env ?? {}) as Record<string, string>;
 	const command = {
@@ -34,10 +34,7 @@ export const handleDeferCommand: Handler = (client, m, d) => {
 		cwd: String(d.cwd),
 		env: deferredCommandEnv(env),
 	};
-	trackDeferredCommand(session, command);
-	const pid = runDeferredCommand({ ...command, env }, (result) =>
-		deliverDeferredResult(m, id, command, result),
-	);
+	const pid = startDeferredCommand(m, session, command, env);
 	daemonLog(
 		`defer-command ${label} started: session ${id} pid ${pid ?? "none"}`,
 	);

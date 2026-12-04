@@ -196,6 +196,27 @@ describe("createIssue --json batch", () => {
 		expect(ghCreateCalls()).toHaveLength(3);
 	});
 
+	it("says the approved batch is now being created before creating it", async () => {
+		webSession();
+		const order: string[] = [];
+		vi.mocked(console.log).mockImplementation((line: string) => {
+			order.push(line);
+		});
+		createReturnsInOrder(7, 8, 9);
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+		stdinIssues(SUBTASKS);
+
+		await createIssue({ json: "-" });
+
+		const approved = order.findIndex((line) =>
+			line.startsWith(
+				"Approved and now running: creating 3 GitHub issues one after another.",
+			),
+		);
+		expect(approved).toBeGreaterThan(-1);
+		expect(order.slice(approved + 1)).toEqual([url(7), url(8), url(9)]);
+	});
+
 	it("groups the batch by parent, reading each parent's title once, and creates in the previewed order", async () => {
 		webSession();
 		createReturnsInOrder(7, 8, 9, 10);
@@ -266,6 +287,9 @@ describe("createIssue --json batch", () => {
 
 		await expect(createIssue({ json: "-" })).rejects.toThrow("process.exit");
 		expect(ghCreateCalls()).toHaveLength(0);
+		expect(vi.mocked(console.log).mock.calls.flat().join("\n")).not.toContain(
+			"Approved and now running",
+		);
 	});
 
 	it("creates nothing when the batch preview was edited in the pane", async () => {

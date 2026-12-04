@@ -153,4 +153,17 @@ describe("reopenDeferredCommands", () => {
 		expect(mockRun).not.toHaveBeenCalled();
 		expect(session.deferredCommands).toBeUndefined();
 	});
+
+	it("tells the agent to check an approved command the restart interrupted instead of re-running it", () => {
+		const sdk = { send: vi.fn() };
+		const session = setup(sdk, { ...command, approved: true });
+
+		expect(mockRun).not.toHaveBeenCalled();
+		expect(session.deferredCommands).toBeUndefined();
+		expect(sdk.send).toHaveBeenCalledWith(
+			expect.stringContaining(
+				"`assist backlog propose` was approved, but the sessions daemon restarted while it was running",
+			),
+		);
+	});
 });

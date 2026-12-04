@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { approvedRunningMessage } from "../../sessions/shared/approvedRunningMessage";
 import { awaitPreviewApproval } from "../../sessions/shared/awaitPreviewApproval";
 import { printApprovedComments } from "../../sessions/shared/printApprovedComments";
 import { batchIssuePreviewBody } from "./batchIssuePreviewBody";
@@ -18,7 +19,8 @@ export async function reviewIssueBatch(
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return;
 
 	const body = batchIssuePreviewBody(issues);
-	const title = `Create ${issues.length} GitHub issue${issues.length === 1 ? "" : "s"}`;
+	const count = `${issues.length} GitHub issue${issues.length === 1 ? "" : "s"}`;
+	const title = `Create ${count}`;
 	const decision = await awaitPreviewApproval(
 		"GitHub issue batch preview",
 		{
@@ -40,4 +42,5 @@ export async function reviewIssueBatch(
 	if (decision.screenshots?.length)
 		refuse("Screenshots were added to the batch preview.");
 	if (decision.comments?.length) printApprovedComments(decision);
+	console.log(approvedRunningMessage(`creating ${count} one after another`));
 }

@@ -6,6 +6,7 @@ export const pendingDeferredCommandSchema = z.object({
 	cwd: z.string(),
 	previewKey: z.string().optional(),
 	env: z.record(z.string(), z.string()).optional(),
+	approved: z.boolean().optional(),
 });
 
 export type PendingDeferredCommand = z.infer<

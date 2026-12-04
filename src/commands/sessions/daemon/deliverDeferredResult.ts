@@ -5,9 +5,9 @@ import { formatDeferredResult } from "./formatDeferredResult";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
 import type { DeferredResult } from "./runDeferredCommand";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
+import { deliverToSession } from "./deliverToSession";
 import { killedByDaemonRestart } from "./SessionInterruption";
 import { untrackDeferredCommand } from "./trackDeferredCommand";
-import { typeDeferredResult } from "./typeDeferredResult";
 
 export function deliverDeferredResult(
 	m: DeferredDeliveryHost,
@@ -30,20 +30,5 @@ export function deliverDeferredResult(
 		daemonLog(`${label} superseded; nothing delivered`);
 		return;
 	}
-	if (!session?.pty || session.status === "done") {
-		daemonLog(`${label} dropped: session is gone`);
-		return;
-	}
-	const text = formatDeferredResult(name, result);
-	if (session.pty.sdk) {
-		session.pty.sdk.send(text);
-		daemonLog(`${label} delivered as the next message`);
-		return;
-	}
-	const typed = typeDeferredResult(session, text, m);
-	daemonLog(
-		typed === "typed"
-			? `${label} typed into the terminal as the next turn`
-			: `${label} queued until the session is idle`,
-	);
+	deliverToSession(m, id, formatDeferredResult(name, result), label);
 }
