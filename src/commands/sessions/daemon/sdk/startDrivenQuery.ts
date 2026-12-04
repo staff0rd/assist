@@ -1,5 +1,5 @@
 import { daemonLog } from "../daemonLog";
-import type { SdkTurnTracker } from "./createSdkTurnTracker";
+import type { ObservedSdkTurnTracker } from "./observeSdkTurns";
 import type {
 	DrivenSessionDriver,
 	DrivenSessionContext,
@@ -9,7 +9,7 @@ import { runDrivenQuery } from "./runDrivenQuery";
 export function startDrivenQuery(
 	driver: DrivenSessionDriver,
 	context: DrivenSessionContext,
-	turn: SdkTurnTracker,
+	turn: ObservedSdkTurnTracker,
 	backgroundTasks: boolean,
 ): void {
 	const { label, control } = context;

@@ -8,6 +8,8 @@ import { createSdkInput } from "./createSdkInput";
 import { createSdkSessionProcess } from "./createSdkSessionProcess";
 import { createSdkTurnTracker } from "./createSdkTurnTracker";
 import type { DrivenSessionDriver } from "./DrivenSessionDriver";
+import { drivenIdleCompaction } from "./idleCompaction/drivenIdleCompaction";
+import { observeSdkTurns } from "./observeSdkTurns";
 import { startDrivenQuery } from "./startDrivenQuery";
 import { workflowQueryEnv } from "./workflowQueryEnv";
 
@@ -26,9 +28,21 @@ export function spawnDrivenSession(
 		backgroundTasks,
 	});
 	const input = createSdkInput();
-	const turn = createSdkTurnTracker(label, control, input.push);
+	const idleCompaction = drivenIdleCompaction(
+		driver.harness,
+		label,
+		opts.cwd,
+		() => turn,
+	);
+	const turn = observeSdkTurns(
+		createSdkTurnTracker(label, control, input.push),
+		idleCompaction,
+	);
 	if (opts.prompt) turn.start(opts.prompt);
-	abort.signal.addEventListener("abort", input.close);
+	abort.signal.addEventListener("abort", () => {
+		input.close();
+		idleCompaction?.dispose();
+	});
 	const context = {
 		opts,
 		label,

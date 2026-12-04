@@ -105,4 +105,28 @@ describe("createSdkUsageObserver", () => {
 			expect(sink.usage).toHaveBeenCalledWith("abc", "/t/abc.jsonl", 42),
 		);
 	});
+
+	it("returns the turn's context tokens on its result, reset by a compact boundary", () => {
+		const observe = createSdkUsageObserver("session 1");
+		const assistant = message({
+			type: "assistant",
+			parent_tool_use_id: null,
+			message: { model: "opus", content: [], usage: { input_tokens: 120_000 } },
+		});
+		const result = message({ type: "result", session_id: "abc" });
+		expect(observe(assistant)).toBeUndefined();
+		expect(observe(result)).toBe(120_000);
+		observe(
+			message({
+				type: "system",
+				subtype: "compact_boundary",
+				compact_metadata: {
+					trigger: "manual",
+					pre_tokens: 120_000,
+					post_tokens: 9_000,
+				},
+			}),
+		);
+		expect(observe(result)).toBe(9_000);
+	});
 });

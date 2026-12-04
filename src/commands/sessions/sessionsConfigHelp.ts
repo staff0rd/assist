@@ -47,6 +47,21 @@ export const sessionsConfigHelp: ConfigHelpEntry[] = [
 		note: "default off: the daemon answers an ask-question form itself, without showing it, when every question is single-select with a (Recommended) option, picking those options, and marks a manual check raised during Review Works; a backlog run whose criteria all pass completes Review itself and its session dismisses. Set globally or per repo (--repo)",
 	},
 	{
+		key: "sessions.idleCompaction.enabled",
+		setter: "assist config set sessions.idleCompaction.enabled false",
+		note: "default on: the daemon sends /compact to a Claude (SDK) session left idle past idleMinutes with context at or over minTokens, so its next message sends a summary before the 1-hour prompt cache expires. Set globally or per repo (--repo)",
+	},
+	{
+		key: "sessions.idleCompaction.idleMinutes",
+		setter: "assist config set sessions.idleCompaction.idleMinutes 50",
+		note: "minutes a Claude (SDK) session must sit idle after its last turn before it is compacted (default: 50)",
+	},
+	{
+		key: "sessions.idleCompaction.minTokens",
+		setter: "assist config set sessions.idleCompaction.minTokens 100000",
+		note: "context tokens a Claude (SDK) session must hold for idle compaction to run (default: 100000)",
+	},
+	{
 		key: "worktree.enabled",
 		setter: "assist config set worktree.enabled true --repo",
 		note: "opt in per repo: every session spills into a fresh adjacent <clone>-N worktree and the clone itself is never allocated; only inPlace launches (e.g. PR Review) and agents joining a stream stay in their tree (default off)",

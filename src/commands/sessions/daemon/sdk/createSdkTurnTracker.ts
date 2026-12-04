@@ -1,9 +1,9 @@
-import { daemonLog } from "../daemonLog";
 import { createSdkInterrupt } from "./createSdkInterrupt";
-import { createSdkMessageQueue, quoteForLog } from "./createSdkMessageQueue";
+import { createSdkMessageQueue } from "./createSdkMessageQueue";
 import type { SdkSessionControl } from "./createSdkSessionProcess";
 import { createSdkTurnEmitter } from "./createSdkTurnEmitter";
 import type { DrivenTurnStatus } from "./DrivenTurnEvent";
+import { pushSdkMessage } from "./pushSdkMessage";
 
 export type SdkTurnTracker = ReturnType<typeof createSdkTurnTracker>;
 
@@ -34,16 +34,14 @@ export function createSdkTurnTracker(
 		setElapsed: emit.elapsed,
 		stopProcessWatch: emit.stopProcessWatch,
 		setStatus,
+		isBusy: () => busy,
 		start: (prompt: string) => {
 			busy = true;
 			push(prompt);
 		},
 		send: (text: string) => {
 			if (busy) return queue.add(text);
-			daemonLog(`${label} sdk message sent: ${quoteForLog(text)}`);
-			const message = control.prefix(text);
-			push(message);
-			control.emit({ kind: "pending", texts: [message] });
+			pushSdkMessage(label, control, push, text);
 			setStatus("running");
 		},
 		dequeue: queue.remove,

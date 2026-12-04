@@ -1,14 +1,14 @@
 import { daemonLog } from "../daemonLog";
 import { applyDrivenTurnEvent } from "./applyDrivenTurnEvent";
 import type { SdkSessionControl } from "./createSdkSessionProcess";
-import type { SdkTurnTracker } from "./createSdkTurnTracker";
+import type { ObservedSdkTurnTracker } from "./observeSdkTurns";
 import type { DrivenTurnEvent } from "./DrivenTurnEvent";
 
 export async function runDrivenQuery(
 	events: AsyncIterable<DrivenTurnEvent>,
 	label: string,
 	control: SdkSessionControl,
-	turn: SdkTurnTracker,
+	turn: ObservedSdkTurnTracker,
 	backgroundTasks: boolean,
 ): Promise<void> {
 	try {

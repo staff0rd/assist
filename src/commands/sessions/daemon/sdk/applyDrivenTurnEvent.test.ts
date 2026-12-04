@@ -3,6 +3,7 @@ import type { SdkSessionEvent } from "../../../../shared/harnessAdapters/types";
 import { applyDrivenTurnEvent } from "./applyDrivenTurnEvent";
 import { createSdkSessionProcess } from "./createSdkSessionProcess";
 import { createSdkTurnTracker } from "./createSdkTurnTracker";
+import { observeSdkTurns } from "./observeSdkTurns";
 
 vi.mock("../daemonLog", () => ({ daemonLog: vi.fn() }));
 
@@ -12,7 +13,9 @@ function apply(backgroundTasks: boolean) {
 	});
 	const events: SdkSessionEvent[] = [];
 	control.process.sdk?.onEvent((event) => events.push(event));
-	const turn = createSdkTurnTracker("session 7", control, vi.fn());
+	const turn = observeSdkTurns(
+		createSdkTurnTracker("session 7", control, vi.fn()),
+	);
 	applyDrivenTurnEvent(
 		{ kind: "background", tasks: ["Bash"] },
 		control,

@@ -1,11 +1,9 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { findSessionJsonlPath } from "../../../shared/findSessionJsonlPath";
-import { daemonLog } from "../../daemonLog";
 import { createSdkContextRefresh } from "./createSdkContextRefresh";
+import { createSdkUsageReporter } from "./createSdkUsageReporter";
 import type { SdkContextReader } from "./sdkContextReader";
 import { sdkContextTokens, sdkContextUsedPct } from "./sdkContextUsedPct";
 import { recordSdkRateLimits } from "./recordSdkRateLimits";
-import { sdkUsageSink } from "../sdkUsageSink";
 
 export function createSdkUsageObserver(
 	label: string,
@@ -13,14 +11,11 @@ export function createSdkUsageObserver(
 ) {
 	let contextTokens = 0;
 	const context = createSdkContextRefresh(label, readContext);
+	const report = createSdkUsageReporter(label);
 	let model: string | undefined;
-	let transcriptPath: Promise<string | null> | undefined;
-	const transcriptFor = (claudeSessionId: string) => {
-		transcriptPath ??= findSessionJsonlPath(claudeSessionId).catch(() => null);
-		return transcriptPath;
-	};
-	return (message: SDKMessage): void => {
-		const sink = sdkUsageSink();
+	/* why: returns the context tokens as each turn's result lands, so the
+	 * caller can judge idle compaction against the turn that just ended. */
+	return (message: SDKMessage): number | undefined => {
 		if (message.type === "rate_limit_event")
 			recordSdkRateLimits(label, message.rate_limit_info);
 		else if (
@@ -30,17 +25,18 @@ export function createSdkUsageObserver(
 			contextTokens = sdkContextTokens(message.message.usage) || contextTokens;
 			model = message.message.model ?? model;
 			context.refresh(message.session_id);
+		} else if (
+			message.type === "system" &&
+			message.subtype === "compact_boundary"
+		) {
+			contextTokens = message.compact_metadata.post_tokens ?? 0;
 		} else if (message.type === "result") {
-			const usedPct =
-				context.latest() ?? sdkContextUsedPct(contextTokens, model, message);
-			const claudeSessionId = message.session_id;
-			daemonLog(
-				`${label} sdk usage: claude session ${claudeSessionId} context ${usedPct ?? "-"}%`,
+			report(
+				message.session_id,
+				context.latest() ?? sdkContextUsedPct(contextTokens, model, message),
 			);
-			if (!sink) return;
-			void transcriptFor(claudeSessionId).then((path) =>
-				sink.usage(claudeSessionId, path ?? undefined, usedPct),
-			);
+			return contextTokens;
 		}
+		return undefined;
 	};
 }

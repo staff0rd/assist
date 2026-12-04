@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SdkSessionEvent } from "../../../../../shared/harnessAdapters/types";
 import { createSdkSessionProcess } from "../createSdkSessionProcess";
 import { createSdkTurnTracker } from "../createSdkTurnTracker";
+import { observeSdkTurns } from "../observeSdkTurns";
 import { runDrivenQuery } from "../runDrivenQuery";
 import { claudeTurnEvents } from "./claudeTurnEvents";
 
@@ -16,7 +17,7 @@ function runSdkQuery(
 		claudeTurnEvents(messages, "session 7"),
 		"session 7",
 		control,
-		createSdkTurnTracker("session 7", control, vi.fn()),
+		observeSdkTurns(createSdkTurnTracker("session 7", control, vi.fn())),
 		true,
 	);
 }

@@ -18,7 +18,9 @@ export async function* claudeTurnEvents(
 	const backgroundTasks = createSdkBackgroundTasks();
 	for await (const message of messages) {
 		logSdkMessage(label, message);
-		observeUsage(message);
+		const contextTokens = observeUsage(message);
+		if (contextTokens !== undefined)
+			yield { kind: "context", tokens: contextTokens };
 		if (message.type === "system" && message.subtype === "init")
 			yield { kind: "conversation", id: message.session_id };
 		const status = sdkTurnStatus(message);

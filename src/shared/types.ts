@@ -28,6 +28,14 @@ const sessionTypeDefaultsSchema = z
 		model: z.string().min(1).optional(),
 	})
 	.optional();
+export const idleCompactionSchema = z.strictObject({
+	enabled: z.boolean().default(true),
+	idleMinutes: z.number().positive().default(50),
+	minTokens: z.number().int().nonnegative().default(100_000),
+});
+
+export type IdleCompactionSettings = z.infer<typeof idleCompactionSchema>;
+
 const assistConfigShape = {
 	advice: z
 		.strictObject({
@@ -398,6 +406,11 @@ const assistConfigShape = {
 			textSizeOffset: z.number().int().min(-4).max(8).default(0),
 			cleanLeftovers: z.boolean().default(true),
 			yolo: z.boolean().default(false),
+			idleCompaction: idleCompactionSchema.default({
+				enabled: true,
+				idleMinutes: 50,
+				minTokens: 100_000,
+			}),
 		})
 		.optional(),
 	database: z
