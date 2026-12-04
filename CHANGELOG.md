@@ -1,3 +1,10 @@
+## [0.1299.1](https://github.com/staff0rd/assist/compare/v0.1299.0...v0.1299.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* refresh docs for recent stories ([dfd44e6](https://github.com/staff0rd/assist/commit/dfd44e64560f4bb6f472eab43039aa5a68526ffe))
+
 # [0.1299.0](https://github.com/staff0rd/assist/compare/v0.1298.2...v0.1299.0) (2026-12-04)
 
 
