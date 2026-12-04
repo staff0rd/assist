@@ -1,3 +1,10 @@
+# [0.1305.0](https://github.com/staff0rd/assist/compare/v0.1304.0...v0.1305.0) (2026-12-04)
+
+
+### Features
+
+* wrap-up verdicts and card leftovers ([ea5a304](https://github.com/staff0rd/assist/commit/ea5a304dbd255b113a7e2b22f0b7221023ef7bf6))
+
 # [0.1304.0](https://github.com/staff0rd/assist/compare/v0.1303.0...v0.1304.0) (2026-12-04)
 
 
