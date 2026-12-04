@@ -1,3 +1,10 @@
+# [0.1296.0](https://github.com/staff0rd/assist/compare/v0.1295.0...v0.1296.0) (2026-12-04)
+
+
+### Features
+
+* batch create issues from --json ([03a8361](https://github.com/staff0rd/assist/commit/03a836167ac0421ceb1aff4b1ce4b9c67b8ce783))
+
 # [0.1295.0](https://github.com/staff0rd/assist/compare/v0.1294.0...v0.1295.0) (2026-12-04)
 
 
