@@ -42,5 +42,6 @@ export function applySetStatus(
 	if (status === "running" || source === "stop")
 		session.permissionActive = false;
 	if (status === "running") markResumedOverPreview(session);
+	if (source === "prompt") session.leftovers = undefined;
 	onStatusChange(session, status);
 }

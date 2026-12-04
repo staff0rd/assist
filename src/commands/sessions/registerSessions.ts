@@ -9,6 +9,7 @@ import { registerPreviewCommands } from "./previews/registerPreviewCommands";
 import { registerSendCommand } from "./registerSendCommand";
 import { registerSetStatusCommand } from "./registerSetStatusCommand";
 import { registerSessionsWeb } from "./registerSessionsWeb";
+import { registerWrapUpCommand } from "./registerWrapUpCommand";
 import { harnessDefaultsConfigHelp } from "../backlog/harnessDefaultsConfigHelp";
 import { sessionsConfigHelp } from "./sessionsConfigHelp";
 import { lazyAction } from "../../shared/lazyAction";
@@ -49,6 +50,7 @@ export function registerSessions(program: Command): void {
 	registerPreviewCommands(cmd);
 	registerSendCommand(cmd);
 	registerSetStatusCommand(cmd);
+	registerWrapUpCommand(cmd);
 	registerNodes(cmd);
 
 	configHelp(cmd, [...sessionsConfigHelp, ...harnessDefaultsConfigHelp]);

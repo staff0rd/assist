@@ -26,6 +26,7 @@ export const persistedSessionSchema = z.object({
 	assistArgs: z.array(z.string()).optional(),
 	activity: activitySchema.optional(),
 	starred: z.boolean().optional(),
+	leftovers: z.array(z.string()).optional(),
 	watcher: z.boolean().optional(),
 	divergenceEscalation: z.boolean().optional(),
 	design: z.boolean().optional(),

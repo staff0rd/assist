@@ -24,6 +24,28 @@ describe("applySetStatus", () => {
 		expect(onStatusChange).toHaveBeenCalledWith(s, "running");
 	});
 
+	it("clears wrap-up leftovers when the user next prompts", () => {
+		const s = makeSession({
+			status: "waiting",
+			leftovers: ["commit retro.md"],
+		});
+
+		applySetStatus(new Map([[s.id, s]]), s.id, "running", "prompt", vi.fn());
+
+		expect(s.leftovers).toBeUndefined();
+	});
+
+	it("keeps wrap-up leftovers through the turn's own tool hooks", () => {
+		const s = makeSession({
+			status: "running",
+			leftovers: ["commit retro.md"],
+		});
+
+		applySetStatus(new Map([[s.id, s]]), s.id, "waiting", "stop", vi.fn());
+
+		expect(s.leftovers).toEqual(["commit retro.md"]);
+	});
+
 	it("rebinds a live session before applying the hook's status", () => {
 		const s = makeSession({ status: "waiting" });
 		const rebind = vi.fn();

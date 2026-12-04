@@ -106,6 +106,7 @@ export type Session = SdkViewState & {
 	/** Root session id of the autopilot run this session belongs to. */
 	autopilot?: string;
 	starred?: boolean;
+	leftovers?: string[];
 	divergenceEscalation?: boolean;
 	design?: boolean;
 	auto?: boolean;

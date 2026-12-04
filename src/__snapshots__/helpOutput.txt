@@ -3934,6 +3934,7 @@ Commands:
                                    <node>:<id> for a linked node)
   set-status [options] <status>    Report the current session's status to the sessions daemon (used
                                    by Claude Code and Codex hooks)
+  wrap-up                          Report the current session's wrap-up verdict (called by /wrap-up)
   nodes [options]                  List this node and every linked node with its link state
 
 Config:
@@ -4100,6 +4101,37 @@ Options:
   --source <source>  Originating hook (permission, stop, notification, prompt, pretool, posttool)
   --ack              Retry delivery until the daemon acknowledges it (without it, a single attempt)
   -h, --help         display help for command
+
+=== assist sessions wrap-up --help
+Usage: assist sessions wrap-up [options] [command]
+
+Report the current session's wrap-up verdict (called by /wrap-up)
+
+Options:
+  -h, --help           display help for command
+
+Commands:
+  done [options]       Nothing is left: close the current session
+  leftovers [options]  Record what is left on the current session's card and keep it open
+  help [command]       display help for command
+
+=== assist sessions wrap-up done --help
+Usage: assist sessions wrap-up done [options]
+
+Nothing is left: close the current session
+
+Options:
+  --item <text>  Not accepted: a done verdict has no leftovers (default: [])
+  -h, --help     display help for command
+
+=== assist sessions wrap-up leftovers --help
+Usage: assist sessions wrap-up leftovers [options]
+
+Record what is left on the current session's card and keep it open
+
+Options:
+  --item <text>  One outstanding item (repeat for each; at least one) (default: [])
+  -h, --help     display help for command
 
 === assist sessions nodes --help
 Usage: assist sessions nodes [options] [command]

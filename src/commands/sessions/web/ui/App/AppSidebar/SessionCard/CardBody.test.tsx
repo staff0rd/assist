@@ -173,3 +173,41 @@ describe("CardBody top bar layout", () => {
 		expect(screen.queryByText("● running")).toBeNull();
 	});
 });
+
+describe("CardBody wrap-up leftovers", () => {
+	const resolved = { activity: { kind: "command" as const, startedAt: 0 } };
+
+	it("shows an amber count and lists each leftover inline", () => {
+		renderBody(
+			makeSessionInfo({
+				...draft,
+				...resolved,
+				leftovers: ["retro.md is uncommitted", "Post the summary to Slack?"],
+			}),
+			false,
+		);
+
+		expect(screen.getByText("2 leftovers")).toBeTruthy();
+		const items = screen.getAllByRole("listitem").map((li) => li.textContent);
+		expect(items).toEqual([
+			"retro.md is uncommitted",
+			"Post the summary to Slack?",
+		]);
+	});
+
+	it("uses the singular for one leftover", () => {
+		renderBody(
+			makeSessionInfo({ ...draft, ...resolved, leftovers: ["Delete draft?"] }),
+			false,
+		);
+
+		expect(screen.getByText("1 leftover")).toBeTruthy();
+	});
+
+	it("shows nothing once the leftovers clear", () => {
+		renderBody(makeSessionInfo({ ...draft, ...resolved }), false);
+
+		expect(screen.queryByText(/leftover/)).toBeNull();
+		expect(screen.queryByTestId("card-leftovers")).toBeNull();
+	});
+});

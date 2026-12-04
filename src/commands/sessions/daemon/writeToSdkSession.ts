@@ -14,6 +14,7 @@ export function writeToSdkSession(session: Session, data: string): void {
 	if (text !== undefined) {
 		daemonLog(`session ${session.id} sdk message received from input`);
 		session.sdkPromptSuggestion = undefined;
+		session.leftovers = undefined;
 		session.pty?.sdk?.send(text);
 		return;
 	}

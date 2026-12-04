@@ -14,8 +14,13 @@ const attentionWash: Partial<
 	error: "error",
 };
 
-function cardBackground(t: Theme, active: boolean, status: DisplayStatus) {
-	const wash = attentionWash[status];
+function cardBackground(
+	t: Theme,
+	active: boolean,
+	status: DisplayStatus,
+	leftovers: boolean,
+) {
+	const wash = leftovers ? "warning" : attentionWash[status];
 	if (wash) return t.tokens.color.wash[wash];
 	if (active) return t.tokens.color.raised;
 	return "transparent";
@@ -25,6 +30,7 @@ export function sessionCardSx(
 	active: boolean,
 	status: DisplayStatus,
 	transfer?: TransferTone,
+	leftovers = false,
 ): SxProps<Theme> {
 	return (t) => ({
 		display: "grid",
@@ -32,7 +38,7 @@ export function sessionCardSx(
 		alignItems: "center",
 		textAlign: "left",
 		...selectionSx(t, active),
-		bgcolor: cardBackground(t, active, status),
+		bgcolor: cardBackground(t, active, status, leftovers),
 		cursor: active ? "default" : "pointer",
 		transition:
 			"background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease",

@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import { areChipsLoading } from "../areChipsLoading";
 import { CardChips } from "./CardMetaLine/CardChips";
+import { LeftoverChip } from "./CardMetaLine/LeftoverChip";
 import { CardToggleCaptions } from "./CardMetaLine/CardToggleCaptions";
 import { sessionToggles } from "../../../sessionToggles";
 import type { SessionInfo } from "../../../../types";
@@ -34,6 +35,7 @@ export function CardMetaLine({ session }: { session: SessionInfo }) {
 	return (
 		<Box sx={metaSx}>
 			<CardChips session={session} />
+			<LeftoverChip leftovers={session.leftovers} />
 			<CardToggleCaptions toggles={sessionToggles(session)} />
 		</Box>
 	);

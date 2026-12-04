@@ -31,6 +31,7 @@ export function SessionCard({
 					active,
 					displayStatus(session),
 					transferIndicator(session)?.tone,
+					!!session.leftovers?.length,
 				)}
 				data-session-id={session.id}
 			>
