@@ -1,3 +1,11 @@
+## [0.1310.1](https://github.com/staff0rd/assist/compare/v0.1310.0...v0.1310.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* install ios-app with pnpm, not npm ([720bd30](https://github.com/staff0rd/assist/commit/720bd30a6f0d5c2f378d3aeb1ac3c2cdbd03b7d3))
+* PIN card falls back if app disconnects ([6ce58c0](https://github.com/staff0rd/assist/commit/6ce58c0a7bccb324aea9e85376e380a0899a6588))
+
 # [0.1310.0](https://github.com/staff0rd/assist/compare/v0.1309.0...v0.1310.0) (2026-12-04)
 
 
