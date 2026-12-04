@@ -1,3 +1,10 @@
+# [0.1300.0](https://github.com/staff0rd/assist/compare/v0.1299.4...v0.1300.0) (2026-12-04)
+
+
+### Features
+
+* drop ask-check later-phase move ([81aec59](https://github.com/staff0rd/assist/commit/81aec59a7164993e999c57d7c63d4c0f13af4c13))
+
 ## [0.1299.4](https://github.com/staff0rd/assist/compare/v0.1299.3...v0.1299.4) (2026-12-04)
 
 
