@@ -24,13 +24,13 @@ const USAGE =
 	"Usage: assist github issue create --title <title> --body <body|-> [-R <owner>/<repo>] [--type <name>] [--parent <issue>] [--project <number>] [--status <name>] [--label <name>] [--milestone <name>] [--screenshot '[Group/]Caption=path']";
 
 export async function createIssue(options: CreateIssueOptions): Promise<void> {
-	if (!options.title || !options.body) {
+	if (!options.title || options.body === undefined) {
 		console.error(USAGE);
 		process.exit(1);
 	}
 
 	const { title } = options;
-	const body = await readBodyArgument(options.body);
+	const body = await readBodyArgument(options.body, { allowEmpty: true });
 	validateProposedContent(
 		{ subject: "Issue", context: "GitHub issues" },
 		title,

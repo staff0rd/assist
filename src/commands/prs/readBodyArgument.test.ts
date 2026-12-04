@@ -53,5 +53,11 @@ describe("readBodyArgument", () => {
 			await expect(readBodyArgument("-")).rejects.toThrow("process.exit");
 			expect(exit).toHaveBeenCalledWith(1);
 		});
+
+		it("should return an empty body from empty stdin when empty is allowed", async () => {
+			stubStdin("   \n");
+
+			expect(await readBodyArgument("-", { allowEmpty: true })).toBe("");
+		});
 	});
 });

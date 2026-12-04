@@ -185,6 +185,16 @@ function exitThrows() {
 }
 
 describe("createIssue arguments", () => {
+	it("requires a body option", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+
+		await expect(createIssue({ title: "Test AC" })).rejects.toThrow(
+			"process.exit",
+		);
+		expect(execFileSync).not.toHaveBeenCalled();
+	});
+
 	it("requires a title and a body", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		exitThrows();
@@ -234,6 +244,44 @@ describe("createIssue arguments", () => {
 				"--body",
 				"Body from stdin",
 			],
+			expect.anything(),
+		);
+	});
+
+	it("creates an issue with an empty body", async () => {
+		await createIssue({ title: "Test AC", body: "" });
+
+		expect(execFileSync).toHaveBeenCalledWith(
+			"gh",
+			["issue", "create", "--title", "Test AC", "--body", ""],
+			expect.anything(),
+		);
+	});
+
+	it("creates an issue with an empty body when stdin is empty", async () => {
+		mockReadStdin.mockResolvedValue(Buffer.from("\n"));
+
+		await createIssue({ title: "Test AC", body: "-" });
+
+		expect(execFileSync).toHaveBeenCalledWith(
+			"gh",
+			["issue", "create", "--title", "Test AC", "--body", ""],
+			expect.anything(),
+		);
+	});
+
+	it("previews an empty body in a web session", async () => {
+		webSession();
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+
+		await createIssue({ title: "Test AC", body: "" });
+
+		expect(mockRequestPreviewDecision).toHaveBeenCalledWith(
+			expect.objectContaining({ title: "Test AC", body: "" }),
+		);
+		expect(execFileSync).toHaveBeenCalledWith(
+			"gh",
+			["issue", "create", "--title", "Test AC", "--body", ""],
 			expect.anything(),
 		);
 	});
