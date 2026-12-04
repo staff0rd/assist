@@ -2,6 +2,8 @@ const STORAGE_KEY = "assist:group-order";
 const MAX_KEYS = 200;
 
 let memory: string[] | null = null;
+let seenThisPage = new Set<string>();
+let previous = new Set<string>();
 
 function load(): string[] {
 	if (memory) return memory;
@@ -31,20 +33,40 @@ function trim(order: string[], present: Set<string>): string[] {
 	return order.filter((key) => present.has(key) || excess-- <= 0);
 }
 
+function isReappearing(key: string): boolean {
+	return seenThisPage.has(key) && !previous.has(key);
+}
+
 function rank(keys: string[]): Map<string, number> {
 	const known = load();
-	const unseen = keys.filter((key) => !known.includes(key));
+	const present = new Set(keys);
+	const moved = keys.filter(
+		(key) => !known.includes(key) || isReappearing(key),
+	);
 	const order =
-		unseen.length > 0 ? trim([...known, ...unseen], new Set(keys)) : known;
+		moved.length > 0
+			? trim(
+					[...known.filter((key) => !moved.includes(key)), ...moved],
+					present,
+				)
+			: known;
 	if (order !== known) save(order);
+	previous = present;
+	for (const key of keys) seenThisPage.add(key);
 	return new Map(order.map((key, index) => [key, index]));
 }
 
-function clear(): void {
+function forgetPage(): void {
 	memory = null;
+	seenThisPage = new Set();
+	previous = new Set();
+}
+
+function clear(): void {
+	forgetPage();
 	try {
 		localStorage.removeItem(STORAGE_KEY);
 	} catch {}
 }
 
-export const groupOrderStore = { rank, clear };
+export const groupOrderStore = { rank, clear, forgetPage };

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeSessionInfo } from "../../../../../../test/mothers/makeSessionInfo";
 import { groupSessionsByRepo } from "./groupSessionsByRepo";
@@ -54,6 +55,40 @@ describe("groupSessionsByRepo", () => {
 			"a",
 			"b",
 			"n",
+		]);
+	});
+
+	it("appends a group that empties and later reappears after the visible groups", () => {
+		const a = makeSessionInfo({ id: "a", cwd: "/a" });
+		const b = makeSessionInfo({ id: "b", cwd: "/b" });
+		const c = makeSessionInfo({ id: "c", cwd: "/c" });
+		const d = makeSessionInfo({ id: "d", cwd: "/d" });
+		groupSessionsByRepo([a, b, c], () => false);
+		groupSessionsByRepo([a, c], () => false);
+		groupSessionsByRepo([a, c, d], () => false);
+
+		const reopened = makeSessionInfo({ id: "b2", cwd: "/b" });
+
+		expect(keys(groupSessionsByRepo([reopened, a, c, d], () => false))).toEqual(
+			["a", "c", "d", "b2"],
+		);
+	});
+
+	it("restores the visible order after a reload as sessions arrive", () => {
+		const a = makeSessionInfo({ id: "a", cwd: "/a" });
+		const b = makeSessionInfo({ id: "b", cwd: "/b" });
+		const c = makeSessionInfo({ id: "c", cwd: "/c" });
+		groupSessionsByRepo([a, b, c], () => false);
+		groupSessionsByRepo([a, c], () => false);
+		groupSessionsByRepo([a, c, b], () => false);
+
+		groupOrderStore.forgetPage();
+		groupSessionsByRepo([c], () => false);
+
+		expect(keys(groupSessionsByRepo([b, c, a], () => false))).toEqual([
+			"a",
+			"c",
+			"b",
 		]);
 	});
 

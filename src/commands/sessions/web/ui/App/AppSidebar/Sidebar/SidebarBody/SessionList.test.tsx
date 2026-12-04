@@ -10,6 +10,7 @@ import { StarredSessionsProvider } from "../../../useStarredSessions";
 import { usePruneEmptyGroupCollapse } from "../../usePruneEmptyGroupCollapse";
 import { makeSessionInfo } from "../../../../../../../../test/mothers/makeSessionInfo";
 import { renderWithTheme as render } from "../../../../../../../../test/renderWithTheme";
+import { groupOrderStore } from "../../groupSessionsByRepo/groupOrderStore";
 
 let frames: FrameRequestCallback[] = [];
 
@@ -25,6 +26,7 @@ afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
 	localStorage.clear();
+	groupOrderStore.clear();
 });
 
 const group = { origin: "host/org/assist", clone: "/git/assist" };
