@@ -21,6 +21,13 @@ export async function openPreviewStep(
 			prNumber: prNumber ?? null,
 			draft: draft === true,
 		});
+	} else if ("prComment" in step) {
+		const { session, prNumber, ...preview } = step.prComment;
+		await holdPreviewOpen(capture, session, {
+			kind: "pr-comment",
+			prNumber: prNumber ?? null,
+			...preview,
+		});
 	} else if ("proposal" in step) {
 		const { session, item } = step.proposal;
 		await holdPreviewOpen(capture, session, {

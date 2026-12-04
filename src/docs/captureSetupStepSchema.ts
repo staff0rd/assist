@@ -77,6 +77,16 @@ const prPreviewSchema = z.strictObject({
 	draft: z.boolean().optional(),
 });
 
+const prCommentPreviewSchema = z.strictObject({
+	...previewTarget,
+	title: z.string().min(1),
+	body: z.string().min(1),
+	prNumber: z.number().int().positive().optional(),
+	titleLink: z
+		.strictObject({ reference: z.string().min(1), url: z.string().url() })
+		.optional(),
+});
+
 const proposalPreviewSchema = z.strictObject({
 	...previewTarget,
 	item: proposedItemSchema,
@@ -86,6 +96,7 @@ const highLevelFileSchema = z.strictObject({
 	path: z.string().min(1),
 	status: z.enum(["added", "removed", "modified"]),
 	content: z.string().optional(),
+	baseContent: z.string().optional(),
 	patch: z.string().optional(),
 });
 
@@ -116,6 +127,7 @@ const highLevelReviewSchema = z.strictObject({
 			),
 		})
 		.optional(),
+	tests: z.record(z.string(), z.array(z.unknown())).optional(),
 });
 
 const backlogItemStepSchema = z.strictObject({
@@ -162,6 +174,11 @@ const connectMobileSchema = z.strictObject({
 	name: z.string().min(1),
 });
 
+const apiStubSchema = z.strictObject({
+	path: z.string().startsWith("/api/"),
+	json: z.unknown(),
+});
+
 const testflightSchema = z.strictObject({
 	bundleId: z.string().min(1),
 	externalGroup: z.string().min(1),
@@ -192,6 +209,7 @@ const testflightSchema = z.strictObject({
 export const captureSetupStepSchema = z.union([
 	z.strictObject({ assist: z.array(z.string().min(1)).min(1) }),
 	z.strictObject({ run: z.string().min(1) }),
+	z.strictObject({ sandboxOrigin: z.string().url() }),
 	z.strictObject({ peer: z.string().min(1) }),
 	z.strictObject({ session: sessionStepSchema }),
 	z.strictObject({ transcript: transcriptStepSchema }),
@@ -201,6 +219,7 @@ export const captureSetupStepSchema = z.union([
 	z.strictObject({ question: questionPreviewSchema }),
 	z.strictObject({ check: checkPreviewSchema }),
 	z.strictObject({ pr: prPreviewSchema }),
+	z.strictObject({ prComment: prCommentPreviewSchema }),
 	z.strictObject({ proposal: proposalPreviewSchema }),
 	z.strictObject({ highLevelReview: highLevelReviewSchema }),
 	z.strictObject({ backlogItem: backlogItemStepSchema }),
@@ -209,6 +228,7 @@ export const captureSetupStepSchema = z.union([
 	z.strictObject({ sql: z.string().min(1) }),
 	z.strictObject({ newsFeed: newsFeedSchema }),
 	z.strictObject({ connectMobile: connectMobileSchema }),
+	z.strictObject({ apiStub: apiStubSchema }),
 	z.strictObject({ testflight: testflightSchema }),
 ]);
 

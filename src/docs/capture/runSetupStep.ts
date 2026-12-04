@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import type { CaptureSetupStep } from "../captureSetupStepSchema";
 import { linkPeer } from "./linkPeer";
 import { runAssist } from "./runAssist";
@@ -17,6 +18,11 @@ export async function runSetupStep(
 	if (await openPreviewStep(capture, step)) return;
 	if (await seedDataStep(capture, step)) return;
 	if ("assist" in step) runAssist(capture, step.assist);
+	else if ("sandboxOrigin" in step)
+		execFileSync("git", ["remote", "set-url", "origin", step.sandboxOrigin], {
+			cwd: capture.sandbox,
+			env: capture.env,
+		});
 	else if ("session" in step) await startScriptedSession(capture, step.session);
 	else if ("transcript" in step) writeTranscript(capture, step.transcript);
 	else if ("backlogItem" in step) seedBacklogItem(capture, step.backlogItem);

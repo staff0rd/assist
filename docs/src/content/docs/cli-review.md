@@ -11,6 +11,12 @@ covers:
   - config:review.instance.services
   - config:review.instance.entry.service
   - config:review.instance.entry.path
+  - config:review.instance.logs.services
+  - config:review.instance.logs.browser.ignore
+  - config:review.instance.auth.strategy
+  - config:review.instance.auth.loginScript.script
+  - config:review.instance.auth.loginScript.username
+  - config:review.instance.auth.loginScript.password
 ---
 
 ## Commands
@@ -35,6 +41,22 @@ assist config set review.instance.composeFile docker-compose.review.yml
 assist config set review.instance.services.web.port 3000
 assist config set review.instance.entry.service web
 assist config set review.instance.entry.path /app
+```
+
+A step fails when a service logs an error while it runs. Each service's `errorPatterns` in `review.instance.logs.services` say what counts as an error (`error`, `exception` and `fatal` by default) and its `ignore` patterns what to let through. `review.instance.logs.browser.ignore` lets through matching browser console errors, page errors and 5xx responses:
+
+```bash
+assist config set review.instance.logs.services.api.ignore "favicon,retrying"
+assist config set review.instance.logs.browser.ignore "ResizeObserver loop"
+```
+
+To try the steps signed in, set `review.instance.auth.strategy` to `login-script`. The script, relative to the repo root, default-exports a function that receives `{ page, url, credentials: { username, password } }` and signs in on the page once; every step then starts signed in:
+
+```bash
+assist config set review.instance.auth.strategy login-script
+assist config set review.instance.auth.loginScript.script review/login.mjs
+assist config set review.instance.auth.loginScript.username reviewer@example.com
+assist config set --node review.instance.auth.loginScript.password <password>
 ```
 
 `review.synthesisHarness` picks the harness, `claude` (the default) or `codex`, that combines the Claude and Codex reviews into one set of findings:

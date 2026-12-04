@@ -7,6 +7,26 @@ covers:
   - claude:review-pr-comments
   - claude:comment
   - claude:forward-comments
+screenshots:
+  - file: review-comments-reply.png
+    alt: A won't-fix reply to a review comment in the preview pane, its title linking the comment number to GitHub
+    route: /sessions
+    scene: previews
+    setup:
+      - prComment:
+          session: Add a dark mode toggle to the settings page
+          title: "Won't fix comment #2481937205"
+          titleLink:
+            reference: "#2481937205"
+            url: https://github.com/staff0rd/sandbox/pull/14#discussion_r2481937205
+          prNumber: 14
+          body: The toggle keeps its own label so screen readers announce it on its own. Moving it into the theme picker's group would drop that.
+    waitFor: text=Won't fix comment
+    viewport:
+      width: 1440
+      height: 620
+    actions:
+      - click: text=Dark mode toggle
 ---
 
 ## Addressing review comments
@@ -17,7 +37,11 @@ covers:
 - **Do not address** — the agent replies on the thread with a one-line reason it won't be fixed and resolves it.
 - **Skip** — the thread is left as it is.
 
-Picking an option carries it out on GitHub; there is nothing left to post afterwards.
+The agent also reads each review's overall comment and splits it into the points that need work, leaving out any an inline thread already covers. You decide on each point the same way, and once a review's points are done the agent posts one reply listing what was fixed, with commit links, and what won't be fixed and why. A review it has replied to isn't brought up again.
+
+Picking an option carries it out on GitHub; there is nothing left to post afterwards. In a session, each reply opens in the [preview pane](../sessions-preview-panes/#previewing-a-pull-request) for approval first, with the comment's number in its title linking to the comment on GitHub.
+
+::screenshot{file="review-comments-reply.png"}
 
 | Mode                    | How you decide                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------- |

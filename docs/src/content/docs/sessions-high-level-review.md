@@ -100,7 +100,7 @@ screenshots:
       - click: text=Dark mode toggle on the settings page
       - click: "[role='tab']:has-text('Critical diffs')"
   - file: sessions-high-level-tests.png
-    alt: A slice's changed tests under Tests, with one test's source shown
+    alt: A slice's changed tests under Tests, regrouped by when, with a renamed test shown as deleted and added and one test's source shown
     route: /sessions
     scene: high-level-review
     waitFor: text=Users working at night asked for a dark theme
@@ -134,6 +134,18 @@ screenshots:
       - "nav[aria-label='Slices'] > .rail-label"
       - "nav[aria-label='Slices'] > button:last-child"
     cropPadding: 16
+  - file: sessions-high-level-all-files.png
+    alt: The Overview's All files tree, every diff collapsed and each file tagged with its slices
+    route: /sessions
+    scene: high-level-review
+    waitFor: text=Users working at night asked for a dark theme
+    viewport:
+      width: 1440
+      height: 900
+    actions:
+      - click: text=High-level review #14
+      - click: "[aria-label='Fill the window with preview']"
+      - click: "[role='tab']:has-text('All files')"
 ---
 
 A high-level review is a checklist for judging a pull request without reading every line: whether its description is reviewable, whether the shape of the change matches what it says it does, and whether the few files where a mistake is expensive are right. Use it alongside an [adversarial review](../sessions-pr-review/), which does read every line.
@@ -175,7 +187,10 @@ The rail on the left lists **Overview**, then each slice with its line counts an
 
 ::screenshot{file="sessions-high-level-manual-testing.png"}
 
-- **All files** shows every changed file as a tree with its line counts, each tagged with the slices it's in. Click a tag to go to that slice.
+- **All files** shows every changed file as a tree with its line counts, each tagged with the slices it's in, with every diff collapsed. Click a tag to go to that slice.
+
+::screenshot{file="sessions-high-level-all-files.png"}
+
 - **Related PRs** asks whether a change that spans repos links its pull requests in the other repos, with the description beneath to check.
 
 Each slice has its own items, ticked and commented separately:
@@ -184,7 +199,7 @@ Each slice has its own items, ticked and commented separately:
 
 ::screenshot{file="sessions-high-level-structure.png"}
 
-- **Tests** lists the slice's changed tests by name, grouped by file and `describe`. Click a test to see its source.
+- **Tests** lists the slice's changed tests by name, grouped by file, each marked added, modified or deleted. A renamed test shows as the old name deleted and the new one added. The agent regroups each file's tests into `when …` groups of `it …` claims, so the conditions they cover are easy to scan; **As written** switches back to the tests' real `describe` grouping and **By when** to the regrouped one. Hover a regrouped test to see its name as written. Click a test to see its source.
 
 ::screenshot{file="sessions-high-level-tests.png"}
 

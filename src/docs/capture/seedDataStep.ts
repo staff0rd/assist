@@ -1,6 +1,7 @@
 import type { CaptureSetupStep } from "../captureSetupStepSchema";
 import { addNewsFeed } from "./addNewsFeed";
 import type { CaptureHome } from "./createCaptureHome";
+import { resolveTimeTokens } from "./resolveTimeTokens";
 import { runCaptureSql } from "./runCaptureSql";
 import { seedTestflight } from "./seedTestflight";
 import { writeFakeGhResponse } from "./writeFakeGhResponse";
@@ -17,6 +18,11 @@ export async function seedDataStep(
 			ok: true,
 			...step.connectMobile,
 		});
+	else if ("apiStub" in step)
+		capture.apiStubs.set(
+			step.apiStub.path,
+			resolveTimeTokens(step.apiStub.json),
+		);
 	else if ("testflight" in step) seedTestflight(capture, step.testflight);
 	else return false;
 	return true;

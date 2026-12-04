@@ -133,7 +133,7 @@ screenshots:
     actions:
       - click: text=Dark mode toggle
   - file: sessions-backlog-proposal.png
-    alt: A proposed backlog item in the preview pane
+    alt: A proposed backlog item in the preview pane, its Approve button reading Approve + start + yolo while Ctrl and Shift are held
     route: /sessions
     scene: previews
     setup:
@@ -158,6 +158,8 @@ screenshots:
       height: 760
     actions:
       - click: text=Dark mode toggle
+      - down: Control
+      - down: Shift
   - file: sessions-pr-preview.png
     alt: A pull request previewed before it is raised
     route: /sessions
@@ -216,11 +218,13 @@ Questions the agent asks you open in the pane as a form instead of in the termin
 
 Turn on **Auto submit** in the pane (`sessions.askQuestionAutoSubmit`) and a form whose questions each take one option is sent as soon as you pick the option that completes it, without pressing **Answer**.
 
-With yolo mode on, a form whose questions each take one option and offer a (Recommended) one is answered with those options without being shown, and a manual check raised in a backlog phase that has later phases is marked **Works**:
+With yolo mode on, a form whose questions each take one option and offer a (Recommended) one is answered with those options without being shown, and a manual check raised during a backlog run, including in its review phase, is marked **Works**. A backlog run in yolo mode finishes its review phase and closes itself once every acceptance criterion passes. Turn it on for a repo:
 
 ```bash
 assist config set sessions.yolo true
 ```
+
+Or turn it on for one session as you [start it](../sessions-creating/#the-new-session-dialog) or [approve a backlog item](#proposing-a-backlog-item).
 
 ## Trying a change
 
@@ -245,9 +249,10 @@ When [`/draft`](../backlog/) or [`/bug`](../backlog/) has written an item, the w
 ::screenshot{file="sessions-backlog-proposal.png"}
 
 - **Approve** adds the item to the backlog.
-- **Approve & start** adds it and starts running it in a new session.
+- Hold :kbd[Shift] and it becomes **Approve + start**, which adds the item and starts running it in a new session.
+- Hold :kbd[Ctrl+Shift] and it becomes **Approve + start + yolo**, which also runs the item in [yolo mode](#answering-questions).
 
-With [linked nodes](../sessions-linked-nodes/), pick the node to run it on beside **Approve & start**. It starts on the node selected in the toolbar unless you pick another.
+With [linked nodes](../sessions-linked-nodes/), pick the node to run it on beside **Approve**. It starts on the node selected in the toolbar unless you pick another.
 
 ## Previewing a pull request
 

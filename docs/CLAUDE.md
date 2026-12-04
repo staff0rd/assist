@@ -32,19 +32,21 @@ Each `screenshots` entry has `file`, `alt` and one target:
 
 Optional fields: `viewport` (default 1280×800), `theme`, `waitFor`, `crop`, `scene` (named setup steps in `capture/scenes.json`), `setup` (steps run after the scene), `actions` and `highlight` (selectors outlined in the capture). Without `theme` it captures `<file>` and `<file>-dark.png` and the site shows the reader's theme.
 
-`actions`, run before capture: `click: <selector>`, `hover: <selector>`, `press: <key>`, `type: <text>`, `drag: { from, to }`, `script: <name>` (runs `capture/github/<name>.js` to fill in what a logged-out page lacks).
+`actions`, run before capture: `click: <selector>`, `hover: <selector>`, `press: <key>`, `down: <key>` (holds the key until the capture), `type: <text>`, `drag: { from, to }`, `script: <name>` (runs `capture/github/<name>.js` to fill in what a logged-out page lacks).
 
 Setup steps:
 
 - `assist: [args]` — run an assist command in the sandbox
 - `run: <name>` — start a run session from `capture/assist.yml`
+- `sandboxOrigin: <url>` — point the `sandbox` clone's `origin` at `<url>`, such as `https://github.com/staff0rd/assist.git` to make it an assist clone
 - `session: { repo, prompt, title?, reply?, status? }` — start a session in `sandbox`, `api` or `website` with status `running`, `waiting` or `done`. A fake `claude` (`capture/bin/claude`) prints `reply` as the transcript and answers title generation with `title`. With `harness: claude-sdk` it runs as a Claude (SDK) session: the fake answers over the SDK protocol, offers `suggestion` as the next prompt, and with `hold: true` never ends the turn
 - `openPr: { repo, number, title, author? }` — an open PR, answered by a fake `gh` (`capture/bin/gh`) for `gh pr list`/`gh pr view`; other `gh` calls fail
 - `gh: { match, json }` — fake `gh` prints `json` when its args contain every `match` string; `"{{ago:<n><m|h|d>}}"` becomes that ISO time ago
 - `sql: <statements>` — run against the capture database
+- `apiStub: { path, json }` — the browser gets `json` for requests to the `/api/...` `path`, any query; `"{{ago:<n><m|h|d>}}"` and `"{{in:<n><m|h|d>}}"` become that ISO time ago or ahead
 - `newsFeed: { name, title, items }` — serve an RSS feed of `{ title, hoursAgo, excerpt? }` and `assist news add` it
 - `testflight: { bundleId, externalGroup, internalGroup?, team?, testers }` — sets the `testflight.*` keys and answers App Store Connect from a fake server (a fake `op` supplies the key), with `team` `{ email, pending? }` and `testers` `{ email, group: internal|external, state }` (`state` an App Store Connect beta tester state such as `INSTALLED`)
-- Preview panes, held open on the session with the given `session` prompt until the state changes: `preview: { session, kind: ask|show, title, body }`, `design: { session, url, title, body }`, `pr: { session, title, what, why, how?, resolves?, prNumber?, draft? }`, `proposal: { session, item }` (an `assist backlog propose` payload), `highLevelReview: { session, prNumber, title, headRef, body, linkedIssues?, criticalPaths?, uiPaths?, files, slices?, manualTesting? }` (slices `{ title, summary, hunks: ["<path>#<index>"] }`, as `--slices` takes) with files `{ path, status, content?, patch? }` (an added file's patch is built from `content`)
+- Preview panes, held open on the session with the given `session` prompt until the state changes: `preview: { session, kind: ask|show, title, body }`, `design: { session, url, title, body }`, `pr: { session, title, what, why, how?, resolves?, prNumber?, draft? }`, `prComment: { session, title, body, prNumber?, titleLink? }` (`titleLink` `{ reference, url }` links `reference` in the title), `proposal: { session, item }` (an `assist backlog propose` payload), `highLevelReview: { session, prNumber, title, headRef, body, linkedIssues?, criticalPaths?, uiPaths?, files, slices?, manualTesting? }` (slices `{ title, summary, hunks: ["<path>#<index>"] }`, as `--slices` takes) with files `{ path, status, content?, baseContent?, patch? }` (an added file's patch is built from `content`; `baseContent` is the file at the merge-base, so its tests the PR removes show as deleted) and `tests`, the per-file `when`/`it` regrouping `--slices` takes
 
 Screenshots sharing a scene and setup are captured together. Between states sessions are drained, `~/.assist.yml` is restored and the backlog, backups and usage tables are emptied.
 

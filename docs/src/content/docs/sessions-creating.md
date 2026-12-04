@@ -40,6 +40,8 @@ Each mode has a menu that picks the [harness](../harnesses/) to run it with, and
 
 Draft and bug need a repo. When the repo isn't cloned on the node you picked, the button offers to clone it first. Hold :kbd[Shift] as you click **Start draft** or **File bug** and the item the session proposes is approved and its run started.
 
+Hold :kbd[Shift+Ctrl] as you click the start button to do the same and also run the session in [yolo mode](../sessions-preview-panes/#answering-questions), along with any backlog run it starts. Only that session is affected; `sessions.yolo` stays as it is.
+
 The dialog opens in `draft` mode. To open it in another mode:
 
 ```bash

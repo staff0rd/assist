@@ -19,6 +19,13 @@ export function buildHighLevelCapturePreview(
 	const config = captureHighLevelConfig(step);
 	const files = step.files.map((file) => highLevelFile(file, step.prNumber));
 	const sources = new Map(step.files.map((f) => [f.path, f.content ?? ""]));
+	const baseSources = new Map(
+		step.files.map((f) => [f.path, f.baseContent ?? ""]),
+	);
+	const tests = collectHighLevelTests(files, config.testPaths, {
+		head: (path) => sources.get(path) ?? "",
+		base: (file) => baseSources.get(file.path) ?? "",
+	});
 	const subject = {
 		repo: REPO,
 		prNumber: step.prNumber,
@@ -30,13 +37,10 @@ export function buildHighLevelCapturePreview(
 		structure: buildHighLevelStructure(files),
 		criticalDiffs: selectCriticalDiffs(files, config.criticalPaths),
 		criticalPaths: config.criticalPaths,
-		tests: collectHighLevelTests(files, config.testPaths, {
-			head: (path) => sources.get(path) ?? "",
-			base: () => "",
-		}),
+		tests,
 		testPaths: config.testPaths,
 		collapsedPaths: config.collapsedPaths,
-		...captureHighLevelSlices(step, files),
+		...captureHighLevelSlices(step, files, tests),
 	};
 	return {
 		title: `${REPO}#${step.prNumber} — ${step.title}`,

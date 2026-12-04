@@ -10,6 +10,8 @@ covers:
   - cli:prs status
   - cli:prs slack-channel
   - cli:prs list-comments
+  - cli:prs review-reply
+  - cli:prs review-ack
   - cli:prs fixed
   - cli:prs wontfix
   - cli:prs reply
@@ -49,6 +51,8 @@ assist config set readTime.wordsPerMinute 250
 - `assist prs fixed <comment-id> <sha>` :badge[internal] replies with a link to the commit and resolves the thread. Called by `/review-pr-comments`.
 - `assist prs wontfix <comment-id> <reason>` :badge[internal] replies with the reason and resolves the thread. Called by `/review-pr-comments`.
 - `assist prs reply <comment-id> <body>` :badge[internal] replies without resolving. Called by `/review-pr-comments`.
+- `assist prs review-reply <review-id> <body>` :badge[internal] answers a review's body with one pull request comment and marks the review handled, so `list-comments` stops listing it as needing work. Called by `/review-pr-comments`.
+- `assist prs review-ack <review-id>` :badge[internal] marks a review handled without posting anything, for a review with nothing to act on. Called by `/review-pr-comments`.
 - `assist prs comment <path> <line> <body>` :badge[internal] adds a line comment. Called by `/comment` and `/forward-comments`.
 
 A body or reason of `-` is read from stdin.

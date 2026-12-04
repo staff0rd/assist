@@ -154,6 +154,12 @@ screenshots:
     actions:
       - click: text=Dark mode toggle
       - click: text=Review full item
+  - file: ios-app-autopilot.png
+    alt: The iOS app's Autopilot tab, with the schedule card and an item running
+    route: /autopilot
+    phone: true
+    scene: autopilot
+    waitFor: text=Export orders as CSV
 ---
 
 :badge[experimental] The iOS app is still being worked out, and its screens and features may change or be removed.
@@ -194,7 +200,7 @@ When the home node can't be reached, the app shows the error. Press **Retry now*
 
 ## Getting around
 
-The tab bar along the bottom switches between **Sessions**, **Backlog** and **History**.
+The tab bar along the bottom switches between **Sessions**, **Backlog** and **History**, plus **Autopilot** once a repo has an [autopilot](../autopilot/) schedule.
 
 Tap a repo in the chip row above the Sessions or History list to show only that repo's entries, or **All** for every repo. A dot on a repo's chip means one of its sessions needs you. The app remembers your choice across tabs and launches.
 
@@ -205,6 +211,14 @@ On a History entry's transcript, **Resume** starts it again as a live session an
 ::screenshot{file="ios-app-backlog.png"}
 
 On a backlog item, pick the node and harness to run on, then tap **Start** to run it, or **Refine** to start refining it in a new session.
+
+## Autopilot
+
+The **Autopilot** tab shows a repo's [autopilot](../autopilot/) schedule as the dashboard's Autopilot page does, with **Run now** and **Pause** or **Resume**, the items it is running and has delivered, and its past runs. With several autopilot repos, pick one under **Repo**. The tab's icon shows a red dot while the schedule is paused after a failure.
+
+::screenshot{file="ios-app-autopilot.png"}
+
+Tap an item to open it, or **Open session** to open its session. **Stop** ends an item's run, and **Resume** restarts one that stopped part way. Tap a past run to see what it checked, decided and started.
 
 ## Acting on a session
 
@@ -234,7 +248,7 @@ When an agent puts something in the [preview pane](../sessions-preview-panes/), 
 
 ::screenshot{file="ios-app-preview-card.png"}
 
-Tap **Review full item**, or **Review** on other previews, to read the whole of it. Select text there and tap **Comment** to comment on it as in the pane: **Send to agent**, **Add to review**, **Cite a broken rule** or **Add rule**. The comments you've added to the review are listed at the bottom of the sheet, where you can remove any before you approve or reject. With linked nodes, pick the node to run on above **Approve & start**.
+Tap **Review full item**, or **Review** on other previews, to read the whole of it. Select text there and tap **Comment** to comment on it as in the pane: **Send to agent**, **Add to review**, **Cite a broken rule** or **Add rule**. The comments you've added to the review are listed at the bottom of the sheet, where you can remove any before you approve or reject. With linked nodes, pick the node to run on above **Approve + start**.
 
 ::screenshot{file="ios-app-review-sheet.png"}
 

@@ -153,6 +153,7 @@ describe("docsPageSchema", () => {
 
 	it.each([
 		[[{ click: "text=Dark mode toggle" }, { press: "Escape" }], true],
+		[[{ down: "Shift" }, { hover: "text=Approve" }], true],
 		[[{ hover: "#add" }], true],
 		[[{ scroll: "#add" }], false],
 		[[{ click: "#add", press: "Enter" }], false],

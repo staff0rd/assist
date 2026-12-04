@@ -17,7 +17,7 @@ screenshots:
       - click: text=Dark mode toggle
     crop: "[data-testid=session-top-bar]"
   - file: sessions-sdk.png
-    alt: A Claude (SDK) session showing its transcript, with 🙄 on Claude's last reply and the composer offering a suggested next prompt
+    alt: A Claude (SDK) session showing its transcript, with 🙄 on an earlier reply and the composer offering a suggested next prompt
     route: /sessions
     scene: dashboard
     setup:
@@ -27,12 +27,13 @@ screenshots:
           title: Cookie banner overlap
           harness: claude-sdk
           reply:
-            - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it."
+            - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it.\n\nThe footer sets `z-index: 20` in `Footer.module.css` to stay above the page content, while the banner was given `z-index: 10` when it was added.\n\nWhenever they overlap, which is on any page shorter than the window, the footer wins."
             - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
           suggestion: Raise the banner's z-index
     waitFor: text="Cookie banner overlap"
     actions:
       - click: text="Cookie banner overlap"
+      - hover: text=Whenever they overlap
     viewport:
       width: 1280
       height: 640
@@ -85,6 +86,49 @@ screenshots:
     viewport:
       width: 1280
       height: 640
+  - file: sessions-sdk-recall.png
+    alt: A message queued in a Claude (SDK) session taken back into the composer with the up arrow
+    route: /sessions
+    scene: dashboard
+    setup:
+      - session:
+          repo: website
+          prompt: Fix the footer overlapping the cookie banner
+          title: Raise the cookie banner
+          harness: claude-sdk
+          hold: true
+          reply:
+            - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's. I'll raise the banner above it."
+    waitFor: text="Raise the cookie banner"
+    actions:
+      - click: text="Raise the cookie banner"
+      - click: "[aria-label='Message Claude']"
+      - type: Check the modal still sits above the banner
+      - press: Enter
+      - hover: text=queued
+      - click: "[aria-label='Message Claude']"
+      - press: ArrowUp
+    viewport:
+      width: 1280
+      height: 640
+  - file: sessions-session-message.png
+    alt: A message from another session's agent in a Claude (SDK) transcript, labelled From session 2 with the agent's name
+    route: /sessions
+    scene: dashboard
+    setup:
+      - session:
+          repo: website
+          prompt: <session-message from="2" agent="calm-otter-2">The footer now sits in its own stacking context. Rebase onto my branch before you raise the cookie banner.</session-message>
+          title: Rebase before raising the banner
+          harness: claude-sdk
+          reply:
+            - "Rebased onto session 2's branch. The banner now only needs `z-index: 50` to clear the footer."
+    waitFor: text="Rebase before raising the banner"
+    actions:
+      - click: text="Rebase before raising the banner"
+    viewport:
+      width: 1280
+      height: 640
 ---
 
 The session area shows the selected session: the top bar, its terminal or [transcript](#sdk-sessions) and your last message to it, along with its [diff](../sessions-diff/) and [preview panes](../sessions-preview-panes/) when open.
@@ -132,17 +176,23 @@ In the composer:
 - :kbd[Enter] sends. :kbd[Shift+Enter], or :kbd[Enter] straight after a `\`, adds a line break.
 - While the field is empty after a turn, it shows the prompt Claude expects you to send next. **Send suggestion**, or :kbd[Enter], sends it as it is, and :kbd[Tab] or :kbd[ArrowRight] fills the field with it to edit first. On the phone, **Send** sends the suggestion shown above the reply field, and tapping the suggestion fills the field with it.
 - **Stop**, or :kbd[Esc], interrupts the agent's turn.
-- A message sent while the agent is working is queued until the turn ends. Hover a queued message to **Remove** it, or **Edit** it to take it back into the composer.
+- A message sent while the agent is working is queued until the turn ends. Hover a queued message to **Remove** it, or **Edit** it to take it back into the composer. :kbd[ArrowUp] in an empty composer takes back the last queued message.
 
 ::screenshot{file="sessions-sdk-queued.png"}
 
+::screenshot{file="sessions-sdk-recall.png"}
+
 Click empty space in the transcript to put the cursor in the composer.
 
-🙄 on Claude's last reply asks it to say the same thing again, much more concisely.
+🙄 on any of Claude's longer replies asks it to say the same thing again, much more concisely. On an earlier reply, it quotes the start of that reply so Claude knows which one you mean.
 
 Code in a reply has a copy button that copies it whole.
 
 Select text in the transcript to comment on it, as in the [diff](../sessions-diff/#commenting).
+
+A message another session's agent sent to this one is labelled **From session** with that session's id and agent name, instead of reading as yours. Click the session id to open its card.
+
+::screenshot{file="sessions-session-message.png"}
 
 ### Shell commands
 

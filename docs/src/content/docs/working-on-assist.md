@@ -4,6 +4,28 @@ title: Working on assist
 group: Contributing
 order: 0
 covers: []
+screenshots:
+  - file: sessions-assist-chord.png
+    alt: Session cards showing Draft in assist and Bug in assist beside their × while Ctrl, Alt and Shift are held
+    route: /sessions
+    setup:
+      - sandboxOrigin: https://github.com/staff0rd/assist.git
+      - session:
+          repo: sandbox
+          prompt: Add a dark mode toggle to the settings page
+          title: Dark mode toggle
+          status: waiting
+          reply:
+            - The toggle is in place. Should it also follow the operating system's colour scheme?
+    waitFor: text=Dark mode toggle
+    actions:
+      - hover: text=Dark mode toggle
+      - down: Control
+      - down: Alt
+      - down: Shift
+    viewport:
+      width: 1280
+      height: 400
 ---
 
 ## Run from a clone
@@ -41,3 +63,9 @@ assist config set autoUpdate.enabled true
 The `auto-build` run entry is what an update runs after pulling. This repo's `assist.yml` already defines it to run `pnpm install`, then the build script. Without one, an update pulls but does not build.
 
 See [Parallel work](../sessions-parallel-work/) for how worktrees and `worktree.trunk` behave, and [Updating assist](../updating/) for how updates are paused, checked and restarted.
+
+## Filing from a session
+
+When a session shows something assist should do better, hold :kbd[Ctrl+Alt+Shift] and every session card shows two buttons by its × on machines with a clone of assist. **Draft in assist** and **Bug in assist** open the [new-session dialog](../sessions-creating/#the-new-session-dialog) in draft or bug mode against that clone, with `From session <id>` filled in for you to finish.
+
+::screenshot{file="sessions-assist-chord.png"}

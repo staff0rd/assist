@@ -49,6 +49,20 @@ screenshots:
     viewport:
       width: 1440
       height: 720
+  - file: sessions-close-mark-done.png
+    alt: A backlog item's card with its × turned into a ✓ while Shift and Ctrl are held over it
+    route: /sessions
+    scene: backlog
+    setup:
+      - assistSession: [backlog, run, a1]
+    waitFor: text=Dark mode toggle
+    actions:
+      - hover: "[title^='Dismiss session']"
+      - down: Shift
+      - down: Control
+    viewport:
+      width: 1280
+      height: 480
 ---
 
 ## Session cards
@@ -89,7 +103,11 @@ The button at the left of the tab row hides the sidebar; the same button then ap
 
 ## Closing a session
 
-The × on a card ends the session. A finished session is dismissed straight away; anything still live asks first, because closing kills its process. A card with nested sessions offers to close just itself or all of them. Hold :kbd[Shift] as you click the × or press :kbd[Enter] to skip the confirmation; on a card with nested sessions this closes all of them. An agent can also close its own session: [`/close`](../sessions-cli/#slash-commands) has it check its work is finished first.
+The × on a card ends the session. A finished session is dismissed straight away; anything still live asks first, because closing kills its process. A card with nested sessions offers to close just itself or all of them. Hold :kbd[Shift] as you click the × or press :kbd[Enter] to skip the confirmation; on a card with nested sessions this closes all of them. On a backlog item's card, hold :kbd[Shift+Ctrl] as you click the × to also mark the item done, as **Done** does; the × turns into a ✓ while you hold them.
+
+::screenshot{file="sessions-close-mark-done.png"}
+
+An agent can also close its own session: [`/close`](../sessions-cli/#slash-commands) has it check its work is finished first.
 
 When the session holds unpushed work, closing stops it instead of removing it. The card stays, greyed, with **Restart** and a discard button that either throws the changes away or just drops the card, leaving the files on disk.
 

@@ -239,8 +239,10 @@
 					},
 					{
 						"path": "src/settings/useColourScheme.test.ts",
-						"status": "added",
-						"content": "import { renderHook } from \"@testing-library/react\";\nimport { beforeEach, describe, expect, it } from \"vitest\";\nimport { useColourScheme } from \"./useColourScheme\";\n\ndescribe(\"useColourScheme\", () => {\n\tbeforeEach(() => localStorage.clear());\n\n\tit(\"starts light when nothing is saved\", () => {\n\t\tconst { result } = renderHook(() => useColourScheme());\n\t\texpect(result.current[0]).toBe(\"light\");\n\t\texpect(document.documentElement.dataset.scheme).toBe(\"light\");\n\t});\n\n\tit(\"restores the saved scheme\", () => {\n\t\tlocalStorage.setItem(\"colour-scheme\", \"dark\");\n\t\tconst { result } = renderHook(() => useColourScheme());\n\t\texpect(result.current[0]).toBe(\"dark\");\n\t\texpect(document.documentElement.dataset.scheme).toBe(\"dark\");\n\t});\n});\n"
+						"status": "modified",
+						"content": "import { renderHook } from \"@testing-library/react\";\nimport { beforeEach, describe, expect, it } from \"vitest\";\nimport { useColourScheme } from \"./useColourScheme\";\n\ndescribe(\"useColourScheme\", () => {\n\tbeforeEach(() => localStorage.clear());\n\n\tit(\"starts light when nothing is saved\", () => {\n\t\tconst { result } = renderHook(() => useColourScheme());\n\t\texpect(result.current[0]).toBe(\"light\");\n\t\texpect(document.documentElement.dataset.scheme).toBe(\"light\");\n\t});\n\n\tit(\"restores the saved scheme\", () => {\n\t\tlocalStorage.setItem(\"colour-scheme\", \"dark\");\n\t\tconst { result } = renderHook(() => useColourScheme());\n\t\texpect(result.current[0]).toBe(\"dark\");\n\t\texpect(document.documentElement.dataset.scheme).toBe(\"dark\");\n\t});\n});\n",
+						"baseContent": "import { renderHook } from \"@testing-library/react\";\nimport { beforeEach, describe, expect, it } from \"vitest\";\nimport { useColourScheme } from \"./useColourScheme\";\n\ndescribe(\"useColourScheme\", () => {\n\tbeforeEach(() => localStorage.clear());\n\n\tit(\"starts light when nothing is saved\", () => {\n\t\tconst { result } = renderHook(() => useColourScheme());\n\t\texpect(result.current[0]).toBe(\"light\");\n\t\texpect(document.documentElement.dataset.scheme).toBe(\"light\");\n\t});\n\n\tit(\"reads the scheme from localStorage\", () => {\n\t\tlocalStorage.setItem(\"colour-scheme\", \"dark\");\n\t\tconst { result } = renderHook(() => useColourScheme());\n\t\texpect(result.current[0]).toBe(\"dark\");\n\t\texpect(document.documentElement.dataset.scheme).toBe(\"dark\");\n\t});\n\n\tit(\"falls back to light for an unknown value\", () => {\n\t\tlocalStorage.setItem(\"colour-scheme\", \"sepia\");\n\t\tconst { result } = renderHook(() => useColourScheme());\n\t\texpect(result.current[0]).toBe(\"light\");\n\t});\n});\n",
+						"patch": "@@ -11,16 +11,10 @@\n \t\texpect(document.documentElement.dataset.scheme).toBe(\"light\");\n \t});\n \n-\tit(\"reads the scheme from localStorage\", () => {\n+\tit(\"restores the saved scheme\", () => {\n \t\tlocalStorage.setItem(\"colour-scheme\", \"dark\");\n \t\tconst { result } = renderHook(() => useColourScheme());\n \t\texpect(result.current[0]).toBe(\"dark\");\n \t\texpect(document.documentElement.dataset.scheme).toBe(\"dark\");\n \t});\n-\n-\tit(\"falls back to light for an unknown value\", () => {\n-\t\tlocalStorage.setItem(\"colour-scheme\", \"sepia\");\n-\t\tconst { result } = renderHook(() => useColourScheme());\n-\t\texpect(result.current[0]).toBe(\"light\");\n-\t});\n });"
 					},
 					{
 						"path": "src/settings/SettingsPage.tsx",
@@ -289,6 +291,32 @@
 							"expect": "The page switches to the dark scheme"
 						},
 						{ "action": "Reload the page", "expect": "It stays dark" }
+					]
+				},
+				"tests": {
+					"src/settings/useColourScheme.test.ts": [
+						{
+							"describe": "when a scheme is saved",
+							"children": [
+								{
+									"id": "src/settings/useColourScheme.test.ts:base:14",
+									"it": "reads it from localStorage"
+								},
+								{
+									"id": "src/settings/useColourScheme.test.ts:14",
+									"it": "restores it"
+								}
+							]
+						},
+						{
+							"describe": "when the saved scheme is unknown",
+							"children": [
+								{
+									"id": "src/settings/useColourScheme.test.ts:base:21",
+									"it": "falls back to light"
+								}
+							]
+						}
 					]
 				}
 			}
@@ -1047,6 +1075,132 @@
 	"inbox": [
 		{
 			"sql": "INSERT INTO inbox_messages (source, message_id, sender, summary, link, received_at) VALUES ('slack', 'C01-1730350000.000100', 'Priya Natarajan', 'Asks whether the pricing page copy can ship before Friday''s launch email.', 'https://example.slack.com/archives/C01/p1730350000000100', now() - interval '25 minutes'), ('gmail', 'msg-1', 'Tom Becker', 'Wants a time next week to walk through the Q4 roadmap.', 'https://mail.google.com/mail/u/0/#inbox/msg-1', now() - interval '2 hours'), ('slack', 'D02-1730330000.000200', 'Lena Ortiz', 'Asks you to review her PR fixing the checkout totals.', 'https://example.slack.com/archives/D02/p1730330000000200', now() - interval '5 hours'), ('gmail', 'msg-2', 'Sam Okafor', 'Needs your sign-off on the updated contractor agreement.', 'https://mail.google.com/mail/u/0/#inbox/msg-2', now() - interval '1 day'); INSERT INTO metadata (key, value) VALUES ('inbox.lastScanAt', to_char((now() - interval '12 minutes') AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value"
+		}
+	],
+	"autopilot": [
+		{ "assist": ["config", "set", "clone.baseDir", "~/repos", "--node"] },
+		{
+			"assist": ["config", "set", "autopilot.intervalMinutes", "60", "--repo"]
+		},
+		{ "assist": ["config", "set", "autopilot.prompt", "/autopilot", "--repo"] },
+		{ "assist": ["config", "set", "autopilot.node", "laptop", "--repo"] },
+		{
+			"apiStub": {
+				"path": "/api/autopilot/status",
+				"json": {
+					"status": {
+						"cwd": "~/repos/sandbox",
+						"prompt": "/autopilot",
+						"intervalMinutes": 60,
+						"node": "laptop",
+						"localNode": "laptop",
+						"scheduledHere": true,
+						"paused": false,
+						"failure": null,
+						"running": null,
+						"nextTickAt": "{{in:20m}}",
+						"followUp": {
+							"at": "{{in:20m}}",
+							"requestedAt": "{{ago:25m}}",
+							"sessionId": "9",
+							"item": "a14"
+						},
+						"lastTick": {
+							"at": "{{ago:25m}}",
+							"outcome": "finished",
+							"startedAt": "{{ago:40m}}",
+							"items": [14]
+						},
+						"runs": [
+							{
+								"at": "{{ago:25m}}",
+								"outcome": "finished",
+								"startedAt": "{{ago:40m}}",
+								"items": [14],
+								"summary": {
+									"checked": "a12 merged; a13 stalled in phase 2 with a failing date test",
+									"decided": "Leave a13 for you and start a14, the next highest-value todo",
+									"started": "a14 Export orders as CSV",
+									"next": "Check a14 has finished phase 1 by 1:00"
+								}
+							},
+							{
+								"at": "{{ago:2h}}",
+								"outcome": "finished",
+								"startedAt": "{{ago:3h}}",
+								"items": [12, 13],
+								"summary": {
+									"checked": "Nothing running; four todo items ready",
+									"decided": "Start a12 and a13, which touch different files",
+									"started": "a12 Dark mode toggle, a13 Fix flaky date test",
+									"next": "Check both runs have reached Review"
+								}
+							}
+						],
+						"items": [
+							{ "id": 14, "startedAt": "{{ago:30m}}", "sessionId": "11" },
+							{ "id": 13, "startedAt": "{{ago:3h}}", "sessionId": null },
+							{ "id": 12, "startedAt": "{{ago:3h}}", "sessionId": null }
+						]
+					},
+					"items": [
+						{
+							"id": 14,
+							"name": "Export orders as CSV",
+							"status": "in-progress",
+							"sessionId": "11",
+							"startedAt": "{{ago:30m}}",
+							"why": "Support asks for order exports by hand several times a week",
+							"phase": 2,
+							"totalPhases": 3,
+							"donePhases": 1,
+							"remaining": [
+								{ "number": 3, "name": "Export button on the orders page" },
+								{ "number": null, "name": "Review" }
+							],
+							"commits": 2,
+							"insertions": 148,
+							"deletions": 12
+						},
+						{
+							"id": 13,
+							"name": "Fix flaky date test",
+							"status": "in-progress",
+							"sessionId": null,
+							"startedAt": "{{ago:3h}}",
+							"why": "The date test fails one CI run in five around midnight UTC",
+							"phase": 2,
+							"totalPhases": 2,
+							"donePhases": 1,
+							"remaining": [
+								{ "number": 2, "name": "Pin the clock in date tests" },
+								{ "number": null, "name": "Review" }
+							],
+							"commits": 1,
+							"insertions": 9,
+							"deletions": 3
+						},
+						{
+							"id": 12,
+							"name": "Dark mode toggle",
+							"status": "done",
+							"sessionId": null,
+							"startedAt": "{{ago:3h}}",
+							"finishedAt": "{{ago:90m}}",
+							"why": "Users working at night asked for a dark theme",
+							"delivered": "The settings page has a dark mode toggle that is remembered across visits",
+							"result": "predicted 2 phases, took 2; 0 review findings",
+							"phase": 3,
+							"totalPhases": 2,
+							"donePhases": 2,
+							"remaining": [],
+							"commits": 4,
+							"insertions": 212,
+							"deletions": 31
+						}
+					]
+				}
+			}
 		}
 	]
 }

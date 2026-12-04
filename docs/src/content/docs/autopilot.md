@@ -11,6 +11,15 @@ covers:
   - config:autopilot.node
   - config:autopilot.context
   - config:autopilot.statusCommand
+screenshots:
+  - file: autopilot.png
+    alt: The Autopilot page with an item running, one delivered, one stalled and two past runs
+    route: /autopilot
+    scene: autopilot
+    waitFor: text=Export orders as CSV
+    viewport:
+      width: 1280
+      height: 1000
 ---
 
 Autopilot starts a session in a repo on a schedule, with a prompt such as `/autopilot`, which judges the last run and takes the one next step.
@@ -34,4 +43,12 @@ assist config set autopilot.statusCommand "pnpm status"
 
 ## The Autopilot page
 
-Once a repo has a schedule, an **Autopilot** tab appears after **Next**. It shows the schedule, the live run and past runs with what each one checked, decided and started. **Run now** starts a run straight away, **Pause** and **Resume** hold and restart the schedule, and **Stop** ends the live run.
+Once a repo has a schedule, an **Autopilot** tab appears after **Next**.
+
+::screenshot{file="autopilot.png"}
+
+- **Run now** starts a run straight away; **Pause** and **Resume** hold and restart the schedule.
+- **Stop** ends a running item's run, and **Open session** opens it.
+- **Resume** on an item that stalled part way starts its run again.
+
+Autopilot runs approve their own items, checks and questions instead of waiting for you. When one fails, the schedule pauses with the reason in a banner; fix it and press **Resume**.
