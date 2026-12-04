@@ -4,7 +4,6 @@ import ButtonBase from "@mui/material/ButtonBase";
 import { useNavigate } from "react-router";
 import { formatItemId } from "../../../../../backlog/formatItemId";
 import type { BacklogItemSummary } from "../../../../../backlog/web/ui/types";
-import { SessionStatusGlyph } from "../../App/AppSidebar/SessionCard/CardHeader/SessionStatusGlyph";
 import {
 	phoneRowChevronSx,
 	phoneRowMetaSx,
@@ -12,6 +11,7 @@ import {
 	phoneRowTitleSx,
 } from "../phoneRowSx";
 import { backlogItemPath } from "./backlogItemPath";
+import { PhoneBacklogRowGlyph } from "./PhoneBacklogRowGlyph";
 
 const idSx = { fontFamily: "fontFamilyMono", fontSize: 12 } as const;
 
@@ -37,7 +37,7 @@ export function PhoneBacklogRow({
 			onClick={() => navigate(backlogItemPath(item.id, { cwd }))}
 			data-testid="phone-backlog-row"
 		>
-			<SessionStatusGlyph status={running ? "running" : "idle"} />
+			<PhoneBacklogRowGlyph status={item.status} running={running} />
 			<Box sx={phoneRowTitleSx}>{item.name}</Box>
 			<ChevronRightIcon fontSize="small" sx={phoneRowChevronSx} />
 			<Box sx={phoneRowMetaSx}>

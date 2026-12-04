@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import type { BacklogFilter } from "../../../../../backlog/web/parseBacklogFilter";
 import { useScreenTiming } from "../../clientTimings/useScreenTiming";
 import type { SessionInfo } from "../../types";
+import { emptyBacklogText } from "./emptyBacklogText";
 import { groupBacklogItems } from "./groupBacklogItems";
 import { PhoneBacklogSection } from "./PhoneBacklogSection";
 import { phoneEmptySx } from "../phoneEmptySx";
@@ -22,11 +23,7 @@ export function PhoneBacklogSections({ cwd, filter, query, sessions }: Props) {
 
 	const sections = groupBacklogItems(items, filter, query);
 	if (sections.length === 0)
-		return (
-			<Box sx={phoneEmptySx}>
-				{query ? "No matching items" : "No open items"}
-			</Box>
-		);
+		return <Box sx={phoneEmptySx}>{emptyBacklogText(filter, query)}</Box>;
 	return sections.map(({ label, items }) => (
 		<PhoneBacklogSection
 			key={label}
