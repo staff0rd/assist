@@ -1,3 +1,10 @@
+# [0.1299.0](https://github.com/staff0rd/assist/compare/v0.1298.2...v0.1299.0) (2026-12-04)
+
+
+### Features
+
+* rewind to delete a sent SDK message ([8c55440](https://github.com/staff0rd/assist/commit/8c554403897e6a85f7cf157abffd4da336761c11))
+
 ## [0.1298.2](https://github.com/staff0rd/assist/compare/v0.1298.1...v0.1298.2) (2026-12-04)
 
 
