@@ -25,7 +25,7 @@ export function AppSidebar({ socket, tab, onTabChange, collapsed }: Props) {
 	useSidebarHotkeys(socket, sessions, tab, handleSelect, onTabChange);
 
 	return (
-		<WrapUpProvider send={socket.wrapUpGroup}>
+		<WrapUpProvider send={socket.wrapUpGroup} nodes={socket.nodes}>
 			<Sidebar
 				sessions={sessions}
 				pendingLaunches={socket.pendingLaunches}

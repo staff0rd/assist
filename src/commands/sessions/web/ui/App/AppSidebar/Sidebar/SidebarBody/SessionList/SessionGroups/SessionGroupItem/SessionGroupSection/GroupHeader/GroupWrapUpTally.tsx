@@ -26,9 +26,9 @@ export function GroupWrapUpTally({
 	groupKey: string;
 	sessions: SessionInfo[];
 }) {
-	const { runs, end } = useWrapUpContext();
+	const { runs, end, offlineNodes } = useWrapUpContext();
 	const run = runs[groupKey];
-	const tally = run && wrapUpTally(run.ids, sessions);
+	const tally = run && wrapUpTally(run.ids, sessions, offlineNodes);
 	const active = tally ? isWrapUpActive(tally, run.startedAt) : false;
 	useEffect(() => {
 		if (run && !active) end(groupKey);
@@ -42,6 +42,7 @@ export function GroupWrapUpTally({
 				{plural(tally.leftovers, "leftover")}
 			</Box>{" "}
 			· {tally.wrappingUp} wrapping up
+			{tally.unreachable > 0 && ` · ${tally.unreachable} unreachable`}
 		</Typography>
 	);
 }

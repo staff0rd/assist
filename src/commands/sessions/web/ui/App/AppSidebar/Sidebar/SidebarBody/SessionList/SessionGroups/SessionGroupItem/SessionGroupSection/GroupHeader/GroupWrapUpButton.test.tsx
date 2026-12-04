@@ -16,7 +16,9 @@ const sessions = [
 
 function renderButton(start = vi.fn()) {
 	render(
-		<WrapUpContext.Provider value={{ runs: {}, start, end: vi.fn() }}>
+		<WrapUpContext.Provider
+			value={{ runs: {}, start, end: vi.fn(), offlineNodes: new Set() }}
+		>
 			<GroupWrapUpButton groupKey="g" label="apm" sessions={sessions} />
 		</WrapUpContext.Provider>,
 	);
@@ -61,6 +63,7 @@ describe("GroupWrapUpTally", () => {
 					runs: { g: { ids: ["a", "b", "c", "d"], startedAt: 0 } },
 					start: vi.fn(),
 					end: vi.fn(),
+					offlineNodes: new Set(),
 				}}
 			>
 				<GroupWrapUpTally groupKey="g" sessions={live} />
@@ -80,6 +83,7 @@ describe("GroupWrapUpTally", () => {
 					runs: { g: { ids: ["a"], startedAt: 0 } },
 					start: vi.fn(),
 					end,
+					offlineNodes: new Set(),
 				}}
 			>
 				<GroupWrapUpTally groupKey="g" sessions={[]} />
