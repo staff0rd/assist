@@ -1,3 +1,10 @@
+## [0.1293.1](https://github.com/staff0rd/assist/compare/v0.1293.0...v0.1293.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* retry hotkey bindings after reconnect ([d7ebef3](https://github.com/staff0rd/assist/commit/d7ebef367f4e38fffbad254c14b9eab70895af27))
+
 # [0.1293.0](https://github.com/staff0rd/assist/compare/v0.1292.0...v0.1293.0) (2026-12-03)
 
 
