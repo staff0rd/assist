@@ -1,10 +1,12 @@
 import type { SdkTurnTracker } from "./createSdkTurnTracker";
 import type { DrivenTurnStatus } from "./DrivenTurnEvent";
+import type { ResumedIdle } from "./idleCompaction/readLastTurnEnd";
 
 type SdkTurnObserver = {
 	busy: () => void;
 	idle: () => void;
 	context: (tokens: number) => void;
+	resumed: (state: ResumedIdle) => void;
 	dispose: () => void;
 };
 
@@ -34,5 +36,6 @@ export function observeSdkTurns(
 			observer?.dispose();
 		},
 		setContextTokens: (tokens: number) => observer?.context(tokens),
+		resumed: (state: ResumedIdle) => observer?.resumed(state),
 	};
 }

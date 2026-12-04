@@ -2,11 +2,13 @@ import type { HarnessKind } from "../../../../shared/harnesses";
 import type { DrivenSessionOpts } from "../../../../shared/harnessAdapters/types";
 import type { SdkSessionControl } from "./createSdkSessionProcess";
 import type { DrivenTurnEvent } from "./DrivenTurnEvent";
+import type { ResumedIdle } from "./idleCompaction/readLastTurnEnd";
 
 type DrivenQuery = {
 	events: AsyncIterable<DrivenTurnEvent>;
 	interrupt: () => Promise<void>;
 	stopTask?: (taskId: string) => Promise<void>;
+	resumedIdle?: Promise<ResumedIdle | undefined>;
 };
 
 export type DrivenSessionContext = {

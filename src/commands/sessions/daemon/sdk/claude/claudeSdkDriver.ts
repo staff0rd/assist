@@ -5,6 +5,7 @@ import type { DrivenSessionDriver } from "../DrivenSessionDriver";
 import { awaitResume } from "./awaitResume";
 import { claudeTurnEvents } from "./claudeTurnEvents";
 import { claudeUserMessages } from "./claudeUserMessages";
+import { resumedIdleState } from "./resumedIdleState";
 import { sdkQueryOptions } from "./sdkQueryOptions";
 
 export const claudeSdkDriver: DrivenSessionDriver = {
@@ -26,6 +27,10 @@ export const claudeSdkDriver: DrivenSessionDriver = {
 				await messages.interrupt();
 			},
 			stopTask: (taskId) => messages.stopTask(taskId),
+			...(opts.resumeId &&
+				!opts.prompt && {
+					resumedIdle: resumedIdleState(label, messages, opts.resumeId),
+				}),
 		};
 	},
 };

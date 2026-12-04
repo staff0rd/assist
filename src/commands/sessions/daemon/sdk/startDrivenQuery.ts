@@ -21,6 +21,7 @@ export function startDrivenQuery(
 			interrupt: () => turn.interrupt(query.interrupt),
 			...(backgroundTasks && query.stopTask && { stopTask: query.stopTask }),
 		});
+		void query.resumedIdle?.then((state) => state && turn.resumed(state));
 		void runDrivenQuery(query.events, label, control, turn, backgroundTasks);
 	} catch (error) {
 		daemonLog(

@@ -144,4 +144,36 @@ describe("createIdleCompaction", () => {
 		vi.advanceTimersByTime(50 * MINUTE);
 		expect(push).not.toHaveBeenCalled();
 	});
+
+	it("arms a resumed session from its last turn's end with the remaining idle time", () => {
+		const { push, turn, logged } = setup();
+		turn.resumed({ tokens: 150, lastTurnEnd: Date.now() - 45 * MINUTE });
+		expect(
+			logged("idle compaction armed on resume: idle 45.0m, context 150 tokens"),
+		).toBe(true);
+		vi.advanceTimersByTime(5 * MINUTE - 1);
+		expect(push).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(1);
+		expect(push).toHaveBeenCalledWith("/compact");
+	});
+
+	it("skips a resumed session already idle past the cache TTL", () => {
+		const { push, turn, logged } = setup();
+		turn.resumed({ tokens: 150, lastTurnEnd: Date.now() - 7 * 60 * MINUTE });
+		vi.advanceTimersByTime(0);
+		expect(push).not.toHaveBeenCalled();
+		expect(logged("skipped: cache already expired, idle 420.0m")).toBe(true);
+	});
+
+	it("ignores a resume state older than a turn that has since ended", () => {
+		const { push, turn, endTurn } = setup();
+		const resumedAt = Date.now();
+		vi.advanceTimersByTime(MINUTE);
+		endTurn(150);
+		turn.resumed({ tokens: 150, lastTurnEnd: resumedAt });
+		vi.advanceTimersByTime(49 * MINUTE);
+		expect(push).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(MINUTE);
+		expect(push).toHaveBeenCalledWith("/compact");
+	});
 });
