@@ -47,7 +47,7 @@ describe("rewindSession", () => {
 		expect(deps.restart).toHaveBeenCalledWith("4");
 	});
 
-	it("halts the running turn before forking", async () => {
+	it("forks before halting the running turn", async () => {
 		const order: string[] = [];
 		const { session, deps } = setup({
 			halt: vi.fn(async () => {
@@ -59,7 +59,7 @@ describe("rewindSession", () => {
 			}),
 		});
 		await rewindSession(session, "r2", deps);
-		expect(order).toEqual(["halt", "fork"]);
+		expect(order).toEqual(["fork", "halt"]);
 		expect(deps.halt).toHaveBeenCalledWith(session);
 	});
 
@@ -87,8 +87,10 @@ describe("rewindSession", () => {
 			reason: "couldn't fork the conversation: Message r2 not found",
 		});
 		expect(deps.bind).not.toHaveBeenCalled();
+		expect(deps.halt).not.toHaveBeenCalled();
 		expect(deps.restart).not.toHaveBeenCalled();
 		expect(session.claudeSessionId).toBe("old");
+		expect(session.sdkQueued).toEqual(["queued"]);
 	});
 
 	it("rebinds the previous conversation when the restart is refused", async () => {

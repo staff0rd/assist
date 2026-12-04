@@ -20,7 +20,8 @@ const fail = (session: Session, reason: string): RewindResult => {
 /* why: the forked transcript holds only the kept prefix, so binding the session
  * to it and resuming it (rather than resuming with resumeSessionAt, whose fork
  * is not written until the next prompt) shows the rewound transcript at once and
- * keeps the dropped messages out of every later plain resume. */
+ * keeps the dropped messages out of every later plain resume. Forking before
+ * halting means a failed fork leaves the running turn and the queue untouched. */
 export async function rewindSession(
 	session: Session,
 	rewindTo: string,
@@ -33,7 +34,6 @@ export async function rewindSession(
 	daemonLog(
 		`session ${session.id} rewind requested: conversation ${previous} up to ${rewindTo}`,
 	);
-	await deps.halt(session);
 	let forked: string;
 	try {
 		forked = (
@@ -43,6 +43,7 @@ export async function rewindSession(
 		const message = error instanceof Error ? error.message : String(error);
 		return fail(session, `couldn't fork the conversation: ${message}`);
 	}
+	await deps.halt(session);
 	const refused = switchToFork(session, { previous, forked }, deps);
 	if (refused) return fail(session, refused);
 	daemonLog(
