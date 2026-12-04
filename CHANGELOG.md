@@ -1,3 +1,10 @@
+# [0.1294.0](https://github.com/staff0rd/assist/compare/v0.1293.2...v0.1294.0) (2026-12-04)
+
+
+### Features
+
+* allow empty body on issue create ([78b7a0a](https://github.com/staff0rd/assist/commit/78b7a0a0465f29e3ff725145395365a4bd956965))
+
 ## [0.1293.2](https://github.com/staff0rd/assist/compare/v0.1293.1...v0.1293.2) (2026-12-04)
 
 
