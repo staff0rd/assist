@@ -47,11 +47,11 @@ cd "$root"
 
 if [[ ! -x ios-app/node_modules/.bin/cap ]]; then
   step "Installing ios-app dependencies"
-  npm run ios:install
+  pnpm run ios:install
 fi
 
 step "Running ios:build"
-npm run ios:build
+pnpm run ios:build
 
 step "Building the App scheme for $device_name"
 xcodebuild \

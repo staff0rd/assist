@@ -116,10 +116,10 @@ jobs:
       - name: Install dependencies
         run: |
           pnpm install --frozen-lockfile
-          npm run ios:install
+          pnpm run ios:install
 
       - name: Build web app and sync to iOS
-        run: npm run ios:build
+        run: pnpm run ios:build
 
       - name: Write App Store Connect API key
         run: echo "$ASC_KEY_CONTENT" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"

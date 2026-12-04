@@ -30,11 +30,11 @@
 		"docs:build": "npm run --prefix docs build",
 		"docs:preview": "tsx src/docs/previewDocs.ts",
 		"docs:capture": "tsx src/docs/captureDocs.ts",
-		"ios:install": "npm ci --prefix ios-app",
-		"ios:build": "npm run build && tsx src/commands/sessions/web/ios/buildIosWeb.ts && npm run --prefix ios-app sync",
+		"ios:install": "pnpm install --dir ios-app --ignore-workspace --frozen-lockfile --config.node-linker=hoisted",
+		"ios:build": "pnpm run build && tsx src/commands/sessions/web/ios/buildIosWeb.ts && pnpm --dir ios-app run sync",
 		"ios:deploy": "bash scripts/ios-deploy.sh",
-		"ios:open": "npm run --prefix ios-app open",
-		"ios:run": "npm run --prefix ios-app run"
+		"ios:open": "pnpm --dir ios-app run open",
+		"ios:run": "pnpm --dir ios-app run run"
 	},
 	"keywords": [],
 	"author": "",
