@@ -16,10 +16,10 @@ function readRepoFile(root: string, path: string): string | undefined {
 	return existsSync(full) ? readFileSync(full, "utf8") : undefined;
 }
 
-function printSection(heading: string, body: string): number {
+function printSection(heading: string, body: string | undefined): number {
 	console.log(`# ${heading}\n`);
-	console.log(`${body}\n`);
-	return estimateTokens(body);
+	console.log(`${body ?? `(missing: ${heading} does not exist)`}\n`);
+	return body === undefined ? 0 : estimateTokens(body);
 }
 
 export function context(): void {
@@ -34,19 +34,19 @@ export function context(): void {
 	const root = getProjectRoot();
 	const sizes: ContextSize[] = files.map((path) => {
 		const text = readRepoFile(root, path);
-		const body =
-			text === undefined ? `(missing: ${path} does not exist)` : text.trimEnd();
-		return { path, tokens: printSection(path, body) };
+		return { path, tokens: printSection(path, text?.trimEnd()) };
 	});
 	const journal = autopilot?.journal;
 	if (journal) {
 		const text = readRepoFile(root, journal);
-		const body =
-			text === undefined
-				? `(missing: ${journal} does not exist)`
-				: newestJournalEntries(text, JOURNAL_ENTRIES) || "(no entries)";
-		const heading = `${journal} (newest ${JOURNAL_ENTRIES} entries)`;
-		sizes.push({ path: heading, tokens: printSection(heading, body) });
+		if (text === undefined) {
+			sizes.push({ path: journal, tokens: printSection(journal, undefined) });
+		} else {
+			const heading = `${journal} (newest ${JOURNAL_ENTRIES} entries)`;
+			const body =
+				newestJournalEntries(text, JOURNAL_ENTRIES) || "(no entries)";
+			sizes.push({ path: heading, tokens: printSection(heading, body) });
+		}
 	}
 	console.log(
 		formatBudget(sizes, autopilot?.contextBudget ?? DEFAULT_CONTEXT_BUDGET),
