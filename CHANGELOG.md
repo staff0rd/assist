@@ -1,3 +1,10 @@
+## [0.1321.1](https://github.com/staff0rd/assist/compare/v0.1321.0...v0.1321.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* tug a fitting phone transcript ([7296920](https://github.com/staff0rd/assist/commit/7296920cb1dcc858994b6ee122cf964cbf2980f8))
+
 # [0.1321.0](https://github.com/staff0rd/assist/compare/v0.1320.0...v0.1321.0) (2026-12-05)
 
 
