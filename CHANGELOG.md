@@ -1,3 +1,10 @@
+# [0.1321.0](https://github.com/staff0rd/assist/compare/v0.1320.0...v0.1321.0) (2026-12-05)
+
+
+### Features
+
+* collapse phone questions and checks ([54af1bb](https://github.com/staff0rd/assist/commit/54af1bbd476a22bfb1c8d1892fbbfc6bdf3d5f28))
+
 # [0.1320.0](https://github.com/staff0rd/assist/compare/v0.1319.0...v0.1320.0) (2026-12-05)
 
 
