@@ -1,3 +1,10 @@
+# [0.1322.0](https://github.com/staff0rd/assist/compare/v0.1321.1...v0.1322.0) (2026-12-05)
+
+
+### Features
+
+* capture docs sessions via SDK by default ([0723ab6](https://github.com/staff0rd/assist/commit/0723ab65078315ba00702359ba2d803785085a51))
+
 ## [0.1321.1](https://github.com/staff0rd/assist/compare/v0.1321.0...v0.1321.1) (2026-12-05)
 
 
