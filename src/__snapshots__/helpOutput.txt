@@ -1126,6 +1126,8 @@ Commands:
   status                Print each autopilot repo's schedule: state, interval, next and last tick
   last-run              Print this repo's last finished autopilot run: its summary and the backlog
                         items it started
+  context               Print this repo's autopilot context: each autopilot.context file in full,
+                        then the newest autopilot.journal entries
   follow-up <duration>  From an autopilot session (or a run it started), set the next tick to fire
                         after <duration> (e.g. 30m, 2h) instead of at the interval
   summary [options]     From an autopilot session (or a run it started), record what this run did
@@ -1136,7 +1138,8 @@ Config:
   assist config set autopilot.intervalMinutes 60 --repo                 # minutes between scheduled autopilot launches in this repo; nothing is scheduled while it, autopilot.prompt or autopilot.node is unset
   assist config set autopilot.prompt /helm --repo                       # prompt each scheduled autopilot session starts with
   assist config set autopilot.node <node name> --repo                   # the one node (sessions.nodeName, else its hostname) whose daemon runs this repo's schedule; unset means no node runs it
-  assist config set autopilot.context CLAUDE.md,docs/strategy.md --repo # files /autopilot loads as context at the start of each tick
+  assist config set autopilot.context CLAUDE.md,docs/strategy.md --repo # files assist autopilot context prints in full at the start of each tick
+  assist config set autopilot.journal docs/journal.md --repo            # newest-first journal of `## ` entries; assist autopilot context prints only its newest 3
   assist config set autopilot.statusCommand "pnpm status" --repo        # command whose output is the current state /autopilot judges each tick
 
 === assist autopilot status --help
@@ -1151,6 +1154,15 @@ Options:
 Usage: assist autopilot last-run [options]
 
 Print this repo's last finished autopilot run: its summary and the backlog items it started
+
+Options:
+  -h, --help  display help for command
+
+=== assist autopilot context --help
+Usage: assist autopilot context [options]
+
+Print this repo's autopilot context: each autopilot.context file in full, then the newest
+autopilot.journal entries
 
 Options:
   -h, --help  display help for command

@@ -8,9 +8,9 @@ The generic loop is below. The repo's domain rules live in its context files (st
 
 ## 1. Load context
 
-Run `assist config get autopilot.context` and read each listed file in full. If the repo keeps a journal, read only its newest three entries. Treat the decisions in these files as settled — do not re-ask them.
+Run `assist autopilot context`. It prints each `autopilot.context` file and the newest journal entries; do not read those files yourself. Treat the decisions in them as settled — do not re-ask them.
 
-If `autopilot.context` is not set, read `CLAUDE.md` and say in the report that the key should be set (`assist config set autopilot.context <file>,<file> --repo`).
+If it says `autopilot.context` is not set, say in the report that the key should be set (`assist config set autopilot.context <file>,<file> --repo`).
 
 ## 2. Gather state
 

@@ -20,7 +20,12 @@ export const autopilotConfigHelp: ConfigHelpEntry[] = [
 		key: "autopilot.context",
 		setter:
 			"assist config set autopilot.context CLAUDE.md,docs/strategy.md --repo",
-		note: "files /autopilot loads as context at the start of each tick",
+		note: "files assist autopilot context prints in full at the start of each tick",
+	},
+	{
+		key: "autopilot.journal",
+		setter: "assist config set autopilot.journal docs/journal.md --repo",
+		note: "newest-first journal of `## ` entries; assist autopilot context prints only its newest 3",
 	},
 	{
 		key: "autopilot.statusCommand",
