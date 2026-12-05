@@ -55,7 +55,9 @@ Keep it scannable. A short item can be a couple of tight paragraphs; a larger on
 **Plan:**
 
 - Phase 1: (name) — tasks...
-- Phase 2: (name) — tasks... [manual checks: ...]
+- Phase 2: (name) — tasks...
+
+**Manual checks** (only if any): ...
 
 ### Phase design rules
 
@@ -102,7 +104,7 @@ Run `assist config get docs.refreshAfter 2>&1`. If it prints a number, this repo
 
 If it reports the key is not set, plan docs updates as the change needs them.
 
-Most phases should NOT have manual checks. Only add `manualChecks` to a phase when the checks are genuinely difficult to automate (e.g. visual appearance, UX flow, hardware interaction). Do not add a final phase just for end-to-end verification — a `Review` phase is appended to every plan automatically, and authoring one is rejected.
+Manual checks belong to the item, not to a phase: they are one top-level `manualChecks` list, raised only during the `Review` phase. Most items need none — only add a check when it is genuinely difficult to automate (e.g. visual appearance, UX flow, hardware interaction). Do not add a final phase just for end-to-end verification — a `Review` phase is appended to every plan automatically, and authoring one is rejected.
 
 ## Step 5: Propose the item
 
@@ -117,14 +119,15 @@ cat <<'JSON' | assist backlog propose --json - 2>&1
   "acceptanceCriteria": ["criterion 1", "criterion 2"],
   "phases": [
     { "name": "Phase one name", "tasks": ["Task 1", "Task 2"] },
-    { "name": "Phase two name", "tasks": ["Task 1"], "manualChecks": ["optional check"] },
+    { "name": "Phase two name", "tasks": ["Task 1"] },
     { "name": "Phase three name", "tasks": ["Task 1"], "dependsOn": [1] }
-  ]
+  ],
+  "manualChecks": ["optional check"]
 }
 JSON
 ```
 
-The payload is strict JSON — an unknown key is an error. `\n` inside the `description` string is a JSON escape and becomes a real newline, which is what the markdown rendering needs. Each phase needs at least one task; omit `manualChecks` for the phases that don't need any (most of them), and `dependsOn` for phases that need the phase before them. A phase named `Review` is rejected: the runner appends that phase itself.
+The payload is strict JSON — an unknown key is an error. `\n` inside the `description` string is a JSON escape and becomes a real newline, which is what the markdown rendering needs. Each phase needs at least one task; omit `dependsOn` for phases that need the phase before them. Omit `manualChecks` when the item needs none; a `manualChecks` key on a phase is rejected. A phase named `Review` is rejected: the runner appends that phase itself.
 
 Always run `propose` in the foreground. In a web session it opens the preview pane and creates nothing until the user decides: it returns at once, so end your turn and do nothing else — the command's output and exit code arrive as your next message, and a superseded run delivers nothing. To revise the item while its preview is still pending, re-run `propose` with the revised payload; the pane swaps to the new version.
 

@@ -1,13 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../../shared/db/getDb";
 import { comments, items } from "../../../shared/db/schema";
-import { collectManualChecks } from "../collectManualChecks";
 import { replacePlan } from "../updatePlan/replacePlan";
 import type { ProposedItem } from "./proposedItemSchema";
 
-const BUG_DEFAULT_PLAN = [
-	{ name: "Fix", tasks: ["Fix the bug"], manualChecks: [] },
-];
+const BUG_DEFAULT_PLAN = [{ name: "Fix", tasks: ["Fix the bug"] }];
 
 export async function reviseProposedItem(
 	itemId: number,
@@ -40,7 +37,7 @@ export async function reviseProposedItem(
 		itemId,
 		phases,
 		existing.currentPhase ?? undefined,
-		collectManualChecks(phases),
+		item.manualChecks,
 	);
 	await orm
 		.delete(comments)

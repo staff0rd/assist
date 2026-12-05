@@ -89,12 +89,9 @@ const story = {
 	acceptanceCriteria: ["The plan is reviewed"],
 	phases: [
 		{ name: "Render the plan", tasks: ["Extend the payload", "Render it"] },
-		{
-			name: "Insert the phases",
-			tasks: ["Write every phase"],
-			manualChecks: ["Run /draft end to end"],
-		},
+		{ name: "Insert the phases", tasks: ["Write every phase"] },
 	],
+	manualChecks: ["Run /draft end to end"],
 };
 
 function writePayload(content: unknown): string {
@@ -362,7 +359,7 @@ describe("propose inside a web session", () => {
 		expect(body).toContain("### Phase 1: Render the plan");
 		expect(body).toContain("- Extend the payload");
 		expect(body).toContain("### Phase 2: Insert the phases");
-		expect(body).toContain("**Manual checks:**");
+		expect(body).toContain("## Manual checks (raised during Review)");
 		expect(body).toContain("- Run /draft end to end");
 	});
 

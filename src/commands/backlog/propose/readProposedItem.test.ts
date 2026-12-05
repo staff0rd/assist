@@ -39,6 +39,7 @@ describe("readProposedItem", () => {
 		expect(await readProposedItem(writePayload(payload))).toEqual({
 			...payload,
 			phases: [],
+			manualChecks: [],
 		});
 	});
 
@@ -47,7 +48,11 @@ describe("readProposedItem", () => {
 			Readable.from([JSON.stringify(payload)]) as typeof process.stdin,
 		);
 
-		expect(await readProposedItem("-")).toEqual({ ...payload, phases: [] });
+		expect(await readProposedItem("-")).toEqual({
+			...payload,
+			phases: [],
+			manualChecks: [],
+		});
 	});
 
 	it("defaults acceptance criteria and phases to empty lists", async () => {
@@ -59,30 +64,47 @@ describe("readProposedItem", () => {
 		expect(item.phases).toEqual([]);
 	});
 
-	it("reads phases with their tasks and manual checks", async () => {
+	it("reads phases with their tasks and the item's manual checks", async () => {
 		const item = await readProposedItem(
 			writePayload({
 				name: "n",
 				type: "story",
 				phases: [
 					{ name: "Wire it up", tasks: ["Add the pane"] },
-					{
-						name: "Polish",
-						tasks: ["Tidy the chip"],
-						manualChecks: ["Open the pane"],
-					},
+					{ name: "Polish", tasks: ["Tidy the chip"] },
 				],
+				manualChecks: ["Open the pane"],
 			}),
 		);
 
 		expect(item.phases).toEqual([
-			{ name: "Wire it up", tasks: ["Add the pane"], manualChecks: [] },
-			{
-				name: "Polish",
-				tasks: ["Tidy the chip"],
-				manualChecks: ["Open the pane"],
-			},
+			{ name: "Wire it up", tasks: ["Add the pane"] },
+			{ name: "Polish", tasks: ["Tidy the chip"] },
 		]);
+		expect(item.manualChecks).toEqual(["Open the pane"]);
+	});
+
+	it("rejects manual checks on a phase, pointing to the top-level list", async () => {
+		const errorSpy = expectFailure();
+
+		await expect(
+			readProposedItem(
+				writePayload({
+					name: "n",
+					type: "story",
+					phases: [
+						{
+							name: "Polish",
+							tasks: ["Tidy"],
+							manualChecks: ["Open the pane"],
+						},
+					],
+				}),
+			),
+		).rejects.toThrow("process.exit");
+		expect(errorSpy.mock.calls.join("\n")).toContain(
+			"top-level `manualChecks` list",
+		);
 	});
 
 	it("exits non-zero when a phase has no tasks", async () => {

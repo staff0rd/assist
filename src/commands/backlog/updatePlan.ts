@@ -1,5 +1,4 @@
 import chalk from "chalk";
-import { collectManualChecks } from "./collectManualChecks";
 import { formatItemId } from "./formatItemId";
 import { findOneItem } from "./shared";
 import { readPlanUpdate } from "./updatePlan/readPlanUpdate";
@@ -11,20 +10,20 @@ export async function updatePlan(
 	id: string,
 	options: { json: string },
 ): Promise<void> {
-	const { phases } = await readPlanUpdate(options.json);
+	const { phases, manualChecks } = await readPlanUpdate(options.json);
 
 	const found = await findOneItem(id);
 	if (!found) return;
 	const { orm, item } = found;
 
-	const approval = await reviewPlanUpdate(item, phases);
+	const approval = await reviewPlanUpdate(item, phases, manualChecks);
 
 	await replacePlan(
 		orm,
 		item.id,
 		phases,
 		item.currentPhase,
-		collectManualChecks(phases, item.manualChecks),
+		manualChecks ?? item.manualChecks ?? [],
 	);
 
 	console.log(

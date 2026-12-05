@@ -12,20 +12,19 @@ export function registerUpdatePhaseCommand(cmd: Command): void {
 		.description("Modify a plan phase on a backlog item")
 		.option("--name <name>", "New phase name")
 		.option("--task <task...>", "Replace tasks (repeatable)")
-		.option("--manual-check <check...>", "Replace manual checks (repeatable)")
 		.option("--add-task <text>", "Append one task (repeatable)", collect, [])
 		.option("--edit-task <n> <text...>", "Replace task n (1-based) in place")
 		.option("--remove-task <n>", "Remove task n (1-based)")
 		.option(
 			"--add-check <text>",
-			"Append one manual check (repeatable)",
+			"Append one check to the item's manual checks (repeatable)",
 			collect,
 			[],
 		)
 		.option(
 			"--edit-check <n> <text...>",
-			"Replace manual check n (1-based) in place",
+			"Replace the item's manual check n (1-based) in place",
 		)
-		.option("--remove-check <n>", "Remove manual check n (1-based)")
+		.option("--remove-check <n>", "Remove the item's manual check n (1-based)")
 		.action(lazyAction(() => import("./updatePhase"), "updatePhase"));
 }

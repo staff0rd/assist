@@ -8,6 +8,7 @@ const item: ProposedItem = {
 	description: "It breaks.",
 	acceptanceCriteria: ["It works"],
 	phases: [],
+	manualChecks: [],
 };
 
 describe("renderProposedItem", () => {

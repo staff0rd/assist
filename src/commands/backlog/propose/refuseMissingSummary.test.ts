@@ -12,6 +12,7 @@ const item = {
 	type: "story" as const,
 	acceptanceCriteria: [],
 	phases: [],
+	manualChecks: [],
 };
 
 describe("refuseMissingSummary", () => {

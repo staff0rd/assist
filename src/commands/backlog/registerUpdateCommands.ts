@@ -21,7 +21,7 @@ export function registerUpdateCommands(cmd: Command): void {
 			)
 			.requiredOption(
 				"--json <file|->",
-				"Path to a JSON payload of { phases: [{ name, tasks, manualChecks?, dependsOn? }] }, or - to read it from stdin",
+				"Path to a JSON payload of { phases: [{ name, tasks, dependsOn? }], manualChecks? }, or - to read it from stdin. manualChecks replaces the item's checks (raised during Review); omit it to keep them",
 			)
 			.action(lazyAction(() => import("./updatePlan"), "updatePlan")),
 		"/refine",

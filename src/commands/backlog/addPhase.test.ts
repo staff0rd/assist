@@ -99,7 +99,6 @@ describe("add-phase", () => {
 
 		await addPhase("a1", "Close the bypass paths", {
 			task: ["Block add", "Gate add-phase"],
-			manualCheck: ["Reject once, then approve"],
 		});
 
 		expect(mockRequestPreviewDecision).toHaveBeenCalledWith(
@@ -114,8 +113,6 @@ describe("add-phase", () => {
 		const body = mockRequestPreviewDecision.mock.calls[0][0].body as string;
 		expect(body).toContain("### Phase 1: Close the bypass paths");
 		expect(body).toContain("- Gate add-phase");
-		expect(body).toContain("**Manual checks:**");
-		expect(body).toContain("- Reject once, then approve");
 		expect(await getPhases()).toEqual([
 			{ idx: 0, name: "Close the bypass paths" },
 		]);

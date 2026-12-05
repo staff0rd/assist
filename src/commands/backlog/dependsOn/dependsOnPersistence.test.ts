@@ -25,7 +25,6 @@ async function seedPlan(dependsOn: (number[] | undefined)[]): Promise<void> {
 		dependsOn.map((deps, i) => ({
 			name: `P${i + 1}`,
 			tasks: ["t"],
-			manualChecks: [],
 			...(deps ? { dependsOn: deps } : {}),
 		})),
 		undefined,

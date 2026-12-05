@@ -11,6 +11,7 @@ type NewItemFields = {
 	description?: string;
 	acceptanceCriteria: string[];
 	phases?: NewItemPhase[];
+	manualChecks?: string[];
 };
 
 export async function createItemWithDefaults(
@@ -24,6 +25,7 @@ export async function createItemWithDefaults(
 			name: fields.name,
 			description: fields.description || undefined,
 			acceptanceCriteria: fields.acceptanceCriteria,
+			manualChecks: fields.manualChecks,
 			status: "todo",
 			starred: false,
 		},

@@ -1,7 +1,11 @@
-export const proposeHelpText = `The payload is strict JSON: { name, type, description?, summary?, acceptanceCriteria?, phases? }.
+export const proposeHelpText = `The payload is strict JSON: { name, type, description?, summary?, acceptanceCriteria?, phases?, manualChecks? }.
 summary is one line naming the constraint the item addresses and its predicted
 effect; it is required from autopilot sessions and shown as the item's why line.
-Each phase is { name, tasks, manualChecks?, dependsOn? } and needs at least one task.
+Each phase is { name, tasks, dependsOn? } and needs at least one task.
+
+manualChecks is one list for the whole item: things the user must test by hand,
+raised only during the Review phase. Phases have no manual checks, so a
+manualChecks key on a phase is rejected.
 
 dependsOn lists the earlier phase numbers a phase needs, e.g. [2]. Leave it out
 and the phase waits for the previous one. Give it when a phase only needs an

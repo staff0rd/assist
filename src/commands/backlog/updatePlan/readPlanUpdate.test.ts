@@ -24,12 +24,33 @@ afterEach(() => {
 });
 
 describe("readPlanUpdate", () => {
-	it("reads phases with their tasks and manual checks", async () => {
+	it("reads phases with their tasks and the item's manual checks", async () => {
 		expect(
 			await readPlanUpdate(
 				writePayload({
 					phases: [
 						{ name: "Wire it up", tasks: ["Add the command"] },
+						{ name: "Polish", tasks: ["Tidy the body"] },
+					],
+					manualChecks: ["Open the pane"],
+				}),
+			),
+		).toEqual({
+			phases: [
+				{ name: "Wire it up", tasks: ["Add the command"] },
+				{ name: "Polish", tasks: ["Tidy the body"] },
+			],
+			manualChecks: ["Open the pane"],
+		});
+	});
+
+	it("rejects manual checks on a phase, pointing to the top-level list", async () => {
+		const errorSpy = expectFailure();
+
+		await expect(
+			readPlanUpdate(
+				writePayload({
+					phases: [
 						{
 							name: "Polish",
 							tasks: ["Tidy the body"],
@@ -38,16 +59,10 @@ describe("readPlanUpdate", () => {
 					],
 				}),
 			),
-		).toEqual({
-			phases: [
-				{ name: "Wire it up", tasks: ["Add the command"], manualChecks: [] },
-				{
-					name: "Polish",
-					tasks: ["Tidy the body"],
-					manualChecks: ["Open the pane"],
-				},
-			],
-		});
+		).rejects.toThrow("process.exit");
+		expect(errorSpy.mock.calls.join("\n")).toContain(
+			"top-level `manualChecks` list",
+		);
 	});
 
 	it("exits non-zero on an empty plan", async () => {

@@ -86,12 +86,13 @@ cat <<'JSON' | assist backlog propose --json - 2>&1
   "acceptanceCriteria": ["criterion 1", "criterion 2"],
   "phases": [
     { "name": "Phase one name", "tasks": ["Task 1", "Task 2"] }
-  ]
+  ],
+  "manualChecks": ["optional check"]
 }
 JSON
 ```
 
-Omit `phases` when you are not authoring a plan. Each phase needs at least one task; add `manualChecks` to a phase only when its checks are genuinely hard to automate.
+Omit `phases` when you are not authoring a plan. Each phase needs at least one task. Manual checks belong to the item, not to a phase: give a top-level `manualChecks` list, raised only during the `Review` phase, and only for checks genuinely hard to automate — otherwise omit it.
 
 The payload is strict JSON — an unknown key is an error. `\n` inside the `description` string is a JSON escape and becomes a real newline, which is what the markdown rendering needs.
 

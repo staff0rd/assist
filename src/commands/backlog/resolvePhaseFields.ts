@@ -8,7 +8,6 @@ import {
 export type UpdatePhaseOptions = {
 	name?: string;
 	task?: string[];
-	manualCheck?: string[];
 	addTask?: string[];
 	editTask?: string[];
 	removeTask?: string;
@@ -47,10 +46,10 @@ function resolveTasks(o: UpdatePhaseOptions, current: PlanPhase | undefined) {
 
 function resolveChecks(o: UpdatePhaseOptions, current: string[]) {
 	return resolveListUpdate(
-		o.manualCheck,
+		undefined,
 		current,
 		{ add: o.addCheck, edit: o.editCheck, remove: o.removeCheck },
-		"--manual-check",
+		"--add-check",
 		CHECK_FLAGS,
 	);
 }

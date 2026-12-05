@@ -35,7 +35,6 @@ async function seedPlan(currentPhase: number): Promise<void> {
 		fanOut.map((deps, i) => ({
 			name: `P${i + 1}`,
 			tasks: ["t"],
-			manualChecks: [],
 			...(deps ? { dependsOn: deps } : {}),
 		})),
 		undefined,
@@ -102,7 +101,6 @@ describe("phase run state", () => {
 			["P1", "P3", "P2", "P4"].map((name) => ({
 				name,
 				tasks: ["t"],
-				manualChecks: [],
 			})),
 			undefined,
 			[],

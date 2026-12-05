@@ -13,7 +13,6 @@ export async function addPhase(
 	name: string,
 	options: {
 		task?: string[];
-		manualCheck?: string[];
 		position?: string;
 		dependsOn?: string[];
 	},
@@ -38,7 +37,6 @@ export async function addPhase(
 	await reviewProposedPhase(found.item, phaseIdx, {
 		name,
 		tasks,
-		manualChecks: options.manualCheck,
 		dependsOn: deps.dependsOn,
 	});
 
@@ -49,7 +47,6 @@ export async function addPhase(
 		{
 			name,
 			tasks,
-			manualChecks: options.manualCheck,
 			dependsOn: deps.stored,
 		},
 		found.item.currentPhase,

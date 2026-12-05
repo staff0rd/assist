@@ -8,7 +8,6 @@ import type { BacklogItem } from "../types";
 type ProposedPhase = {
 	name: string;
 	tasks: string[];
-	manualChecks?: string[];
 	dependsOn?: number[];
 };
 

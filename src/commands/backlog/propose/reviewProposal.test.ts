@@ -24,6 +24,7 @@ const item: ProposedItem = {
 	description: "It breaks.",
 	acceptanceCriteria: ["It works"],
 	phases: [],
+	manualChecks: [],
 };
 
 const AGENT_ENV = ["CLAUDECODE", "CODEX_TOOL_CALL_ID", "CODEX_THREAD_ID"];

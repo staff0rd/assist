@@ -8,12 +8,8 @@ function stored(name: string, tasks: string[]): PlanPhase {
 	return { name, tasks: tasks.map((task) => ({ task })) };
 }
 
-function payload(
-	name: string,
-	tasks: string[],
-	manualChecks: string[] = [],
-): PlanUpdatePhase {
-	return { name, tasks, manualChecks };
+function payload(name: string, tasks: string[]): PlanUpdatePhase {
+	return { name, tasks };
 }
 
 const threePhasePlan = [
@@ -26,7 +22,7 @@ describe("renderPlanUpdate", () => {
 	it("marks a phase kept in place as unchanged", () => {
 		const body = renderPlanUpdate(makeBacklogItem({ plan: threePhasePlan }), [
 			payload("Read the payload", ["Parse the JSON"]),
-			payload("Render the pane", ["Render the phases"], ["Open the pane"]),
+			payload("Render the pane", ["Render the phases"]),
 			payload("Wire the command", ["Register update-plan"]),
 		]);
 
@@ -39,7 +35,7 @@ describe("renderPlanUpdate", () => {
 	it("marks a phase the payload introduces as added", () => {
 		const body = renderPlanUpdate(makeBacklogItem({ plan: threePhasePlan }), [
 			payload("Read the payload", ["Parse the JSON"]),
-			payload("Render the pane", ["Render the phases"], ["Open the pane"]),
+			payload("Render the pane", ["Render the phases"]),
 			payload("Wire the command", ["Register update-plan"]),
 			payload("Document it", ["Update the README"]),
 		]);
@@ -66,7 +62,7 @@ describe("renderPlanUpdate", () => {
 		const body = renderPlanUpdate(makeBacklogItem({ plan: threePhasePlan }), [
 			payload("Wire the command", ["Register update-plan"]),
 			payload("Read the payload", ["Parse the JSON"]),
-			payload("Render the pane", ["Render the phases"], ["Open the pane"]),
+			payload("Render the pane", ["Render the phases"]),
 		]);
 
 		expect(body).toContain(
@@ -97,7 +93,7 @@ describe("renderPlanUpdate", () => {
 		const body = renderPlanUpdate(makeBacklogItem({ plan: threePhasePlan }), [
 			payload("Wire the command", ["Register update-plan", "Document it"]),
 			payload("Read the payload", ["Parse the JSON"]),
-			payload("Render the pane", ["Render the phases"], ["Open the pane"]),
+			payload("Render the pane", ["Render the phases"]),
 		]);
 
 		expect(body).toContain(
@@ -108,7 +104,7 @@ describe("renderPlanUpdate", () => {
 	it("reports a renamed phase as edited rather than added and removed", () => {
 		const body = renderPlanUpdate(makeBacklogItem({ plan: threePhasePlan }), [
 			payload("Read the payload", ["Parse the JSON"]),
-			payload("Render the diff", ["Render the phases"], ["Open the pane"]),
+			payload("Render the diff", ["Render the phases"]),
 			payload("Wire the command", ["Register update-plan"]),
 		]);
 
@@ -123,7 +119,7 @@ describe("renderPlanUpdate", () => {
 			makeBacklogItem({ plan: threePhasePlan, currentPhase: 3 }),
 			[
 				payload("Read the payload", ["Parse the JSON", "Validate the phases"]),
-				payload("Render the pane", ["Render the phases"], ["Open the pane"]),
+				payload("Render the pane", ["Render the phases"]),
 				payload("Wire the command", ["Register update-plan"]),
 			],
 		);
@@ -138,7 +134,7 @@ describe("renderPlanUpdate", () => {
 		const body = renderPlanUpdate(
 			makeBacklogItem({ plan: threePhasePlan, currentPhase: 3 }),
 			[
-				payload("Render the pane", ["Render the phases"], ["Open the pane"]),
+				payload("Render the pane", ["Render the phases"]),
 				payload("Wire the command", ["Register update-plan"]),
 			],
 		);

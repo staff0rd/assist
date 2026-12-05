@@ -125,9 +125,9 @@ const restructured = {
 		{
 			name: "Preview the plan",
 			tasks: ["Render the phases", "Await approval"],
-			manualChecks: ["Approve the pane"],
 		},
 	],
+	manualChecks: ["Approve the pane"],
 };
 
 beforeEach(async () => {
@@ -161,10 +161,7 @@ describe("update-plan outside a web session", () => {
 			{ idx: 0, name: "Wire the command" },
 			{ idx: 1, name: "Preview the plan" },
 		]);
-		expect(await getItemChecks()).toEqual([
-			"Open the pane",
-			"Approve the pane",
-		]);
+		expect(await getItemChecks()).toEqual(["Approve the pane"]);
 	});
 });
 
@@ -197,7 +194,7 @@ describe("update-plan inside a web session", () => {
 		);
 		expect(body).toContain("- Register update-plan");
 		expect(body).toContain("### Phase 2: Preview the plan (added)");
-		expect(body).toContain("**Manual checks:**");
+		expect(body).toContain("## Manual checks (raised during Review)");
 		expect(body).toContain("- Approve the pane");
 		expect(body).toContain("## Removed phases");
 		expect(body).toContain("### Phase 1: Read the payload (removed)");
@@ -214,10 +211,7 @@ describe("update-plan inside a web session", () => {
 			{ idx: 0, name: "Wire the command" },
 			{ idx: 1, name: "Preview the plan" },
 		]);
-		expect(await getItemChecks()).toEqual([
-			"Open the pane",
-			"Approve the pane",
-		]);
+		expect(await getItemChecks()).toEqual(["Approve the pane"]);
 		expect(await getTasks()).toEqual([
 			{ phaseIdx: 0, idx: 0, task: "Register update-plan" },
 			{ phaseIdx: 1, idx: 0, task: "Render the phases" },
@@ -341,11 +335,7 @@ describe("update-plan inside a web session", () => {
 			json: writePayload({
 				phases: [
 					{ name: "Read the payload", tasks: ["Parse the JSON"] },
-					{
-						name: "Render the pane",
-						tasks: ["Render the phases"],
-						manualChecks: ["Open the pane"],
-					},
+					{ name: "Render the pane", tasks: ["Render the phases"] },
 					{ name: "Wire the command", tasks: ["Register update-plan"] },
 					{ name: "Document it", tasks: ["Update the README"] },
 				],

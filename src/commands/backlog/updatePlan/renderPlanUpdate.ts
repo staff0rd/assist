@@ -3,6 +3,7 @@ import type { BacklogItem } from "../types";
 import { clampCurrentPhase } from "./clampCurrentPhase";
 import { diffPlan } from "./diffPlan";
 import type { PlanUpdatePhase } from "./planUpdateSchema";
+import { renderManualChecksSection } from "../renderManualChecksSection";
 import { renderPlanDiff } from "./renderPlanDiff";
 
 function clampNote(item: BacklogItem, phaseCount: number): string | undefined {
@@ -16,6 +17,7 @@ function clampNote(item: BacklogItem, phaseCount: number): string | undefined {
 export function renderPlanUpdate(
 	item: BacklogItem,
 	phases: PlanUpdatePhase[],
+	manualChecks?: string[],
 ): string {
 	const note = clampNote(item, phases.length);
 	const diff = diffPlan(item.plan, phases, item.currentPhase);
@@ -23,5 +25,9 @@ export function renderPlanUpdate(
 		? [`**Repo:** ${formatOriginRepo(item.origin)}`]
 		: [];
 	if (note) sections.push(note);
-	return [...sections, ...renderPlanDiff(diff)].join("\n\n");
+	return [
+		...sections,
+		...renderPlanDiff(diff),
+		...renderManualChecksSection(manualChecks ?? []),
+	].join("\n\n");
 }

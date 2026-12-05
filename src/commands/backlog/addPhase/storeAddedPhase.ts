@@ -1,11 +1,9 @@
 import type { Db } from "../../../shared/db/Db";
-import { appendManualChecks } from "../appendManualChecks";
 import { insertPhaseAt } from "../insertPhaseAt";
 
 type AddedPhase = {
 	name: string;
 	tasks: string[];
-	manualChecks?: string[];
 	dependsOn: number[] | null;
 };
 
@@ -25,5 +23,4 @@ export async function storeAddedPhase(
 		currentPhase,
 		phase.dependsOn,
 	);
-	await appendManualChecks(orm, itemId, [phase]);
 }

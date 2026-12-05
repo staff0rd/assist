@@ -1905,10 +1905,14 @@ Options:
                    web session)
   -h, --help       display help for command
 
-The payload is strict JSON: { name, type, description?, summary?, acceptanceCriteria?, phases? }.
+The payload is strict JSON: { name, type, description?, summary?, acceptanceCriteria?, phases?, manualChecks? }.
 summary is one line naming the constraint the item addresses and its predicted
 effect; it is required from autopilot sessions and shown as the item's why line.
-Each phase is { name, tasks, manualChecks?, dependsOn? } and needs at least one task.
+Each phase is { name, tasks, dependsOn? } and needs at least one task.
+
+manualChecks is one list for the whole item: things the user must test by hand,
+raised only during the Review phase. Phases have no manual checks, so a
+manualChecks key on a phase is rejected.
 
 dependsOn lists the earlier phase numbers a phase needs, e.g. [2]. Leave it out
 and the phase waits for the previous one. Give it when a phase only needs an
@@ -1928,12 +1932,11 @@ Usage: assist backlog add-phase [options] <id> <name>
 Add a phase to an existing backlog item
 
 Options:
-  --task <task...>           Task description (repeatable)
-  --manual-check <check...>  Manual check description (repeatable)
-  --position <position>      1-indexed position to insert at (default: append)
-  --depends-on <phase...>    Earlier phase numbers this phase waits for (default: the previous
-                             phase; pass none for no dependencies)
-  -h, --help                 display help for command
+  --task <task...>         Task description (repeatable)
+  --position <position>    1-indexed position to insert at (default: append)
+  --depends-on <phase...>  Earlier phase numbers this phase waits for (default: the previous phase;
+                           pass none for no dependencies)
+  -h, --help               display help for command
 
 === assist backlog show --help
 Usage: assist backlog show|view [options] <id>
@@ -2242,13 +2245,13 @@ Modify a plan phase on a backlog item
 Options:
   --name <name>               New phase name
   --task <task...>            Replace tasks (repeatable)
-  --manual-check <check...>   Replace manual checks (repeatable)
   --add-task <text>           Append one task (repeatable) (default: [])
   --edit-task <n> <text...>   Replace task n (1-based) in place
   --remove-task <n>           Remove task n (1-based)
-  --add-check <text>          Append one manual check (repeatable) (default: [])
-  --edit-check <n> <text...>  Replace manual check n (1-based) in place
-  --remove-check <n>          Remove manual check n (1-based)
+  --add-check <text>          Append one check to the item's manual checks (repeatable) (default:
+                              [])
+  --edit-check <n> <text...>  Replace the item's manual check n (1-based) in place
+  --remove-check <n>          Remove the item's manual check n (1-based)
   -h, --help                  display help for command
 
 === assist backlog remove-phase --help
@@ -2265,8 +2268,9 @@ Usage: assist backlog update-plan [options] <id>
 Replace an item's whole plan from a JSON payload, previewed and applied in one approval
 
 Options:
-  --json <file|->  Path to a JSON payload of { phases: [{ name, tasks, manualChecks?, dependsOn? }]
-                   }, or - to read it from stdin
+  --json <file|->  Path to a JSON payload of { phases: [{ name, tasks, dependsOn? }], manualChecks?
+                   }, or - to read it from stdin. manualChecks replaces the item's checks (raised
+                   during Review); omit it to keep them
   -h, --help       display help for command
 
 === assist backlog move-phase --help

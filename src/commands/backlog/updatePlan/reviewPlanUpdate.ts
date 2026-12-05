@@ -14,8 +14,9 @@ import {
 export async function reviewPlanUpdate(
 	item: BacklogItem,
 	phases: PlanUpdatePhase[],
+	manualChecks: string[] | undefined,
 ): Promise<StartApproval> {
-	const body = renderPlanUpdate(item, phases);
+	const body = renderPlanUpdate(item, phases, manualChecks);
 	const sessionId = process.env.ASSIST_SESSION_ID;
 
 	if (process.env.ASSIST_SESSION === "1" && sessionId) {
