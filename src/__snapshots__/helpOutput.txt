@@ -1127,7 +1127,8 @@ Commands:
   last-run              Print this repo's last finished autopilot run: its summary and the backlog
                         items it started
   context               Print this repo's autopilot context: each autopilot.context file in full,
-                        then the newest autopilot.journal entries
+                        then the newest autopilot.journal entries, then their estimated token sizes
+                        against autopilot.contextBudget
   follow-up <duration>  From an autopilot session (or a run it started), set the next tick to fire
                         after <duration> (e.g. 30m, 2h) instead of at the interval
   summary [options]     From an autopilot session (or a run it started), record what this run did
@@ -1140,6 +1141,7 @@ Config:
   assist config set autopilot.node <node name> --repo                   # the one node (sessions.nodeName, else its hostname) whose daemon runs this repo's schedule; unset means no node runs it
   assist config set autopilot.context CLAUDE.md,docs/strategy.md --repo # files assist autopilot context prints in full at the start of each tick
   assist config set autopilot.journal docs/journal.md --repo            # newest-first journal of `## ` entries; assist autopilot context prints only its newest 3
+  assist config set autopilot.contextBudget 30000 --repo                # estimated tokens (bytes / 4) assist autopilot context may print before it raises alert context-over-budget; default 30000
   assist config set autopilot.statusCommand "pnpm status" --repo        # command whose output is the current state /autopilot judges each tick
 
 === assist autopilot status --help
@@ -1162,7 +1164,7 @@ Options:
 Usage: assist autopilot context [options]
 
 Print this repo's autopilot context: each autopilot.context file in full, then the newest
-autopilot.journal entries
+autopilot.journal entries, then their estimated token sizes against autopilot.contextBudget
 
 Options:
   -h, --help  display help for command

@@ -28,6 +28,11 @@ export const autopilotConfigHelp: ConfigHelpEntry[] = [
 		note: "newest-first journal of `## ` entries; assist autopilot context prints only its newest 3",
 	},
 	{
+		key: "autopilot.contextBudget",
+		setter: "assist config set autopilot.contextBudget 30000 --repo",
+		note: "estimated tokens (bytes / 4) assist autopilot context may print before it raises alert context-over-budget; default 30000",
+	},
+	{
 		key: "autopilot.statusCommand",
 		setter: 'assist config set autopilot.statusCommand "pnpm status" --repo',
 		note: "command whose output is the current state /autopilot judges each tick",

@@ -277,6 +277,7 @@ const assistConfigShape = {
 			node: z.string().optional(),
 			context: z.array(z.string()).optional(),
 			journal: z.string().optional(),
+			contextBudget: z.number().int().positive().optional(),
 			statusCommand: z.string().optional(),
 		})
 		.optional(),

@@ -8,7 +8,7 @@ The generic loop is below. The repo's domain rules live in its context files (st
 
 ## 1. Load context
 
-Run `assist autopilot context`. It prints each `autopilot.context` file and the newest journal entries; do not read those files yourself. Treat the decisions in them as settled — do not re-ask them.
+Run `assist autopilot context`. It prints each `autopilot.context` file and the newest journal entries, then their estimated token sizes against the budget; do not read those files yourself. Treat the decisions in them as settled — do not re-ask them.
 
 If it says `autopilot.context` is not set, say in the report that the key should be set (`assist config set autopilot.context <file>,<file> --repo`).
 
@@ -34,7 +34,7 @@ Take the most recently finished item (from step 2) and judge it against the curr
 
 Pick the first that applies:
 
-1. **An alert fired.** Any alert the repo's rules define, as shown by the status output, or a failed check from step 3. This comes before queued backlog items: an item being in progress or todo is not a reason to skip it. Diagnose it, then draft a fix with `/draft`, or amend the queued item that covers it with `/refine`, following what the repo's rules say each alert kind requires.
+1. **An alert fired.** Any alert the repo's rules define, as shown by the status output, a failed check from step 3, or `alert context-over-budget` from step 1. This comes before queued backlog items: an item being in progress or todo is not a reason to skip it. Diagnose it, then draft a fix with `/draft`, or amend the queued item that covers it with `/refine`, following what the repo's rules say each alert kind requires. Fix `context-over-budget` yourself in this session: compact the files it names (merge, shorten or delete guidance that is stale or repeated), or move detail the tick does not need every time into files outside `autopilot.context`, until `assist autopilot context` is back within budget, then commit with `assist commit`.
 2. **A backlog item is in progress or todo** and no alert fired. Report which one and where it is up to (`assist backlog view <id>`). Do not run it yourself — the user approves and runs items. A queued item does not block a decided next step: if the journal or strategy already records a verdict naming the next item ("draft X once Y is in") and Y is done, draft X with `/draft` now so it queues behind.
 3. **Nothing is queued.** Decide what to do next with the repo's decision loop: use the verdict from step 3, name what most limits progress toward the goal with evidence, then draft the cheapest change that relieves it with `/draft`. The item states what it relieves and its predicted effect, so a later tick can judge it. Problems seen that are not the one being relieved are noted in the journal, not drafted.
 
@@ -45,7 +45,7 @@ Run this every tick, whatever path was taken. Ask: did the user correct the dire
 If yes, change the process so it cannot recur, not just note it:
 
 - Prefer a code check: a new alert or field in the status command that makes the problem visible to step 2 and routes it to path 1. That needs a backlog item (`/draft`), since code changes go through the backlog.
-- Otherwise edit the repo's context files directly in this session. Find why the existing guidance was missed (a conflicting or higher-ranked instruction, nothing enforcing it) and remove that cause rather than adding a sentence beside it.
+- Otherwise edit the repo's context files directly in this session. Find why the existing guidance was missed (a conflicting or higher-ranked instruction, nothing enforcing it) and replace or remove that guidance rather than adding a sentence beside it. The edit must not grow the context: keep `assist autopilot context` within its budget.
 
 If nothing needs changing, say so in one line of the record.
 

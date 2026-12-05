@@ -28,7 +28,7 @@ export function registerAutopilot(program: Command): void {
 	autopilotCommand
 		.command("context")
 		.description(
-			"Print this repo's autopilot context: each autopilot.context file in full, then the newest autopilot.journal entries",
+			"Print this repo's autopilot context: each autopilot.context file in full, then the newest autopilot.journal entries, then their estimated token sizes against autopilot.contextBudget",
 		)
 		.action(lazyAction(() => import("./autopilot/context/context"), "context"));
 
