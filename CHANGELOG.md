@@ -1,3 +1,10 @@
+## [0.1312.1](https://github.com/staff0rd/assist/compare/v0.1312.0...v0.1312.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* route mac Ctrl+click to chord clicks ([3ce6b50](https://github.com/staff0rd/assist/commit/3ce6b50a2d37d7fd35338774aff4342c7afc9637))
+
 # [0.1312.0](https://github.com/staff0rd/assist/compare/v0.1311.0...v0.1312.0) (2026-12-04)
 
 
