@@ -7,7 +7,7 @@ covers:
   - route:/usage
 screenshots:
   - file: usage-rate-limits.png
-    alt: The Rate limits tab, listing each 5-hour and 7-day window with its peak usage, tokens spent and reset time
+    alt: The Rate limits tab, listing each 5-hour and 7-day window with its peak usage, input, cache and output tokens and reset time
     route: /usage
     scene: usage
     waitFor: text=Cycle reset
@@ -32,7 +32,7 @@ The **Usage** page tracks how much of your Claude plan's rate limits you use, wh
 
 ::screenshot{file="usage-rate-limits.png"}
 
-Each row is one 5-hour or 7-day window, newest first, with the highest usage it reached, the average context the backlog phases in it used, the tokens spent in it and when it reset.
+Each row is one 5-hour or 7-day window, newest first, with the highest usage it reached, the average context the backlog phases in it used, the tokens spent in it and when it reset. Tokens are split into uncached input, cache writes, cache reads and output, as each is billed differently; hover a column's heading for what it counts.
 
 **All**, **5h** and **7d** filter by window. When Codex is installed, **Codex 7d** shows its weekly windows.
 

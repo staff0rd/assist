@@ -37,6 +37,41 @@ screenshots:
     viewport:
       width: 1280
       height: 640
+  - file: sessions-top-bar-draft.png
+    alt: The top bar of a draft session with its Auto start and Yolo switches
+    route: /sessions
+    scene: dashboard
+    waitFor: text=Draft CSV order export
+    viewport:
+      width: 1280
+      height: 400
+    actions:
+      - click: text=Draft CSV order export
+    crop: "[data-testid=session-top-bar]"
+  - file: sessions-sdk-rewind.png
+    alt: A sent message in a Claude (SDK) transcript about to be deleted, with the rows after it dimmed and Cancel and Delete buttons
+    route: /sessions
+    scene: dashboard
+    setup:
+      - session:
+          repo: website
+          prompt: Why does the footer overlap the cookie banner?
+          title: Cookie banner overlap
+          harness: claude-sdk
+          reply:
+            - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it."
+            - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
+          suggestion: Raise the banner's z-index
+    waitFor: text="Cookie banner overlap"
+    actions:
+      - click: text="Cookie banner overlap"
+      - click: "[aria-label='Message Claude']"
+      - press: Enter
+      - hover: text="Raise the banner's z-index" >> nth=-1
+      - click: "[aria-label='Delete message and everything after it'] >> nth=0"
+    viewport:
+      width: 1280
+      height: 640
   - file: sessions-sdk-queued.png
     alt: A comment on Claude's reply queued in a Claude (SDK) session while Claude works, with its Edit and Remove buttons
     route: /sessions
@@ -139,7 +174,11 @@ Click the harness conversation id in the top bar to copy it.
 
 ::screenshot{file="sessions-top-bar.png"}
 
-On the right, the git change counts open the [diff](../sessions-diff/), and toggles such as **Auto start** apply to draft, bug and refine sessions. Then its actions, shown only when they apply:
+On the right, the git change counts open the [diff](../sessions-diff/), and toggles such as **Auto start** apply to draft, bug and refine sessions. **Yolo** on one of these sessions overrides `sessions.yolo` for it alone, and switching it on answers a question or check it is waiting on.
+
+::screenshot{file="sessions-top-bar-draft.png"}
+
+Then its actions, shown only when they apply:
 
 - **Add agent** (:kbd[Alt+Z]) starts another agent in the same working copy, with a prompt you type, so it picks up the work in progress. It is offered while the session is still working.
 - **VS Code** (:kbd[Alt+X]) opens the session's working copy in VS Code.
@@ -181,6 +220,10 @@ In the composer:
 ::screenshot{file="sessions-sdk-queued.png"}
 
 ::screenshot{file="sessions-sdk-recall.png"}
+
+Hover one of your sent messages, other than the first, and click :icon[DeleteOutlined] to delete it and everything after it. Claude won't see them again, though files it already changed stay changed.
+
+::screenshot{file="sessions-sdk-rewind.png"}
 
 Click empty space in the transcript to put the cursor in the composer.
 

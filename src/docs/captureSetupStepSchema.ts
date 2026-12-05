@@ -2,6 +2,7 @@ import { z } from "zod";
 import { proposedItemSchema } from "../commands/backlog/propose/proposedItemSchema";
 import { askCheckInputSchema } from "../commands/sessions/shared/askCheckInputSchema";
 import { askQuestionInputSchema } from "../commands/sessions/shared/askQuestionInputSchema";
+import { issuePreviewSchema, refinePreviewSchema } from "./issuePreviewSchema";
 
 export const captureRepos = ["sandbox", "api", "website"] as const;
 
@@ -218,6 +219,8 @@ export const captureSetupStepSchema = z.union([
 	z.strictObject({ pr: prPreviewSchema }),
 	z.strictObject({ prComment: prCommentPreviewSchema }),
 	z.strictObject({ proposal: proposalPreviewSchema }),
+	z.strictObject({ issue: issuePreviewSchema }),
+	z.strictObject({ refine: refinePreviewSchema }),
 	z.strictObject({ highLevelReview: highLevelReviewSchema }),
 	z.strictObject({ backlogItem: backlogItemStepSchema }),
 	z.strictObject({ assistSession: z.array(z.string().min(1)).min(1) }),

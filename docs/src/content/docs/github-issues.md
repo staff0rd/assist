@@ -24,7 +24,9 @@ Every change to an issue opens in the preview pane for your approval. Drop or pa
 
 ## Creating an issue
 
-Run `/github create` and the agent writes the issue from what the session has been discussing, or from what you type after it. Name the repo, labels, milestone or project in plain words, such as `/github create bug against acme/web, Sprint 3 milestone, Roadmap project`.
+Run `/github create` and the agent writes the issue from what the session has been discussing, or from what you type after it. Name the repo, labels, milestone, project or assignees in plain words, such as `/github create bug against acme/web, Sprint 3 milestone, Roadmap project`. The agent picks the issue type from the ones the repo's organisation defines.
+
+The new issue opens in the [preview pane](../sessions-preview-panes/#filing-a-github-issue), where you can edit it before approving.
 
 ## Project boards
 

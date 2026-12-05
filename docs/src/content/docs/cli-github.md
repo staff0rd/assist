@@ -13,6 +13,8 @@ covers:
   - cli:github issue edit-comment
   - cli:github issue started
   - cli:github issue unassign
+  - cli:github issue refine
+  - cli:github issue refine-reply
 ---
 
 ## Activity
@@ -32,9 +34,11 @@ covers:
 
 These back [`/github`](../github-issues/). Each takes `-R <owner/repo>` for an issue outside the current repo.
 
-- `assist github issue create` :badge[internal] files an issue from `--title` and `--body`, with `--label`, `--milestone`, `--project`, `--status`, `--type` and `--parent`, and attaches each `--screenshot '[Group/]Caption=path'` under the issue's `## Screenshots` section. Called by `/github create`.
+- `assist github issue create` :badge[internal] files an issue from `--title` and `--body`, with `--label`, `--milestone`, `--project`, `--status`, `--type`, `--parent` and `--assignee` (a login or `@me`, repeated or comma-separated), and attaches each `--screenshot '[Group/]Caption=path'` under the issue's `## Screenshots` section. `--body` may be empty, and `--body -` reads it from stdin. `--json <file|->` instead creates several issues under one approval, from an array of `{title, body, repo, type, parent, project, status, labels, milestone, assignees}`, in the order they're previewed. Called by `/github create`.
 - `assist github issue edit <number>` :badge[internal] reworks an issue's description in the preview pane, renames it with `--title`, attaches images with `--screenshot`, changes its type with `--type <name>`, or with `--parent <issue>` makes it a sub-issue. `--title`, `--body`, `--type` and `--parent` combine into one preview, applied together when you approve it. Called by `/github`.
 - `assist github issue comment <number>` :badge[internal] comments on an issue with `--body`, attaching images with `--screenshot`. Called by `/github update`.
 - `assist github issue edit-comment <comment-id>` :badge[internal] replaces a posted comment with `--body`. Called by agents revising an issue comment.
+- `assist github issue refine --json <file|->` :badge[internal] opens a set of stories, usually an epic's, in the [refine pane](../sessions-preview-panes/#refining-stories) from `{epic, stories: [{repo, number, title, narrative, criteria, flags}]}`, where a flag gives a criterion a reason and suggested fixes. Called by agents refining an epic's stories.
+- `assist github issue refine-reply <owner/repo#n> <criterion>` :badge[internal] answers a criterion in the open refine pane with `--revise <text>`, `--reply <text>` or `--flag-json <file|->`. Called by agents refining an epic's stories.
 - `assist github issue started <number>` :badge[internal] assigns the issue to you and moves it to In Progress on its boards. Called by `/github started`.
 - `assist github issue unassign <number>` :badge[internal] removes you, or each `--assignee` login, from the issue's assignees. Called by agents removing an assignee.

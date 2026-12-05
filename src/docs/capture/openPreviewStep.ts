@@ -5,6 +5,7 @@ import { buildHighLevelCapturePreview } from "./buildHighLevelCapturePreview";
 import type { CaptureHome } from "./createCaptureHome";
 import { holdPreviewOpen } from "./holdPreviewOpen";
 import { openAskPreviewStep } from "./openAskPreviewStep";
+import { openIssuePreviewStep } from "./openIssuePreviewStep";
 
 const CAPTURE_ORIGIN = "github.com/staff0rd/sandbox";
 
@@ -13,6 +14,7 @@ export async function openPreviewStep(
 	step: CaptureSetupStep,
 ): Promise<boolean> {
 	if (await openAskPreviewStep(capture, step)) return true;
+	if (await openIssuePreviewStep(capture, step)) return true;
 	if ("pr" in step) {
 		const { session, title, prNumber, draft, ...sections } = step.pr;
 		await holdPreviewOpen(capture, session, {

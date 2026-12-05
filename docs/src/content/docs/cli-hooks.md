@@ -25,6 +25,7 @@ covers:
   - cli:codex-hook
   - cli:codex-hook-trust
   - cli:pi-hook
+  - cli:stop-hook
 ---
 
 See [Agent instructions and permissions](../hooks-and-permissions/) for what these do in a session.
@@ -53,6 +54,7 @@ See [Agent instructions and permissions](../hooks-and-permissions/) for what the
 - `assist codex-hook` :badge[internal] approves read-only commands in [Codex](../harnesses/) sessions, starts them with the repo's instructions and keeps their status on the dashboard. Called by Codex's hooks.
 - `assist codex-hook-trust` :badge[internal] trusts assist's own Codex hooks, so Codex starts without asking you to review them. Called when assist launches Codex.
 - `assist pi-hook` :badge[internal] approves read-only commands in [pi](../harnesses/) sessions and blocks denied ones. Called by assist's pi permission-gate extension.
+- `assist stop-hook` :badge[internal] stops a turn from ending when its reply promises a backlog draft the turn never made, so the agent makes it. Called by the Stop hook.
 - `assist code-comment set <file> <line> <text>` :badge[internal] requests a single-line comment of up to 50 characters, sending a pin to your desktop notifications. See [Approving a comment](../code-quality/#approving-a-comment). Called by agents whose edit the comment gate blocked.
 - `assist code-comment confirm <pin>` :badge[internal] adds the comment the pin was issued for. Called by agents whose edit the comment gate blocked.
 - `assist notify` :badge[internal] shows a [desktop notification](../hooks-and-permissions/#desktop-notifications). Called by the Notification hook.

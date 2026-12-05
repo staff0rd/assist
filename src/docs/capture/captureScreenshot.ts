@@ -4,6 +4,7 @@ import type { DocsScreenshot } from "../docsPageSchema";
 import { docsPaths } from "../docsPaths";
 import { screenshotVariants } from "../screenshotVariants";
 import { drawHighlights } from "./drawHighlights";
+import { openExtensionPage } from "./openExtensionPage";
 import { openGithubPage } from "./openGithubPage";
 import { saveScreenshot } from "./saveScreenshot";
 import { performAction } from "./performAction";
@@ -19,6 +20,8 @@ async function openPage(
 	screenshot: DocsScreenshot,
 ): Promise<Page> {
 	if (screenshot.url) return openGithubPage(context, screenshot.url);
+	if (screenshot.extensionPage)
+		return openExtensionPage(context, screenshot.extensionPage);
 	const page = await context.newPage();
 	await page.goto(`${baseUrl}${screenshot.route}`, { waitUntil: "load" });
 	return page;

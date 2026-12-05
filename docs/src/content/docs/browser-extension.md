@@ -29,11 +29,17 @@ screenshots:
       - "[role='menu']:visible"
     cropPadding: 16
   - file: browser-extension-criteria.png
-    alt: An issue description's acceptance criteria shown as an editable outline, with Edit markdown in the editor toolbar
+    alt: An issue description's acceptance criteria shown as an editable outline, with a chevron on the criterion that has sub-criteria, Collapse all above the rows and Edit markdown in the editor toolbar
     url: https://github.com/staff0rd/sandbox/issues/8
     actions:
       - script: issue-editor
     crop: "[data-testid='capture-issue-editor']"
+  - file: browser-extension-grant.png
+    alt: The window asking to let assist act on amazon.com, with Deny and Allow amazon.com buttons
+    extensionPage: grant.html?domain=amazon.com&id=capture
+    viewport:
+      width: 460
+      height: 420
   - file: browser-extension-link-status.png
     alt: A pull request comment whose issue and pull request links each show their state icon and colour
     url: https://github.com/staff0rd/sandbox/pull/12
@@ -93,8 +99,21 @@ assist config set extension.redirects.acme/roadmap acme/web
 
 Pull request reviews always open in the pull request's own repo.
 
+## Letting agents use a site
+
+Agents can read and use the pages open in Firefox with [`assist browser`](../cli-extension/#assist-browser): GitHub, Azure DevOps and local pages straight away, and any other https site once you allow it. The first time an agent reaches for a site, a window asks you to allow assist on that domain and its subdomains. Press **Allow** with the domain's name, then confirm in Firefox's prompt, and agents can read, click, type and navigate there without asking again, signed in as you.
+
+::screenshot{file="browser-extension-grant.png"}
+
+The extension's options page lists the sites you've allowed; **Remove** takes one away, and the next request asks again.
+
 ## Acceptance criteria
 
 When you edit an issue's description, or write a new one, the editor's toolbar gains **Outline criteria**. Press it to edit the acceptance criteria as an outline of rows, then save the issue as usual. **Edit markdown** goes back to the text.
 
 ::screenshot{file="browser-extension-criteria.png"}
+
+Collapsing hides a criterion's sub-criteria while you work on the rest; it never changes the text you save.
+
+- The chevron beside a criterion with sub-criteria collapses or expands it, and :kbd[Ctrl+ArrowUp] and :kbd[Ctrl+ArrowDown] do the same for the focused row. A collapsed criterion shows how many rows it hides; click the count to expand it.
+- **Collapse all** folds the outline back to its top-level criteria, and **Expand all** opens every one again.

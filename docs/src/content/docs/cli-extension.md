@@ -10,6 +10,13 @@ covers:
   - cli:browser inspect
   - cli:browser run
   - cli:browser console
+  - cli:browser read
+  - cli:browser find
+  - cli:browser screenshot
+  - cli:browser click
+  - cli:browser type
+  - cli:browser navigate
+  - cli:browser tabs
   - cli:netcap
   - cli:netcap extract-linkedin-posts
 ---
@@ -24,13 +31,22 @@ See [Browser extension](../browser-extension/) for installing and using the assi
 
 ## assist browser
 
-With the assist web server running and the extension installed, `assist browser` reads the tab you have open in the browser, on GitHub, Azure DevOps or a local docs preview.
+With the assist web server running and the extension installed, `assist browser` reads the tab you have open in the browser, on GitHub, Azure DevOps or a local docs preview. `read`, `find`, `screenshot`, `click`, `type` and `navigate` also work on any https site you [allow](../browser-extension/#letting-agents-use-a-site), so an agent can use the site as you would.
 
 - `assist browser status` prints the extension's version and whether a newer signed build exists, the tab's URL and whether the extension is active on that tab. If it is not, reload the tab.
 - `assist browser snapshot` saves the tab's page HTML to a file under `~/.assist/browser/` and prints its path.
 - `assist browser inspect <selector>` lists the elements matching a CSS selector, each with its size, text and the chain of elements it sits inside. `assist browser inspect --text <text>` lists the elements showing that text instead.
 - `assist browser run --file <script>` shows a JavaScript file in an approval panel on the tab and, once you click **Run**, prints what it returns, or its error. The script is the body of an async function, so `return` the value to print. It needs Firefox 153 or later; the first time, click **Allow scripts** on the extension's options page.
 - `assist browser console` prints the tab's console warnings and errors, uncaught errors and unhandled rejections, oldest first. Turn on **Record console warnings and errors** on the extension's options page first. `--all` prints every tab's, `--since <duration>` (such as `10m`) and `--grep <text>` filter them, and `--limit <n>` prints at most the newest `n`, 200 by default.
+- `assist browser read` prints the tab's elements, one per line, with each one's role, name, state and a `ref_N` id the commands below act on. `--interactive` lists only links, buttons and fields.
+- `assist browser find <query>` prints the elements whose role, name, text, placeholder or label contains `query`, with the same ids.
+- `assist browser click <ref>` clicks an element.
+- `assist browser type <ref> <text>` replaces a field's value with `text`; `--submit` then presses Enter.
+- `assist browser navigate <url|back|forward>` loads a URL in the tab, or goes back or forward.
+- `assist browser screenshot` saves the visible part of the tab as a PNG under `~/.assist/browser/` and prints its path. The first time, Firefox asks to let the extension access all websites, which it uses only for screenshots.
+- `assist browser tabs` lists every open tab with its id. `--open <url>` opens a tab, and `--close <id>` and `--focus <id>` close or switch to one.
+
+`click`, `type` and `navigate` print the tab's URL once the page settles. Run `read` again after the page changes, as its ids are only good for the page they came from.
 
 Every `assist browser` command takes:
 

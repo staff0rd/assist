@@ -7,9 +7,10 @@ covers:
   - claude:add-rule
   - claude:fix-rules
   - route:/rules
+  - route:/rules/payload
 screenshots:
   - file: rules-page.png
-    alt: The Rules page listing a repo's rule scopes, with the rules in its root CLAUDE.md
+    alt: The Rules page with the session instructions card, and its rule scopes filtered to the rules matching component*
     route: /rules
     setup:
       - assist:
@@ -45,11 +46,11 @@ screenshots:
             Show location URLs,
             --user,
           ]
-    waitFor: text=In effect for
+    waitFor: text=Session instructions
     actions:
       - click: "nav[aria-label='Rule scopes'] >> text=CLAUDE.md"
-      - click: "#rules-in-effect-for"
-      - type: README.md
+      - click: "[aria-label='Filter rules']"
+      - type: component*
     viewport:
       width: 1280
       height: 640
@@ -65,11 +66,27 @@ screenshots:
             --title,
             One component per file,
           ]
-    waitFor: text=In effect for
+    waitFor: text=Session instructions
     actions:
       - click: "nav[aria-label='Rule scopes'] >> text=CLAUDE.md"
       - click: "text=+ Add rule"
       - type: Name test files after the module they cover
+    viewport:
+      width: 1280
+      height: 640
+  - file: rules-payload.png
+    alt: The session instructions payload for a repo, with its character count, Copy and Suggest shortening
+    route: /rules/payload
+    setup:
+      - assist:
+          [
+            rules,
+            add,
+            Keep each component in its own file named after it,
+            --title,
+            One component per file,
+          ]
+    waitFor: text=Session instructions payload
     viewport:
       width: 1280
       height: 640
@@ -116,7 +133,7 @@ When a repo's conventions are already in its `CLAUDE.md` files but as prose, num
 
 ## The Rules page
 
-The :icon[AccountBalanceOutlined] **Rules** button in the toolbar opens every rule that applies in the selected repo, grouped by where it lives: the repo's `CLAUDE.md` files, then the rules that reach every repo. Type a path in **In effect for** to mark the scopes whose rules apply to it.
+The :icon[AccountBalanceOutlined] **Rules** button in the toolbar opens every rule that applies in the selected repo, grouped by where it lives: the repo's `CLAUDE.md` files, then the rules that reach every repo. Type in **Filter rules** to show only the rules matching it, using `*` and `?` as wildcards; :kbd[Esc] clears it.
 
 ::screenshot{file="rules-page.png"}
 
@@ -125,5 +142,14 @@ The :icon[AccountBalanceOutlined] **Rules** button in the toolbar opens every ru
   ::screenshot{file="rules-add.png"}
 
 - Select text in a rule and type a note to send it to the session you have selected, for example to have the agent reword the rule.
+
+## Session instructions
+
+The **Session instructions** card on the Rules page counts the characters of instructions each session in the repo starts with, split into those shipped by assist and your rules, against Claude Code's 10,000-character limit for them. Past the limit, sessions see only the start.
+
+- **View full payload** shows the instructions as sessions get them, with **Copy**.
+- **Suggest shortening** starts a session in the repo that proposes shorter wording for your rules.
+
+::screenshot{file="rules-payload.png"}
 
 To see the rules that apply to a path from the command line, see [assist rules](../cli-rules/).

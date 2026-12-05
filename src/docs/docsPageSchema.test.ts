@@ -82,6 +82,23 @@ describe("docsPageSchema", () => {
 		expect(parses({ route: undefined, docsPage: "News" })).toBe(false);
 	});
 
+	it("takes an extension page target with an optional query", () => {
+		const parses = (extra: Record<string, unknown>) =>
+			docsPageSchema.safeParse(withScreenshot(extra)).success;
+		const extensionPage = "grant.html?domain=example.com&id=capture";
+		expect(parses({ route: undefined, extensionPage })).toBe(true);
+		expect(parses({ route: undefined, extensionPage: "options.html" })).toBe(
+			true,
+		);
+		expect(parses({ extensionPage })).toBe(false);
+		expect(parses({ route: undefined, extensionPage: "../grant.html" })).toBe(
+			false,
+		);
+		expect(parses({ route: undefined, extensionPage, phone: true })).toBe(
+			false,
+		);
+	});
+
 	it("takes phone as true or saved node names, and only on a route capture", () => {
 		const parses = (extra: Record<string, unknown>) =>
 			docsPageSchema.safeParse(withScreenshot(extra)).success;

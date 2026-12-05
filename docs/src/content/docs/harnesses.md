@@ -8,6 +8,9 @@ covers:
   - config:harness.exposeCodexActions
   - config:harness.exposePiActions
   - config:harness.claudeSdkChrome
+  - config:sessions.idleCompaction.enabled
+  - config:sessions.idleCompaction.idleMinutes
+  - config:sessions.idleCompaction.minTokens
   - config:harness.defaults.prompt.harness
   - config:harness.defaults.prompt.model
   - config:harness.defaults.draft.harness
@@ -32,6 +35,14 @@ Claude (SDK) runs your installed, signed-in Claude Code without a terminal: the 
 
 ```bash
 assist config set harness.claudeSdkChrome false
+```
+
+A Claude (SDK) session left idle for 50 minutes with at least 100,000 tokens of context is compacted, so your next message doesn't resend the whole conversation once Claude's prompt cache has expired. Change when, or turn it off:
+
+```bash
+assist config set sessions.idleCompaction.idleMinutes 40
+assist config set sessions.idleCompaction.minTokens 150000
+assist config set sessions.idleCompaction.enabled false
 ```
 
 ## Codex (SDK)

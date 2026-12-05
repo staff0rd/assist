@@ -41,6 +41,10 @@ const screenshotSchema = z
 			.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 			.optional(),
 		docsEdits: z.array(docsEditSchema).min(1).optional(),
+		extensionPage: z
+			.string()
+			.regex(/^[a-z0-9-]+\.html(?:\?[^#\s]*)?$/)
+			.optional(),
 		viewport: z
 			.strictObject({
 				width: z.number().int().positive(),
@@ -66,14 +70,18 @@ const screenshotSchema = z
 	})
 	.refine(
 		(shot) =>
-			[shot.route, shot.url, shot.docsPage].filter((t) => t !== undefined)
-				.length === 1,
-		{ message: "Give a screenshot exactly one of route, url or docsPage" },
+			[shot.route, shot.url, shot.docsPage, shot.extensionPage].filter(
+				(t) => t !== undefined,
+			).length === 1,
+		{
+			message:
+				"Give a screenshot exactly one of route, url, docsPage or extensionPage",
+		},
 	)
 	.refine((shot) => !shot.docsEdits || shot.docsPage, {
 		message: "docsEdits needs a docsPage",
 	})
-	.refine((shot) => !(shot.phone && shot.url), {
+	.refine((shot) => !(shot.phone && (shot.url || shot.extensionPage)), {
 		message: "A phone screenshot needs a route, not a url",
 	});
 

@@ -34,23 +34,23 @@ screenshots:
 
 The dashboard can be driven without the mouse. Most shortcuts are :kbd[Alt] plus a left-hand key, one keyboard row per screen region, and they work while the terminal has focus.
 
-| Keys                                    | Action                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------- |
-| :kbd[Alt+1] … :kbd[Alt+6]               | Select the Nth top-level tab                                                       |
-| :kbd[Alt+Q]                             | Open the Nodes page (the version badge)                                            |
-| :kbd[Alt+W]                             | Open the config page                                                               |
-| :kbd[Alt+E]                             | Open the menu, focused on its first item                                           |
-| :kbd[Alt+R]                             | Focus the repo picker; :kbd[Tab] and :kbd[Shift+Tab] then move along the toolbar   |
-| :kbd[Alt+A]                             | Focus the active session's card, expanding the sidebar and switching to **Active** |
-| :kbd[Alt+S]                             | Focus the active session's terminal                                                |
-| :kbd[Alt+D]                             | Open and focus the diff panel, or close it back to the terminal                    |
-| :kbd[Tab] / :kbd[Shift+Tab]             | Move to the next or previous sidebar card                                          |
-| :kbd[Alt+Z] / :kbd[Alt+X] / :kbd[Alt+C] | Focus the top bar's **Add agent**, **VS Code** and **Done** buttons                |
-| :kbd[Mod+.]                             | Jump to the next session waiting on input                                          |
-| :kbd[Mod+N] or :kbd[Alt+N]              | Open the new-session dialog                                                        |
-| :kbd[Mod+P]                             | Quick-open a file                                                                  |
-| :kbd[Mod+S]                             | Save the open file                                                                 |
-| :kbd[Mod+/]                             | Show the keyboard shortcuts sheet                                                  |
+| Keys                                    | Action                                                                                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| :kbd[Alt+1] … :kbd[Alt+6]               | Select the Nth top-level tab                                                                                                                    |
+| :kbd[Alt+Q]                             | Open the Nodes page (the version badge)                                                                                                         |
+| :kbd[Alt+W]                             | Open the config page                                                                                                                            |
+| :kbd[Alt+E]                             | Open the menu, focused on its first item                                                                                                        |
+| :kbd[Alt+R]                             | Focus the repo picker; :kbd[Tab] and :kbd[Shift+Tab] then move along the toolbar                                                                |
+| :kbd[Alt+A]                             | Focus the active session's card, expanding the sidebar and switching to **Active**; again to widen or shrink its open preview, or else its diff |
+| :kbd[Alt+S]                             | Focus the active session's terminal                                                                                                             |
+| :kbd[Alt+D]                             | Open and focus the diff panel, or close it back to the terminal                                                                                 |
+| :kbd[Tab] / :kbd[Shift+Tab]             | Move to the next or previous sidebar card                                                                                                       |
+| :kbd[Alt+Z] / :kbd[Alt+X] / :kbd[Alt+C] | Focus the top bar's **Add agent**, **VS Code** and **Done** buttons                                                                             |
+| :kbd[Mod+.]                             | Jump to the next session waiting on input                                                                                                       |
+| :kbd[Mod+N] or :kbd[Alt+N]              | Open the new-session dialog                                                                                                                     |
+| :kbd[Mod+P]                             | Quick-open a file                                                                                                                               |
+| :kbd[Mod+S]                             | Save the open file                                                                                                                              |
+| :kbd[Mod+/]                             | Show the keyboard shortcuts sheet                                                                                                               |
 
 A shortcut whose target is on the Sessions tab switches there first, and a key whose button isn't shown does nothing. While a session's preview pane is open, :kbd[Alt+D] focuses the pane's primary decision button instead of the diff, and pressing it again returns to the terminal.
 

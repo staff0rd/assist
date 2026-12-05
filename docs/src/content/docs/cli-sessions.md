@@ -5,6 +5,8 @@ group: CLI
 order: 3
 covers:
   - cli:sessions close
+  - cli:sessions wrap-up done
+  - cli:sessions wrap-up leftovers
   - cli:sessions rename
   - cli:sessions output
   - cli:sessions set-status
@@ -24,5 +26,7 @@ covers:
 - `assist sessions interrupt` :badge[internal] stops the running turn of an SDK session, the current one or the one given by `--id <id>`. Called by agents driving other sessions.
 - `assist sessions rename <title>` :badge[internal] retitles the current session's card, or the one given by `--id <id>`. Called by `/rename`.
 - `assist sessions close` :badge[internal] ends the current session, or the one given by `--id <id>`, along with any dev server started from it, and reaps its worktree, subject to the unpushed-work rule. Called by `/close`.
+- `assist sessions wrap-up done` :badge[internal] closes the current session when nothing is left of its work. Called by `/wrap-up`.
+- `assist sessions wrap-up leftovers --item <text>` :badge[internal] lists what is left of the session's work, one `--item` each, on its card and keeps it open. Called by `/wrap-up`.
 - `assist sessions output [session-id]` :badge[internal] prints a session's recent output with colour codes stripped (`-n <count>` lines, default 200). `--server [group]` reads the current repo's live dev server instead. Called by `/run-logs`.
 - `assist sessions set-status <running|waiting>` :badge[internal] sets the current session's card status. Called by assist's Claude hooks.

@@ -232,7 +232,7 @@ Tap **⋯** on a session's screen, or long-press its row in the list, for its ac
 
 ::screenshot{file="ios-app-actions.png"}
 
-Sessions asking you a question or proposing a backlog item are listed under **Answer here**. Backlog runs in their review phase are listed under **Review**, with a count of those waiting on you; tap it to collapse them. A session waiting on a manual check shows the check on its screen: try it, add an optional note, and tap **Works** or **Doesn't work**. During a [backlog run](../backlog-running/), **Later phase** moves the check to a later phase of the item instead.
+Sessions asking you a question or proposing a backlog item are listed under **Answer here**. Backlog runs in their review phase are listed under **Review**, with a count of those waiting on you; tap it to collapse them. A session waiting on a manual check shows the check on its screen: try it, add an optional note, and tap **Works** or **Doesn't work**.
 
 ## Replying to a session
 

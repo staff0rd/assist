@@ -63,7 +63,7 @@ Click the change counts on a session's card or in its [top bar](../sessions-sess
 
 ::screenshot{file="sessions-diff-panel.png"}
 
-The counts are new (`+`), modified (`~`) and deleted (`-`) files. When the session has committed some of its work, a second, bracketed group follows with just the uncommitted files; click it to open the diff at **Uncommitted**. A session with no changes on a branch other than the default branch shows **vs main** instead, which opens the diff against the default branch.
+The counts are new (`+`), modified (`~`) and deleted (`-`) files. Committed files are counted first, and uncommitted files always in brackets, such as `+4 ~6 (~2)`, or just `(+1 ~2)` before anything is committed; click the bracketed group to open the diff at **Uncommitted**. A session with no changes on a branch other than the default branch shows **vs main** instead, which opens the diff against the default branch.
 
 The toolbar's :icon[OpenInFull] **Fill the window with diff** button hides the terminal, and :icon[CloseFullscreen] **Show terminal beside diff** brings it back.
 

@@ -86,7 +86,7 @@ screenshots:
     actions:
       - click: text=Dark mode toggle
   - file: sessions-check.png
-    alt: A manual check in the preview pane, with its steps and the Works, Doesn't work and Later phase buttons
+    alt: A manual check in the preview pane, with its steps and the Works and Doesn't work buttons
     route: /sessions
     scene: previews
     setup:
@@ -99,11 +99,6 @@ screenshots:
             - Turn on Dark mode
             - Reload the page
           changed: Adds a Dark mode toggle that saves the choice and applies it on load.
-          laterPhases:
-            - number: 2
-              name: Follow the system colour scheme
-            - number: 3
-              name: Review
     waitFor: text=Toggle switches the theme
     viewport:
       width: 1440
@@ -179,13 +174,176 @@ screenshots:
     actions:
       - click: text=Dark mode toggle
       - click: "[aria-label='Fill the window with preview']"
+  - file: sessions-issue-preview.png
+    alt: A new GitHub issue in the preview pane, with its repository, type and parent above an editable description whose acceptance criteria open as an outline
+    route: /sessions
+    scene: previews
+    setup:
+      - issue:
+          session: Add a dark mode toggle to the settings page
+          title: Follow the system colour scheme
+          body: |
+            The settings page's dark mode toggle should follow the operating system's colour scheme until the user picks one.
+
+            ## Acceptance criteria
+
+            1. With no saved choice, the page matches the operating system's scheme
+               1. The page updates when the system scheme changes
+               2. A reload keeps the system scheme
+            2. Picking a scheme overrides the operating system's from then on
+          metadata:
+            - label: Repository
+              value: staff0rd/sandbox
+            - label: Type
+              value: Feature
+            - label: Parent
+              value: staff0rd/sandbox#12
+              url: https://github.com/staff0rd/sandbox/issues/12
+    waitFor: text=Follow the system colour scheme
+    viewport:
+      width: 1440
+      height: 760
+    actions:
+      - click: text=Dark mode toggle
+  - file: sessions-issue-comment.png
+    alt: A comment box open on an acceptance criterion selected in a new GitHub issue
+    route: /sessions
+    scene: previews
+    setup:
+      - issue:
+          session: Add a dark mode toggle to the settings page
+          title: Follow the system colour scheme
+          body: |
+            The settings page's dark mode toggle should follow the operating system's colour scheme until the user picks one.
+
+            ## Acceptance criteria
+
+            1. With no saved choice, the page matches the operating system's scheme
+            2. Picking a scheme overrides the operating system's from then on
+          metadata:
+            - label: Repository
+              value: staff0rd/sandbox
+            - label: Type
+              value: Feature
+    waitFor: text=Follow the system colour scheme
+    viewport:
+      width: 1440
+      height: 640
+    actions:
+      - click: text=Dark mode toggle
+      - script: select-criterion
+      - type: Say what happens after the user clears their choice
+  - file: sessions-issue-batch.png
+    alt: Six sub-tasks previewed together, with their shared repository, type and assignee listed once and each issue a numbered line under its parent story
+    route: /sessions
+    scene: previews
+    setup:
+      - issue:
+          session: Add a dark mode toggle to the settings page
+          title: Create 6 GitHub issues
+          body: |
+            **Repository:** staff0rd/sandbox · **Type:** Subtask · **Assignees:** staff0rd
+
+            ## [#12 Dark mode toggle](https://github.com/staff0rd/sandbox/issues/12)
+
+            1. Implement
+            2. Test AC
+            3. Deploy to UAT · assigned octocat
+
+            ## [#13 Follow the system colour scheme](https://github.com/staff0rd/sandbox/issues/13)
+
+            4. Implement
+            5. Test AC · labelled qa
+
+               Check both light and dark system themes
+
+            6. Deploy to UAT · assigned octocat
+    waitFor: text=Create 6 GitHub issues
+    viewport:
+      width: 1440
+      height: 760
+    actions:
+      - click: text=Dark mode toggle
+  - file: sessions-refine.png
+    alt: Three stories of an epic in the refine pane, one open with its narrative and criteria marked Good or Needs work, a flagged criterion offering suggested fixes, and Push to GitHub
+    route: /sessions
+    scene: previews
+    setup:
+      - refine:
+          session: Add a dark mode toggle to the settings page
+          epic:
+            repo: staff0rd/sandbox
+            number: 10
+          stories:
+            - repo: staff0rd/sandbox
+              number: 12
+              title: Dark mode toggle
+              narrative:
+                asA: user working at night
+                iWant: a dark mode toggle on the settings page
+                soThat: the app is easier on my eyes
+              criteria:
+                - The settings page has a Dark mode toggle
+                - The choice is remembered across visits
+              openedBody: |
+                As a **user working at night**, I want **a dark mode toggle on the settings page**, so that **the app is easier on my eyes**.
+
+                ## Acceptance criteria
+
+                1. The settings page has a Dark mode toggle
+                2. The choice is remembered across visits
+              matchesGitHub: true
+            - repo: staff0rd/sandbox
+              number: 13
+              title: Follow the system colour scheme
+              narrative:
+                asA: user
+                iWant: the app to follow my system colour scheme
+                soThat: it matches the rest of my desktop
+              criteria:
+                - With no saved choice, the page matches the operating system's scheme
+                - The page works well in both schemes
+                - Picking a scheme overrides the operating system's from then on
+              flags:
+                - criterion: 2
+                  reason: Works well can't be tested
+                  fixes:
+                    - label: Rewrite
+                      criteria:
+                        - Text and controls meet WCAG AA contrast in both schemes
+                    - label: Remove
+                      criteria: []
+              openedBody: |
+                As a **user**, I want **the app to follow my system colour scheme**, so that **it matches the rest of my desktop**.
+
+                ## Acceptance criteria
+
+                - [ ] Matches the OS scheme
+                - [ ] Works in both schemes
+            - repo: staff0rd/sandbox
+              number: 14
+              title: Schedule dark mode by time of day
+              criteria:
+                - Dark mode turns on at a time the user picks
+              openedBody: |
+                ## Acceptance criteria
+
+                1. Dark mode turns on at a time the user picks
+    waitFor: text=Follow the system colour scheme
+    viewport:
+      width: 1440
+      height: 800
+    actions:
+      - click: text=Dark mode toggle
+      - click: "[aria-label='Fill the window with preview']"
+      - click: "[aria-label='Verdict for criterion 1'] >> text=Good"
 ---
 
 When an agent has something for you to approve or read, it opens a preview pane on its session: a proposal or decision to approve, a pull request, a backlog item or comment to create, or links and snippets to copy.
 
 ## Working in a pane
 
-- The width toggle in the pane's header widens it over the terminal or shrinks it back.
+- The width toggle in the pane's header widens it over the terminal or shrinks it back. With the session's card focused, :kbd[Alt+A] does the same.
 - :kbd[Alt+D] moves focus to the pane's main button, such as **Approve**, and pressing it again returns to the terminal with the pane left open.
 - **Approve** accepts what is shown and the agent carries on. **Reject** turns it down, and the agent revises it and shows you the next version.
 
@@ -224,13 +382,11 @@ With yolo mode on, a form whose questions each take one option and offer a (Reco
 assist config set sessions.yolo true
 ```
 
-Or turn it on for one session as you [start it](../sessions-creating/#the-new-session-dialog) or [approve a backlog item](#proposing-a-backlog-item).
+Or turn it on for one session as you [start it](../sessions-creating/#the-new-session-dialog) or [approve a backlog item](#proposing-a-backlog-item). In a draft, bug or refine session, the **Yolo** switch in its [top bar](../sessions-session-area/#the-top-bar) turns it on or off for the rest of the session, whatever `sessions.yolo` says, and answers a question or check already waiting.
 
 ## Trying a change
 
 Manual checks open in the pane. Follow the steps, then press **Works** or **Doesn't work**, with an optional note.
-
-During a [backlog run](../backlog-running/), a check that can't be judged yet can wait: press **Later phase** and pick one of the item's later phases, including Review, to move the check there.
 
 If a step is unclear, select the text you're unsure about, type your question and send it. The agent answers in the session, and the check stays open for you to answer.
 
@@ -266,4 +422,33 @@ When the agent raises or edits a [pull request](../pull-requests/), the title an
 - **Review PR** [reviews](../sessions-pr-review/) it once it's raised, then addresses the findings. It starts ticked unless `prs.reviewAfterRaise` is `false`.
 - **Post to Slack** announces it in Slack at the end.
 
-Issues, issue and pull request comments and Slack posts the agent writes open in the pane the same way, for approval before they are sent.
+Issue and pull request comments and Slack posts the agent writes open in the pane the same way, for approval before they are sent.
+
+## Filing a GitHub issue
+
+When the agent files a [GitHub issue](../github-issues/), its title, repository, type and other details open in the pane with its description. Edit the description before approving, and the issue is created as you left it. Its acceptance criteria open as an [outline](../browser-extension/#acceptance-criteria) of rows.
+
+::screenshot{file="sessions-issue-preview.png"}
+
+Select text in a criterion to comment on it; **Send to agent** sends your note, quoting the text and naming the criterion.
+
+::screenshot{file="sessions-issue-comment.png"}
+
+When the agent files several issues at once, such as the sub-tasks of a few stories, they share one preview. What they have in common is listed once at the top, and each issue is a numbered line under its parent, with only what sets it apart. Approving creates them all, in the order shown.
+
+::screenshot{file="sessions-issue-batch.png"}
+
+## Refining stories
+
+An agent refining an epic's stories opens them all in one pane, in the epic's order, starting at the first story that differs from GitHub. Each thing you do reaches the agent as you do it, and nothing is written to GitHub until you press a button that says so.
+
+::screenshot{file="sessions-refine.png"}
+
+- Mark each criterion **Good** or **Needs work**. **Needs work** asks what is wrong and sends your note to the agent, whose reply and revised wording appear under the criterion. A revised criterion needs a verdict again.
+- A criterion the agent flags shows why, with fixes that rewrite, split or remove it. **Use** applies one, and **Undo** takes it back.
+- **Edit** lets you change the title, the As a / I want / so that and the criteria in place. Select text in a story to comment on it.
+- Add a criterion, or move one to another story or to a new one. **Add story** adds a story, and **Create on GitHub** creates it under the epic.
+- **Remove story** marks a story to close, and **Keep** changes your mind. **Close** on the story closes it on GitHub as not planned and takes it off the epic.
+- The arrows beside each story reorder them, and **Save order** saves the new order to the epic.
+- **Push to GitHub** shows the change to the issue as a diff, which you can comment on, and writes it once you approve. It changes only the title, the As a / I want / so that and the acceptance criteria, written as a numbered list, and leaves the rest of the description as it is on GitHub.
+- **Done** ends the pane, telling the agent which stories changed or still need work. **Close** in the footer ends it without a summary.
