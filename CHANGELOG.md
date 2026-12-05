@@ -1,3 +1,10 @@
+# [0.1320.0](https://github.com/staff0rd/assist/compare/v0.1319.0...v0.1320.0) (2026-12-05)
+
+
+### Features
+
+* tug phone ask footer to expand ([6cabbbf](https://github.com/staff0rd/assist/commit/6cabbbf5497614aca598c3a4cf604d94fd98ceb8))
+
 # [0.1319.0](https://github.com/staff0rd/assist/compare/v0.1318.1...v0.1319.0) (2026-12-05)
 
 
