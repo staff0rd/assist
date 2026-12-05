@@ -30,7 +30,7 @@ function hasSessionApproval(identity: ExecutionIdentity): boolean {
 	);
 }
 
-export async function isSchemaLocked(
+export async function readSchemaLockOrThrow(
 	identity: ExecutionIdentity | undefined = currentExecutionIdentity(),
 ): Promise<boolean> {
 	if (!identity) return false;
@@ -41,9 +41,13 @@ export async function isSchemaLocked(
 			"schema-unlock",
 			identity.harness,
 		));
-	} catch {
-		return true;
 	} finally {
 		await closeDb().catch(() => {});
 	}
+}
+
+export async function isSchemaLocked(
+	identity: ExecutionIdentity | undefined = currentExecutionIdentity(),
+): Promise<boolean> {
+	return readSchemaLockOrThrow(identity).catch(() => true);
 }

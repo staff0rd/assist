@@ -16,12 +16,11 @@ export async function migrate(
 			return;
 		}
 		console.log("Applying released migrations...");
-	} else {
-		// Update applies released migrations, which this session did not author.
-		await refuseLockedMigrate();
 	}
 	await withPool(async (exec) => {
 		await refuseUnreleasedMigrations(exec);
+		// Update applies released migrations, which this session did not author.
+		if (!options.afterUpdate) await refuseLockedMigrate();
 		reportApplied(await applyMigrations(exec));
 		reportRetiredTables(await findRetiredTables(exec));
 	});

@@ -13,9 +13,17 @@ let executed: string[];
 let released: Set<number> | null;
 let gitCheckout: boolean;
 let databaseConfigured: boolean;
+let dbBehind: boolean;
 
 vi.mock("../../shared/db/getDb", () => ({
-	getDb: () => Promise.resolve(orm),
+	getDb: () =>
+		dbBehind
+			? Promise.reject(
+					new Error(
+						"Assist database is behind this build (applied migration 18, build expects 19).",
+					),
+				)
+			: Promise.resolve(orm),
 	closeDb: () => Promise.resolve(),
 }));
 
@@ -102,6 +110,7 @@ beforeEach(async () => {
 	released = new Set(allIds);
 	gitCheckout = true;
 	databaseConfigured = true;
+	dbBehind = false;
 	vi.stubEnv("CLAUDECODE", "1");
 	vi.stubEnv("CLAUDE_CODE_SESSION_ID", `claude-${Math.random()}`);
 	vi.stubEnv("ASSIST_SESSION_ID", "");
@@ -149,6 +158,36 @@ describe("migrate schema lock", () => {
 
 		await migrate();
 		expect(appliedSql()).toEqual([latest.sql]);
+	});
+
+	it("names an unreleased migration, not the lock, when the DB is behind with a confirmed unlock", async () => {
+		vi.stubEnv(
+			"ASSIST_BACKLOG_ITEM_ID",
+			String(await addStoryWithPhaseUnlock(1)),
+		);
+		dbBehind = true;
+		released = new Set(allIds.slice(0, -1));
+
+		await expect(migrate()).rejects.toThrow("exit 1");
+		expect(errors()).toContain(
+			`unreleased migrations not on origin/main: ${latest.id} (${latest.name})`,
+		);
+		expect(errors()).toContain("`assist update` applies them once they ship");
+		expect(errors()).not.toContain("schema is locked");
+		expect(appliedSql()).toEqual([]);
+	});
+
+	it("reports the behind guard, not the lock, when the unlock cannot be read", async () => {
+		vi.stubEnv(
+			"ASSIST_BACKLOG_ITEM_ID",
+			String(await addStoryWithPhaseUnlock(1)),
+		);
+		dbBehind = true;
+
+		await expect(migrate()).rejects.toThrow("exit 1");
+		expect(errors()).toContain("database is behind this build");
+		expect(errors()).not.toContain("schema is locked");
+		expect(appliedSql()).toEqual([]);
 	});
 
 	it("applies outside any harness session", async () => {

@@ -25,7 +25,7 @@ export async function refuseUnreleasedMigrations(
 	const unreleased = pending.filter((m) => !released.has(m.id));
 	if (unreleased.length === 0) return;
 	refuse([
-		`Error: refusing to apply migrations not on origin/main: ${unreleased.map((m) => `${m.id} (${m.name})`).join(", ")}.`,
-		"The database is shared by every released build, so only released migrations may be applied. Verify an unreleased migration with `createTestDb` in a test instead. Nothing was applied.",
+		`Error: refusing to apply unreleased migrations not on origin/main: ${unreleased.map((m) => `${m.id} (${m.name})`).join(", ")}.`,
+		"The shared database only takes migrations from the default branch; `assist update` applies them once they ship. Verify an unreleased migration with `createTestDb` in a test instead. Nothing was applied.",
 	]);
 }
