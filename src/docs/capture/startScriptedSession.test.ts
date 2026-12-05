@@ -46,6 +46,7 @@ describe("startScriptedSession", () => {
 				type: "create",
 				cwd: join(home, "repos", "sandbox"),
 				prompt: "Fix the test",
+				harness: "claude-sdk",
 			},
 			"created",
 		);
@@ -91,4 +92,33 @@ describe("startScriptedSession", () => {
 			expect(capture.sessionIds.get("Orders export")).toBe("s1");
 		},
 	);
+
+	it("launches a step's own harness instead of the capture engine", async () => {
+		await startScriptedSession(captureHome(), {
+			repo: "sandbox",
+			prompt: "Fix the test",
+			harness: "claude",
+		});
+		expect(mockRequest).toHaveBeenCalledWith(
+			home,
+			expect.objectContaining({ type: "create", harness: "claude" }),
+			"created",
+		);
+	});
+
+	it("passes a command step's harness to the assist command", async () => {
+		await startScriptedSession(captureHome(), {
+			repo: "api",
+			command: "draft",
+			prompt: "Orders export",
+			harness: "claude",
+		});
+		expect(mockRequest).toHaveBeenCalledWith(
+			home,
+			expect.objectContaining({
+				assistArgs: ["draft", "--once", "--harness", "claude", "Orders export"],
+			}),
+			"created",
+		);
+	});
 });

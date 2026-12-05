@@ -133,7 +133,9 @@ async function runSdk(args, scripts) {
 
 	let turns = Promise.resolve();
 	const answer = async (prompt) => {
-		const script = scripts[prompt] ?? {};
+		// An unscripted prompt, such as a backlog run's phase prompt, keeps its
+		// turn open as the terminal fake keeps running.
+		const script = scripts[prompt] ?? { hold: true };
 		record("user", { role: "user", content: prompt });
 		const reply = script.reply ?? [];
 		for (const [index, text] of reply.entries()) {

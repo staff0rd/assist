@@ -1,5 +1,7 @@
 autoUpdate:
   enabled: false
+harness:
+  engine: claude-sdk
 sessions:
   nodeName: laptop
   tailscaleServe: false

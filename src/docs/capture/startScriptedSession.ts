@@ -5,6 +5,7 @@ import type { CaptureHome } from "./createCaptureHome";
 import { createCaptureWorktree } from "./createCaptureWorktree";
 import { requestDaemon } from "./requestDaemon";
 import { buildSlashCommand } from "../../shared/harnessAdapters/buildSlashCommand";
+import { createMessage } from "./createMessage";
 
 function claudePrompt(step: CaptureSessionStep): string {
 	return step.command
@@ -32,20 +33,6 @@ function nodeHome(capture: CaptureHome, node: string | undefined) {
 	const peer = capture.peers.get(node);
 	if (!peer) throw new Error(`Session on node ${node} needs a peer step first`);
 	return peer.capture;
-}
-
-function createMessage(cwd: string, step: CaptureSessionStep) {
-	const inPlace = step.worktree ? { inPlace: true } : {};
-	const harness = step.harness ? { harness: step.harness } : {};
-	if (!step.command)
-		return { type: "create", cwd, prompt: step.prompt, ...inPlace, ...harness };
-	return {
-		type: "create-assist",
-		cwd,
-		assistArgs: [step.command, "--once", step.prompt],
-		title: step.title,
-		...inPlace,
-	};
 }
 
 function sessionCwd(target: CaptureHome, step: CaptureSessionStep): string {
