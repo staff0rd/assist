@@ -1,3 +1,15 @@
+# [0.1317.0](https://github.com/staff0rd/assist/compare/v0.1316.0...v0.1317.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* size missing context files as zero ([30d7dcc](https://github.com/staff0rd/assist/commit/30d7dccd992e797618bb51b631bc8e5f4defcaca))
+
+
+### Features
+
+* budget autopilot context size ([55fd1fd](https://github.com/staff0rd/assist/commit/55fd1fd82c7473b5173cba906388e2089fac165c))
+
 # [0.1316.0](https://github.com/staff0rd/assist/compare/v0.1315.0...v0.1316.0) (2026-12-05)
 
 
