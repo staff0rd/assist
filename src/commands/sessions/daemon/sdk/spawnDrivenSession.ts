@@ -30,7 +30,7 @@ export function spawnDrivenSession(
 	const input = createSdkInput();
 	const idleCompaction = drivenIdleCompaction(
 		driver.harness,
-		label,
+		opts.sessionId,
 		opts.cwd,
 		() => turn,
 	);

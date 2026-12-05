@@ -46,6 +46,18 @@ export function registerSessions(program: Command): void {
 		"agents driving other sessions",
 	);
 
+	cmd
+		.command("idle-compactions")
+		.description(
+			"Summarise idle compactions: count, p50/p90 duration and the share that finished within the cache TTL",
+		)
+		.action(
+			lazyAction(
+				() => import("./idleCompactions/idleCompactions"),
+				"idleCompactions",
+			),
+		);
+
 	registerOutputCommand(cmd);
 	registerPreviewCommands(cmd);
 	registerSendCommand(cmd);

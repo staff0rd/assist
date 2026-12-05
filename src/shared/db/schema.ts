@@ -1,6 +1,7 @@
 import { integer, pgTable, text } from "drizzle-orm/pg-core";
 import { backups } from "./backups";
 import { comments } from "./comments";
+import { idleCompactions } from "./idleCompactions";
 import { inboxMessages } from "./inboxMessages";
 import { itemGitRefs } from "./itemGitRefs";
 import { items } from "./items";
@@ -62,6 +63,7 @@ export const schema = {
 	userConfig,
 	jobRuns,
 	windowUsageMessages,
+	idleCompactions,
 };
 
 export type ItemRow = typeof items.$inferSelect;

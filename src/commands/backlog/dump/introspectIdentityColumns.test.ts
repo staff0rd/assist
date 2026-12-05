@@ -20,6 +20,7 @@ describe("introspectIdentityColumns", () => {
 			{ table: "comments", column: "id", rawColumn: "id" },
 			{ table: "feeds", column: "id", rawColumn: "id" },
 			{ table: "handovers", column: "id", rawColumn: "id" },
+			{ table: "idle_compactions", column: "id", rawColumn: "id" },
 			{ table: "items", column: "id", rawColumn: "id" },
 			{ table: "job_runs", column: "id", rawColumn: "id" },
 		]);

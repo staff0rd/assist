@@ -1,11 +1,11 @@
 import type { SdkTurnTracker } from "./createSdkTurnTracker";
-import type { DrivenTurnStatus } from "./DrivenTurnEvent";
+import type { DrivenTurnStatus, TurnCacheUsage } from "./DrivenTurnEvent";
 import type { ResumedIdle } from "./idleCompaction/readLastTurnEnd";
 
 type SdkTurnObserver = {
 	busy: () => void;
 	idle: () => void;
-	context: (tokens: number) => void;
+	context: (tokens: number, usage?: TurnCacheUsage) => void;
 	resumed: (state: ResumedIdle) => void;
 	dispose: () => void;
 };
@@ -35,7 +35,8 @@ export function observeSdkTurns(
 			turn.stopProcessWatch();
 			observer?.dispose();
 		},
-		setContextTokens: (tokens: number) => observer?.context(tokens),
+		setContextTokens: (tokens: number, usage?: TurnCacheUsage) =>
+			observer?.context(tokens, usage),
 		resumed: (state: ResumedIdle) => observer?.resumed(state),
 	};
 }

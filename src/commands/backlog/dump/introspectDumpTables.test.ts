@@ -44,6 +44,7 @@ describe("introspectDumpTables", () => {
 				"user_config",
 				"job_runs",
 				"window_usage_messages",
+				"idle_compactions",
 			]),
 		);
 	});

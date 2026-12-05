@@ -636,7 +636,7 @@ Options:
   -h, --help         display help for command
 
 Commands:
-  migrate [options]  Apply pending migrations in order (build ships up to migration 18)
+  migrate [options]  Apply pending migrations in order (build ships up to migration 19)
   status             Report whether the database is in sync, behind, or ahead of this build
   drop-retired       Drop retired tables left by removed features, after confirming each
   help [command]     display help for command
@@ -644,7 +644,7 @@ Commands:
 === assist db migrate --help
 Usage: assist db migrate [options]
 
-Apply pending migrations in order (build ships up to migration 18)
+Apply pending migrations in order (build ships up to migration 19)
 
 Options:
   -h, --help  display help for command
@@ -3925,6 +3925,8 @@ Commands:
                                    by default)
   list [options]                   List every session on this node and linked nodes, with the ids
                                    other sessions commands accept
+  idle-compactions                 Summarise idle compactions: count, p50/p90 duration and the share
+                                   that finished within the cache TTL
   output [options] [session-id]    Print a snapshot of a session's output with ANSI codes stripped
   previews [options] <session-id>  Show a session's pending preview: kind, title, body and a
                                    question form's options
@@ -4041,6 +4043,14 @@ Options:
   --json         Print the sessions as JSON
   --node <name>  Only list sessions on this node (local for this one)
   -h, --help     display help for command
+
+=== assist sessions idle-compactions --help
+Usage: assist sessions idle-compactions [options]
+
+Summarise idle compactions: count, p50/p90 duration and the share that finished within the cache TTL
+
+Options:
+  -h, --help  display help for command
 
 === assist sessions output --help
 Usage: assist sessions output [options] [session-id]

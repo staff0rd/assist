@@ -11,7 +11,8 @@ export function applyDrivenTurnEvent(
 	if (event.kind === "status") turn.setStatus(event.status);
 	else if (event.kind === "activity") turn.setActivity(event.text);
 	else if (event.kind === "elapsed") turn.setElapsed(event.seconds);
-	else if (event.kind === "context") turn.setContextTokens(event.tokens);
+	else if (event.kind === "context")
+		turn.setContextTokens(event.tokens, event.usage);
 	else if (event.kind === "suggestion")
 		control.emit({ kind: "suggestion", text: event.text });
 	else if (event.kind === "conversation") control.emit(event);

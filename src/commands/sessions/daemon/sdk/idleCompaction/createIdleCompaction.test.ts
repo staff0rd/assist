@@ -3,6 +3,7 @@ import type { IdleCompactionSettings } from "../../../../../shared/types";
 import { daemonLog } from "../../daemonLog";
 import { createSdkSessionProcess } from "../createSdkSessionProcess";
 import { createSdkTurnTracker } from "../createSdkTurnTracker";
+import type { TurnCacheUsage } from "../DrivenTurnEvent";
 import { observeSdkTurns } from "../observeSdkTurns";
 import { createIdleCompaction } from "./createIdleCompaction";
 
@@ -19,24 +20,26 @@ function setup(overrides: Partial<IdleCompactionSettings> = {}) {
 	};
 	const control = createSdkSessionProcess("7", new AbortController());
 	const push = vi.fn();
+	const record = vi.fn();
 	const compaction = createIdleCompaction("session 7", {
 		settings: () => settings,
 		isBusy: () => turn.isBusy(),
 		send: (text) => turn.send(text),
+		record,
 	});
 	const turn = observeSdkTurns(
 		createSdkTurnTracker("session 7", control, push),
 		compaction,
 	);
-	const endTurn = (tokens: number) => {
-		turn.setContextTokens(tokens);
+	const endTurn = (tokens: number, usage?: TurnCacheUsage) => {
+		turn.setContextTokens(tokens, usage);
 		turn.setStatus("waiting");
 	};
 	const logged = (text: string) =>
 		vi
 			.mocked(daemonLog)
 			.mock.calls.some(([line]) => String(line).includes(text));
-	return { settings, turn, push, endTurn, logged };
+	return { settings, turn, push, record, endTurn, logged };
 }
 
 describe("createIdleCompaction", () => {
@@ -83,6 +86,55 @@ describe("createIdleCompaction", () => {
 				"skipped: context below 100 tokens, idle 50.0m, context 20 tokens",
 			),
 		).toBe(true);
+	});
+
+	it("records the compaction turn's cache usage, marking a warm cache as within the TTL", () => {
+		const { endTurn, record, logged } = setup();
+		endTurn(150);
+		vi.advanceTimersByTime(50 * MINUTE);
+		const triggeredAt = new Date();
+		vi.advanceTimersByTime(30_000);
+		endTurn(20, {
+			conversationId: "conv-1",
+			cacheReadTokens: 140,
+			cacheCreationTokens: 10,
+		});
+		expect(record).toHaveBeenCalledExactlyOnceWith({
+			conversationId: "conv-1",
+			cacheReadTokens: 140,
+			cacheCreationTokens: 10,
+			triggeredAt,
+			idleMs: 50 * MINUTE,
+			durationMs: 30_000,
+			contextTokensBefore: 150,
+			withinTtl: true,
+		});
+		expect(logged("cache hit (read 140, created 10)")).toBe(true);
+	});
+
+	it("marks a compaction that re-wrote the cache as a miss", () => {
+		const { endTurn, record, logged } = setup();
+		endTurn(150);
+		vi.advanceTimersByTime(50 * MINUTE);
+		endTurn(20, {
+			conversationId: "conv-1",
+			cacheReadTokens: 0,
+			cacheCreationTokens: 150,
+		});
+		expect(record).toHaveBeenCalledWith(
+			expect.objectContaining({ withinTtl: false }),
+		);
+		expect(logged("cache miss (read 0, created 150)")).toBe(true);
+	});
+
+	it("records nothing for an ordinary turn", () => {
+		const { endTurn, record } = setup();
+		endTurn(150, {
+			conversationId: "conv-1",
+			cacheReadTokens: 140,
+			cacheCreationTokens: 10,
+		});
+		expect(record).not.toHaveBeenCalled();
 	});
 
 	it("skips and logs when context is below minTokens", () => {
