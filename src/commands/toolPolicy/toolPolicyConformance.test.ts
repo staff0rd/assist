@@ -35,8 +35,8 @@ vi.mock("../../shared/db/getDb", () => ({
 vi.mock("../backlog/isDocsLocked", () => ({
 	isDocsLocked: () => mockDocsLocked(),
 }));
-vi.mock("../sessions/shared/isLiveDaemonSession", () => ({
-	isLiveDaemonSession: () => Promise.resolve(true),
+vi.mock("../sessions/shared/daemonSessionLiveness", () => ({
+	daemonSessionLiveness: () => Promise.resolve("live"),
 }));
 vi.mock("../cliHook/logDeniedToolCall", () => ({
 	logDeniedToolCall: (entry: unknown) => mockLogDenied(entry),

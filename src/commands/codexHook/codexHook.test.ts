@@ -4,8 +4,8 @@ import questionHook from "../../shared/harnessAdapters/fixtures/codexQuestionHoo
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockIsLive = vi.fn();
-vi.mock("../sessions/shared/isLiveDaemonSession", () => ({
-	isLiveDaemonSession: () => mockIsLive(),
+vi.mock("../sessions/shared/daemonSessionLiveness", () => ({
+	daemonSessionLiveness: () => mockIsLive(),
 }));
 vi.mock("../../shared/loadConfig", async (importOriginal) => ({
 	...(await importOriginal<typeof loadConfigModule>()),
@@ -144,7 +144,7 @@ describe("codexHook PreToolUse", () => {
 	it("redirects the captured native Codex question to the preview form", async () => {
 		vi.stubEnv("ASSIST_SESSION", "1");
 		vi.stubEnv("ASSIST_SESSION_ID", "probe-session");
-		mockIsLive.mockResolvedValue(true);
+		mockIsLive.mockResolvedValue("live");
 		const spy = captureOutput();
 		mockReadStdin.mockResolvedValue(JSON.stringify(questionHook));
 		await codexHook();
@@ -174,7 +174,7 @@ describe("codexHook PreToolUse", () => {
 	it("redirects the captured async question with valid preview input", async () => {
 		vi.stubEnv("ASSIST_SESSION", "1");
 		vi.stubEnv("ASSIST_SESSION_ID", "probe-session");
-		mockIsLive.mockResolvedValue(true);
+		mockIsLive.mockResolvedValue("live");
 		const spy = captureOutput();
 		mockReadStdin.mockResolvedValue(JSON.stringify(asyncQuestionHook));
 		await codexHook();

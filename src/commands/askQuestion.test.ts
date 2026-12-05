@@ -10,8 +10,8 @@ vi.mock("../lib/activeHarness", () => ({
 	activeHarness: () => mockActiveHarness(),
 }));
 
-vi.mock("./sessions/shared/isLiveDaemonSession", () => ({
-	isLiveDaemonSession: (id: string) => mockIsLive(id),
+vi.mock("./sessions/shared/daemonSessionLiveness", () => ({
+	daemonSessionLiveness: (id: string) => mockIsLive(id),
 }));
 
 vi.mock("./sessions/shared/requestPreviewDecision", () => ({
@@ -74,7 +74,7 @@ describe("askQuestion", () => {
 		vi.stubEnv("ASSIST_SESSION", "1");
 		vi.stubEnv("ASSIST_SESSION_ID", "s1");
 		mockLoadConfig.mockReturnValue({ sessions: { askQuestion: true } });
-		mockIsLive.mockResolvedValue(true);
+		mockIsLive.mockResolvedValue("live");
 		mockActiveHarness.mockReturnValue("claude");
 	});
 
@@ -213,12 +213,24 @@ describe("askQuestion", () => {
 	});
 
 	it("tells Claude to use the built-in tool when the daemon does not know the session", async () => {
-		mockIsLive.mockResolvedValue(false);
+		mockIsLive.mockResolvedValue("not-live");
 		stdin({ questions });
 
 		await expect(askQuestion({ json: "-" })).rejects.toThrow("process.exit(1)");
 		expect(mockIsLive).toHaveBeenCalledWith("s1");
-		expect(errored.join("\n")).toContain("not live");
+		expect(errored.join("\n")).toContain("session s1 is not live");
+		expect(errored.join("\n")).not.toContain("did not respond");
+		expect(errored.join("\n")).toContain("AskUserQuestion");
+		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+	});
+
+	it("says the daemon did not respond when it gives no answer", async () => {
+		mockIsLive.mockResolvedValue("unreachable");
+		stdin({ questions });
+
+		await expect(askQuestion({ json: "-" })).rejects.toThrow("process.exit(1)");
+		expect(errored.join("\n")).toContain("daemon did not respond in time");
+		expect(errored.join("\n")).not.toContain("not live");
 		expect(errored.join("\n")).toContain("AskUserQuestion");
 		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
 	});

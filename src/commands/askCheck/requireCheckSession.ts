@@ -1,7 +1,7 @@
 import { loadConfig } from "../../shared/loadConfig";
 import { askQuestionEnabled } from "../askQuestion/askQuestionEnabled";
 import { previewAnswerWaitBlocker } from "../askQuestion/previewAnswerWaitBlocker";
-import { isLiveDaemonSession } from "../sessions/shared/isLiveDaemonSession";
+import { daemonSessionLiveness } from "../sessions/shared/daemonSessionLiveness";
 
 function askInChat(reason: string): never {
 	console.error(
@@ -18,7 +18,12 @@ export async function requireCheckSession(): Promise<string> {
 	if (blocker) askInChat(blocker.replaceAll("\n", " "));
 	if (!askQuestionEnabled(loadConfig()))
 		askInChat("assist ask-check is disabled (sessions.askQuestion)");
-	if (!(await isLiveDaemonSession(sessionId)))
+	const liveness = await daemonSessionLiveness(sessionId);
+	if (liveness === "unreachable")
+		askInChat(
+			`the assist daemon did not respond in time to confirm session ${sessionId} is live, so no preview pane can show the check`,
+		);
+	if (liveness === "not-live")
 		askInChat(
 			`session ${sessionId} is not live in the assist daemon, so no preview pane can show the check`,
 		);

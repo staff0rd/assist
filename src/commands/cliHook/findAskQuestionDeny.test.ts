@@ -7,8 +7,8 @@ vi.mock("../../shared/loadConfig", () => ({
 	loadConfig: () => mockLoadConfig(),
 }));
 
-vi.mock("../sessions/shared/isLiveDaemonSession", () => ({
-	isLiveDaemonSession: (id: string) => mockIsLive(id),
+vi.mock("../sessions/shared/daemonSessionLiveness", () => ({
+	daemonSessionLiveness: (id: string) => mockIsLive(id),
 }));
 
 import { markActiveHarness } from "../../lib/activeHarness";
@@ -35,7 +35,7 @@ beforeEach(() => {
 	vi.stubEnv("ASSIST_SESSION", "1");
 	vi.stubEnv("ASSIST_SESSION_ID", "s1");
 	mockLoadConfig.mockReturnValue({ sessions: { askQuestion: true } });
-	mockIsLive.mockResolvedValue(true);
+	mockIsLive.mockResolvedValue("live");
 });
 
 afterEach(() => {
@@ -107,7 +107,12 @@ describe("findAskQuestionDeny", () => {
 	});
 
 	it("allows when the daemon does not know the session", async () => {
-		mockIsLive.mockResolvedValue(false);
+		mockIsLive.mockResolvedValue("not-live");
+		expect(await findAskQuestionDeny("{}")).toBeUndefined();
+	});
+
+	it("allows when the daemon does not answer", async () => {
+		mockIsLive.mockResolvedValue("unreachable");
 		expect(await findAskQuestionDeny("{}")).toBeUndefined();
 	});
 });

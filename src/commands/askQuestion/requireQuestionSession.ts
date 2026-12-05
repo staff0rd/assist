@@ -1,5 +1,5 @@
 import { loadConfig } from "../../shared/loadConfig";
-import { isLiveDaemonSession } from "../sessions/shared/isLiveDaemonSession";
+import { daemonSessionLiveness } from "../sessions/shared/daemonSessionLiveness";
 import { askQuestionEnabled } from "./askQuestionEnabled";
 
 function useBuiltIn(reason: string): never {
@@ -13,7 +13,12 @@ export async function requireQuestionSession(): Promise<string> {
 		useBuiltIn("not running in an assist session");
 	if (!askQuestionEnabled(loadConfig()))
 		useBuiltIn("assist ask-question is disabled (sessions.askQuestion)");
-	if (!(await isLiveDaemonSession(sessionId)))
+	const liveness = await daemonSessionLiveness(sessionId);
+	if (liveness === "unreachable")
+		useBuiltIn(
+			`the assist daemon did not respond in time to confirm session ${sessionId} is live, so no preview pane can show the form`,
+		);
+	if (liveness === "not-live")
 		useBuiltIn(
 			`session ${sessionId} is not live in the assist daemon, so no preview pane can show the form`,
 		);

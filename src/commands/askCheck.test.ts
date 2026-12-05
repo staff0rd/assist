@@ -5,8 +5,8 @@ const mockReadStdin = vi.fn();
 const mockLoadConfig = vi.fn();
 const mockIsLive = vi.fn();
 
-vi.mock("./sessions/shared/isLiveDaemonSession", () => ({
-	isLiveDaemonSession: (id: string) => mockIsLive(id),
+vi.mock("./sessions/shared/daemonSessionLiveness", () => ({
+	daemonSessionLiveness: (id: string) => mockIsLive(id),
 }));
 
 vi.mock("./sessions/shared/requestPreviewDecision", () => ({
@@ -55,7 +55,7 @@ describe("askCheck", () => {
 		vi.stubEnv("ASSIST_SESSION", "1");
 		vi.stubEnv("ASSIST_SESSION_ID", "s1");
 		mockLoadConfig.mockReturnValue({ sessions: { askQuestion: true } });
-		mockIsLive.mockResolvedValue(true);
+		mockIsLive.mockResolvedValue("live");
 	});
 
 	afterEach(() => {
@@ -173,8 +173,13 @@ describe("askCheck", () => {
 		],
 		[
 			"when the daemon does not know the session",
-			() => mockIsLive.mockResolvedValue(false),
-			"not live",
+			() => mockIsLive.mockResolvedValue("not-live"),
+			"session s1 is not live",
+		],
+		[
+			"when the daemon does not answer",
+			() => mockIsLive.mockResolvedValue("unreachable"),
+			"daemon did not respond in time",
 		],
 	])("tells Claude to ask in chat %s", async (_, arrange, message) => {
 		arrange();
@@ -184,6 +189,14 @@ describe("askCheck", () => {
 		expect(errored.join("\n")).toContain(message);
 		expect(errored.join("\n")).toContain("in chat");
 		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+	});
+
+	it("does not call a session not live when the daemon does not answer", async () => {
+		mockIsLive.mockResolvedValue("unreachable");
+		stdin(check);
+
+		await expect(askCheck({ json: "-" })).rejects.toThrow("process.exit(1)");
+		expect(errored.join("\n")).not.toContain("not live");
 	});
 
 	it("sends a check preview and prints the result with the note", async () => {

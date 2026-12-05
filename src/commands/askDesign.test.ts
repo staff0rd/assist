@@ -8,8 +8,8 @@ vi.mock("./sessions/shared/requestPreviewDecision", () => ({
 		mockRequestPreviewDecision(request),
 }));
 
-vi.mock("./sessions/shared/isLiveDaemonSession", () => ({
-	isLiveDaemonSession: (id: string) => mockIsLiveDaemonSession(id),
+vi.mock("./sessions/shared/daemonSessionLiveness", () => ({
+	daemonSessionLiveness: (id: string) => mockIsLiveDaemonSession(id),
 }));
 
 import { askDesign } from "./askDesign";
@@ -36,7 +36,7 @@ describe("askDesign", () => {
 		}) as never);
 		vi.stubEnv("ASSIST_SESSION", "1");
 		vi.stubEnv("ASSIST_SESSION_ID", "s1");
-		mockIsLiveDaemonSession.mockResolvedValue(true);
+		mockIsLiveDaemonSession.mockResolvedValue("live");
 	});
 
 	afterEach(() => {
@@ -91,7 +91,16 @@ describe("askDesign", () => {
 	});
 
 	it("prints the url when the session is not live in the daemon", async () => {
-		mockIsLiveDaemonSession.mockResolvedValue(false);
+		mockIsLiveDaemonSession.mockResolvedValue("not-live");
+
+		await askDesign({ url, title: "Design" });
+
+		expect(logged).toEqual([`Design: ${url}`]);
+		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+	});
+
+	it("prints the url when the daemon does not answer", async () => {
+		mockIsLiveDaemonSession.mockResolvedValue("unreachable");
 
 		await askDesign({ url, title: "Design" });
 
