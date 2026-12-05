@@ -10,8 +10,11 @@ export function insertCriterion(
 	collapsed: ReadonlySet<number>,
 	split: { head: string; tail: string },
 ): CriteriaEdit {
-	const depth = items[index]?.depth ?? 0;
-	const at = collapsed.has(index) ? subtreeEnd(items, index) : index + 1;
+	const end = subtreeEnd(items, index);
+	const isCollapsed = collapsed.has(index);
+	const firstChild = !isCollapsed && end > index + 1;
+	const depth = (items[index]?.depth ?? 0) + (firstChild ? 1 : 0);
+	const at = isCollapsed ? end : index + 1;
 	const kept = items.map((item, i) =>
 		i === index ? { ...item, text: split.head } : item,
 	);

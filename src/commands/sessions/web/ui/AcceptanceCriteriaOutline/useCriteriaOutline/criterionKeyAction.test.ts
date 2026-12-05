@@ -48,6 +48,59 @@ describe("criterionKeyAction", () => {
 		expect(action.caret).toBe("start");
 	});
 
+	it("Enter at the end of an expanded parent adds an empty first child", () => {
+		const items = outline([0, "a"], [1, "a1"], [1, "a2"], [0, "b"]);
+		const action = edited(press(items, 0, "Enter", { caret: 1 }));
+
+		expect(shape(action.edit.items)).toEqual([
+			"0:a",
+			"1:",
+			"1:a1",
+			"1:a2",
+			"0:b",
+		]);
+		expect(action.edit.index).toBe(1);
+		expect(action.caret).toBe("start");
+	});
+
+	it("Enter mid-text on an expanded parent moves the tail to a first child", () => {
+		const items = outline([0, "head tail"], [1, "a1"], [2, "a1a"]);
+		const action = edited(press(items, 0, "Enter", { caret: 4 }));
+
+		expect(shape(action.edit.items)).toEqual([
+			"0:head",
+			"1: tail",
+			"1:a1",
+			"2:a1a",
+		]);
+		expect(action.edit.index).toBe(1);
+		expect(action.caret).toBe("start");
+	});
+
+	it("Enter on a leaf inserts a sibling directly below it", () => {
+		const items = outline([0, "a"], [1, "a1"], [1, "a2"]);
+		const action = edited(press(items, 1, "Enter", { caret: 2 }));
+
+		expect(shape(action.edit.items)).toEqual(["0:a", "1:a1", "1:", "1:a2"]);
+		expect(action.edit.index).toBe(2);
+	});
+
+	it("Enter on a collapsed parent inserts a sibling after its subtree", () => {
+		const items = outline([0, "a"], [1, "a1"], [2, "a1a"], [0, "b"]);
+		const action = edited(
+			press(items, 0, "Enter", { caret: 1, collapsed: [0] }),
+		);
+
+		expect(shape(action.edit.items)).toEqual([
+			"0:a",
+			"1:a1",
+			"2:a1a",
+			"0:",
+			"0:b",
+		]);
+		expect(action.edit.index).toBe(3);
+	});
+
 	it("Tab indents a row and carries its children", () => {
 		const items = outline([0, "a"], [0, "b"], [1, "b1"], [0, "c"]);
 		const action = edited(press(items, 1, "Tab"));
