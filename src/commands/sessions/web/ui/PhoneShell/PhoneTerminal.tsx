@@ -5,6 +5,7 @@ import type { ResizeMode } from "../ResizeFn";
 import { usePhoneFontSize } from "./PhoneTerminal/usePhoneFontSize";
 import { usePhoneScroll } from "./PhoneTerminal/usePhoneScroll";
 import { usePhoneTakeOver } from "./PhoneTerminal/usePhoneTakeOver";
+import { useScrollbackExtent } from "./PhoneTerminal/useScrollbackExtent";
 import { usePhoneXterm } from "./PhoneTerminal/usePhoneXterm";
 
 const scrollSx = {
@@ -49,6 +50,7 @@ export function PhoneTerminal({
 		onOutput,
 		follow,
 	);
+	useScrollbackExtent(scrollRef, termRef, sessionId);
 
 	return (
 		<Box

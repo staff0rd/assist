@@ -1,9 +1,12 @@
+import { hiddenBelow } from "./hiddenBelow";
+
 export const READER_INPUT_MS = 700;
 const CHANGE_COOLDOWN_MS = 350;
 const COLLAPSE_FROM_BOTTOM_PX = 48;
 
 export function distanceFromBottom(el: Element): number {
-	return Math.max(0, el.scrollHeight - el.scrollTop - el.clientHeight);
+	const native = Math.max(0, el.scrollHeight - el.scrollTop - el.clientHeight);
+	return native + (hiddenBelow(el) ?? 0);
 }
 
 export function readerScrollCollapses(scroll: {

@@ -20,7 +20,7 @@ export function PhoneSessionBody(props: {
 	keyboardOpen: boolean;
 }) {
 	const { session, socket, io } = props;
-	const { footer, collapsible, collapsed, expand, transcriptRef } =
+	const { footer, collapsible, collapsed, expand, pull, transcriptRef } =
 		usePhoneAskCollapse(session);
 	return (
 		<SocketShellProviders socket={socket}>
@@ -48,7 +48,12 @@ export function PhoneSessionBody(props: {
 					/>
 				)}
 			</Box>
-			<PhoneAskSheet footer={footer} collapsed={collapsed} onExpand={expand}>
+			<PhoneAskSheet
+				footer={footer}
+				collapsed={collapsed}
+				onExpand={expand}
+				pull={pull}
+			>
 				<PhoneSessionPin {...props} />
 			</PhoneAskSheet>
 		</SocketShellProviders>

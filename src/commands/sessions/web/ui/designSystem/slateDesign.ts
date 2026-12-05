@@ -256,6 +256,16 @@ export const slateDesign: DesignTokens = {
 		crossfade: { duration: 200, easing: "ease-in-out" },
 		split: { duration: 280, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
 		swipe: { edgeZone: 24, activation: 6 },
+		tug: {
+			threshold: 72,
+			follow: 0.6,
+			maxGrowth: 140,
+			wheelStep: 60,
+			wheelMax: 200,
+			wheelSettle: 450,
+			pillGrowth: 12,
+			pillReady: 56,
+		},
 	},
 	densities: {
 		desktop: {

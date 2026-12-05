@@ -1,9 +1,11 @@
 import Box from "@mui/material/Box";
+import type { SxProps, Theme } from "@mui/material/styles";
 
 export const GRAB_HEIGHT = 5;
+export const GRAB_WIDTH = 36;
 
 const grabSx = {
-	width: 36,
+	width: GRAB_WIDTH,
 	height: GRAB_HEIGHT,
 	borderRadius: "3px",
 	bgcolor: "text.disabled",
@@ -12,6 +14,6 @@ const grabSx = {
 	mb: 0.75,
 } as const;
 
-export function PhoneSheetGrab() {
-	return <Box sx={grabSx} />;
+export function PhoneSheetGrab({ sx }: { sx?: SxProps<Theme> }) {
+	return <Box sx={[grabSx, ...(Array.isArray(sx) ? sx : [sx])]} />;
 }

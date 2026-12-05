@@ -15,24 +15,32 @@ function crossfade(t: Theme) {
 	return `opacity ${duration}ms ${easing}`;
 }
 
-function footerHeight(t: Theme) {
-	return `calc(${GRAB_HEIGHT}px + ${t.spacing(1.5)} + ${t.tokens.density.target}px + ${safeAreaInsets.bottom})`;
+function footerHeight(t: Theme, pull: number) {
+	const { follow, maxGrowth } = t.tokens.motion.tug;
+	const growth = Math.round(Math.min(pull, maxGrowth) * follow);
+	return `calc(${GRAB_HEIGHT}px + ${t.spacing(1.5)} + ${t.tokens.density.target + growth}px + ${safeAreaInsets.bottom})`;
 }
 
 const contents = { display: "contents" } as const;
 
-export function askSheetSx(collapsible: boolean, collapsed: boolean) {
+export function askSheetSx(
+	collapsible: boolean,
+	collapsed: boolean,
+	pull: number,
+) {
 	if (!collapsible) return contents;
+	// why: no transition while tugging, so the footer tracks the finger
+	const tugging = pull > 0;
 	return (t: Theme) => ({
 		flex: "0 1 auto",
 		minHeight: 0,
-		height: collapsed ? footerHeight(t) : EXPANDED_HEIGHT,
+		height: collapsed ? footerHeight(t, pull) : EXPANDED_HEIGHT,
 		position: "relative",
 		overflow: "hidden",
 		display: "flex",
 		flexDirection: "column",
 		bgcolor: "background.paper",
-		transition: ease(t, "height"),
+		transition: tugging ? "none" : ease(t, "height"),
 		[reducedMotion]: { transition: "none" },
 	});
 }

@@ -1,11 +1,13 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import type { SessionInfo } from "../../types";
 import { pendingPreview } from "../pendingPreview";
 import { usePinCard } from "../PhonePinCard/pinCardStore";
 import { previewFooter } from "./previewFooter";
+import { createPullStore } from "./createPullStore";
 import { useAskCollapse } from "./useAskCollapse";
 import { useBottomAnchor } from "./useBottomAnchor";
 import { useReaderScrollCollapse } from "./useReaderScrollCollapse";
+import { useTugToExpand } from "./useTugToExpand";
 
 export function usePhoneAskCollapse(session: SessionInfo) {
 	const preview = pendingPreview(session);
@@ -21,6 +23,8 @@ export function usePhoneAskCollapse(session: SessionInfo) {
 		collapsed,
 		onCollapse: collapse,
 	});
+	const pull = useMemo(createPullStore, []);
+	useTugToExpand(transcriptRef, { collapsed, onExpand: expand }, pull);
 	useBottomAnchor(transcriptRef, collapsible);
-	return { footer, collapsible, collapsed, expand, transcriptRef };
+	return { footer, collapsible, collapsed, expand, pull, transcriptRef };
 }

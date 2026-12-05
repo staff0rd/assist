@@ -7,14 +7,16 @@ import {
 	render,
 	screen,
 } from "@testing-library/react";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrPreview } from "../../../shared/SessionInfoBase";
 import { createDesignTheme } from "../designSystem/createDesignTheme";
 import { PhoneAskSheet } from "./PhoneAskSheet";
 import { previewFooter } from "./PhoneAskSheet/previewFooter";
+import { createPullStore } from "./PhoneAskSheet/createPullStore";
 import { useAskCollapse } from "./PhoneAskSheet/useAskCollapse";
 import { useReaderScrollCollapse } from "./PhoneAskSheet/useReaderScrollCollapse";
+import { useTugToExpand } from "./PhoneAskSheet/useTugToExpand";
 
 function preview(requestId: string): PrPreview {
 	return {
@@ -34,15 +36,20 @@ function Harness({ shown }: { shown: PrPreview }) {
 		collapsed,
 		onCollapse: collapse,
 	});
+	const pull = useMemo(createPullStore, []);
+	useTugToExpand(ref, { collapsed, onExpand: expand }, pull);
 	return (
 		<>
 			<div ref={ref}>
-				<div data-testid="scroller" />
+				<div data-testid="scroller" style={{ overflowY: "auto" }}>
+					<div data-testid="line" />
+				</div>
 			</div>
 			<PhoneAskSheet
 				footer={previewFooter(shown)}
 				collapsed={collapsed}
 				onExpand={expand}
+				pull={pull}
 			>
 				<div data-testid="card">card</div>
 			</PhoneAskSheet>
@@ -82,6 +89,24 @@ function footer() {
 		name: /Expand Backlog item/,
 		hidden: true,
 	});
+}
+
+function caption() {
+	return footer().querySelector("div > div > div")?.textContent;
+}
+
+function drag(...ys: number[]) {
+	for (const clientY of ys)
+		fireEvent.touchMove(screen.getByTestId("line"), {
+			touches: [{ clientY }],
+		});
+}
+
+function collapseThenReachBottom(scroller: HTMLElement, bottom = 1600) {
+	readerScrollsUp(scroller);
+	act(() => vi.advanceTimersByTime(1000));
+	fireEvent.touchStart(scroller);
+	scrollTo(scroller, bottom);
 }
 
 function isCollapsed() {
@@ -182,5 +207,87 @@ describe("PhoneAskSheet", () => {
 		readerScrollsUp(scroller);
 		rerender(preview("r2"));
 		expect(isCollapsed()).toBe(false);
+	});
+
+	it("does not expand on dragging to the bottom and letting go", () => {
+		const { scroller } = renderSheet();
+		readerScrollsUp(scroller);
+		act(() => vi.advanceTimersByTime(1000));
+		fireEvent.touchStart(scroller);
+		drag(600, 500);
+		scrollTo(scroller, 1600);
+		fireEvent.touchEnd(scroller);
+		expect(isCollapsed()).toBe(true);
+	});
+
+	it("does not tug while the transcript is above the bottom", () => {
+		const { scroller } = renderSheet();
+		readerScrollsUp(scroller);
+		drag(600, 400);
+		fireEvent.touchEnd(scroller);
+		expect(isCollapsed()).toBe(true);
+	});
+
+	it("shows Release to open past the threshold and expands on release", () => {
+		const { scroller } = renderSheet();
+		collapseThenReachBottom(scroller);
+		drag(600, 560);
+		expect(caption()).toBe("Keep pulling to open");
+		drag(520);
+		expect(caption()).toBe("Release to open");
+		expect(isCollapsed()).toBe(true);
+		fireEvent.touchEnd(scroller);
+		expect(isCollapsed()).toBe(false);
+	});
+
+	it("springs back on release short of the threshold", () => {
+		const { scroller } = renderSheet();
+		collapseThenReachBottom(scroller);
+		drag(600, 540);
+		fireEvent.touchEnd(scroller);
+		expect(isCollapsed()).toBe(true);
+		expect(caption()).toBe("Backlog item · needs you");
+	});
+
+	it("counts iOS overscroll past the end as the bottom", () => {
+		const { scroller } = renderSheet();
+		collapseThenReachBottom(scroller, 1640);
+		drag(600, 500);
+		fireEvent.touchEnd(scroller);
+		expect(isCollapsed()).toBe(false);
+	});
+
+	it("resets the pull when the reader scrolls back up mid-tug", () => {
+		const { scroller } = renderSheet();
+		collapseThenReachBottom(scroller);
+		drag(600, 500);
+		scrollTo(scroller, 1400);
+		drag(520);
+		fireEvent.touchEnd(scroller);
+		expect(isCollapsed()).toBe(true);
+	});
+
+	it("treats continued wheel scrolling past the bottom as the tug", () => {
+		const { scroller } = renderSheet();
+		readerScrollsUp(scroller);
+		scrollTo(scroller, 1600);
+		fireEvent.wheel(scroller, { deltaY: 40 });
+		act(() => vi.advanceTimersByTime(200));
+		fireEvent.wheel(scroller, { deltaY: 40 });
+		expect(caption()).toBe("Release to open");
+		act(() => vi.advanceTimersByTime(450));
+		expect(isCollapsed()).toBe(false);
+	});
+
+	it("springs back when wheel scrolling past the bottom stops short", () => {
+		const { scroller } = renderSheet();
+		readerScrollsUp(scroller);
+		scrollTo(scroller, 1600);
+		fireEvent.wheel(scroller, { deltaY: 40 });
+		act(() => vi.advanceTimersByTime(500));
+		fireEvent.wheel(scroller, { deltaY: 20 });
+		act(() => vi.advanceTimersByTime(500));
+		expect(isCollapsed()).toBe(true);
+		expect(caption()).toBe("Backlog item · needs you");
 	});
 });

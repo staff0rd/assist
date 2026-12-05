@@ -86,6 +86,16 @@ type MotionTokens = {
 	crossfade: { duration: number; easing: string };
 	split: { duration: number; easing: string };
 	swipe: { edgeZone: number; activation: number };
+	tug: {
+		threshold: number;
+		follow: number;
+		maxGrowth: number;
+		wheelStep: number;
+		wheelMax: number;
+		wheelSettle: number;
+		pillGrowth: number;
+		pillReady: number;
+	};
 };
 
 type DensityTokens = {

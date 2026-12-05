@@ -2,7 +2,7 @@ import type { Terminal } from "@xterm/xterm";
 
 export type LineAccumulator = { px: number };
 
-function cellHeight(el: HTMLElement, term: Terminal): number {
+export function cellHeight(el: HTMLElement, term: Terminal): number {
 	const screen = el.querySelector<HTMLElement>(".xterm-screen");
 	return screen && term.rows > 0 ? screen.clientHeight / term.rows : 0;
 }
