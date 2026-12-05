@@ -1,3 +1,10 @@
+# [0.1313.0](https://github.com/staff0rd/assist/compare/v0.1312.1...v0.1313.0) (2026-12-05)
+
+
+### Features
+
+* record idle compaction outcomes ([f0466fc](https://github.com/staff0rd/assist/commit/f0466fc133f8883a35d2e8cce59fad7d3d8f6a02))
+
 ## [0.1312.1](https://github.com/staff0rd/assist/compare/v0.1312.0...v0.1312.1) (2026-12-05)
 
 
