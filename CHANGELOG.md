@@ -1,3 +1,15 @@
+# [0.1319.0](https://github.com/staff0rd/assist/compare/v0.1318.1...v0.1319.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* tell daemon timeout from not live ([2b408fd](https://github.com/staff0rd/assist/commit/2b408fdbf8d6796371b039ec21c8d38666c8c647))
+
+
+### Features
+
+* collapse phone preview card on scroll ([f18b523](https://github.com/staff0rd/assist/commit/f18b5238bfabb0298e82f456473faab6d940a93a))
+
 ## [0.1318.1](https://github.com/staff0rd/assist/compare/v0.1318.0...v0.1318.1) (2026-12-05)
 
 
