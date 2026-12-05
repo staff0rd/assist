@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
-import { previewChip } from "../../App/SessionContent/PrPreviewHeader/previewChip";
+import { previewKindColor } from "./previewKindColor";
 import { previewKindLabel } from "./previewKindLabel";
 import { previewSummary } from "./previewSummary";
 
@@ -23,16 +23,11 @@ const summarySx = {
 	overflow: "hidden",
 } as const;
 
-function kindColor(preview: PrPreview) {
-	const { color } = previewChip(preview, preview.draft === true);
-	return color === "default" ? "text.secondary" : `${color}.main`;
-}
-
 export function PhonePreviewCardHeading({ preview }: { preview: PrPreview }) {
 	const summary = previewSummary(preview.body);
 	return (
 		<>
-			<Box sx={{ ...kindSx, color: kindColor(preview) }}>
+			<Box sx={{ ...kindSx, color: previewKindColor(preview) }}>
 				{previewKindLabel(preview)}
 			</Box>
 			<Box sx={titleSx}>{preview.title}</Box>

@@ -1,8 +1,10 @@
 import Box from "@mui/material/Box";
 
+export const GRAB_HEIGHT = 5;
+
 const grabSx = {
 	width: 36,
-	height: 5,
+	height: GRAB_HEIGHT,
 	borderRadius: "3px",
 	bgcolor: "text.disabled",
 	opacity: 0.5,

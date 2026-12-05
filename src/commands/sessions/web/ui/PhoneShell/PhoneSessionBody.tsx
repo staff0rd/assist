@@ -5,22 +5,13 @@ import { LiveTranscriptArea } from "../App/SessionContent/SessionArea/LiveTransc
 import { tooVerboseMessage } from "../App/SessionContent/SessionArea/tooVerboseMessage";
 import { SocketShellProviders } from "../App/SessionContent/SessionArea/TranscriptArea/SocketShellProviders";
 import { PhoneTerminal } from "./PhoneTerminal";
-import { pendingCheck } from "./pendingCheck";
-import { pendingPreview } from "./pendingPreview";
-import { pendingQuestion } from "./pendingQuestion";
+import { phoneTranscriptSx } from "./phoneTranscriptSx";
 import type { usePhoneSessionIo } from "./usePhoneSessionIo";
 import { PhoneSessionPin } from "./PhoneSessionPin";
-
-const terminalSx = {
-	flex: 1,
-	minHeight: 0,
-	display: "flex",
-	flexDirection: "column",
-} as const;
+import { PhoneAskSheet } from "./PhoneAskSheet";
+import { usePhoneAskCollapse } from "./PhoneAskSheet/usePhoneAskCollapse";
 
 const sdkBodySx = { flex: 1, minHeight: 0, display: "flex" } as const;
-
-const askTerminalSx = { ...terminalSx, flex: "0 0 22%" } as const;
 
 export function PhoneSessionBody(props: {
 	session: SessionInfo;
@@ -29,14 +20,11 @@ export function PhoneSessionBody(props: {
 	keyboardOpen: boolean;
 }) {
 	const { session, socket, io } = props;
-	const asking = Boolean(
-		pendingPreview(session) ??
-		pendingQuestion(session) ??
-		pendingCheck(session),
-	);
+	const { footer, collapsible, collapsed, expand, transcriptRef } =
+		usePhoneAskCollapse(session);
 	return (
 		<SocketShellProviders socket={socket}>
-			<Box sx={asking ? askTerminalSx : terminalSx}>
+			<Box ref={transcriptRef} sx={phoneTranscriptSx(session, collapsible)}>
 				{session.sdk ? (
 					<Box sx={sdkBodySx}>
 						<LiveTranscriptArea
@@ -60,7 +48,9 @@ export function PhoneSessionBody(props: {
 					/>
 				)}
 			</Box>
-			<PhoneSessionPin {...props} />
+			<PhoneAskSheet footer={footer} collapsed={collapsed} onExpand={expand}>
+				<PhoneSessionPin {...props} />
+			</PhoneAskSheet>
 		</SocketShellProviders>
 	);
 }

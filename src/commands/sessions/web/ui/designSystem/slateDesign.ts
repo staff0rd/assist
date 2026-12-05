@@ -254,6 +254,7 @@ export const slateDesign: DesignTokens = {
 			parallax: 0.3,
 		},
 		crossfade: { duration: 200, easing: "ease-in-out" },
+		split: { duration: 280, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
 		swipe: { edgeZone: 24, activation: 6 },
 	},
 	densities: {

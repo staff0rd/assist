@@ -1,5 +1,7 @@
-export const SPLIT_MS = 280;
-export const SPLIT_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+import { slateDesign } from "../../../../../designSystem/slateDesign";
+
+export const SPLIT_MS = slateDesign.motion.split.duration;
+export const SPLIT_EASE = slateDesign.motion.split.easing;
 
 function placementSx(open: boolean, full: boolean, stacked: boolean) {
 	const size = full ? "100%" : "50%";
