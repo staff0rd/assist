@@ -1,3 +1,10 @@
+# [0.1316.0](https://github.com/staff0rd/assist/compare/v0.1315.0...v0.1316.0) (2026-12-05)
+
+
+### Features
+
+* add assist autopilot context ([c5f3b18](https://github.com/staff0rd/assist/commit/c5f3b185f5eb955c4370842cee24ff7faa2a00bf))
+
 # [0.1315.0](https://github.com/staff0rd/assist/compare/v0.1314.0...v0.1315.0) (2026-12-05)
 
 
