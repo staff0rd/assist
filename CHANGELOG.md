@@ -1,3 +1,10 @@
+# [0.1314.0](https://github.com/staff0rd/assist/compare/v0.1313.0...v0.1314.0) (2026-12-05)
+
+
+### Features
+
+* store manual checks on the item ([15d2017](https://github.com/staff0rd/assist/commit/15d201740144570e334eb76a12b8b4a092e39ed6))
+
 # [0.1313.0](https://github.com/staff0rd/assist/compare/v0.1312.1...v0.1313.0) (2026-12-05)
 
 
