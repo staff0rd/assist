@@ -29,6 +29,8 @@ function assignOptionalColumns(item: BacklogItem, row: ItemRow): void {
 	if (row.currentPhase != null) item.currentPhase = row.currentPhase;
 	if (row.jiraKey != null) item.jiraKey = row.jiraKey;
 	if (row.githubIssue != null) item.githubIssue = row.githubIssue;
+	if (row.manualChecks != null)
+		item.manualChecks = JSON.parse(row.manualChecks);
 }
 
 /** The item's own columns, before relations are attached. */

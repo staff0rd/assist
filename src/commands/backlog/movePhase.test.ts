@@ -36,13 +36,11 @@ async function seedPhase(
 	idx: number,
 	name: string,
 	tasks: string[],
-	manualChecks?: string[],
 ): Promise<void> {
 	await orm.insert(planPhases).values({
 		itemId: 1,
 		idx,
 		name,
-		manualChecks: manualChecks ? JSON.stringify(manualChecks) : null,
 	});
 	if (tasks.length) {
 		await orm
@@ -58,7 +56,6 @@ function getPhases(orm: Db) {
 		.select({
 			idx: planPhases.idx,
 			name: planPhases.name,
-			manualChecks: planPhases.manualChecks,
 		})
 		.from(planPhases)
 		.where(eq(planPhases.itemId, 1))
@@ -107,18 +104,18 @@ afterEach(async () => {
 });
 
 describe("movePhase", () => {
-	it("moves a phase forward, carrying its tasks and manual checks", async () => {
+	it("moves a phase forward, carrying its tasks", async () => {
 		await seedItem(orm);
-		await seedPhase(orm, 0, "A", ["a1"], ["checkA"]);
-		await seedPhase(orm, 1, "B", ["b1", "b2"], ["checkB"]);
-		await seedPhase(orm, 2, "C", ["c1"], ["checkC"]);
+		await seedPhase(orm, 0, "A", ["a1"]);
+		await seedPhase(orm, 1, "B", ["b1", "b2"]);
+		await seedPhase(orm, 2, "C", ["c1"]);
 
 		await movePhase("1", "1", "3");
 
 		expect(await getPhases(orm)).toEqual([
-			{ idx: 0, name: "B", manualChecks: JSON.stringify(["checkB"]) },
-			{ idx: 1, name: "C", manualChecks: JSON.stringify(["checkC"]) },
-			{ idx: 2, name: "A", manualChecks: JSON.stringify(["checkA"]) },
+			{ idx: 0, name: "B" },
+			{ idx: 1, name: "C" },
+			{ idx: 2, name: "A" },
 		]);
 		expect(await getTasks(orm)).toEqual([
 			{ phase_idx: 0, idx: 0, task: "b1" },
@@ -138,9 +135,9 @@ describe("movePhase", () => {
 		await movePhase("1", "3", "1");
 
 		expect(await getPhases(orm)).toEqual([
-			{ idx: 0, name: "C", manualChecks: null },
-			{ idx: 1, name: "A", manualChecks: null },
-			{ idx: 2, name: "B", manualChecks: null },
+			{ idx: 0, name: "C" },
+			{ idx: 1, name: "A" },
+			{ idx: 2, name: "B" },
 		]);
 		expect(await getTasks(orm)).toEqual([
 			{ phase_idx: 0, idx: 0, task: "c1" },
@@ -158,9 +155,9 @@ describe("movePhase", () => {
 		await movePhase("1", "2", "2");
 
 		expect(await getPhases(orm)).toEqual([
-			{ idx: 0, name: "A", manualChecks: null },
-			{ idx: 1, name: "B", manualChecks: null },
-			{ idx: 2, name: "C", manualChecks: null },
+			{ idx: 0, name: "A" },
+			{ idx: 1, name: "B" },
+			{ idx: 2, name: "C" },
 		]);
 		expect(process.exitCode).toBeUndefined();
 		expect(logSpy).toHaveBeenCalledWith(
@@ -191,8 +188,8 @@ describe("movePhase", () => {
 			expect.stringContaining("out of range"),
 		);
 		expect(await getPhases(orm)).toEqual([
-			{ idx: 0, name: "A", manualChecks: null },
-			{ idx: 1, name: "B", manualChecks: null },
+			{ idx: 0, name: "A" },
+			{ idx: 1, name: "B" },
 		]);
 	});
 

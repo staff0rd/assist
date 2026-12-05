@@ -31,13 +31,12 @@ export function buildPhasePrompt(
 		return buildReviewPrompt(item, phaseNumber, {
 			commitBeforePhaseEnd,
 			askCheck,
-			manualChecks: phase.manualChecks,
+			manualChecks: item.manualChecks,
 			yolo,
 		});
 	}
 	return buildAuthoredPhasePrompt(item, phaseNumber, phase, {
 		commitBeforePhaseEnd,
-		askCheck,
 		land: landTree() !== undefined,
 	});
 }

@@ -14,6 +14,7 @@ const overlineSx = [sectionHeadingSx, { mb: 0 }];
 
 export function PlanSection({
 	phases,
+	manualChecks,
 	currentPhase,
 	runs,
 	itemId,
@@ -33,6 +34,7 @@ export function PlanSection({
 			</Stack>
 			<PhaseCardList
 				phases={phases}
+				manualChecks={manualChecks}
 				currentPhase={currentPhase}
 				runs={runs}
 				itemId={itemId}

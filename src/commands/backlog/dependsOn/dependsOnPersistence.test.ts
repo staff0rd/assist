@@ -29,6 +29,7 @@ async function seedPlan(dependsOn: (number[] | undefined)[]): Promise<void> {
 			...(deps ? { dependsOn: deps } : {}),
 		})),
 		undefined,
+		[],
 	);
 }
 
@@ -57,7 +58,7 @@ describe("phase dependency persistence", () => {
 
 	it("keeps references on their phases when a phase is inserted before them", async () => {
 		await seedPlan([undefined, undefined, [1], [2]]);
-		await insertPhaseAt(orm, 1, 1, "New", ["t"], null, undefined);
+		await insertPhaseAt(orm, 1, 1, "New", ["t"], undefined);
 		expect(await loadStoredDependsOn(orm, 1)).toEqual([
 			null,
 			null,

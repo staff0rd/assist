@@ -19,12 +19,15 @@ export function displayedPhases(
 	phases: PlanPhase[],
 	sessions: PhaseSession[] = [],
 	skipsReview = false,
+	manualChecks: string[] = [],
 ): { phases: PlanPhase[]; reviewIdx: number; reviewSessions: PhaseSession[] } {
 	if (skipsReview)
 		return { phases, reviewIdx: Number.POSITIVE_INFINITY, reviewSessions: [] };
 	const reviewIdx = reviewPhaseIndex(phases);
 	const reviewSessions = sessions.filter((s) => s.phaseIdx >= reviewIdx);
-	const virtual = reviewIdx === phases.length && reviewSessions.length > 0;
+	const virtual =
+		reviewIdx === phases.length &&
+		(reviewSessions.length > 0 || manualChecks.length > 0);
 	return {
 		phases: virtual ? [...phases, REVIEW_PHASE] : phases,
 		reviewIdx,

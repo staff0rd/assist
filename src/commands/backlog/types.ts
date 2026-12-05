@@ -18,7 +18,6 @@ const planTaskSchema = z
 const planPhaseSchema = z.strictObject({
 	name: z.string(),
 	tasks: z.array(planTaskSchema),
-	manualChecks: z.array(z.string()).optional(),
 	/** 1-based phases this one waits for; absent means the previous phase. */
 	dependsOn: z.array(z.number()).optional(),
 });
@@ -104,6 +103,8 @@ export const backlogItemSchema = z.strictObject({
 	description: z.string().optional(),
 	acceptanceCriteria: z.array(z.string()),
 	plan: z.array(planPhaseSchema).optional(),
+	/** Raised by the Review phase only. */
+	manualChecks: z.array(z.string()).optional(),
 	currentPhase: z.number().optional(),
 	/* why: read-only run state of the plan_phases rows (1-based), set while a run
 	 * has phases in flight in parallel or finished out of order. */

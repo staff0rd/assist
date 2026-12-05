@@ -65,29 +65,7 @@ describe("buildAuthoredPhasePrompt", () => {
 	});
 
 	describe("commitBeforePhaseEnd", () => {
-		const phaseWithChecks: PlanPhase = {
-			name: "Phase 1",
-			tasks: [{ task: "do it" }],
-			manualChecks: ["click the button"],
-		};
-
 		it("leaves the prompt unchanged when the flag is off", () => {
-			const prompt = buildAuthoredPhasePrompt(
-				makeBacklogItem(),
-				1,
-				phaseWithChecks,
-				{
-					commitBeforePhaseEnd: false,
-				},
-			);
-
-			expect(prompt).not.toContain("/commit");
-			expect(prompt).toBe(
-				buildAuthoredPhasePrompt(makeBacklogItem(), 1, phaseWithChecks),
-			);
-		});
-
-		it("leaves a phase without manual checks unchanged when the flag is off", () => {
 			const prompt = buildAuthoredPhasePrompt(makeBacklogItem(), 1, phase, {
 				commitBeforePhaseEnd: false,
 			});
@@ -98,27 +76,7 @@ describe("buildAuthoredPhasePrompt", () => {
 			);
 		});
 
-		it("instructs the agent to commit before the manual checks when the flag is on", () => {
-			const prompt = buildAuthoredPhasePrompt(
-				makeBacklogItem(),
-				1,
-				phaseWithChecks,
-				{
-					commitBeforePhaseEnd: true,
-				},
-			);
-
-			expect(prompt).toContain(
-				"Once verify passes, run /commit to commit the work before asking the user to perform the manual checks below.",
-			);
-			expect(prompt.indexOf("/commit")).toBeLessThan(
-				prompt.indexOf(
-					"Before marking this phase as done, ask the user to perform these manual checks:",
-				),
-			);
-		});
-
-		it("instructs the agent to commit before phase-done when the phase has no manual checks", () => {
+		it("instructs the agent to commit before phase-done when the flag is on", () => {
 			const prompt = buildAuthoredPhasePrompt(makeBacklogItem(), 1, phase, {
 				commitBeforePhaseEnd: true,
 			});
@@ -131,76 +89,19 @@ describe("buildAuthoredPhasePrompt", () => {
 				prompt.indexOf("assist backlog phase-done"),
 			);
 		});
-
-		it("emits a single commit instruction when the phase has manual checks", () => {
-			const prompt = buildAuthoredPhasePrompt(
-				makeBacklogItem(),
-				1,
-				phaseWithChecks,
-				{
-					commitBeforePhaseEnd: true,
-				},
-			);
-
-			expect(prompt.match(/\/commit/g)).toHaveLength(1);
-			expect(prompt).not.toContain(
-				"Once verify passes, run /commit to commit the work before marking this phase as done.",
-			);
-		});
 	});
 
-	describe("askCheck", () => {
-		const phaseWithChecks: PlanPhase = {
-			name: "Phase 1",
-			tasks: [{ task: "do it" }],
-			manualChecks: ["click the button"],
-		};
+	it("never mentions manual checks, even when the item has them", () => {
+		const prompt = buildAuthoredPhasePrompt(
+			makeBacklogItem({ manualChecks: ["click the button"] }),
+			1,
+			phase,
+			{ commitBeforePhaseEnd: true },
+		);
 
-		it("commits, then raises each manual check with assist ask-check when on", () => {
-			const prompt = buildAuthoredPhasePrompt(
-				makeBacklogItem(),
-				1,
-				phaseWithChecks,
-				{ commitBeforePhaseEnd: false, askCheck: true },
-			);
-
-			expect(prompt).toContain("assist ask-check --json -");
-			expect(prompt).not.toContain("--check");
-			expect(prompt).not.toContain("background task");
-			expect(prompt).toContain("'Asking for a manual check' advice says");
-			expect(prompt).toContain("Keep your chat summary to a few lines");
-			expect(prompt).toContain("1. click the button");
-			expect(prompt).not.toContain("moved to phase");
-			expect(prompt.indexOf("/commit")).toBeLessThan(
-				prompt.indexOf("assist ask-check"),
-			);
-			expect(prompt).not.toContain(
-				"ask the user to perform these manual checks:",
-			);
-		});
-
-		it("keeps the chat fallback when off", () => {
-			const prompt = buildAuthoredPhasePrompt(
-				makeBacklogItem(),
-				1,
-				phaseWithChecks,
-				{ commitBeforePhaseEnd: false, askCheck: false },
-			);
-
-			expect(prompt).not.toContain("assist ask-check");
-			expect(prompt).toContain(
-				"Before marking this phase as done, ask the user to perform these manual checks:",
-			);
-		});
-
-		it("leaves a phase without manual checks unchanged when on", () => {
-			expect(
-				buildAuthoredPhasePrompt(makeBacklogItem(), 1, phase, {
-					commitBeforePhaseEnd: false,
-					askCheck: true,
-				}),
-			).toBe(buildAuthoredPhasePrompt(makeBacklogItem(), 1, phase));
-		});
+		expect(prompt.toLowerCase()).not.toContain("manual check");
+		expect(prompt).not.toContain("click the button");
+		expect(prompt).not.toContain("ask-check");
 	});
 
 	it("asks a parallel phase to land on the item branch before phase-done", () => {

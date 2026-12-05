@@ -11,7 +11,6 @@ export async function insertPhaseAt(
 	phaseIdx: number,
 	name: string,
 	tasks: string[],
-	manualChecks: string | null,
 	currentPhase: number | undefined,
 	dependsOn: number[] | null = null,
 ): Promise<void> {
@@ -27,9 +26,7 @@ export async function insertPhaseAt(
 			async () => {
 				// Open a gap by shifting existing phases at or after the insertion point.
 				await shiftPhasesUp(tx, itemId, phaseIdx);
-				await tx
-					.insert(planPhases)
-					.values({ itemId, idx: phaseIdx, name, manualChecks });
+				await tx.insert(planPhases).values({ itemId, idx: phaseIdx, name });
 			},
 			dependsOn,
 		);

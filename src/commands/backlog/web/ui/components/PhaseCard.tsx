@@ -21,6 +21,7 @@ type PhaseCardProps = {
 	dependsOn?: PhaseDependency[];
 	itemId?: number;
 	usage?: PhaseUsage;
+	checks?: string[];
 	sessions?: PhaseSession[];
 	onRewind?: () => Promise<void>;
 };
@@ -32,10 +33,10 @@ export function PhaseCard({
 	dependsOn,
 	itemId,
 	usage,
+	checks = [],
 	sessions,
 	onRewind,
 }: PhaseCardProps) {
-	const checks = phase.manualChecks ?? [];
 	const anchor = phaseAnchor(index);
 	const marker = markers[status];
 	return (

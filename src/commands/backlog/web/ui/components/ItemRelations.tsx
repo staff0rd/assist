@@ -24,6 +24,7 @@ export function ItemRelations({
 			{item.plan && (
 				<PlanSection
 					phases={item.plan}
+					manualChecks={item.manualChecks}
 					currentPhase={item.currentPhase}
 					runs={item}
 					itemId={item.id}

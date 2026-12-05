@@ -59,16 +59,12 @@ async function seedItem(currentPhase?: number, origin = "test"): Promise<void> {
 		name: "Bulk plan changes",
 		status: currentPhase === undefined ? "todo" : "in-progress",
 		currentPhase: currentPhase ?? null,
+		manualChecks: JSON.stringify(["Open the pane"]),
 	});
 	await orm.insert(planPhases).values([
-		{ itemId: 1, idx: 0, name: "Read the payload", manualChecks: null },
-		{
-			itemId: 1,
-			idx: 1,
-			name: "Render the pane",
-			manualChecks: JSON.stringify(["Open the pane"]),
-		},
-		{ itemId: 1, idx: 2, name: "Wire the command", manualChecks: null },
+		{ itemId: 1, idx: 0, name: "Read the payload" },
+		{ itemId: 1, idx: 1, name: "Render the pane" },
+		{ itemId: 1, idx: 2, name: "Wire the command" },
 	]);
 	await orm.insert(planTasks).values([
 		{ itemId: 1, phaseIdx: 0, idx: 0, task: "Parse the JSON" },
@@ -89,11 +85,7 @@ function writePayload(content: unknown): string {
 
 function getPhases() {
 	return orm
-		.select({
-			idx: planPhases.idx,
-			name: planPhases.name,
-			manualChecks: planPhases.manualChecks,
-		})
+		.select({ idx: planPhases.idx, name: planPhases.name })
 		.from(planPhases)
 		.where(eq(planPhases.itemId, 1))
 		.orderBy(asc(planPhases.idx));
@@ -109,6 +101,14 @@ function getTasks() {
 		.from(planTasks)
 		.where(eq(planTasks.itemId, 1))
 		.orderBy(asc(planTasks.phaseIdx), asc(planTasks.idx));
+}
+
+async function getItemChecks(): Promise<string[]> {
+	const [row] = await orm
+		.select({ manualChecks: items.manualChecks })
+		.from(items)
+		.where(eq(items.id, 1));
+	return row?.manualChecks ? JSON.parse(row.manualChecks) : [];
 }
 
 async function getCurrentPhase(): Promise<number | null> {
@@ -158,13 +158,12 @@ describe("update-plan outside a web session", () => {
 		expect(output).toContain("Phase 2: Preview the plan");
 		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
 		expect(await getPhases()).toEqual([
-			{ idx: 0, name: "Wire the command", manualChecks: null },
-			{ idx: 1, name: "Preview the plan", manualChecks: null },
-			{
-				idx: 2,
-				name: "Review",
-				manualChecks: JSON.stringify(["Approve the pane"]),
-			},
+			{ idx: 0, name: "Wire the command" },
+			{ idx: 1, name: "Preview the plan" },
+		]);
+		expect(await getItemChecks()).toEqual([
+			"Open the pane",
+			"Approve the pane",
 		]);
 	});
 });
@@ -212,23 +211,17 @@ describe("update-plan inside a web session", () => {
 		await updatePlan("a1", { json: writePayload(restructured) });
 
 		expect(await getPhases()).toEqual([
-			{ idx: 0, name: "Wire the command", manualChecks: null },
-			{ idx: 1, name: "Preview the plan", manualChecks: null },
-			{
-				idx: 2,
-				name: "Review",
-				manualChecks: JSON.stringify(["Approve the pane"]),
-			},
+			{ idx: 0, name: "Wire the command" },
+			{ idx: 1, name: "Preview the plan" },
+		]);
+		expect(await getItemChecks()).toEqual([
+			"Open the pane",
+			"Approve the pane",
 		]);
 		expect(await getTasks()).toEqual([
 			{ phaseIdx: 0, idx: 0, task: "Register update-plan" },
 			{ phaseIdx: 1, idx: 0, task: "Render the phases" },
 			{ phaseIdx: 1, idx: 1, task: "Await approval" },
-			{
-				phaseIdx: 2,
-				idx: 0,
-				task: "Verify acceptance criteria, confirm manual checks, commit, mark done, and signal phase-done.",
-			},
 		]);
 	});
 
@@ -254,7 +247,6 @@ describe("update-plan inside a web session", () => {
 		expect((await getPhases()).map((p) => p.name)).toEqual([
 			"Wire the command",
 			"Preview the plan",
-			"Review",
 		]);
 		expect(mockRequestAssistSession).toHaveBeenCalledWith(
 			["backlog", "run", "a1"],
@@ -387,14 +379,11 @@ describe("update-plan inside a web session", () => {
 			"keep phase 2",
 		);
 		expect(await getPhases()).toEqual([
-			{ idx: 0, name: "Read the payload", manualChecks: null },
-			{
-				idx: 1,
-				name: "Render the pane",
-				manualChecks: JSON.stringify(["Open the pane"]),
-			},
-			{ idx: 2, name: "Wire the command", manualChecks: null },
+			{ idx: 0, name: "Read the payload" },
+			{ idx: 1, name: "Render the pane" },
+			{ idx: 2, name: "Wire the command" },
 		]);
+		expect(await getItemChecks()).toEqual(["Open the pane"]);
 		expect(await getTasks()).toEqual([
 			{ phaseIdx: 0, idx: 0, task: "Parse the JSON" },
 			{ phaseIdx: 1, idx: 0, task: "Render the phases" },

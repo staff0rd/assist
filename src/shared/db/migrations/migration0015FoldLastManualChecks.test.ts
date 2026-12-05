@@ -1,9 +1,9 @@
 import type { PGlite } from "@electric-sql/pglite";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb } from "../createTestDb";
 import type { Db } from "../Db";
-import { items, planPhases, planTasks } from "../schema";
+import { items, planTasks } from "../schema";
 import { migration0015FoldLastManualChecks } from "./migration0015FoldLastManualChecks";
 
 type Seed = { name: string; checks?: string[] };
@@ -20,38 +20,30 @@ describe("migration0015FoldLastManualChecks", () => {
 		await close();
 	});
 
-	const migrate = () =>
-		(orm as unknown as { $client: PGlite }).$client.exec(
-			migration0015FoldLastManualChecks.sql,
-		);
+	const client = () => (orm as unknown as { $client: PGlite }).$client;
+	const migrate = () => client().exec(migration0015FoldLastManualChecks.sql);
 
 	const seedItem = async (id: number, status: string, phases: Seed[]) => {
 		await orm
 			.insert(items)
 			.values({ id, origin: "test", name: "Item", status });
-		await orm.insert(planPhases).values(
-			phases.map((p, idx) => ({
-				itemId: id,
-				idx,
-				name: p.name,
-				manualChecks: p.checks ? JSON.stringify(p.checks) : null,
-			})),
-		);
+		for (const [idx, p] of phases.entries()) {
+			await client().query(
+				"INSERT INTO plan_phases (item_id, idx, name, manual_checks) VALUES ($1, $2, $3, $4)",
+				[id, idx, p.name, p.checks ? JSON.stringify(p.checks) : null],
+			);
+		}
 	};
 
 	const phasesOf = async (itemId: number) =>
 		(
-			await orm
-				.select({
-					name: planPhases.name,
-					manualChecks: planPhases.manualChecks,
-				})
-				.from(planPhases)
-				.where(eq(planPhases.itemId, itemId))
-				.orderBy(asc(planPhases.idx))
-		).map((p) => ({
+			await client().query<{ name: string; manual_checks: string | null }>(
+				"SELECT name, manual_checks FROM plan_phases WHERE item_id = $1 ORDER BY idx",
+				[itemId],
+			)
+		).rows.map((p) => ({
 			name: p.name,
-			checks: p.manualChecks ? JSON.parse(p.manualChecks) : null,
+			checks: p.manual_checks ? JSON.parse(p.manual_checks) : null,
 		}));
 
 	it("adds a Review phase holding the last phase's checks for todo items", async () => {

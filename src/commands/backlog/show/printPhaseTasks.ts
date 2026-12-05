@@ -13,11 +13,4 @@ export function printPhaseTasks(phase: PlanPhase, phaseNumber: number): void {
 	for (const task of phase.tasks) {
 		console.log(`      - ${task.task}`);
 	}
-
-	if (phase.manualChecks && phase.manualChecks.length > 0) {
-		console.log(`      ${chalk.dim("Manual checks:")}`);
-		for (const check of phase.manualChecks) {
-			console.log(`        ${chalk.dim(`- ${check}`)}`);
-		}
-	}
 }

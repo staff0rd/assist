@@ -13,7 +13,6 @@ export async function movePhaseRows(
 	const [phaseRow] = await tx
 		.select({
 			name: planPhases.name,
-			manualChecks: planPhases.manualChecks,
 			runState: planPhases.runState,
 			runToken: planPhases.runToken,
 		})
@@ -37,7 +36,6 @@ export async function movePhaseRows(
 		itemId,
 		idx: toIdx,
 		name: phaseRow.name,
-		manualChecks: phaseRow.manualChecks,
 		runState: phaseRow.runState,
 		runToken: phaseRow.runToken,
 	});

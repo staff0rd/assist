@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb } from "../../shared/db/createTestDb";
 import type { Db } from "../../shared/db/Db";
@@ -76,7 +76,7 @@ describe("insertPhaseAt", () => {
 		await seedPhase(orm, 0, "Phase A", ["taskA1"]);
 		await seedPhase(orm, 1, "Phase B", ["taskB1", "taskB2"]);
 
-		await insertPhaseAt(orm, 1, 0, "New First", ["newTask"], null, undefined);
+		await insertPhaseAt(orm, 1, 0, "New First", ["newTask"], undefined);
 
 		expect(await getPhases(orm)).toEqual([
 			{ idx: 0, name: "New First" },
@@ -98,7 +98,7 @@ describe("insertPhaseAt", () => {
 		await seedPhase(orm, 1, "Phase B", ["taskB1"]);
 		await seedPhase(orm, 2, "Phase C", ["taskC1"]);
 
-		await insertPhaseAt(orm, 1, 1, "Middle", ["midTask"], null, undefined);
+		await insertPhaseAt(orm, 1, 1, "Middle", ["midTask"], undefined);
 
 		expect(await getPhases(orm)).toEqual([
 			{ idx: 0, name: "Phase A" },
@@ -113,29 +113,12 @@ describe("insertPhaseAt", () => {
 		await seedPhase(orm, 0, "Phase A", ["taskA1"]);
 		await seedPhase(orm, 1, "Phase B", ["taskB1"]);
 
-		await insertPhaseAt(orm, 1, 2, "Appended", ["endTask"], null, undefined);
+		await insertPhaseAt(orm, 1, 2, "Appended", ["endTask"], undefined);
 
 		expect(await getPhases(orm)).toEqual([
 			{ idx: 0, name: "Phase A" },
 			{ idx: 1, name: "Phase B" },
 			{ idx: 2, name: "Appended" },
-		]);
-	});
-
-	it("stores manual checks on the new phase", async () => {
-		await seedItem(orm);
-		await seedPhase(orm, 0, "Phase A", ["taskA1"]);
-
-		const checks = JSON.stringify(["check1", "check2"]);
-		await insertPhaseAt(orm, 1, 0, "Checked", ["t1"], checks, undefined);
-
-		const [row] = await orm
-			.select({ manualChecks: planPhases.manualChecks })
-			.from(planPhases)
-			.where(and(eq(planPhases.itemId, 1), eq(planPhases.idx, 0)));
-		expect(JSON.parse(row?.manualChecks ?? "null")).toEqual([
-			"check1",
-			"check2",
 		]);
 	});
 
@@ -146,7 +129,7 @@ describe("insertPhaseAt", () => {
 			await seedPhase(orm, 1, "B", ["t"]);
 			await seedPhase(orm, 2, "C", ["t"]);
 
-			await insertPhaseAt(orm, 1, 1, "New", ["t"], null, 2);
+			await insertPhaseAt(orm, 1, 1, "New", ["t"], 2);
 
 			expect(await getPhases(orm)).toEqual([
 				{ idx: 0, name: "A" },
@@ -164,7 +147,7 @@ describe("insertPhaseAt", () => {
 			await seedPhase(orm, 2, "C", ["t"]);
 			await seedPhase(orm, 3, "D", ["t"]);
 
-			await insertPhaseAt(orm, 1, 1, "New", ["t"], null, 4);
+			await insertPhaseAt(orm, 1, 1, "New", ["t"], 4);
 
 			expect(await getCurrentPhase(orm)).toBe(2);
 		});
@@ -176,7 +159,7 @@ describe("insertPhaseAt", () => {
 			await seedPhase(orm, 2, "C", ["t"]);
 
 			// currentPhase 2 (1-based) = index 1; inserting at index 2 is after it
-			await insertPhaseAt(orm, 1, 2, "New", ["t"], null, 2);
+			await insertPhaseAt(orm, 1, 2, "New", ["t"], 2);
 
 			expect(await getCurrentPhase(orm)).toBe(2);
 		});
@@ -186,7 +169,7 @@ describe("insertPhaseAt", () => {
 			await seedPhase(orm, 0, "A", ["t"]);
 			await seedPhase(orm, 1, "B", ["t"]);
 
-			await insertPhaseAt(orm, 1, 2, "New", ["t"], null, 1);
+			await insertPhaseAt(orm, 1, 2, "New", ["t"], 1);
 
 			expect(await getCurrentPhase(orm)).toBe(1);
 		});
@@ -198,7 +181,7 @@ describe("insertPhaseAt", () => {
 
 			// currentPhase 3 = review slot (both authored phases complete);
 			// appending must not push currentPhase past the new phase.
-			await insertPhaseAt(orm, 1, 2, "New", ["t"], null, 3);
+			await insertPhaseAt(orm, 1, 2, "New", ["t"], 3);
 
 			expect(await getCurrentPhase(orm)).toBe(3);
 		});
@@ -210,7 +193,7 @@ describe("insertPhaseAt", () => {
 			await seedPhase(orm, 2, "C", ["t"]);
 
 			// currentPhase 4 = review slot; inserting at index 1 rewinds to it.
-			await insertPhaseAt(orm, 1, 1, "New", ["t"], null, 4);
+			await insertPhaseAt(orm, 1, 1, "New", ["t"], 4);
 
 			expect(await getCurrentPhase(orm)).toBe(2);
 		});
@@ -221,7 +204,7 @@ describe("insertPhaseAt", () => {
 			await seedPhase(orm, 1, "B", ["t"]);
 
 			// currentPhase 4 = review complete; appending rewinds to the new phase.
-			await insertPhaseAt(orm, 1, 2, "New", ["t"], null, 4);
+			await insertPhaseAt(orm, 1, 2, "New", ["t"], 4);
 
 			expect(await getCurrentPhase(orm)).toBe(3);
 		});
@@ -234,7 +217,7 @@ describe("insertPhaseAt", () => {
 
 			// currentPhase 3 already rewound to "First added"; appending another
 			// phase after it must not move the pointer.
-			await insertPhaseAt(orm, 1, 3, "Second added", ["t"], null, 3);
+			await insertPhaseAt(orm, 1, 3, "Second added", ["t"], 3);
 
 			expect(await getCurrentPhase(orm)).toBe(3);
 		});
@@ -243,7 +226,7 @@ describe("insertPhaseAt", () => {
 			await seedItem(orm);
 			await seedPhase(orm, 0, "A", ["t"]);
 
-			await insertPhaseAt(orm, 1, 0, "New", ["t"], null, undefined);
+			await insertPhaseAt(orm, 1, 0, "New", ["t"], undefined);
 
 			expect(await getCurrentPhase(orm)).toBeNull();
 		});

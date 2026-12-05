@@ -1,4 +1,5 @@
 import chalk from "chalk";
+import { collectManualChecks } from "./collectManualChecks";
 import { formatItemId } from "./formatItemId";
 import { findOneItem } from "./shared";
 import { readPlanUpdate } from "./updatePlan/readPlanUpdate";
@@ -18,7 +19,13 @@ export async function updatePlan(
 
 	const approval = await reviewPlanUpdate(item, phases);
 
-	await replacePlan(orm, item.id, phases, item.currentPhase);
+	await replacePlan(
+		orm,
+		item.id,
+		phases,
+		item.currentPhase,
+		collectManualChecks(phases, item.manualChecks),
+	);
 
 	console.log(
 		chalk.green(

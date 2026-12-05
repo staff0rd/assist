@@ -63,6 +63,7 @@ describe("introspectDumpTables", () => {
 			"starred",
 			"jira_key",
 			"github_issue",
+			"manual_checks",
 		]);
 	});
 

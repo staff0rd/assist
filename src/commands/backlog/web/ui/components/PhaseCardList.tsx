@@ -11,6 +11,8 @@ import {
 
 export type PhaseCardListProps = {
 	phases: PlanPhase[];
+	/** The item's manual checks, shown on its Review phase. */
+	manualChecks?: string[];
 	currentPhase?: number;
 	runs?: PhaseRuns;
 	itemId?: number;
@@ -22,6 +24,7 @@ export type PhaseCardListProps = {
 
 export function PhaseCardList({
 	phases,
+	manualChecks,
 	currentPhase,
 	runs,
 	itemId,
@@ -36,7 +39,7 @@ export function PhaseCardList({
 		phases: allPhases,
 		reviewIdx,
 		reviewSessions,
-	} = displayedPhases(phases, sessions, skipsReview);
+	} = displayedPhases(phases, sessions, skipsReview, manualChecks);
 	return (
 		<Stack spacing={1.5}>
 			{allPhases.map((phase, i) => (
@@ -48,6 +51,7 @@ export function PhaseCardList({
 					dependsOn={phaseDependencies(phase, i, currentPhase, runs)}
 					itemId={itemId}
 					usage={byPhase.get(i)}
+					checks={i === reviewIdx ? manualChecks : undefined}
 					sessions={i === reviewIdx ? reviewSessions : sessionsFor.get(i)}
 					onRewind={i < phases.length ? onRewind : undefined}
 				/>

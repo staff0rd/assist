@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../../../shared/db/getDb";
 import { comments, items } from "../../../shared/db/schema";
+import { collectManualChecks } from "../collectManualChecks";
 import { replacePlan } from "../updatePlan/replacePlan";
 import type { ProposedItem } from "./proposedItemSchema";
 
@@ -34,7 +35,13 @@ export async function reviseProposedItem(
 		item.phases.length > 0 || item.type !== "bug"
 			? item.phases
 			: BUG_DEFAULT_PLAN;
-	await replacePlan(orm, itemId, phases, existing.currentPhase ?? undefined);
+	await replacePlan(
+		orm,
+		itemId,
+		phases,
+		existing.currentPhase ?? undefined,
+		collectManualChecks(phases),
+	);
 	await orm
 		.delete(comments)
 		.where(and(eq(comments.itemId, itemId), eq(comments.type, "why")));

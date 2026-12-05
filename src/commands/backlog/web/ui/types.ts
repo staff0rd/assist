@@ -7,7 +7,6 @@ type PlanTask = {
 export type PlanPhase = {
 	name: string;
 	tasks: PlanTask[];
-	manualChecks?: string[];
 	dependsOn?: number[];
 };
 
@@ -88,6 +87,7 @@ export type BacklogItem = {
 	description?: string;
 	acceptanceCriteria: string[];
 	plan?: PlanPhase[];
+	manualChecks?: string[];
 	currentPhase?: number;
 	runningPhases?: number[];
 	donePhases?: number[];

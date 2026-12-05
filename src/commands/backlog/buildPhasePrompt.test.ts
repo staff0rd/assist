@@ -6,7 +6,7 @@ import {
 } from "../../test/mothers/makeAssistConfig";
 import { makeBacklogItem } from "../../test/mothers/makeBacklogItem";
 import type * as loadConfigMockModule from "../../test/mocks/loadConfigMock";
-import { buildPhasePrompt } from "./buildPhasePrompt";
+import { buildPhasePrompt, REVIEW_PHASE_NAME } from "./buildPhasePrompt";
 import type { PlanPhase } from "./types";
 
 vi.mock("../../shared/loadConfig", async () =>
@@ -97,18 +97,22 @@ describe("buildPhasePrompt", () => {
 		);
 	});
 
-	it("raises manual checks with ask-check on Claude and Codex but in chat on pi", () => {
+	it("raises the item's manual checks only in the Review phase", () => {
 		loadConfigMock.mockReturnValue(makeAssistConfig());
-		const checked: PlanPhase = { ...phase, manualChecks: ["it works"] };
+		const item = makeBacklogItem({ manualChecks: ["it works"] });
+		const review: PlanPhase = { name: REVIEW_PHASE_NAME, tasks: [] };
 
-		expect(buildPhasePrompt(makeBacklogItem(), 1, checked, "claude")).toContain(
+		expect(buildPhasePrompt(item, 2, review, "claude")).toContain(
 			"assist ask-check",
 		);
-		expect(buildPhasePrompt(makeBacklogItem(), 1, checked, "codex")).toContain(
+		expect(buildPhasePrompt(item, 2, review, "codex")).toContain(
 			"assist ask-check",
 		);
-		const pi = buildPhasePrompt(makeBacklogItem(), 1, checked, "pi");
+		const pi = buildPhasePrompt(item, 2, review, "pi");
 		expect(pi).not.toContain("ask-check");
-		expect(pi).toContain("- it works");
+		expect(pi).toContain("1. it works");
+		expect(buildPhasePrompt(item, 1, phase, "claude")).not.toContain(
+			"it works",
+		);
 	});
 });

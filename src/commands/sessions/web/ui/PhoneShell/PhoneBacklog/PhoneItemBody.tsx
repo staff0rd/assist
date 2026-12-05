@@ -1,5 +1,8 @@
 import Box from "@mui/material/Box";
-import { phaseStatus } from "../../../../../backlog/web/ui/components/sessionsByPhase";
+import {
+	displayedPhases,
+	phaseStatus,
+} from "../../../../../backlog/web/ui/components/sessionsByPhase";
 import type { BacklogItem } from "../../../../../backlog/web/ui/types";
 import { PhoneSectionHeader } from "../PhoneSectionHeader";
 import type { BacklogItemScope } from "./backlogItemPath";
@@ -31,7 +34,13 @@ export function PhoneItemBody({
 	item: BacklogItem;
 	scope: BacklogItemScope;
 }) {
-	const phases = item.plan ?? [];
+	const checks = item.manualChecks ?? [];
+	const { phases, reviewIdx } = displayedPhases(
+		item.plan ?? [],
+		[],
+		false,
+		checks,
+	);
 	return (
 		<Box sx={bodySx}>
 			<Box sx={titleSx}>{item.name}</Box>
@@ -45,6 +54,7 @@ export function PhoneItemBody({
 					phase={phase}
 					index={i}
 					status={phaseStatus(i, item.currentPhase)}
+					checks={i === reviewIdx ? checks : undefined}
 				/>
 			))}
 			<PhoneItemPages item={item} scope={scope} />

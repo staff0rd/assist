@@ -18,10 +18,12 @@ export function PhonePhaseRow({
 	phase,
 	index,
 	status,
+	checks = [],
 }: {
 	phase: PlanPhase;
 	index: number;
 	status: PhaseStatus;
+	checks?: string[];
 }) {
 	const [open, setOpen] = useState(false);
 	return (
@@ -41,10 +43,7 @@ export function PhonePhaseRow({
 						title="Tasks"
 						lines={phase.tasks.map((t) => t.task)}
 					/>
-					<PhonePhaseList
-						title="Manual checks"
-						lines={phase.manualChecks ?? []}
-					/>
+					<PhonePhaseList title="Manual checks" lines={checks} />
 				</>
 			)}
 		</ButtonBase>

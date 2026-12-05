@@ -102,7 +102,7 @@ describe("add", () => {
 		await add({ type: "bug", name: "Broken", desc: "", ac: [] });
 
 		const id = await onlyItemId();
-		await insertPhaseAt(orm, id, 1, "Review", ["Review it"], null, undefined);
+		await insertPhaseAt(orm, id, 1, "Review", ["Review it"], undefined);
 
 		expect(await getPhases(id)).toEqual([
 			{ idx: 0, name: "Fix" },

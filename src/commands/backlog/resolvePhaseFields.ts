@@ -45,10 +45,10 @@ function resolveTasks(o: UpdatePhaseOptions, current: PlanPhase | undefined) {
 	);
 }
 
-function resolveChecks(o: UpdatePhaseOptions, current: PlanPhase | undefined) {
+function resolveChecks(o: UpdatePhaseOptions, current: string[]) {
 	return resolveListUpdate(
 		o.manualCheck,
-		current?.manualChecks ?? [],
+		current,
 		{ add: o.addCheck, edit: o.editCheck, remove: o.removeCheck },
 		"--manual-check",
 		CHECK_FLAGS,
@@ -77,11 +77,12 @@ function buildFields(
 export function resolvePhaseFields(
 	options: UpdatePhaseOptions,
 	current: PlanPhase | undefined,
+	currentChecks: string[],
 ): ResolveResult {
 	const tasks = resolveTasks(options, current);
 	if (!tasks.ok) return tasks;
 
-	const checks = resolveChecks(options, current);
+	const checks = resolveChecks(options, currentChecks);
 	if (!checks.ok) return checks;
 
 	return buildFields(options.name, tasks, checks);

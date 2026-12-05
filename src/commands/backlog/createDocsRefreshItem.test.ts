@@ -141,9 +141,10 @@ describe("createDocsRefreshItem", () => {
 		const a = await addStory("Add widgets");
 
 		const id = await createDocsRefreshItem(orm, ORIGIN, [a], false);
-		const phase = (await loadItem(orm, id))?.plan?.[0];
+		const item = await loadItem(orm, id);
+		const phase = item?.plan?.[0];
 
-		expect(phase?.manualChecks).toBeUndefined();
+		expect(item?.manualChecks).toBeUndefined();
 		expect(phase?.tasks.at(-1)?.task).toContain(
 			"review the docs changes with `assist ask`",
 		);

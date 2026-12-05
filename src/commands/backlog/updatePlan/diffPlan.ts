@@ -10,7 +10,7 @@ function fromStored(phase: PlanPhase, idx: number): DiffPhase {
 	return {
 		name: phase.name,
 		tasks: phase.tasks.map((t) => t.task),
-		manualChecks: phase.manualChecks ?? [],
+		manualChecks: [],
 		dependsOn: differingDependsOn(phase.dependsOn, idx + 1),
 	};
 }

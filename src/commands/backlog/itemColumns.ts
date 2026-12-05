@@ -1,4 +1,5 @@
 import type { items } from "../../shared/db/schema";
+import { serializeManualChecks } from "./serializeManualChecks";
 import type { BacklogItem } from "./types";
 
 /**
@@ -21,5 +22,6 @@ export function itemColumns(
 		starred: item.starred,
 		jiraKey: item.jiraKey ?? null,
 		githubIssue: item.githubIssue ?? null,
+		manualChecks: serializeManualChecks(item.manualChecks),
 	};
 }

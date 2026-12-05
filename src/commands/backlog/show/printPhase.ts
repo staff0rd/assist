@@ -1,5 +1,6 @@
 import chalk from "chalk";
 import type { PhaseSession, PlanPhase } from "../types";
+import { printManualChecks } from "./printManualChecks";
 import { printPhaseTasks } from "./printPhaseTasks";
 
 export function phaseHeader(
@@ -30,8 +31,10 @@ export function printPhase(
 	index: number,
 	isCurrent: boolean,
 	sessions: PhaseSession[],
+	checks?: string[],
 ): void {
 	console.log(phaseHeader(index, phase.name, isCurrent));
 	printPhaseTasks(phase, index + 1);
+	printManualChecks(checks);
 	printPhaseSessions(sessions);
 }

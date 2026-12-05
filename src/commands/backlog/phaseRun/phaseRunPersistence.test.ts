@@ -39,6 +39,7 @@ async function seedPlan(currentPhase: number): Promise<void> {
 			...(deps ? { dependsOn: deps } : {}),
 		})),
 		undefined,
+		[],
 	);
 }
 
@@ -104,6 +105,7 @@ describe("phase run state", () => {
 				manualChecks: [],
 			})),
 			undefined,
+			[],
 		);
 		expect((await loadPhaseProgress(orm, 1)).running).toEqual([1]);
 	});
@@ -112,7 +114,7 @@ describe("phase run state", () => {
 		await seedPlan(4);
 		await setPhaseRunState(orm, 1, [1, 2], "done");
 
-		await insertPhaseAt(orm, 1, 1, "New", ["t"], null, 4);
+		await insertPhaseAt(orm, 1, 1, "New", ["t"], 4);
 
 		expect(await currentPhase()).toBe(2);
 		expect((await loadPhaseProgress(orm, 1)).done).toEqual([3]);

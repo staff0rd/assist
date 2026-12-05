@@ -1,20 +1,21 @@
+import { eq } from "drizzle-orm";
 import type { BacklogDatabase } from "../../shared/db/Db";
-import { insertReviewPhase } from "./insertReviewPhase";
+import { items } from "../../shared/db/schema";
+import { collectManualChecks } from "./collectManualChecks";
 import { setManualChecks } from "./setManualChecks";
 
 export async function appendManualChecks(
 	db: BacklogDatabase,
 	itemId: number,
-	phaseIdx: number,
-	target: { manualChecks?: string[] } | undefined,
-	checks: string[],
+	phases: { manualChecks?: string[] }[],
 ): Promise<void> {
-	if (!target) {
-		await insertReviewPhase(db, itemId, phaseIdx, checks);
-		return;
-	}
-	await setManualChecks(db, itemId, phaseIdx, [
-		...(target.manualChecks ?? []),
-		...checks,
-	]);
+	if (!phases.some((p) => p.manualChecks?.length)) return;
+	const [row] = await db
+		.select({ manualChecks: items.manualChecks })
+		.from(items)
+		.where(eq(items.id, itemId));
+	const existing: string[] = row?.manualChecks
+		? JSON.parse(row.manualChecks)
+		: [];
+	await setManualChecks(db, itemId, collectManualChecks(phases, existing));
 }

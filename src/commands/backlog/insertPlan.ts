@@ -13,9 +13,6 @@ export async function insertPlan(
 			itemId: item.id,
 			idx: pi,
 			name: phase.name,
-			manualChecks: phase.manualChecks
-				? JSON.stringify(phase.manualChecks)
-				: null,
 			dependsOn: toStoredDependsOn(phase.dependsOn, pi),
 		})),
 	);

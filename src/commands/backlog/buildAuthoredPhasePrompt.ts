@@ -1,6 +1,5 @@
 import { formatItemId } from "./formatItemId";
 import type { BacklogItem, PlanPhase } from "./types";
-import { buildManualCheckLines } from "./buildManualCheckLines";
 import { buildContextLines } from "./buildContextLines";
 
 export function buildAuthoredPhasePrompt(
@@ -9,17 +8,12 @@ export function buildAuthoredPhasePrompt(
 	phase: PlanPhase,
 	options: {
 		commitBeforePhaseEnd: boolean;
-		askCheck?: boolean;
 		/** The phase runs in its own worktree alongside other phases and must land on the item branch. */
 		land?: boolean;
 	} = {
 		commitBeforePhaseEnd: false,
 	},
 ): string {
-	const manualChecks = phase.manualChecks ?? [];
-	const needsConfirmation = manualChecks.length > 0;
-	const confirmSuffix = needsConfirmation ? " and the user confirms" : "";
-
 	return [
 		...buildContextLines(item, phaseNumber, phase),
 		...buildStartedLines(item, phaseNumber),
@@ -27,27 +21,28 @@ export function buildAuthoredPhasePrompt(
 		"Focus ONLY on this phase. Do not work on other phases.",
 		"If you need to modify backlog items, run `assist backlog --help` to discover available commands.",
 		"When you have completed all tasks for this phase, run /verify to check your work.",
-		...buildManualCheckLines(
-			manualChecks,
-			options.commitBeforePhaseEnd,
-			options.askCheck,
-		),
+		...(options.commitBeforePhaseEnd
+			? [
+					"",
+					"Once verify passes, run /commit to commit the work before marking this phase as done.",
+				]
+			: []),
 		"",
 		`Post concise comments for any notable findings or changes using \`assist backlog comment ${formatItemId(item.id)} "<text>"\`.`,
-		...(options.land ? buildLandLines(confirmSuffix) : []),
+		...(options.land ? buildLandLines() : []),
 		"",
-		`Once ${options.land ? "it has landed" : `verify passes${confirmSuffix}`}, run: assist backlog phase-done ${formatItemId(item.id)} ${phaseNumber} "<summary>"`,
+		`Once ${options.land ? "it has landed" : "verify passes"}, run: assist backlog phase-done ${formatItemId(item.id)} ${phaseNumber} "<summary>"`,
 		"Replace <summary> with a concise summary of what was done in this phase.",
 	]
 		.filter((line) => line !== undefined)
 		.join("\n");
 }
 
-function buildLandLines(confirmSuffix: string): string[] {
+function buildLandLines(): string[] {
 	return [
 		"",
 		"This phase runs in its own worktree, in parallel with other phases of this item. It is only done once its commits have landed on the item branch.",
-		`Once verify passes${confirmSuffix}, commit your work and run \`assist backlog land\`: it rebases onto the item branch, re-runs \`assist verify\` if the branch moved, and pushes your commits to it. If it stops on conflicts, resolve them (keeping the other phases' work), \`git rebase --continue\`, and run it again; if verify fails, fix it, commit, and run it again.`,
+		"Once verify passes, commit your work and run `assist backlog land`: it rebases onto the item branch, re-runs `assist verify` if the branch moved, and pushes your commits to it. If it stops on conflicts, resolve them (keeping the other phases' work), `git rebase --continue`, and run it again; if verify fails, fix it, commit, and run it again.",
 	];
 }
 

@@ -33,7 +33,7 @@ export async function createItemWithDefaults(
 	if (fields.phases?.length) {
 		await insertNewItemPhases(orm, id, fields.phases);
 	} else if (fields.type === "bug") {
-		await insertPhaseAt(orm, id, 0, "Fix", ["Fix the bug"], null, undefined);
+		await insertPhaseAt(orm, id, 0, "Fix", ["Fix the bug"], undefined);
 	}
 
 	return id;

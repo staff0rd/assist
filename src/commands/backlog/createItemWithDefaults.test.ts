@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDb } from "../../shared/db/createTestDb";
 import type { Db } from "../../shared/db/Db";
-import { REVIEW_PHASE_NAME } from "./buildPhasePrompt";
 import { createItemWithDefaults } from "./createItemWithDefaults";
 import { loadItem } from "./loadItem";
 
@@ -39,30 +38,23 @@ async function create(
 }
 
 describe("createItemWithDefaults", () => {
-	it("folds the last phase's manual checks onto a stored Review phase", async () => {
+	it("collects every phase's manual checks onto the item in phase order", async () => {
 		const item = await create([
 			{ name: "A", tasks: ["a"], manualChecks: ["a1"] },
 			{ name: "B", tasks: ["b"], manualChecks: ["b1", "b2"] },
 		]);
 
-		expect(item.plan?.map((p) => p.name)).toEqual([
-			"A",
-			"B",
-			REVIEW_PHASE_NAME,
-		]);
-		expect(item.plan?.[0].manualChecks).toEqual(["a1"]);
-		expect(item.plan?.[1].manualChecks).toBeUndefined();
-		expect(item.plan?.[2].manualChecks).toEqual(["b1", "b2"]);
-		expect(item.plan?.[2].tasks.length).toBeGreaterThan(0);
+		expect(item.plan?.map((p) => p.name)).toEqual(["A", "B"]);
+		expect(item.manualChecks).toEqual(["a1", "b1", "b2"]);
 	});
 
-	it("stores no Review phase when the last phase has no checks", async () => {
+	it("stores no manual checks when no phase has any", async () => {
 		const item = await create([
-			{ name: "A", tasks: ["a"], manualChecks: ["a1"] },
+			{ name: "A", tasks: ["a"] },
 			{ name: "B", tasks: ["b"] },
 		]);
 
 		expect(item.plan?.map((p) => p.name)).toEqual(["A", "B"]);
-		expect(item.plan?.[0].manualChecks).toEqual(["a1"]);
+		expect(item.manualChecks).toBeUndefined();
 	});
 });

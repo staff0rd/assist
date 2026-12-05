@@ -2,7 +2,6 @@ import chalk from "chalk";
 import { formatItemId } from "./formatItemId";
 import { applyPhaseUpdate } from "./applyPhaseUpdate";
 import { findPhase } from "./findPhase";
-import { foldStoredManualChecks } from "./foldStoredManualChecks";
 import {
 	resolvePhaseFields,
 	type UpdatePhaseOptions,
@@ -17,7 +16,11 @@ export async function updatePhase(
 	if (!found) return;
 	const { item, orm, itemId, phaseIdx } = found;
 
-	const resolved = resolvePhaseFields(options, item.plan?.[phaseIdx]);
+	const resolved = resolvePhaseFields(
+		options,
+		item.plan?.[phaseIdx],
+		item.manualChecks ?? [],
+	);
 	if (!resolved.ok) {
 		console.log(chalk.red(resolved.error));
 		process.exitCode = 1;
@@ -26,7 +29,6 @@ export async function updatePhase(
 
 	const { name, task, manualCheck } = resolved.fields;
 	await applyPhaseUpdate(orm, itemId, phaseIdx, { name, task, manualCheck });
-	await foldStoredManualChecks(orm, itemId);
 
 	const fields = [
 		name && "name",

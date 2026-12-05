@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../../shared/db/Db";
 import { planPhases, planTasks } from "../../shared/db/schema";
+import { setManualChecks } from "./setManualChecks";
 
 type PhaseUpdateFields = {
 	name?: string;
@@ -25,12 +26,7 @@ export async function applyPhaseUpdate(
 		}
 
 		if (fields.manualCheck) {
-			await tx
-				.update(planPhases)
-				.set({ manualChecks: JSON.stringify(fields.manualCheck) })
-				.where(
-					and(eq(planPhases.itemId, itemId), eq(planPhases.idx, phaseIdx)),
-				);
+			await setManualChecks(tx, itemId, fields.manualCheck);
 		}
 
 		if (fields.task) {

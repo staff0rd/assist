@@ -4,14 +4,8 @@ import type { PlanPhase } from "../types";
 import type { PlanUpdatePhase } from "./planUpdateSchema";
 import { renderPlanUpdate } from "./renderPlanUpdate";
 
-function stored(
-	name: string,
-	tasks: string[],
-	manualChecks?: string[],
-): PlanPhase {
-	const phase: PlanPhase = { name, tasks: tasks.map((task) => ({ task })) };
-	if (manualChecks) phase.manualChecks = manualChecks;
-	return phase;
+function stored(name: string, tasks: string[]): PlanPhase {
+	return { name, tasks: tasks.map((task) => ({ task })) };
 }
 
 function payload(
@@ -24,7 +18,7 @@ function payload(
 
 const threePhasePlan = [
 	stored("Read the payload", ["Parse the JSON"]),
-	stored("Render the pane", ["Render the phases"], ["Open the pane"]),
+	stored("Render the pane", ["Render the phases"]),
 	stored("Wire the command", ["Register update-plan"]),
 ];
 

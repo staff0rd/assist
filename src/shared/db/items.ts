@@ -17,6 +17,8 @@ export const items = pgTable(
 		starred: boolean().notNull().default(false),
 		jiraKey: text("jira_key"),
 		githubIssue: text("github_issue"),
+		/** JSON array of the item's manual checks, raised by its Review phase. */
+		manualChecks: text("manual_checks"),
 	},
 	(t) => [index("items_origin_idx").on(t.origin)],
 );
