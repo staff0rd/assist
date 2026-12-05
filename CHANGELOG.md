@@ -1,3 +1,10 @@
+## [0.1317.1](https://github.com/staff0rd/assist/compare/v0.1317.0...v0.1317.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* refresh docs for recent stories ([f8f65ea](https://github.com/staff0rd/assist/commit/f8f65ea9ce17a70f20c2526f47e29230473b31f4))
+
 # [0.1317.0](https://github.com/staff0rd/assist/compare/v0.1316.0...v0.1317.0) (2026-12-05)
 
 
