@@ -1,21 +1,20 @@
 import { useMemo, useRef } from "react";
 import type { SessionInfo } from "../../types";
-import { pendingPreview } from "../pendingPreview";
 import { usePinCard } from "../PhonePinCard/pinCardStore";
-import { previewFooter } from "./previewFooter";
 import { createPullStore } from "./createPullStore";
 import { useAskCollapse } from "./useAskCollapse";
+import { usePendingAsk } from "./usePendingAsk";
 import { useBottomAnchor } from "./useBottomAnchor";
 import { useReaderScrollCollapse } from "./useReaderScrollCollapse";
 import { useTugToExpand } from "./useTugToExpand";
 
 export function usePhoneAskCollapse(session: SessionInfo) {
-	const preview = pendingPreview(session);
+	const ask = usePendingAsk(session);
 	const pinCard = usePinCard(session.id);
-	const footer = preview && !pinCard ? previewFooter(preview) : undefined;
+	const footer = ask && !pinCard ? ask.footer : undefined;
 	const collapsible = footer !== undefined;
 	const { collapsed, collapse, expand } = useAskCollapse(
-		collapsible ? preview?.requestId : undefined,
+		collapsible ? ask?.requestId : undefined,
 	);
 	const transcriptRef = useRef<HTMLDivElement>(null);
 	useReaderScrollCollapse(transcriptRef, {

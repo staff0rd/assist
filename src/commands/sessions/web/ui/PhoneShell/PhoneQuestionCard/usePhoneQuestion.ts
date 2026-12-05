@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
 import { miroDecisionDetails } from "../../App/SessionContent/miroDecisionDetails";
 import {
@@ -7,6 +6,7 @@ import {
 } from "../../App/SessionContent/PrPreviewSlideInPane/QuestionPane/useQuestionPreview";
 import { usePhoneAutoSubmit } from "./usePhoneAutoSubmit";
 import { usePhoneDecision } from "./usePhoneDecision";
+import { useOwnedQuestionPage } from "./questionPageStore";
 
 export function usePhoneQuestion(
 	preview: PrPreview,
@@ -14,7 +14,7 @@ export function usePhoneQuestion(
 	onDecision: QuestionDecision,
 ) {
 	const { questions, state } = useQuestionPreview(preview);
-	const [page, setPage] = useState(0);
+	const [page, setPage] = useOwnedQuestionPage(preview.requestId);
 	const { decide, sending, unsent } = usePhoneDecision(onDecision);
 	const question = questions[page];
 	const last = page === questions.length - 1;
