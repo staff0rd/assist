@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import type { SessionInfo } from "../types";
 import type { SessionSocket } from "../useSessionSocket";
 import { LiveTranscriptArea } from "../App/SessionContent/SessionArea/LiveTranscriptArea";
+import { tooVerboseMessage } from "../App/SessionContent/SessionArea/tooVerboseMessage";
 import { SocketShellProviders } from "../App/SessionContent/SessionArea/TranscriptArea/SocketShellProviders";
 import { PhoneTerminal } from "./PhoneTerminal";
 import { pendingCheck } from "./pendingCheck";
@@ -42,6 +43,9 @@ export function PhoneSessionBody(props: {
 							session={session}
 							liveTranscripts={socket.liveTranscripts}
 							fetchSessionTranscript={socket.fetchSessionTranscript}
+							onTooVerbose={(text, isLast) =>
+								io.onSend(tooVerboseMessage(text, isLast))
+							}
 						/>
 					</Box>
 				) : (

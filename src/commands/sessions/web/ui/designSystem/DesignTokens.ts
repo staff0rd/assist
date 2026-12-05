@@ -95,6 +95,7 @@ type DensityTokens = {
 		side: number;
 		icon: number;
 		smallSide: number;
+		smallTarget: number;
 		smallIcon: number;
 	};
 	button: { minHeight: number; fontSize: number; paddingX: number };
