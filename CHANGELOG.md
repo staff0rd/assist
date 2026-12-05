@@ -1,3 +1,10 @@
+## [0.1318.1](https://github.com/staff0rd/assist/compare/v0.1318.0...v0.1318.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* Enter on expanded parent adds child ([8f356b9](https://github.com/staff0rd/assist/commit/8f356b97f035bcc478c925222bd14ad35ee549ad))
+
 # [0.1318.0](https://github.com/staff0rd/assist/compare/v0.1317.1...v0.1318.0) (2026-12-05)
 
 
