@@ -1,3 +1,15 @@
+# [0.1318.0](https://github.com/staff0rd/assist/compare/v0.1317.1...v0.1318.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* name unreleased migration on migrate ([a7e8cff](https://github.com/staff0rd/assist/commit/a7e8cff6b5f8d74a7d077775650588bc5923a872))
+
+
+### Features
+
+* concise button on iOS transcript ([6c31f7a](https://github.com/staff0rd/assist/commit/6c31f7a7c30d0a095f7f8d3cb25f1109a7db8470))
+
 ## [0.1317.1](https://github.com/staff0rd/assist/compare/v0.1317.0...v0.1317.1) (2026-12-05)
 
 
