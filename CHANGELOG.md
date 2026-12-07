@@ -1,3 +1,10 @@
+# [0.1328.0](https://github.com/staff0rd/assist/compare/v0.1327.1...v0.1328.0) (2026-12-07)
+
+
+### Features
+
+* pin a repo's sessions to a node ([6c303b4](https://github.com/staff0rd/assist/commit/6c303b443ff6f912f3c436ea41955f07cd38e614))
+
 ## [0.1327.1](https://github.com/staff0rd/assist/compare/v0.1327.0...v0.1327.1) (2026-12-07)
 
 
