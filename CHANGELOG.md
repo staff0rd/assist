@@ -1,3 +1,19 @@
+# [0.1323.0](https://github.com/staff0rd/assist/compare/v0.1322.0...v0.1323.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* flag unsigned extension releases ([9662299](https://github.com/staff0rd/assist/commit/96622992c9a8f64f73b70e255edaf08d85675e2e))
+* keep uncommitted iOS reject reason ([276cab1](https://github.com/staff0rd/assist/commit/276cab1d61813217f7607a9b391973d9ef90f55a))
+* log iOS reject reason length ([01be43b](https://github.com/staff0rd/assist/commit/01be43b0c7dfa4163ba0d56d88d38aa2c1df5cc0))
+* show autopilot usage hold in schedule ([6c62850](https://github.com/staff0rd/assist/commit/6c62850b681c1897f58c9bc2502b13fb568c3616))
+
+
+### Features
+
+* list past phone rate limit cycles ([df38c25](https://github.com/staff0rd/assist/commit/df38c252c8ded7888b8417271dc0e0a8fd658934))
+* open phone rate limit details ([80f89e1](https://github.com/staff0rd/assist/commit/80f89e1aa66dfb113ac16476eaafc4bc785ffd3d))
+
 # [0.1322.0](https://github.com/staff0rd/assist/compare/v0.1321.1...v0.1322.0) (2026-12-05)
 
 
