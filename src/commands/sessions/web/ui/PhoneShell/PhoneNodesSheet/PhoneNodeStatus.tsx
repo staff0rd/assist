@@ -5,6 +5,7 @@ import type {
 	HarnessRateLimits,
 	RateLimits,
 } from "../../../../../../shared/RateLimits";
+import type { OpenRateLimit } from "./OpenRateLimit";
 import { nodeListSx } from "../../HomeNodeGate/nodeListSx";
 import type { NodesState, SessionInfo } from "../../types";
 import { PhoneLinkedNodes } from "./PhoneLinkedNodes";
@@ -21,10 +22,12 @@ export function PhoneNodeStatus({
 	status,
 	homeVersion,
 	homeNode,
+	onOpenRateLimit,
 }: {
 	status: NodesSheetStatus;
 	homeVersion: string | undefined;
 	homeNode: HomeNodeApi;
+	onOpenRateLimit: OpenRateLimit;
 }) {
 	const links = status.nodes?.links ?? [];
 	return (
@@ -46,6 +49,7 @@ export function PhoneNodeStatus({
 			<PhoneRateLimits
 				rateLimits={status.rateLimits}
 				harnessRateLimits={status.harnessRateLimits}
+				onOpen={onOpenRateLimit}
 			/>
 		</>
 	);

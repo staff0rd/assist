@@ -1,5 +1,7 @@
 import Drawer from "@mui/material/Drawer";
 import { useState } from "react";
+import type { HarnessKind } from "../../../../../shared/harnesses";
+import type { RateLimitWindow } from "../../../../../shared/usageWindowKey";
 import type { SavedNode } from "../HomeNodeGate/SavedNode";
 import { useHomeNodeContext } from "../HomeNodeGate/useHomeNodeContext";
 import type { PhoneNodeUpdates } from "./PhoneNodeUpdates/usePhoneNodeUpdates";
@@ -11,7 +13,8 @@ export type NodesSheetView =
 	| { kind: "list" }
 	| { kind: "add" }
 	| { kind: "edit"; node: SavedNode }
-	| { kind: "update"; name: string };
+	| { kind: "update"; name: string }
+	| { kind: "rateLimit"; harness: HarnessKind; window: RateLimitWindow };
 
 type Props = {
 	view: NodesSheetView | null;

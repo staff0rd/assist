@@ -1,10 +1,9 @@
 import type { HomeNodeApi } from "../../HomeNodeGate/useHomeNode";
 import type { NodesSheetView } from "../PhoneNodesSheet";
 import type { PhoneNodeUpdates } from "../PhoneNodeUpdates/usePhoneNodeUpdates";
-import { PhoneNodeEditView } from "./PhoneNodeEditView";
 import { PhoneNodesList } from "./PhoneNodesList";
+import { PhoneNodesSheetDetail } from "./PhoneNodesSheetDetail";
 import type { NodesSheetStatus } from "./PhoneNodeStatus";
-import { PhoneNodeUpdateView } from "./PhoneNodeUpdateView";
 
 type Props = {
 	homeNode: HomeNodeApi;
@@ -21,21 +20,14 @@ export function PhoneNodesSheetBody({
 	status,
 	updates,
 }: Props) {
-	const toList = () => onView({ kind: "list" });
-	if (shown.kind === "update" && updates)
+	if (shown.kind !== "list" && (shown.kind !== "update" || updates))
 		return (
-			<PhoneNodeUpdateView
-				name={shown.name}
-				updates={updates}
-				onBack={toList}
-			/>
-		);
-	if (shown.kind === "add" || shown.kind === "edit")
-		return (
-			<PhoneNodeEditView
+			<PhoneNodesSheetDetail
 				homeNode={homeNode}
-				node={shown.kind === "edit" ? shown.node : undefined}
-				onDone={toList}
+				shown={shown}
+				status={status}
+				updates={updates}
+				toList={() => onView({ kind: "list" })}
 			/>
 		);
 	return (
@@ -47,6 +39,9 @@ export function PhoneNodesSheetBody({
 			onEdit={(node) => onView({ kind: "edit", node })}
 			onAdd={() => onView({ kind: "add" })}
 			onOpenUpdate={(name) => onView({ kind: "update", name })}
+			onOpenRateLimit={(harness, window) =>
+				onView({ kind: "rateLimit", harness, window })
+			}
 		/>
 	);
 }

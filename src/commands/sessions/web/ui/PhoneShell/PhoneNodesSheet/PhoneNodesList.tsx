@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import type { OpenRateLimit } from "./OpenRateLimit";
 import { nodeListSx } from "../../HomeNodeGate/nodeListSx";
 import type { SavedNode } from "../../HomeNodeGate/SavedNode";
 import type { HomeNodeApi } from "../../HomeNodeGate/useHomeNode";
@@ -17,6 +18,7 @@ type Props = {
 	onAdd: () => void;
 	updates: PhoneNodeUpdates | undefined;
 	onOpenUpdate: (name: string) => void;
+	onOpenRateLimit: OpenRateLimit;
 };
 
 export function PhoneNodesList({
@@ -27,6 +29,7 @@ export function PhoneNodesList({
 	onAdd,
 	updates,
 	onOpenUpdate,
+	onOpenRateLimit,
 }: Props) {
 	const { connection } = homeNode;
 	const homeVersion =
@@ -50,6 +53,7 @@ export function PhoneNodesList({
 					status={status}
 					homeVersion={homeVersion}
 					homeNode={homeNode}
+					onOpenRateLimit={onOpenRateLimit}
 				/>
 			)}
 			{updates && (
