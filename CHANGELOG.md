@@ -1,3 +1,10 @@
+## [0.1329.1](https://github.com/staff0rd/assist/compare/v0.1329.0...v0.1329.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* hide manifest origins from site grants ([0c2a246](https://github.com/staff0rd/assist/commit/0c2a2463d7d04541f0a3d5bf4c86656d6c28b455))
+
 # [0.1329.0](https://github.com/staff0rd/assist/compare/v0.1328.0...v0.1329.0) (2026-12-07)
 
 
