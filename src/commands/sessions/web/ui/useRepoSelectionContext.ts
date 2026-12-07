@@ -9,6 +9,7 @@ export type RepoSelection = {
 	setSelectedCwd: (cwd: string, node?: string, origin?: string) => void;
 	cloneOn: (cwd: string, node: string | undefined) => string | undefined;
 	originOf: (cwd: string) => string | undefined;
+	pinOf: (cwd: string) => string | undefined;
 };
 
 export const RepoSelectionContext = createContext<RepoSelection>({
@@ -18,6 +19,7 @@ export const RepoSelectionContext = createContext<RepoSelection>({
 	setSelectedCwd: () => {},
 	cloneOn: (cwd) => cwd,
 	originOf: () => undefined,
+	pinOf: () => undefined,
 });
 
 export function useRepoSelectionContext(): RepoSelection {

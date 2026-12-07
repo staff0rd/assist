@@ -28,6 +28,7 @@ import { getConfig } from "./getConfig";
 import { getHtml } from "./getHtml";
 import { handleServerRuns } from "./handleServerRuns";
 import { getReviewSynthesis } from "./getReviewSynthesis";
+import { sessionPins } from "./sessionPins";
 import { githubAttachment } from "./githubAttachment";
 import { githubFileContent } from "./githubFileContent";
 import { githubUrl } from "./githubUrl";
@@ -176,6 +177,7 @@ const routes: Record<string, Handler> = {
 	"GET /api/harness": harnessCapabilities,
 	"GET /api/hotkeys": hotkeyBindings,
 	"GET /api/new-session-defaults": newSessionDefaults,
+	"GET /api/session-pins": sessionPins,
 	"GET /api/pr-status": prStatus,
 	"GET /api/server-runs": handleServerRuns,
 	"GET /api/pr-list": prList,

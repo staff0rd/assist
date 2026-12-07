@@ -24,6 +24,7 @@ const selection: RepoSelection = {
 	setSelectedCwd: () => {},
 	cloneOn: (cwd) => cwd,
 	originOf: () => undefined,
+	pinOf: () => undefined,
 };
 
 function renderTopNav() {

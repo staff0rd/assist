@@ -23,6 +23,7 @@ function Providers({ children }: { children: React.ReactNode }) {
 				setSelectedCwd: () => {},
 				cloneOn: (cwd) => cwd,
 				originOf: () => undefined,
+				pinOf: () => undefined,
 			}}
 		>
 			<SessionLaunchContext.Provider

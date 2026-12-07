@@ -8,6 +8,8 @@ import { mergeRepos, preferredClone } from "../../../mergeRepos";
 import { nodeKey } from "../../../nodeKey";
 import { useRepoLookups } from "./useRepoSelection/useRepoLookups";
 import { useRetargetOnMachineChange } from "./useRepoSelection/useRetargetOnMachineChange";
+import { useStableSelection } from "./useRepoSelection/useStableSelection";
+import { useSessionPins } from "./useRepoSelection/useSessionPins";
 import { useSelectedRepo } from "./useRepoSelection/useSelectedRepo";
 import { useSyncRepoToActiveCard } from "./useRepoSelection/useSyncRepoToActiveCard";
 
@@ -30,6 +32,7 @@ export function useRepoSelection(
 	useSyncRepoToActiveCard(activeId, sessions, history, setSelectedCwd);
 	useRetargetOnMachineChange(machine, merged, selectedCwd, setSelectedCwd);
 	const { cloneOn, originOf } = useRepoLookups(merged, localNode, selectedPick);
+	const pinOf = useSessionPins(merged);
 
 	const repos = useMemo(
 		() => merged.map((repo) => preferredClone(repo, machine)),
@@ -42,28 +45,15 @@ export function useRepoSelection(
 		{ cwd: selectedCwd, node: selectedNode },
 	);
 
-	// Stable identity so RepoSelectionContext consumers only re-render when
-	// the selection actually changes, not on every socket state update
-	return useMemo(
-		() => ({
-			repos,
-			selectedCwd,
-			selectedNode,
-			worktreeCwd,
-			worktreeNode,
-			setSelectedCwd,
-			cloneOn,
-			originOf,
-		}),
-		[
-			repos,
-			selectedCwd,
-			selectedNode,
-			worktreeCwd,
-			worktreeNode,
-			setSelectedCwd,
-			cloneOn,
-			originOf,
-		],
-	);
+	return useStableSelection({
+		repos,
+		selectedCwd,
+		selectedNode,
+		worktreeCwd,
+		worktreeNode,
+		setSelectedCwd,
+		cloneOn,
+		originOf,
+		pinOf,
+	});
 }

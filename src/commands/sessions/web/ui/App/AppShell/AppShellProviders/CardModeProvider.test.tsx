@@ -22,6 +22,7 @@ function renderProvider(localCwd: string) {
 				setSelectedCwd: () => {},
 				cloneOn: (cwd) => cwd,
 				originOf: () => undefined,
+				pinOf: () => undefined,
 			}}
 		>
 			<CardModeProvider localCwd={localCwd}>{null}</CardModeProvider>

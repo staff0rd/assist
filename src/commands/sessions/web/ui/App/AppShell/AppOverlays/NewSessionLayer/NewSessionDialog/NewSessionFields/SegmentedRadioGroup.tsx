@@ -23,6 +23,7 @@ export function SegmentedRadioGroup({
 	autoFocus,
 	onTrack,
 	onToggleRow,
+	disabled = false,
 }: {
 	label: string;
 	options: readonly string[];
@@ -33,6 +34,7 @@ export function SegmentedRadioGroup({
 	autoFocus: boolean;
 	onTrack: () => void;
 	onToggleRow?: () => void;
+	disabled?: boolean;
 }) {
 	useFocusCheckedOnChange(groupRef, value);
 
@@ -42,6 +44,7 @@ export function SegmentedRadioGroup({
 			direction="row"
 			role="radiogroup"
 			aria-label={label}
+			aria-disabled={disabled || undefined}
 			spacing="2px"
 			onFocus={onTrack}
 			onKeyDown={segmentedRadioKeyHandler(
@@ -59,6 +62,7 @@ export function SegmentedRadioGroup({
 					label={optionLabel(option)}
 					checked={option === value}
 					autoFocus={autoFocus}
+					disabled={disabled}
 					onSelect={() => onChange(option)}
 				/>
 			))}

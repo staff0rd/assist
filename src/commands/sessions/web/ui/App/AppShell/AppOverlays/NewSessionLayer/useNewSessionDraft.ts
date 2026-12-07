@@ -1,15 +1,15 @@
 import type { HarnessKind } from "../../../../../../../../shared/harnesses";
 import type { NewSessionMode } from "./newSessionModes";
 import type { ModelPick } from "./sessionModel";
-import { configuredModel } from "./useNewSessionDraft/configuredModel";
+import type { PinnedNode } from "../../../../pinnedNodeState";
 import { useNodeSelectionContext } from "../../../../useNodeSelectionContext";
+import { useDraftNode } from "./useNewSessionDraft/useDraftNode";
 import { useRepoSelectionContext } from "../../../../useRepoSelectionContext";
 import {
 	type LoadedDefaultMode,
 	useDefaultNewSessionMode,
 } from "./useNewSessionDraft/useDefaultNewSessionMode";
-import { defaultModeError } from "./useNewSessionDraft/defaultModeError";
-import { draftHarness } from "./useNewSessionDraft/draftHarness";
+import { draftModeFields } from "./useNewSessionDraft/draftModeFields";
 import { type DraftFocus, useDraftState } from "./useDraftState";
 
 export type NewSessionDraft = {
@@ -23,6 +23,7 @@ export type NewSessionDraft = {
 	pickedModel: ModelPick | undefined;
 	configuredModel: ModelPick | undefined;
 	node: string | undefined;
+	pin: PinnedNode | undefined;
 	focus: DraftFocus;
 	setPrompt: (prompt: string) => void;
 	setNode: (node: string) => void;
@@ -43,24 +44,19 @@ export function useNewSessionDraft(
 	) => LoadedDefaultMode | null = useDefaultNewSessionMode,
 ): NewSessionDraft | null {
 	const { selectedCwd } = useRepoSelectionContext();
-	const { visible, selected, select } = useNodeSelectionContext();
+	const { select } = useNodeSelectionContext();
 	const state = useDraftState();
 	const cwd = state.cwd ?? selectedCwd;
-	const node = visible ? selected : undefined;
-	const defaultMode = useDefaultMode(cwd, opens, node);
+	const { pin, node, defaultsNode } = useDraftNode(cwd);
+	const defaultMode = useDefaultMode(cwd, opens, defaultsNode);
 
 	if (!defaultMode) return null;
-	const mode = state.mode ?? defaultMode.mode;
 	return {
 		...state,
 		cwd,
-		mode,
-		harness: draftHarness(state.harness, defaultMode, mode),
-		configuredModel: configuredModel(defaultMode, mode),
-		modePending: state.mode === undefined && defaultMode.pending,
-		modeError: defaultModeError(state.mode, defaultMode),
-		retryMode: defaultMode.retry,
+		...draftModeFields(state, defaultMode),
 		node,
+		pin,
 		setNode: select,
 	};
 }

@@ -4,19 +4,13 @@ import Chip from "@mui/material/Chip";
 import Tooltip from "@mui/material/Tooltip";
 import type { NodesState } from "../../types";
 import { assistVersion } from "./assistVersion";
-import { nodeStateColor } from "./NodeOptionLabel/nodeStateColor";
+import { nodeDotColor } from "./NodeOptionLabel/nodeDotColor";
 import { peerVersionDrift } from "./NodeOptionLabel/peerVersionDrift";
 import { useDaemonVersionContext } from "./useDaemonVersionContext";
+import { describeNode } from "./NodeOptionLabel/describeNode";
 
 const chipSx = { height: 16, fontSize: 10 } as const;
 const versionSx = { opacity: 0.6, fontSize: "0.85em" } as const;
-
-function describeNode(nodes: NodesState, name: string): string {
-	if (name === nodes.local) return "this machine";
-	const link = nodes.links.find((l) => l.name === name);
-	if (!link) return "";
-	return link.error ? `${link.state}: ${link.error}` : link.state;
-}
 
 export function NodeOptionLabel({
 	nodes,
@@ -36,7 +30,7 @@ export function NodeOptionLabel({
 				component="span"
 				sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
 			>
-				<CircleIcon sx={{ fontSize: 8, color: nodeStateColor(link?.state) }} />
+				<CircleIcon sx={{ fontSize: 8, color: nodeDotColor(nodes, name) }} />
 				{name}
 				{showVersion && link?.peerVersion && (
 					<Box component="span" sx={versionSx}>

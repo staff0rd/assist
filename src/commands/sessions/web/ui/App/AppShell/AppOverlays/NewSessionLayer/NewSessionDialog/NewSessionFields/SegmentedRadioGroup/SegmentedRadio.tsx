@@ -20,12 +20,14 @@ export function SegmentedRadio({
 	label,
 	checked,
 	autoFocus,
+	disabled,
 	onSelect,
 }: {
 	value: string;
 	label: ReactNode;
 	checked: boolean;
 	autoFocus: boolean;
+	disabled?: boolean;
 	onSelect: () => void;
 }) {
 	return (
@@ -35,6 +37,7 @@ export function SegmentedRadio({
 			data-value={value}
 			tabIndex={checked ? 0 : -1}
 			autoFocus={autoFocus && checked}
+			disabled={disabled}
 			onClick={onSelect}
 			sx={radioSx}
 		>

@@ -9,7 +9,6 @@ import { launchBuild } from "./launchBuild";
 import type { CloseItemTarget } from "./CloseItemDialog";
 import { runInFlightSession } from "./runInFlightSession";
 import { useStartTarget } from "./useStartTarget";
-import { playTooltip } from "./playTooltip";
 
 export function PlayAction({
 	itemId,
@@ -29,14 +28,14 @@ export function PlayAction({
 	if (target.kind === "clone")
 		return <CloneOnNodeButton target={target.prompt} />;
 	if (inFlight) return <InFlightSessionButton session={inFlight} />;
-	const unavailableOn = target.kind === "unavailable" ? target.node : undefined;
-	const disabled = launched || !!unavailableOn;
+	const unavailable = target.kind === "unavailable" ? target.reason : undefined;
+	const disabled = launched || !!unavailable;
 	const launch = (harnessArgs: string[]) => {
 		if (disabled || target.kind !== "ready") return;
 		setLaunched(true);
 		launchBuild(launchAssist, itemId, target, harnessArgs);
 	};
-	const tooltip = playTooltip(unavailableOn);
+	const tooltip = unavailable ?? "Build";
 	if (compact)
 		return (
 			<CompactPlaySplitButton

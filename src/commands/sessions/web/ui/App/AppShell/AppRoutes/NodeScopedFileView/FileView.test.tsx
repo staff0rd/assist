@@ -122,6 +122,7 @@ function renderView(
 							setSelectedCwd: vi.fn(),
 							cloneOn: (cwd) => cwd,
 							originOf: () => undefined,
+							pinOf: () => undefined,
 						}}
 					>
 						<FileView

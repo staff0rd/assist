@@ -170,6 +170,7 @@ function renderView(selectedCwd = "/repo", path = "/config") {
 						setSelectedCwd: vi.fn(),
 						cloneOn: (cwd) => cwd,
 						originOf: () => undefined,
+						pinOf: () => undefined,
 					}}
 				>
 					<ConfigView />

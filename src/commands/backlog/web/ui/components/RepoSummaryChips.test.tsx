@@ -28,6 +28,7 @@ function renderChips(
 				setSelectedCwd,
 				cloneOn: (cwd) => cwd,
 				originOf: () => undefined,
+				pinOf: () => undefined,
 			}}
 		>
 			<SessionLaunchContext.Provider
@@ -162,6 +163,7 @@ describe("RepoSummaryChips clone-on-select", () => {
 					setSelectedCwd,
 					cloneOn: (cwd) => cwd,
 					originOf: () => undefined,
+					pinOf: () => undefined,
 				}}
 			>
 				<SessionLaunchContext.Provider
@@ -210,6 +212,7 @@ describe("RepoSummaryChips clone-on-select", () => {
 					setSelectedCwd,
 					cloneOn: (cwd) => cwd,
 					originOf: () => undefined,
+					pinOf: () => undefined,
 				}}
 			>
 				<SessionLaunchContext.Provider

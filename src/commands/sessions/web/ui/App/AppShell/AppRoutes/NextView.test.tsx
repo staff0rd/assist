@@ -137,6 +137,7 @@ function renderView(
 					setSelectedCwd: () => {},
 					cloneOn: (cwd) => cwd,
 					originOf: (cwd) => origins[cwd],
+					pinOf: () => undefined,
 				}}
 			>
 				<SessionLaunchContext.Provider
@@ -525,6 +526,7 @@ describe("NextView repo switch", () => {
 						setSelectedCwd: () => {},
 						cloneOn: (c) => c,
 						originOf: () => undefined,
+						pinOf: () => undefined,
 					}}
 				>
 					<NextView sessions={[]} selectSession={() => {}} />

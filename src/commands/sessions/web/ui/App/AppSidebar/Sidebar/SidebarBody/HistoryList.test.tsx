@@ -59,6 +59,7 @@ function renderList(
 				setSelectedCwd: vi.fn(),
 				cloneOn: (cwd) => cwd,
 				originOf: () => undefined,
+				pinOf: () => undefined,
 				...selection,
 			}}
 		>

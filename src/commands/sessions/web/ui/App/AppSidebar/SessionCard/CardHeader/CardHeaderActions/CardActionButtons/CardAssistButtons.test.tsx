@@ -41,6 +41,7 @@ function renderCard({
 							setSelectedCwd: vi.fn(),
 							cloneOn: (cwd, onNode) => (onNode ? NODE_CLONES[onNode] : cwd),
 							originOf: (cwd) => (cwd === ASSIST ? origin : undefined),
+							pinOf: () => undefined,
 						}}
 					>
 						<NodeSelectionContext.Provider

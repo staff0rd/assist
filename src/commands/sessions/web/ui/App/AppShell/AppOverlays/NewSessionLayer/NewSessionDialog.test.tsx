@@ -161,6 +161,7 @@ function renderDialog(
 					setSelectedCwd,
 					cloneOn: (cwd) => cwd,
 					originOf: () => undefined,
+					pinOf: () => undefined,
 				}}
 			>
 				<DraftedDialog

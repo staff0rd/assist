@@ -21,7 +21,11 @@ export function NewSessionDialog({
 }) {
 	const focus = useDraftFocus(draft.focus, draft.setFocus);
 	const { harness, harnesses, model } = useDraftHarness(draft);
-	const { target, cloneState } = useDraftRepos(draft.node, draft.cwd);
+	const { target, cloneState } = useDraftRepos(
+		draft.node,
+		draft.cwd,
+		draft.pin,
+	);
 
 	const { onSubmit, submitClickHandlers } = useDraftSubmit(
 		draft,

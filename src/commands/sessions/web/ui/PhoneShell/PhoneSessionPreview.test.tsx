@@ -202,6 +202,7 @@ const repoSelection: RepoSelection = {
 	setSelectedCwd: () => {},
 	cloneOn: (_cwd, node) => clones[node ?? "wsl"],
 	originOf: (cwd) => (cwd === "/git/repo" ? "github.com/me/repo" : undefined),
+	pinOf: () => undefined,
 };
 
 function renderOnNodes(names: string[]) {

@@ -33,6 +33,7 @@ const selection: RepoSelection = {
 	setSelectedCwd: () => {},
 	cloneOn: (cwd) => cwd,
 	originOf: () => undefined,
+	pinOf: () => undefined,
 };
 
 const socket = { reconnecting: false } as unknown as SessionSocket;

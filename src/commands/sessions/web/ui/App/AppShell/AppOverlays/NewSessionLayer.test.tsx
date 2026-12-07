@@ -43,6 +43,7 @@ function renderAt(path: string) {
 							setSelectedCwd: vi.fn(),
 							cloneOn: (cwd) => cwd,
 							originOf: () => undefined,
+							pinOf: () => undefined,
 						}}
 					>
 						<NodeSelectionContext.Provider

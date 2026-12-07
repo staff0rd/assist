@@ -11,6 +11,7 @@ const selection: RepoSelection = {
 	setSelectedCwd: () => {},
 	cloneOn: (cwd, node) => (node ? undefined : cwd),
 	originOf: () => undefined,
+	pinOf: () => undefined,
 };
 
 describe("scopeSelectionToRoute", () => {

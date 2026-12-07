@@ -25,6 +25,7 @@ describe("TextSizeProvider", () => {
 					setSelectedCwd: () => {},
 					cloneOn: (cwd) => cwd,
 					originOf: () => undefined,
+					pinOf: () => undefined,
 				}}
 			>
 				<TextSizeProvider localCwd="/local/repo">{null}</TextSizeProvider>

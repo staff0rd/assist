@@ -20,6 +20,7 @@ export function withFailureBugContexts(
 		setSelectedCwd: () => {},
 		cloneOn,
 		originOf: (cwd) => origins[cwd],
+		pinOf: () => undefined,
 	};
 	const ui = (
 		<RepoSelectionContext.Provider value={selection}>

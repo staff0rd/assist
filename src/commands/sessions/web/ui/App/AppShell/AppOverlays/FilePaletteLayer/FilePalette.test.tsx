@@ -36,6 +36,7 @@ function renderPalette(onClose = vi.fn(), worktreeCwd = "/repo") {
 					setSelectedCwd: vi.fn(),
 					cloneOn: (cwd) => cwd,
 					originOf: () => undefined,
+					pinOf: () => undefined,
 				}}
 			>
 				<FilePalette onClose={onClose} />

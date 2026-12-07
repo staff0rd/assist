@@ -30,6 +30,7 @@ const repoSelection: RepoSelection = {
 	setSelectedCwd: () => {},
 	cloneOn: (cwd) => cwd,
 	originOf: () => undefined,
+	pinOf: () => undefined,
 };
 
 function LocationProbe() {

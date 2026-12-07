@@ -51,6 +51,7 @@ export function NewSessionFields({
 			</Stack>
 			<MachineSelector
 				value={draft.node}
+				pin={draft.pin}
 				onChange={draft.setNode}
 				cloneState={cloneState}
 			/>

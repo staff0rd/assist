@@ -24,6 +24,7 @@ function renderPlay(launchAssist: () => void, origin: string) {
 						setSelectedCwd: () => {},
 						cloneOn: (cwd) => (origins[cwd] ? cwd : undefined),
 						originOf: (cwd) => origins[cwd],
+						pinOf: () => undefined,
 					}}
 				>
 					<SessionLaunchContext.Provider

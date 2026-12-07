@@ -39,6 +39,7 @@ const repoSelection: RepoSelection = {
 	cloneOn: (cwd, node) =>
 		(cwd === "/git/other" ? otherClones : clones)[node ?? "wsl"],
 	originOf: (cwd) => origins[cwd],
+	pinOf: () => undefined,
 };
 
 function shiftClickApprove() {
