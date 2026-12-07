@@ -1,3 +1,16 @@
+# [0.1325.0](https://github.com/staff0rd/assist/compare/v0.1324.0...v0.1325.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* batch autopilot item loading ([b6db88c](https://github.com/staff0rd/assist/commit/b6db88cd8afb2331c0ff9b952cac9122d176800c))
+
+
+### Features
+
+* add assist github issue label ([7f93c22](https://github.com/staff0rd/assist/commit/7f93c229a8970c399451d7743a1391c923107339))
+* pack Firefox xpi locally ([a8428a9](https://github.com/staff0rd/assist/commit/a8428a93b3df20adac7477137314cff9cd82af2e))
+
 # [0.1324.0](https://github.com/staff0rd/assist/compare/v0.1323.0...v0.1324.0) (2026-12-07)
 
 
