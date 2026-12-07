@@ -3205,7 +3205,7 @@ Options:
   -h, --help  display help for command
 
 === assist extension --help
-Usage: assist extension [options]
+Usage: assist extension [options] [command]
 
 Print the directory to load the assist browser extension from (load unpacked) and pack the Firefox
 xpi into ~/.assist/extension
@@ -3215,6 +3215,33 @@ Options:
               in Firefox (needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET)
   --url       Print the download URL of the latest signed Firefox build, read from the update
               manifest on main
+  -h, --help  display help for command
+
+Commands:
+  firefox     Run the assist extension unsigned on Firefox Developer Edition
+
+=== assist extension firefox --help
+Usage: assist extension firefox [options] [command]
+
+Run the assist extension unsigned on Firefox Developer Edition
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  setup           Write a Firefox Developer Edition policy that force-installs
+                  ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the
+                  xpi first if missing)
+  help [command]  display help for command
+
+=== assist extension firefox setup --help
+Usage: assist extension firefox setup [options]
+
+Write a Firefox Developer Edition policy that force-installs
+~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the xpi first if
+missing)
+
+Options:
   -h, --help  display help for command
 
 === assist browser --help

@@ -1,7 +1,8 @@
 import type { Command } from "commander";
+import { lazyAction } from "../shared/lazyAction";
 
 export function registerExtension(program: Command): void {
-	program
+	const extensionCommand = program
 		.command("extension")
 		.description(
 			"Print the directory to load the assist browser extension from (load unpacked) and pack the Firefox xpi into ~/.assist/extension",
@@ -22,4 +23,20 @@ export function registerExtension(program: Command): void {
 			if (options.url) return printExtensionUrl();
 			return options.sign ? signExtension() : extension();
 		});
+
+	extensionCommand
+		.command("firefox")
+		.description(
+			"Run the assist extension unsigned on Firefox Developer Edition",
+		)
+		.command("setup")
+		.description(
+			"Write a Firefox Developer Edition policy that force-installs ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the xpi first if missing)",
+		)
+		.action(
+			lazyAction(
+				() => import("./extension/firefox/firefoxSetup"),
+				"firefoxSetup",
+			),
+		);
 }
