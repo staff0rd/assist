@@ -27,16 +27,18 @@ export function TerminalArea({
 }: TerminalAreaProps) {
 	// why: a new session's terminal is empty until its process emits output, so the previously active pane would otherwise show through
 	const activeSession = sessions.find((s) => s.id === activeId);
-	const loadingLabel =
-		activeSession && isSessionStarting(activeSession, initialized)
-			? (activeSession.seeding ?? "Starting session…")
-			: undefined;
+	const starting =
+		activeSession && isSessionStarting(activeSession, initialized);
+	const loadingLabel = starting
+		? (activeSession.seeding ?? "Starting session…")
+		: undefined;
 
 	return (
 		<TerminalPanes
 			sessions={sessions}
 			activeId={activeId}
 			loadingLabel={loadingLabel}
+			loadingInstall={starting ? activeSession.seedingInstall : undefined}
 			onOutput={onOutput}
 			sendInput={sendInput}
 			sendResize={sendResize}

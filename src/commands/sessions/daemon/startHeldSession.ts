@@ -18,6 +18,7 @@ export function startHeldSession(
 	session.pendingStart = undefined;
 	session.awaitingSeed = undefined;
 	session.seeding = undefined;
+	session.seedingInstall = undefined;
 	if (heldStartBlocked(session, sessions)) return;
 	session.startedAt = Date.now();
 	if (session.status === "running") session.runningSince = session.startedAt;

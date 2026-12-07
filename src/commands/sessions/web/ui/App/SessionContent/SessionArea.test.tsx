@@ -118,6 +118,25 @@ describe("SessionArea loading state", () => {
 			screen.getByText("Installing dependencies in member-app…"),
 		).toBeTruthy();
 	});
+
+	it("shows the running install's output and time over a held terminal", () => {
+		renderArea("3", new Set(), [
+			makeSessionInfo({
+				id: "3",
+				seeding: "Installing dependencies in the repo root…",
+				seedingInstall: {
+					startedAt: Date.now() - 5_000,
+					lines: [{ stream: "stderr", text: "WARN deprecated" }],
+				},
+			}),
+		]);
+		expect(
+			screen.getByText(/Installing dependencies in the repo root… · 5s/),
+		).toBeTruthy();
+		expect(screen.getByLabelText("Install output").textContent).toBe(
+			"WARN deprecated",
+		);
+	});
 });
 
 describe("SessionArea transcript view", () => {

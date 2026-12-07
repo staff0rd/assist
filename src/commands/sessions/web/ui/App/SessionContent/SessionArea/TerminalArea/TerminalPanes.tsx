@@ -5,6 +5,7 @@ import { NoSessionsHint } from "./TerminalPanes/NoSessionsHint";
 import { SessionLoadingOverlay } from "./TerminalPanes/SessionLoadingOverlay";
 import { TerminalPane } from "./TerminalPanes/TerminalPane";
 import type { SessionInfo } from "../../../../types";
+import type { SeedingInstall } from "../../../../../../shared/SeedingInstall";
 import { ownershipOf } from "./TerminalPanes/ownershipOf";
 import {
 	terminalFrameSx,
@@ -20,6 +21,7 @@ export function TerminalPanes({
 	sessions,
 	activeId,
 	loadingLabel,
+	loadingInstall,
 	onOutput,
 	sendInput,
 	sendResize,
@@ -27,6 +29,7 @@ export function TerminalPanes({
 	sessions: SessionInfo[];
 	activeId: string | null;
 	loadingLabel: string | undefined;
+	loadingInstall?: SeedingInstall;
 	onOutput: OutputSubscriber;
 	sendInput: (sessionId: string, data: string) => void;
 	sendResize: ResizeFn;
@@ -48,7 +51,12 @@ export function TerminalPanes({
 						sendResize={sendResize}
 					/>
 				))}
-				{loadingLabel && <SessionLoadingOverlay label={loadingLabel} />}
+				{loadingLabel && (
+					<SessionLoadingOverlay
+						label={loadingLabel}
+						install={loadingInstall}
+					/>
+				)}
 				{sessions.length === 0 && <NoSessionsHint />}
 			</Box>
 		</Box>

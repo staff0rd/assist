@@ -1,6 +1,7 @@
 import { basename } from "node:path";
 import type { Session } from "../createSession";
 import { daemonLog } from "../daemonLog";
+import { installPathLabel } from "./installPathLabel";
 import { worktreeConfigFor } from "./worktreeConfigFor";
 
 export function holdRunUntilSeeded(run: Session, tree: Session): void {
@@ -11,7 +12,7 @@ export function holdRunUntilSeeded(run: Session, tree: Session): void {
 	const { install } = worktreeConfigFor(worktree.clone);
 	const dirs =
 		Array.isArray(install) && install.length > 0
-			? ` in ${install.join(", ")}`
+			? ` in ${install.map(installPathLabel).join(", ")}`
 			: "";
 	run.seeding = `Waiting for ${basename(worktree.path)} to finish installing dependencies${dirs}…`;
 	daemonLog(

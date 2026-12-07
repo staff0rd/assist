@@ -5,7 +5,15 @@ import { shellSx } from "./shellSx";
 
 const STICK_THRESHOLD_PX = 8;
 
-export function WorkflowOutput({ lines }: { lines: SdkShellChunk[] }) {
+export function WorkflowOutput({
+	lines,
+	label = "Workflow output",
+	maxHeight,
+}: {
+	lines: SdkShellChunk[];
+	label?: string;
+	maxHeight?: string;
+}) {
 	const ref = useRef<HTMLPreElement>(null);
 	const stuck = useRef(true);
 	useLayoutEffect(() => {
@@ -17,8 +25,8 @@ export function WorkflowOutput({ lines }: { lines: SdkShellChunk[] }) {
 		<Box
 			ref={ref}
 			component="pre"
-			aria-label="Workflow output"
-			sx={[shellSx.output, { ml: 1 }]}
+			aria-label={label}
+			sx={[shellSx.output, { ml: 1 }, maxHeight ? { maxHeight } : {}]}
 			onScroll={(e) => {
 				const el = e.currentTarget;
 				stuck.current =

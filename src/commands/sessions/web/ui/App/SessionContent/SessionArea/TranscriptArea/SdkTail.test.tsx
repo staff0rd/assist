@@ -385,4 +385,24 @@ describe("SdkTail", () => {
 		expect(screen.getAllByRole("status")).toHaveLength(1);
 		expect(row.textContent).toContain("Installing dependencies in api, web…");
 	});
+
+	it("streams the worktree install's output and running time while seeding", () => {
+		render(
+			<SdkTail
+				session={makeSessionInfo({
+					sdk: true,
+					status: "running",
+					seeding: "Installing dependencies in the repo root…",
+					seedingInstall: {
+						startedAt: Date.now() - 65_000,
+						lines: [{ stream: "stdout", text: "Progress: resolved 412" }],
+					},
+				})}
+			/>,
+		);
+		expect(screen.getByRole("status").textContent).toContain("1m 5s");
+		expect(screen.getByLabelText("Install output").textContent).toBe(
+			"Progress: resolved 412",
+		);
+	});
 });

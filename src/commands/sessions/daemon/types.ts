@@ -10,6 +10,7 @@ import type {
 	SessionTransfer,
 } from "../shared/SessionInfoBase";
 import type { SdkViewState } from "../shared/SdkViewState";
+import type { SeedingInstall } from "../shared/SeedingInstall";
 import type { ScreenMirror } from "./createScreenMirror";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
 import type { SessionInterruption } from "./SessionInterruption";
@@ -131,6 +132,7 @@ export type Session = SdkViewState & {
 	drivenStart?: boolean;
 	awaitingSeed?: boolean;
 	seeding?: string;
+	seedingInstall?: SeedingInstall;
 	cols?: number;
 	rows?: number;
 	activeViewer?: string;

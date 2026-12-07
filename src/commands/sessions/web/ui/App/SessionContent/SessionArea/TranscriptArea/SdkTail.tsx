@@ -1,6 +1,7 @@
 import type { SessionInfo, Transcript } from "../../../../types";
 import { sdkComposerState } from "../SdkComposer/sdkComposerState";
 import { SdkPendingRows } from "./SdkPendingRows";
+import { SdkSeedingRows } from "./SdkSeedingRows";
 import { SdkTailRow } from "./SdkTailRow";
 import { TranscriptDivider } from "./TranscriptPane/TranscriptRow/TranscriptDivider";
 import { useActivityRow } from "./useActivityRow";
@@ -22,7 +23,13 @@ export function SdkTail({
 	transcript?: Transcript | null;
 }) {
 	const row = useActivityRow(session);
-	if (session.seeding) return <SdkTailRow text={session.seeding} />;
+	if (session.seeding)
+		return (
+			<SdkSeedingRows
+				seeding={session.seeding}
+				install={session.seedingInstall}
+			/>
+		);
 	if (sdkComposerState(session).resuming)
 		return (
 			<>

@@ -338,17 +338,51 @@ describe("runInstall", () => {
 		it("reports the paths currently installing as each starts and finishes", () => {
 			const onInstalling = vi.fn();
 
-			runInstall(
-				tree,
-				"/home/me/git/assist",
-				["a", "b"],
-				() => {},
-				onInstalling,
-			);
+			runInstall(tree, "/home/me/git/assist", ["a", "b"], () => {}, {
+				installing: onInstalling,
+				output: () => {},
+			});
 			expect(onInstalling.mock.calls).toEqual([["a, b"]]);
 			children[0].emit("close", 0, null);
 
 			expect(onInstalling.mock.calls).toEqual([["a, b"], ["b"]]);
+		});
+
+		it("names the root path as the repo root while it installs", () => {
+			const onInstalling = vi.fn();
+
+			runInstall(tree, "/home/me/git/assist", [".", "docs"], () => {}, {
+				installing: onInstalling,
+				output: () => {},
+			});
+			children[0].emit("close", 0, null);
+
+			expect(onInstalling.mock.calls).toEqual([["the repo root"], ["docs"]]);
+		});
+
+		it("forwards install output and logs each line as it arrives", () => {
+			const output = vi.fn();
+
+			runInstall(tree, "/home/me/git/assist", ["docs"], () => {}, {
+				installing: () => {},
+				output,
+			});
+			children[0].stderr.emit(
+				"data",
+				Buffer.from("Progress: resolved 1\nProg"),
+			);
+			expect(logs).toContain(
+				`worktree ${tree} install in docs: Progress: resolved 1`,
+			);
+			children[0].stderr.emit("data", Buffer.from("ress: resolved 2\n"));
+
+			expect(output.mock.calls).toEqual([
+				["stderr", "Progress: resolved 1\nProg"],
+				["stderr", "ress: resolved 2\n"],
+			]);
+			expect(logs).toContain(
+				`worktree ${tree} install in docs: Progress: resolved 2`,
+			);
 		});
 
 		it("detects the package manager in each path", () => {

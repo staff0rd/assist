@@ -35,7 +35,7 @@ describe("bindNewWorktree", () => {
 				"/git/repo-2",
 				"/git/repo",
 				expect.any(Function),
-				expect.any(Function),
+				expect.objectContaining({ installing: expect.any(Function) }),
 			),
 		);
 	});
@@ -91,5 +91,31 @@ describe("bindNewWorktree", () => {
 		expect(startHeld).toHaveBeenCalledWith(session, failure);
 		expect(() => session.pendingStart?.()).toThrow(failure);
 		expect(start).not.toHaveBeenCalled();
+	});
+
+	it("publishes the running install's start time and output until seeding ends", () => {
+		vi.useFakeTimers();
+		let finish: (outcome: { ok: true }) => void = () => {};
+		vi.mocked(seedWorktree).mockImplementationOnce(
+			(_p, _c, onSeeded, progress) => {
+				finish = (outcome) => onSeeded?.(outcome);
+				progress?.installing("the repo root");
+				progress?.output("stdout", "Progress: resolved 10\n");
+			},
+		);
+		const session = makeSession({ id: "1" });
+
+		seedHeldSession(session, "/git/repo-2", "/git/repo", vi.fn(), vi.fn());
+		vi.advanceTimersByTime(200);
+
+		expect(session.seeding).toBe("Installing dependencies in the repo root…");
+		expect(session.seedingInstall).toEqual({
+			startedAt: Date.now() - 200,
+			lines: [{ stream: "stdout", text: "Progress: resolved 10" }],
+		});
+		finish({ ok: true });
+		expect(session.seeding).toBeUndefined();
+		expect(session.seedingInstall).toBeUndefined();
+		vi.useRealTimers();
 	});
 });

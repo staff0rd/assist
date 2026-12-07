@@ -1,3 +1,4 @@
+import type { InstallProgress } from "./InstallProgress";
 import { installPaths } from "./installPaths";
 import { resolveInstallCommand } from "./resolveInstallCommand";
 import type { SeedOutcome } from "./SeedOutcome";
@@ -8,10 +9,10 @@ export function runInstall(
 	clone: string,
 	install: boolean | string | string[],
 	onSeeded: (outcome: SeedOutcome) => void,
-	onInstalling: (path?: string) => void = () => {},
+	progress: InstallProgress = { installing: () => {}, output: () => {} },
 ): void {
 	if (Array.isArray(install)) {
-		installPaths(worktreePath, install, onSeeded, onInstalling);
+		installPaths(worktreePath, install, onSeeded, progress);
 		return;
 	}
 	const command = resolveInstallCommand(clone, install);
@@ -19,12 +20,18 @@ export function runInstall(
 		onSeeded({ ok: true });
 		return;
 	}
-	onInstalling();
-	spawnInstall(worktreePath, worktreePath, command, "", (outcome) =>
-		onSeeded(
-			outcome.ok
-				? outcome
-				: { ok: false, reason: outcome.reason, output: outcome.output },
-		),
+	progress.installing();
+	spawnInstall(
+		worktreePath,
+		worktreePath,
+		command,
+		"",
+		(outcome) =>
+			onSeeded(
+				outcome.ok
+					? outcome
+					: { ok: false, reason: outcome.reason, output: outcome.output },
+			),
+		progress.output,
 	);
 }

@@ -1,5 +1,6 @@
 import { daemonLog } from "../daemonLog";
 import { detectInstallCommand } from "./detectInstallCommand";
+import type { InstallProgress } from "./InstallProgress";
 import type { InstallOutcome } from "./SeedOutcome";
 import { spawnInstall } from "./spawnInstall";
 
@@ -8,6 +9,7 @@ export function startPathInstall(
 	rel: string,
 	dir: string,
 	onDone: (outcome: InstallOutcome) => void,
+	onOutput: InstallProgress["output"],
 ): void {
 	const command = detectInstallCommand(dir);
 	if (!command) {
@@ -16,5 +18,5 @@ export function startPathInstall(
 		onDone({ ok: false, stopped: false, reason, output: "" });
 		return;
 	}
-	spawnInstall(worktreePath, dir, command, ` in ${rel}`, onDone);
+	spawnInstall(worktreePath, dir, command, ` in ${rel}`, onDone, onOutput);
 }

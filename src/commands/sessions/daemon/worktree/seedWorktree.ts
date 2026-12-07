@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { daemonLog } from "../daemonLog";
+import type { InstallProgress } from "./InstallProgress";
 import { runInstall } from "./runInstall";
 import type { SeedOutcome } from "./SeedOutcome";
 import { worktreeConfigFor } from "./worktreeConfigFor";
@@ -9,11 +10,11 @@ export function seedWorktree(
 	worktreePath: string,
 	clone: string,
 	onSeeded: (outcome: SeedOutcome) => void = () => {},
-	onInstalling?: (path?: string) => void,
+	progress?: InstallProgress,
 ): void {
 	const cfg = worktreeConfigFor(clone);
 	copyConfigFiles(worktreePath, clone, cfg.copy);
-	runInstall(worktreePath, clone, cfg.install, onSeeded, onInstalling);
+	runInstall(worktreePath, clone, cfg.install, onSeeded, progress);
 }
 
 function copyConfigFiles(

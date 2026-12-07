@@ -2,6 +2,7 @@ import type { Session } from "../createSession";
 import { failHeldStart } from "../failHeldStart";
 import { installFailureMessage } from "./installFailureMessage";
 import { seedWorktree } from "./seedWorktree";
+import { trackSeedingInstall } from "./trackSeedingInstall";
 
 type StartHeld = (session: Session, failure?: string) => void;
 
@@ -12,11 +13,12 @@ export function seedHeldSession(
 	notify: () => void,
 	startHeld: StartHeld,
 ): void {
+	const install = trackSeedingInstall(session, notify);
 	seedWorktree(
 		path,
 		clone,
 		(outcome) => {
-			session.seeding = undefined;
+			install.end();
 			if (outcome.ok) {
 				startHeld(session);
 				return;
@@ -25,9 +27,6 @@ export function seedHeldSession(
 			failHeldStart(session, failure);
 			startHeld(session, failure);
 		},
-		(installPath) => {
-			session.seeding = `Installing dependencies${installPath ? ` in ${installPath}` : ""}…`;
-			notify();
-		},
+		install,
 	);
 }

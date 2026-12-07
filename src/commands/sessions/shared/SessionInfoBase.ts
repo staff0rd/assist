@@ -5,6 +5,7 @@ import type { SessionType } from "./deriveHistoryFields";
 import type { PreviewAttachment } from "./PreviewAttachment";
 import type { RepoGroup } from "./RepoGroup";
 import type { SdkViewState } from "./SdkViewState";
+import type { SeedingInstall } from "./SeedingInstall";
 
 /** queued: waiting for the session to go idle; sent: awaiting its verdict. */
 export type WrapUpStage = "queued" | "sent";
@@ -109,6 +110,7 @@ export type SessionInfoBase = SdkViewState & {
 	closing?: boolean;
 	verifying?: boolean;
 	seeding?: string;
+	seedingInstall?: SeedingInstall;
 	lastUserMessage?: string;
 	lastAssistantMessage?: string;
 	lastEchoAt?: string;
