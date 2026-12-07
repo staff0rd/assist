@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { ThemeProvider } from "@mui/material/styles";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UsagePeakRow } from "../../../../../../../shared/db/listUsagePeaks";
 import { createDesignTheme } from "../../../designSystem/createDesignTheme";
@@ -83,5 +83,34 @@ describe("PhonePastCycles", () => {
 		expect(
 			await screen.findByText("Failed to load usage history (HTTP 500)."),
 		).toBeTruthy();
+	});
+
+	it("pages through past cycles with Show more until all are loaded", async () => {
+		const page = (start: number, count: number) =>
+			Array.from({ length: count }, (_, i) =>
+				peak({ resetsAt: 1_800_000_000 - (start + i) * 604_800 }),
+			);
+		fetchUsageHistory
+			.mockResolvedValueOnce({ rows: page(0, 30), total: 45 })
+			.mockResolvedValueOnce({ rows: page(30, 15), total: 45 });
+		renderPast();
+		expect(await screen.findAllByTestId("phone-past-cycle")).toHaveLength(30);
+		fireEvent.click(screen.getByText("Show more"));
+		await vi.waitFor(() =>
+			expect(screen.getAllByTestId("phone-past-cycle")).toHaveLength(45),
+		);
+		expect(fetchUsageHistory).toHaveBeenLastCalledWith(
+			1,
+			30,
+			"codex:seven_day",
+		);
+		expect(screen.queryByText("Show more")).toBeNull();
+	});
+
+	it("hides Show more when the first page holds every cycle", async () => {
+		fetchUsageHistory.mockResolvedValue({ rows: [peak({})], total: 1 });
+		renderPast();
+		await screen.findAllByTestId("phone-past-cycle");
+		expect(screen.queryByText("Show more")).toBeNull();
 	});
 });
