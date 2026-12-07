@@ -1,14 +1,8 @@
 import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
+import { levelBarColor } from "./UsageBar/levelBarColor";
 import type { RateLimitLevel } from "../../../../../../../../../../shared/rateLimitLevel";
 import { limitLevelColor } from "./UsageBar/limitLevelColor";
-
-const LEVEL_BAR_COLOR: Record<RateLimitLevel, "success" | "warning" | "error"> =
-	{
-		ok: "success",
-		warn: "warning",
-		over: "error",
-	};
 
 /** A determinate usage bar with its rounded percentage, coloured by rate-limit level. */
 export function UsageBar({
@@ -23,7 +17,7 @@ export function UsageBar({
 			<LinearProgress
 				variant="determinate"
 				value={Math.min(100, percentage)}
-				color={LEVEL_BAR_COLOR[level]}
+				color={levelBarColor(level)}
 				sx={{ flexGrow: 1, height: 8, borderRadius: 1 }}
 			/>
 			<Box

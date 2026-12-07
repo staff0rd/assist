@@ -4,6 +4,7 @@ import type { HarnessKind } from "../../../../../../shared/harnesses";
 import type { RateLimitWindow } from "../../../../../../shared/usageWindowKey";
 import { nodeListSx } from "../../HomeNodeGate/nodeListSx";
 import { PhoneCurrentCycle } from "./PhoneRateLimitView/PhoneCurrentCycle";
+import { PhonePastCycles } from "./PhoneRateLimitView/PhonePastCycles";
 import { phoneRateLimitRows } from "./phoneRateLimitRows";
 import type { NodesSheetStatus } from "./PhoneNodeStatus";
 import { PhoneSheetHeader } from "./PhoneSheetHeader";
@@ -23,6 +24,7 @@ const WINDOW_LABEL: Record<RateLimitWindow, string> = {
 
 export function PhoneRateLimitView({ harness, window, status, onBack }: Props) {
 	const label = `${harnessLabel(harness)} · ${WINDOW_LABEL[window]}`;
+	const pastLabel = `${harnessLabel(harness)} ${WINDOW_LABEL[window]}`;
 	const row = status
 		? phoneRateLimitRows(status.rateLimits, status.harnessRateLimits).find(
 				(r) => r.harness === harness && r.window === window,
@@ -37,6 +39,8 @@ export function PhoneRateLimitView({ harness, window, status, onBack }: Props) {
 			) : (
 				<Box sx={phoneUpdateNoteSx}>No current {label} reading.</Box>
 			)}
+			<Box sx={nodeListSx.label}>Past cycles</Box>
+			<PhonePastCycles harness={harness} window={window} label={pastLabel} />
 		</>
 	);
 }

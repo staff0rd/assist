@@ -1,10 +1,8 @@
 import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
+import { levelBarColor } from "../../../App/UsageHistoryView/UsagePeaksPanel/UsagePeaksPager/UsagePeaksTable/UsagePeakRow/UsageBar/levelBarColor";
 import type { RateLimitLevel } from "../../../../../../../shared/rateLimitLevel";
 import { limitLevelColor } from "../../../App/UsageHistoryView/UsagePeaksPanel/UsagePeaksPager/UsagePeaksTable/UsagePeakRow/UsageBar/limitLevelColor";
-
-const LEVEL_BAR_COLOR: Record<RateLimitLevel, "success" | "warning" | "error"> =
-	{ ok: "success", warn: "warning", over: "error" };
 
 const pctSx = {
 	fontFamily: "fontFamilyMono",
@@ -34,7 +32,7 @@ export function CycleUsage({
 			<LinearProgress
 				variant="determinate"
 				value={Math.min(100, pct)}
-				color={LEVEL_BAR_COLOR[level]}
+				color={levelBarColor(level)}
 				sx={{ height: 6, borderRadius: 1 }}
 			/>
 		</Box>

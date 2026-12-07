@@ -8,6 +8,13 @@ import { HomeNodeContext } from "../../HomeNodeGate/useHomeNodeContext";
 import { type NodesSheetView, PhoneNodesSheet } from "../PhoneNodesSheet";
 import type { NodesSheetStatus } from "./PhoneNodeStatus";
 
+vi.mock(
+	"../../App/UsageHistoryView/useUsageHistoryPage/fetchUsageHistory",
+	() => ({
+		fetchUsageHistory: vi.fn(async () => ({ rows: [], total: 0 })),
+	}),
+);
+
 afterEach(cleanup);
 
 const now = Math.floor(Date.now() / 1000);
