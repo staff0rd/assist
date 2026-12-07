@@ -30,6 +30,13 @@ describe("extensionUpdateStatus", () => {
 		);
 	});
 
+	it("compares a locally built version by its release part", () => {
+		expect(extensionUpdateStatus("0.984.0.3", { latest }).behind).toBe(true);
+		const status = extensionUpdateStatus("0.985.0.2", { latest });
+		expect(status.behind).toBe(false);
+		expect(status.connected).toBe("0.985.0.2");
+	});
+
 	it("keeps the install link when not connected, and drops it when the latest is unknown", () => {
 		expect(extensionUpdateStatus(undefined, { latest }).installLink).toBe(
 			latest.update_link,

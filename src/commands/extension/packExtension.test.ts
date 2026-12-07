@@ -76,10 +76,33 @@ describe("packExtension", () => {
 		expect(readFileSync(xpiPath).length).toBeGreaterThan(0);
 	});
 
-	it("stamps the version into the packed manifest", async () => {
+	const packedVersion = () =>
+		JSON.parse(zipEntries(readFileSync(xpiPath)).get("manifest.json") ?? "{}")
+			.version;
+
+	it("stamps the version and a build number into the packed manifest", async () => {
 		await pack();
-		const manifest = zipEntries(readFileSync(xpiPath)).get("manifest.json");
-		expect(JSON.parse(manifest ?? "{}").version).toBe("0.1325.0");
+		expect(packedVersion()).toBe("0.1325.0.1");
+	});
+
+	it("bumps the build number when the packed content changes", async () => {
+		await pack();
+		writeFileSync(join(source, "icons", "icon.svg"), "<svg changed/>");
+		await pack();
+		expect(packedVersion()).toBe("0.1325.0.2");
+	});
+
+	it("restarts the build number for a new release version", async () => {
+		await pack();
+		writeFileSync(join(source, "icons", "icon.svg"), "<svg changed/>");
+		await pack();
+		await packExtension({
+			source,
+			xpiPath,
+			version: "0.1326.0",
+			staging: join(dir, "staging"),
+		});
+		expect(packedVersion()).toBe("0.1326.0.1");
 	});
 
 	it("packs nested files with forward-slash paths and leaves out unshipped files", async () => {

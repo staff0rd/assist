@@ -1,7 +1,9 @@
+import coerce from "semver/functions/coerce";
 import gt from "semver/functions/gt";
 import valid from "semver/functions/valid";
 import { extensionRuntime } from "./extensionRuntime";
 import { fetchLatestExtension } from "./fetchLatestExtension";
+import { signingNote } from "./signingNote";
 
 function manifestVersion(): string | undefined {
 	try {
@@ -11,15 +13,8 @@ function manifestVersion(): string | undefined {
 	}
 }
 
-function signingNote(
-	unsigned: { version: string; signing: string } | undefined,
-	installed: string,
-): string {
-	if (!unsigned || !valid(unsigned.version) || !gt(unsigned.version, installed))
-		return "";
-	const state =
-		unsigned.signing === "failed" ? "signing failed" : "pending signing";
-	return ` · v${unsigned.version} ${state}`;
+function releaseVersion(version: string): string {
+	return coerce(version)?.version ?? version;
 }
 
 function installLink(href: string): HTMLAnchorElement {
@@ -41,12 +36,13 @@ export async function attachExtensionVersion(
 	}
 	element.textContent = `assist v${installed}`;
 	const latest = await fetchLatestExtension();
-	if (!latest || !valid(latest.version) || !valid(installed)) {
+	if (!latest || !valid(latest.version) || !valid(releaseVersion(installed))) {
 		element.textContent = `assist v${installed} · couldn't check for updates (server unreachable)`;
 		return;
 	}
-	const note = signingNote(latest.unsigned, installed);
-	if (!gt(latest.version, installed)) {
+	const release = releaseVersion(installed);
+	const note = signingNote(latest.unsigned, release);
+	if (!gt(latest.version, release)) {
 		element.textContent = note
 			? `assist v${installed} installed${note}`
 			: `assist v${installed} · up to date`;

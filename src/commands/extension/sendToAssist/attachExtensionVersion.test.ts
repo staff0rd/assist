@@ -57,6 +57,18 @@ describe("attachExtensionVersion", () => {
 		expect(versionElement().querySelector("a")).toBeNull();
 	});
 
+	it("compares a locally built version by its release part", async () => {
+		stubBrowser("1.2.3.4");
+		stubUpdates({ latest: "1.2.4", installLink: INSTALL });
+		await attachExtensionVersion();
+		expect(versionElement().textContent).toBe(
+			"assist v1.2.3.4 installed · v1.2.4 available Install",
+		);
+		stubBrowser("1.2.4.2");
+		await attachExtensionVersion();
+		expect(versionElement().textContent).toBe("assist v1.2.4.2 · up to date");
+	});
+
 	it("shows it couldn't check when the server is unreachable", async () => {
 		stubBrowser("1.2.3");
 		vi.stubGlobal(
