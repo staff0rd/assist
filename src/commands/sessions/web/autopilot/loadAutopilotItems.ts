@@ -1,4 +1,4 @@
-import { loadItem } from "../../../backlog/loadItem";
+import { loadItemsByIds } from "../../../backlog/loadItemsByIds";
 import { getReady } from "../../../backlog/shared";
 import type { AutopilotStatus } from "../../daemon/autopilot/AutopilotStatus";
 import type { AutopilotItemView } from "./AutopilotItemView";
@@ -10,9 +10,13 @@ export async function loadAutopilotItems(
 ): Promise<AutopilotItemView[]> {
 	if (status.items.length === 0) return [];
 	const { orm } = await getReady();
+	const loaded = await loadItemsByIds(
+		orm,
+		status.items.map((recorded) => recorded.id),
+	);
 	const views = await Promise.all(
 		status.items.map(async (recorded) => {
-			const item = await loadItem(orm, recorded.id);
+			const item = loaded.get(recorded.id);
 			if (!item) return undefined;
 			const shas = (item.gitRefs ?? [])
 				.filter((ref) => ref.kind === "commit")
