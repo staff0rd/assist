@@ -1,3 +1,10 @@
+# [0.1330.0](https://github.com/staff0rd/assist/compare/v0.1329.2...v0.1330.0) (2026-12-07)
+
+
+### Features
+
+* theme extension options like web UI ([1162d2c](https://github.com/staff0rd/assist/commit/1162d2c56c46b17b2ee186745bedf9359269db46))
+
 ## [0.1329.2](https://github.com/staff0rd/assist/compare/v0.1329.1...v0.1329.2) (2026-12-07)
 
 
