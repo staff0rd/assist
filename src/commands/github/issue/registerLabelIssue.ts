@@ -6,8 +6,10 @@ const collect = (value: string, previous: string[]) => [...previous, value];
 
 export function registerLabelIssue(issueCommand: Command): void {
 	const labelCommand = issueCommand
-		.command("label <number>")
-		.description("Add or remove labels on a GitHub issue, without a preview")
+		.command("label <number...>")
+		.description(
+			"Add or remove labels on one or more GitHub issues, without a preview",
+		)
 		.option(
 			"-R, --repo <owner/repo>",
 			"Target repository (defaults to the current repo)",

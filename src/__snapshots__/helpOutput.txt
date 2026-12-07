@@ -929,8 +929,8 @@ Commands:
                                               boards to In Progress
   unassign [options] <number>                 Remove yourself, or the named logins, from a GitHub
                                               issue's assignees
-  label [options] <number>                    Add or remove labels on a GitHub issue, without a
-                                              preview
+  label [options] <number...>                 Add or remove labels on one or more GitHub issues,
+                                              without a preview
   fix-structure [options] <target>            Normalise the issue types across one issue subtree
   help [command]                              display help for command
 
@@ -1094,9 +1094,9 @@ Options:
   -h, --help               display help for command
 
 === assist github issue label --help
-Usage: assist github issue label [options] <number>
+Usage: assist github issue label [options] <number...>
 
-Add or remove labels on a GitHub issue, without a preview
+Add or remove labels on one or more GitHub issues, without a preview
 
 Options:
   -R, --repo <owner/repo>  Target repository (defaults to the current repo)

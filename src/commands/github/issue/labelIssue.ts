@@ -1,5 +1,6 @@
 import { runGhOrThrow } from "../../../shared/runGhOrThrow";
 import { parseIssueTarget } from "./parseIssueTarget";
+import { describeLabelChange } from "./describeLabelChange";
 
 type LabelIssueOptions = {
 	repo?: string;
@@ -8,19 +9,17 @@ type LabelIssueOptions = {
 };
 
 const USAGE =
-	"Usage: assist github issue label <number> [-R <owner>/<repo>] [--add <label>...] [--remove <label>...]";
+	"Usage: assist github issue label <number...> [-R <owner>/<repo>] [--add <label>...] [--remove <label>...]";
 
-function describeChange(add: string[], remove: string[]): string {
+function labelArgs(add: string[], remove: string[]): string[] {
 	return [
-		add.length ? `added ${add.join(", ")}` : "",
-		remove.length ? `removed ${remove.join(", ")}` : "",
-	]
-		.filter(Boolean)
-		.join("; ");
+		...add.flatMap((label) => ["--add-label", label]),
+		...remove.flatMap((label) => ["--remove-label", label]),
+	];
 }
 
 export function labelIssue(
-	numberArg: string,
+	numberArgs: string[],
 	options: LabelIssueOptions,
 ): void {
 	const add = options.add ?? [];
@@ -29,24 +28,34 @@ export function labelIssue(
 		console.error(USAGE);
 		process.exit(1);
 	}
-	const { number, slug } = parseIssueTarget(numberArg, options.repo, USAGE);
+	const targets = numberArgs.map((arg) =>
+		parseIssueTarget(arg, options.repo, USAGE),
+	);
+	const change = describeLabelChange(add, remove);
 
-	try {
-		runGhOrThrow(
-			[
-				"issue",
-				"edit",
-				String(number),
-				"--repo",
-				slug,
-				...add.flatMap((label) => ["--add-label", label]),
-				...remove.flatMap((label) => ["--remove-label", label]),
-			],
-			`Could not change labels on ${slug}#${number}`,
-		);
-	} catch (error) {
-		console.error(error instanceof Error ? error.message : String(error));
+	let failed = 0;
+	for (const { number, slug } of targets) {
+		try {
+			runGhOrThrow(
+				[
+					"issue",
+					"edit",
+					String(number),
+					"--repo",
+					slug,
+					...labelArgs(add, remove),
+				],
+				`Could not change labels on ${slug}#${number}`,
+			);
+			console.log(`${slug}#${number}: ${change}`);
+		} catch (error) {
+			failed++;
+			const reason = error instanceof Error ? error.message : String(error);
+			console.error(`${slug}#${number}: failed: ${reason}`);
+		}
+	}
+	if (failed) {
+		console.error(`${failed} of ${targets.length} issue(s) failed`);
 		process.exit(1);
 	}
-	console.log(`${slug}#${number}: ${describeChange(add, remove)}`);
 }

@@ -44,12 +44,12 @@ function parseLabelArgs(args: string[]) {
 	const label = issue.commands.find((c) => c.name() === "label");
 	label?.action(() => {});
 	issue.parse(["label", ...args], { from: "user" });
-	return { number: label?.args[0], options: label?.opts() };
+	return { numbers: label?.processedArgs[0], options: label?.opts() };
 }
 
 describe("label argument parsing", () => {
 	it("collects repeated --add and --remove flags and -R", () => {
-		const { number, options } = parseLabelArgs([
+		const { numbers, options } = parseLabelArgs([
 			"7",
 			"-R",
 			"other/thing",
@@ -61,12 +61,20 @@ describe("label argument parsing", () => {
 			"refine",
 		]);
 
-		expect(number).toBe("7");
+		expect(numbers).toEqual(["7"]);
 		expect(options).toEqual({
 			repo: "other/thing",
 			add: ["reconcile", "sprint-backlog"],
 			remove: ["refine"],
 		});
+	});
+
+	it("accepts several issue numbers", () => {
+		expect(parseLabelArgs(["7", "8", "9", "--add", "bug"]).numbers).toEqual([
+			"7",
+			"8",
+			"9",
+		]);
 	});
 
 	it("defaults --add and --remove to empty lists", () => {
@@ -76,7 +84,7 @@ describe("label argument parsing", () => {
 
 describe("labelIssue", () => {
 	it("adds and removes labels on the issue in the current repo", () => {
-		labelIssue("7", { add: ["reconcile", "bug"], remove: ["refine"] });
+		labelIssue(["7"], { add: ["reconcile", "bug"], remove: ["refine"] });
 
 		expect(execFileSync).toHaveBeenCalledWith(
 			"gh",
@@ -101,7 +109,7 @@ describe("labelIssue", () => {
 	});
 
 	it("only removes when --add is absent", () => {
-		labelIssue("7", { repo: "other/thing", remove: ["refine"] });
+		labelIssue(["7"], { repo: "other/thing", remove: ["refine"] });
 
 		expect(execFileSync).toHaveBeenCalledWith(
 			"gh",
@@ -120,7 +128,7 @@ describe("labelIssue", () => {
 	});
 
 	it("prints usage and exits 1 with neither --add nor --remove", () => {
-		expect(() => labelIssue("7", { add: [], remove: [] })).toThrow(
+		expect(() => labelIssue(["7"], { add: [], remove: [] })).toThrow(
 			"process.exit",
 		);
 		expect(process.exit).toHaveBeenCalledWith(1);
@@ -129,7 +137,7 @@ describe("labelIssue", () => {
 	});
 
 	it("prints usage and exits 1 for an invalid number", () => {
-		expect(() => labelIssue("nonsense", { add: ["bug"] })).toThrow(
+		expect(() => labelIssue(["nonsense"], { add: ["bug"] })).toThrow(
 			"process.exit",
 		);
 		expect(errors.join("\n")).toContain("Usage: assist github issue label");
@@ -141,11 +149,57 @@ describe("labelIssue", () => {
 			throw new Error("HTTP 404");
 		});
 
-		expect(() => labelIssue("7", { add: ["bug"] })).toThrow("process.exit");
+		expect(() => labelIssue(["7"], { add: ["bug"] })).toThrow("process.exit");
 		expect(process.exit).toHaveBeenCalledWith(1);
 		expect(errors.join("\n")).toContain(
 			"Could not change labels on acme/widgets#7",
 		);
 		expect(logged).toEqual([]);
+	});
+
+	it("applies the same change to every listed issue, one line each", () => {
+		labelIssue(["7", "8", "9"], { add: ["reconcile"], remove: ["refine"] });
+
+		expect(execFileSync).toHaveBeenCalledTimes(3);
+		expect(
+			execFileSync.mock.calls.map(([, args]) => (args as string[])[2]),
+		).toEqual(["7", "8", "9"]);
+		expect(logged).toEqual([
+			"acme/widgets#7: added reconcile; removed refine",
+			"acme/widgets#8: added reconcile; removed refine",
+			"acme/widgets#9: added reconcile; removed refine",
+		]);
+	});
+
+	it("reports a failing issue, carries on, and exits 1", () => {
+		execFileSync.mockImplementation((_cmd, args) => {
+			if ((args as string[])[2] === "8") {
+				throw Object.assign(new Error("fail"), {
+					stderr: "could not add label: 'nope' not found",
+				});
+			}
+			return "";
+		});
+
+		expect(() => labelIssue(["7", "8", "9"], { add: ["nope"] })).toThrow(
+			"process.exit",
+		);
+		expect(execFileSync).toHaveBeenCalledTimes(3);
+		expect(logged).toEqual([
+			"acme/widgets#7: added nope",
+			"acme/widgets#9: added nope",
+		]);
+		expect(errors).toEqual([
+			"acme/widgets#8: failed: could not add label: 'nope' not found",
+			"1 of 3 issue(s) failed",
+		]);
+		expect(process.exit).toHaveBeenCalledWith(1);
+	});
+
+	it("rejects an invalid number before changing any issue", () => {
+		expect(() => labelIssue(["7", "x"], { add: ["bug"] })).toThrow(
+			"process.exit",
+		);
+		expect(execFileSync).not.toHaveBeenCalled();
 	});
 });
