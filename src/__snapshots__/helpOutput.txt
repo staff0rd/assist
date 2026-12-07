@@ -106,7 +106,8 @@ Commands:
                                          traffic (fetch/XHR) to a JSONL file via the netcap browser
                                          extension
   extension [options]                    Print the directory to load the assist browser extension
-                                         from (load unpacked)
+                                         from (load unpacked) and pack the Firefox xpi into
+                                         ~/.assist/extension
   browser                                Probe the live browser tab through the assist extension,
                                          relayed by the assist web server
   litellm                                LiteLLM proxy utilities
@@ -3206,7 +3207,8 @@ Options:
 === assist extension --help
 Usage: assist extension [options]
 
-Print the directory to load the assist browser extension from (load unpacked)
+Print the directory to load the assist browser extension from (load unpacked) and pack the Firefox
+xpi into ~/.assist/extension
 
 Options:
   --sign      Sign the extension on AMO's unlisted channel and print the .xpi to install permanently

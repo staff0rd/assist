@@ -2,6 +2,7 @@ import { cp } from "node:fs/promises";
 import chalk from "chalk";
 import { detectPlatform } from "../../lib/detectPlatform";
 import { extensionDir } from "./extensionDir";
+import { packExtension } from "./packExtension";
 
 const WSL_WINDOWS_DIR = "/mnt/c/tools/extension";
 const WSL_WINDOWS_PATH = String.raw`C:\tools\extension`;
@@ -27,4 +28,6 @@ export async function extension(): Promise<void> {
 	const path = await loadPath(extensionDir());
 	console.log(chalk.bold("assist — GitHub browser extension"));
 	console.log(chalk.dim(`load the unpacked extension from ${path}`));
+	const xpi = await packExtension();
+	if (xpi) console.log(chalk.dim(`packed the Firefox xpi to ${xpi}`));
 }

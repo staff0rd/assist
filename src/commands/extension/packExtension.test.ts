@@ -1,0 +1,104 @@
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { inflateRawSync } from "node:zlib";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { detectPlatform } from "../../lib/detectPlatform";
+import { localXpiPath } from "./localXpiPath";
+import { packExtension } from "./packExtension";
+
+vi.mock("../../lib/detectPlatform", () => ({ detectPlatform: vi.fn() }));
+
+const detectPlatformMock = vi.mocked(detectPlatform);
+
+function zipEntries(zip: Buffer): Map<string, string> {
+	const entries = new Map<string, string>();
+	let offset = 0;
+	while (zip.readUInt32LE(offset) === 0x04034b50) {
+		const size = zip.readUInt32LE(offset + 18);
+		const nameLength = zip.readUInt16LE(offset + 26);
+		const nameStart = offset + 30;
+		const dataStart = nameStart + nameLength;
+		const name = zip.subarray(nameStart, dataStart).toString();
+		const data = inflateRawSync(zip.subarray(dataStart, dataStart + size));
+		entries.set(name, data.toString());
+		offset = dataStart + size;
+	}
+	return entries;
+}
+
+describe("packExtension", () => {
+	let dir: string;
+	let source: string;
+	let xpiPath: string;
+
+	beforeEach(() => {
+		detectPlatformMock.mockReturnValue("macos");
+		dir = mkdtempSync(join(tmpdir(), "pack-extension-"));
+		source = join(dir, "source");
+		xpiPath = join(dir, "out", "assist-extension.xpi");
+		mkdirSync(join(source, "icons"), { recursive: true });
+		writeFileSync(
+			join(source, "manifest.json"),
+			JSON.stringify({ manifest_version: 3, version: "1.0.0" }),
+		);
+		writeFileSync(join(source, "icons", "icon.svg"), "<svg/>");
+		writeFileSync(join(source, "updates.json"), "{}");
+	});
+
+	afterEach(() => {
+		rmSync(dir, { recursive: true, force: true });
+	});
+
+	function pack() {
+		return packExtension({
+			source,
+			xpiPath,
+			version: "0.1325.0",
+			staging: join(dir, "staging"),
+		});
+	}
+
+	it("defaults the xpi to ~/.assist/extension/assist-extension.xpi", () => {
+		expect(localXpiPath()).toMatch(
+			/[/\\]\.assist[/\\]extension[/\\]assist-extension\.xpi$/,
+		);
+	});
+
+	it("writes the xpi and returns its path", async () => {
+		expect(await pack()).toBe(xpiPath);
+		expect(readFileSync(xpiPath).length).toBeGreaterThan(0);
+	});
+
+	it("stamps the version into the packed manifest", async () => {
+		await pack();
+		const manifest = zipEntries(readFileSync(xpiPath)).get("manifest.json");
+		expect(JSON.parse(manifest ?? "{}").version).toBe("0.1325.0");
+	});
+
+	it("packs nested files with forward-slash paths and leaves out unshipped files", async () => {
+		await pack();
+		const entries = zipEntries(readFileSync(xpiPath));
+		expect(entries.get("icons/icon.svg")).toBe("<svg/>");
+		expect(entries.has("updates.json")).toBe(false);
+	});
+
+	it("produces the same bytes when re-packed", async () => {
+		await pack();
+		const first = readFileSync(xpiPath);
+		await pack();
+		expect(readFileSync(xpiPath).equals(first)).toBe(true);
+	});
+
+	it("skips packing under WSL", async () => {
+		detectPlatformMock.mockReturnValue("wsl");
+		expect(await pack()).toBeUndefined();
+		expect(() => readFileSync(xpiPath)).toThrow();
+	});
+});

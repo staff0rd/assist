@@ -4,7 +4,7 @@ export function registerExtension(program: Command): void {
 	program
 		.command("extension")
 		.description(
-			"Print the directory to load the assist browser extension from (load unpacked)",
+			"Print the directory to load the assist browser extension from (load unpacked) and pack the Firefox xpi into ~/.assist/extension",
 		)
 		.option(
 			"--sign",

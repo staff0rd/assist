@@ -26,6 +26,10 @@ vi.mock("../migrateAfterUpdate", () => ({
 	migrateAfterUpdate: () => mockMigrateAfterUpdate(),
 }));
 
+vi.mock("../packExtensionAfterUpdate", () => ({
+	packExtensionAfterUpdate: vi.fn(),
+}));
+
 vi.mock("./waitForUpstream", () => ({
 	waitForUpstream: (...args: unknown[]) => mockWaitForUpstream(...args),
 }));

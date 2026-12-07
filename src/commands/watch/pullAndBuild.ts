@@ -1,4 +1,5 @@
 import { migrateAfterUpdate } from "../migrateAfterUpdate";
+import { packExtensionAfterUpdate } from "../packExtensionAfterUpdate";
 import { buildWatchReport } from "./buildWatchReport";
 import { clearBuildPending } from "./clearBuildPending";
 import { describePull } from "./describePull";
@@ -32,6 +33,7 @@ export async function pullAndBuild(
 		await reportBuildOrExit(watchBuildEntry(build));
 		clearBuildPending();
 		migrateAfterUpdate();
+		packExtensionAfterUpdate();
 
 		if (syncNeeded) await reportSyncOrExit();
 	}
