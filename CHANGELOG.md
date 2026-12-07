@@ -1,3 +1,10 @@
+# [0.1327.0](https://github.com/staff0rd/assist/compare/v0.1326.0...v0.1327.0) (2026-12-07)
+
+
+### Features
+
+* migrate Firefox profile to Dev Edition ([f8e2679](https://github.com/staff0rd/assist/commit/f8e26799e807fe471afe12b669e551dc42936fd2))
+
 # [0.1326.0](https://github.com/staff0rd/assist/compare/v0.1325.0...v0.1326.0) (2026-12-07)
 
 
