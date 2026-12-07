@@ -104,6 +104,20 @@ describe("PhoneSessionPreview", () => {
 		);
 	});
 
+	it("sends a reason the iOS keyboard has not committed when Reject is tapped", () => {
+		const onDecision = renderPreview(backlogItem);
+		fireEvent.click(card().getByRole("button", { name: "Review full item" }));
+		const field = sheet().getByPlaceholderText<HTMLInputElement>("Optional");
+		field.focus();
+		field.value = "Needs a repro";
+		fireEvent.click(sheet().getByRole("button", { name: "Reject" }));
+		expect(onDecision).toHaveBeenCalledWith(
+			"reject",
+			expect.objectContaining({ reason: "Needs a repro" }),
+		);
+		expect(document.activeElement).not.toBe(field);
+	});
+
 	it("approves and starts from the sheet", () => {
 		const onDecision = renderPreview(backlogItem);
 		fireEvent.click(card().getByRole("button", { name: "Review full item" }));

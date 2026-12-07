@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { previewPaneOptions } from "../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/previewPaneOptions";
 import { usePrPane } from "../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/usePrPane";
 import { phoneReviewDecisions } from "./phoneReviewDecisions";
+import { typedReason } from "./typedReason";
 import type { PhonePreviewProps } from "./PhonePreviewProps";
 import { usePhoneCommentComposer } from "./usePhoneCommentComposer";
 
@@ -16,13 +17,14 @@ export function usePhoneReviewPane({
 >) {
 	const [reason, setReason] = useState("");
 	const [sending, setSending] = useState(false);
+	const reasonRef = useRef<HTMLInputElement>(null);
 	const options = previewPaneOptions(
 		preview,
 		session.id,
 		session.cwd,
 		(decision, details) => {
 			setSending(true);
-			const trimmed = reason.trim();
+			const trimmed = typedReason(reasonRef.current, reason);
 			onDecision(
 				decision,
 				decision === "reject" && trimmed !== ""
@@ -41,6 +43,7 @@ export function usePhoneReviewPane({
 		pane,
 		reason,
 		setReason,
+		reasonRef,
 		...comments,
 		decisions: phoneReviewDecisions(preview, session.cwd, pane, sending),
 	};

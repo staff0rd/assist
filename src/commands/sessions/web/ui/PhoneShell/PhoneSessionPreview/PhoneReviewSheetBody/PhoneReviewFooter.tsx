@@ -39,7 +39,11 @@ export function PhoneReviewFooter({
 						onChange={pane.setChain}
 					/>
 				)}
-				<PhoneRejectReason value={review.reason} onChange={review.setReason} />
+				<PhoneRejectReason
+					value={review.reason}
+					onChange={review.setReason}
+					inputRef={review.reasonRef}
+				/>
 				<PhoneReviewCommentsLink
 					count={pane.comments.length}
 					onOpen={() => setListOpen(true)}
