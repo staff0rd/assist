@@ -1,3 +1,10 @@
+## [0.1329.2](https://github.com/staff0rd/assist/compare/v0.1329.1...v0.1329.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* version each local xpi build ([af29948](https://github.com/staff0rd/assist/commit/af2994895bddc475125c44a5a2964d03e2f89f9a))
+
 ## [0.1329.1](https://github.com/staff0rd/assist/compare/v0.1329.0...v0.1329.1) (2026-12-07)
 
 
