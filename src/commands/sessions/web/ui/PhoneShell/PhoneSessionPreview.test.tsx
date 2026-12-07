@@ -16,6 +16,7 @@ import {
 	type RepoSelection,
 	RepoSelectionContext,
 } from "../useRepoSelectionContext";
+import { savePersistedComments } from "../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/PersistedComment";
 import { PhoneSessionPreview } from "./PhoneSessionPreview";
 
 afterEach(() => {
@@ -116,6 +117,29 @@ describe("PhoneSessionPreview", () => {
 			expect.objectContaining({ reason: "Needs a repro" }),
 		);
 		expect(document.activeElement).not.toBe(field);
+	});
+
+	it("rejects with the reason and every queued comment with its excerpt", () => {
+		savePersistedComments("r1", [
+			{ quote: "idle prompt", note: "Name the status", start: 0, end: 0 },
+			{ quote: "Phase 1", note: "Add a test phase", start: 0, end: 0 },
+		]);
+		const onDecision = renderPreview(backlogItem);
+		fireEvent.click(card().getByRole("button", { name: "Review full item" }));
+		fireEvent.change(sheet().getByPlaceholderText("Optional"), {
+			target: { value: "See comments" },
+		});
+		fireEvent.click(sheet().getByRole("button", { name: "Reject" }));
+		expect(onDecision).toHaveBeenCalledWith(
+			"reject",
+			expect.objectContaining({
+				reason: "See comments",
+				comments: [
+					{ quote: "idle prompt", note: "Name the status" },
+					{ quote: "Phase 1", note: "Add a test phase" },
+				],
+			}),
+		);
 	});
 
 	it("approves and starts from the sheet", () => {
