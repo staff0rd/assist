@@ -6,22 +6,34 @@ export const POLICY_KEY = String.raw`HKCU\Software\Policies\Mozilla\Firefox`;
 
 const VALUES = ["ExtensionSettings", "Preferences"];
 
-type RunReg = (args: string[]) => string | undefined;
+type RegResult = { ok: boolean; output: string };
+type RunReg = (args: string[]) => RegResult;
 
-function runReg(args: string[]): string | undefined {
+function runReg(args: string[]): RegResult {
 	try {
-		return execFileSync("reg", args, {
+		const output = execFileSync("reg", args, {
 			encoding: "utf8",
-			stdio: ["ignore", "pipe", "ignore"],
+			stdio: ["ignore", "pipe", "pipe"],
 		});
-	} catch {
-		return undefined;
+		return { ok: true, output };
+	} catch (error) {
+		const { stderr, message } = error as { stderr?: string; message: string };
+		return { ok: false, output: stderr?.trim() || message };
 	}
 }
 
 function readValue(reg: RunReg, name: string): unknown {
-	const output = reg(["query", POLICY_KEY, "/v", name]);
-	return output === undefined ? undefined : parseRegValue(output, name);
+	const { ok, output } = reg(["query", POLICY_KEY, "/v", name]);
+	return ok ? parseRegValue(output, name) : undefined;
+}
+
+function writeError(name: string, output: string): Error {
+	const denied = /access is denied/i.test(output);
+	return new Error(
+		denied
+			? `Windows denied writing ${name} to ${POLICY_KEY} — re-run this setup once from a terminal opened with "Run as administrator" (rebuilt xpis keep the same file:// URL, so later updates need no elevation)`
+			: `could not write ${name} to ${POLICY_KEY}: ${output}`,
+	);
 }
 
 export function writeRegistryPolicies(
@@ -36,7 +48,7 @@ export function writeRegistryPolicies(
 	for (const name of VALUES) {
 		const json = JSON.stringify(next[name]);
 		if (JSON.stringify(existing[name]) === json) continue;
-		const written = reg([
+		const { ok, output } = reg([
 			"add",
 			POLICY_KEY,
 			"/v",
@@ -47,8 +59,7 @@ export function writeRegistryPolicies(
 			json,
 			"/f",
 		]);
-		if (written === undefined)
-			throw new Error(`could not write ${name} to ${POLICY_KEY}`);
+		if (!ok) throw writeError(name, output);
 		changed = true;
 	}
 	return changed;

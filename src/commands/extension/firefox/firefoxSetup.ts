@@ -28,7 +28,10 @@ export async function firefoxSetup(options: { profile?: string } = {}) {
 		);
 		if (profileRefusal) return refuse(profileRefusal);
 	}
-	const xpi = await writeLocalXpiPolicy(target);
+	const xpi = await writeLocalXpiPolicy(target).catch((error: Error) => {
+		refuse(error.message);
+	});
+	if (!xpi) return;
 	if (chosen && dataDir)
 		migrateToProfile(dataDir, target, chosen.path, chosen.name);
 	else printFirefoxProfiles(profiles, installNames(platform, target));

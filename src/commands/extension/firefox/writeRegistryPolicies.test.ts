@@ -12,10 +12,13 @@ function fakeRegistry(initial: Record<string, string> = {}) {
 		if (args[0] === "add") {
 			values[name] = args[7];
 			adds.push(name);
-			return "The operation completed successfully.";
+			return { ok: true, output: "The operation completed successfully." };
 		}
-		if (!(name in values)) return undefined;
-		return `\nHKEY_CURRENT_USER\\Software\\Policies\\Mozilla\\Firefox\n    ${name}    REG_MULTI_SZ    ${values[name]}\n`;
+		if (!(name in values)) return { ok: false, output: "not found" };
+		return {
+			ok: true,
+			output: `\nHKEY_CURRENT_USER\\Software\\Policies\\Mozilla\\Firefox\n    ${name}    REG_MULTI_SZ    ${values[name]}\n`,
+		};
 	};
 	return { values, adds, reg };
 }
@@ -53,9 +56,17 @@ describe("writeRegistryPolicies", () => {
 		expect(registry.adds).toEqual([]);
 	});
 
-	it("throws when reg cannot write", () => {
-		expect(() => writeRegistryPolicies(URL, () => undefined)).toThrow(
-			/could not write ExtensionSettings/,
+	it("throws with reg's error when it cannot write", () => {
+		const reg = () => ({ ok: false, output: "ERROR: Invalid syntax." });
+		expect(() => writeRegistryPolicies(URL, reg)).toThrow(
+			/could not write ExtensionSettings to .*: ERROR: Invalid syntax\./,
+		);
+	});
+
+	it("asks for an elevated terminal when Windows denies the write", () => {
+		const reg = () => ({ ok: false, output: "ERROR: Access is denied." });
+		expect(() => writeRegistryPolicies(URL, reg)).toThrow(
+			/Run as administrator/,
 		);
 	});
 });
