@@ -393,6 +393,7 @@ const assistConfigShape = {
 		.strictObject({
 			nodeName: z.string().optional(),
 			nodeVersion: z.string().optional(),
+			node: z.string().optional(),
 			links: z.array(sessionLinkSchema).optional(),
 			linkVersionCheck: z.enum(["block", "warn", "off"]).default("block"),
 			tailscaleServe: z.boolean().default(true),

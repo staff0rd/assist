@@ -12,6 +12,11 @@ export const sessionsConfigHelp: ConfigHelpEntry[] = [
 		note: "node the web server and daemon run on, re-executing onto it at start when the launching shell resolved another; harness CLIs (claude, codex, pi) the daemon spawns resolve from its global bin. A version or range found under fnm, nvm or volta, or a path to a node binary or install dir (default: whichever node launched assist)",
 	},
 	{
+		key: "sessions.node",
+		setter: "assist config set sessions.node <node> --repo",
+		note: "pin a repo's sessions to one node: every create, assist, run or resume for the repo is rerouted to that node's own clone, whatever node was requested, and fails (never falls back to local) when the node is unavailable or has no clone",
+	},
+	{
 		key: "sessions.includeCommittedChanges",
 		setter: "assist config set sessions.includeCommittedChanges false --node",
 		note: "default on: session card counts, /diff and the diff scope picker span the commits recorded against the session's backlog item as well as uncommitted work, so they survive the agent committing. Set false to show only uncommitted changes",

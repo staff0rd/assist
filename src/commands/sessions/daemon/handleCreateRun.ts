@@ -1,5 +1,6 @@
 import { type SessionClient, sendTo } from "./broadcast";
 import { daemonLog } from "./daemonLog";
+import { resolvePinnedCwd } from "./links/resolvePinnedCwd";
 import { serverConflictInfo } from "./serverConflictInfo";
 import { serverRunMeta } from "./serverRunMeta";
 import { serverSlotLabel } from "./serverSlotLabel";
@@ -12,6 +13,11 @@ export function handleCreateRun(
 	d: Record<string, unknown>,
 ): void {
 	if (m.links.route(client, d)) return;
+	const pinError = resolvePinnedCwd(d);
+	if (pinError) {
+		sendTo(client, { type: "error", message: pinError, traceId: d.traceId });
+		return;
+	}
 	const runName = d.runName as string;
 	const cwd = d.cwd as string | undefined;
 	const runArgs = (d.runArgs as string[]) ?? [];
