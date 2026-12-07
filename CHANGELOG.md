@@ -1,3 +1,10 @@
+# [0.1329.0](https://github.com/staff0rd/assist/compare/v0.1328.0...v0.1329.0) (2026-12-07)
+
+
+### Features
+
+* honour sessions.node in web launch ([dcd2015](https://github.com/staff0rd/assist/commit/dcd201546675f2290ca6a9fef515761f45efccc5))
+
 # [0.1328.0](https://github.com/staff0rd/assist/compare/v0.1327.1...v0.1328.0) (2026-12-07)
 
 
