@@ -3226,23 +3226,26 @@ Usage: assist extension firefox [options] [command]
 Run the assist extension unsigned on Firefox Developer Edition
 
 Options:
-  -h, --help      display help for command
+  -h, --help       display help for command
 
 Commands:
-  setup           Write a Firefox Developer Edition policy that force-installs
-                  ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the
-                  xpi first if missing)
-  help [command]  display help for command
+  setup [options]  Write a Firefox Developer Edition policy that force-installs
+                   ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs
+                   the xpi first if missing); without --profile, lists existing Firefox profiles
+  help [command]   display help for command
 
 === assist extension firefox setup --help
 Usage: assist extension firefox setup [options]
 
 Write a Firefox Developer Edition policy that force-installs
 ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the xpi first if
-missing)
+missing); without --profile, lists existing Firefox profiles
 
 Options:
-  -h, --help  display help for command
+  --profile <name>  Make Firefox Developer Edition open this existing Firefox profile by default
+                    (backs up profiles.ini and installs.ini first; one-way — release Firefox then
+                    refuses the profile)
+  -h, --help        display help for command
 
 === assist browser --help
 Usage: assist browser [options] [command]

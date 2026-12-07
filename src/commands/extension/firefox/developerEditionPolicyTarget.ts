@@ -4,9 +4,10 @@ import { join, win32 } from "node:path";
 
 const APP_NAME = "Firefox Developer Edition";
 
-export type PolicyTarget =
+export type PolicyTarget = { installDir: string } & (
 	| { kind: "file"; path: string }
-	| { kind: "registry" };
+	| { kind: "registry" }
+);
 
 type Locate = {
 	platform: string;
@@ -26,6 +27,7 @@ function macTarget(
 	if (!app) return undefined;
 	return {
 		kind: "file",
+		installDir: join(app, "Contents", "MacOS"),
 		path: join(app, "Contents", "Resources", "distribution", "policies.json"),
 	};
 }
@@ -34,14 +36,15 @@ function windowsTarget(
 	exists: (path: string) => boolean,
 	env: NodeJS.ProcessEnv,
 ): PolicyTarget | undefined {
-	const installed = [
+	const installDir = [
 		env.ProgramFiles,
 		env["ProgramFiles(x86)"],
 		env.LOCALAPPDATA,
 	]
 		.filter((root): root is string => Boolean(root))
-		.some((root) => exists(win32.join(root, APP_NAME, "firefox.exe")));
-	return installed ? { kind: "registry" } : undefined;
+		.map((root) => win32.join(root, APP_NAME))
+		.find((dir) => exists(win32.join(dir, "firefox.exe")));
+	return installDir ? { kind: "registry", installDir } : undefined;
 }
 
 export function developerEditionPolicyTarget({

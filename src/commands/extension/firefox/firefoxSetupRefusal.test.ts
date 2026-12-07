@@ -4,9 +4,9 @@ import { firefoxSetupRefusal } from "./firefoxSetupRefusal";
 
 describe("firefoxSetupRefusal", () => {
 	it("refuses under WSL", () => {
-		expect(firefoxSetupRefusal("wsl", { kind: "registry" })).toMatch(
-			/does not run under WSL.*native Windows assist/,
-		);
+		expect(
+			firefoxSetupRefusal("wsl", { kind: "registry", installDir: "C:\\x" }),
+		).toMatch(/does not run under WSL.*native Windows assist/);
 	});
 
 	it("refuses on unsupported platforms", () => {
@@ -23,7 +23,7 @@ describe("firefoxSetupRefusal", () => {
 
 	it("allows setup when Developer Edition is found", () => {
 		expect(
-			firefoxSetupRefusal("windows", { kind: "registry" }),
+			firefoxSetupRefusal("windows", { kind: "registry", installDir: "C:\\x" }),
 		).toBeUndefined();
 	});
 });
@@ -39,6 +39,7 @@ describe("developerEditionPolicyTarget", () => {
 			}),
 		).toEqual({
 			kind: "file",
+			installDir: `${app}/Contents/MacOS`,
 			path: `${app}/Contents/Resources/distribution/policies.json`,
 		});
 	});
@@ -63,7 +64,10 @@ describe("developerEditionPolicyTarget", () => {
 					path ===
 					String.raw`C:\Program Files\Firefox Developer Edition\firefox.exe`,
 			}),
-		).toEqual({ kind: "registry" });
+		).toEqual({
+			kind: "registry",
+			installDir: String.raw`C:\Program Files\Firefox Developer Edition`,
+		});
 	});
 
 	it("finds nothing when Developer Edition is not installed", () => {

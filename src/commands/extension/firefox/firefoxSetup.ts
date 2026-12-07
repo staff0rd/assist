@@ -1,40 +1,37 @@
-import { existsSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 import chalk from "chalk";
 import { detectPlatform } from "../../../lib/detectPlatform";
-import { localXpiPath } from "../localXpiPath";
-import { packExtension } from "../packExtension";
-import {
-	type PolicyTarget,
-	developerEditionPolicyTarget,
-} from "./developerEditionPolicyTarget";
+import { developerEditionPolicyTarget } from "./developerEditionPolicyTarget";
+import { firefoxDataDir } from "./firefoxDataDir";
+import { firefoxProfileRefusal } from "./firefoxProfileRefusal";
 import { firefoxSetupRefusal } from "./firefoxSetupRefusal";
-import { writePoliciesFile } from "./writePoliciesFile";
-import { POLICY_KEY, writeRegistryPolicies } from "./writeRegistryPolicies";
+import { isFirefoxRunning } from "./isFirefoxRunning";
+import { printFirefoxProfiles } from "./printFirefoxProfiles";
+import { installNames } from "./installNames";
+import { readProfiles } from "./readProfiles";
+import { migrateToProfile } from "./migrateToProfile";
+import { writeLocalXpiPolicy } from "./writeLocalXpiPolicy";
+import { refuse } from "./refuse";
 
-function writePolicy(target: PolicyTarget, xpiUrl: string) {
-	return target.kind === "file"
-		? { changed: writePoliciesFile(target.path, xpiUrl), where: target.path }
-		: { changed: writeRegistryPolicies(xpiUrl), where: POLICY_KEY };
-}
-
-export async function firefoxSetup(): Promise<void> {
+export async function firefoxSetup(options: { profile?: string } = {}) {
 	const platform = detectPlatform();
 	const target = developerEditionPolicyTarget({ platform });
 	const refusal = firefoxSetupRefusal(platform, target);
-	if (refusal || !target) {
-		console.error(chalk.red(refusal));
-		process.exitCode = 1;
-		return;
+	if (refusal || !target) return refuse(refusal);
+	const dataDir = firefoxDataDir(platform);
+	const profiles = readProfiles(dataDir);
+	const chosen = profiles.find((profile) => profile.name === options.profile);
+	if (options.profile !== undefined) {
+		const profileRefusal = firefoxProfileRefusal(
+			options.profile,
+			profiles,
+			isFirefoxRunning(platform),
+		);
+		if (profileRefusal) return refuse(profileRefusal);
 	}
-	const xpi = localXpiPath();
-	if (!existsSync(xpi)) await packExtension();
-	const { changed, where } = writePolicy(target, pathToFileURL(xpi).href);
-	console.log(
-		changed
-			? `wrote the Firefox policy to ${where}`
-			: `the Firefox policy at ${where} is already up to date`,
-	);
+	const xpi = await writeLocalXpiPolicy(target);
+	if (chosen && dataDir)
+		migrateToProfile(dataDir, target, chosen.path, chosen.name);
+	else printFirefoxProfiles(profiles, installNames(platform, target));
 	console.log(
 		chalk.dim(
 			`restart Firefox Developer Edition to force-install ${xpi} with signature checks off`,

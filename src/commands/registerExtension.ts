@@ -31,7 +31,11 @@ export function registerExtension(program: Command): void {
 		)
 		.command("setup")
 		.description(
-			"Write a Firefox Developer Edition policy that force-installs ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the xpi first if missing)",
+			"Write a Firefox Developer Edition policy that force-installs ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the xpi first if missing); without --profile, lists existing Firefox profiles",
+		)
+		.option(
+			"--profile <name>",
+			"Make Firefox Developer Edition open this existing Firefox profile by default (backs up profiles.ini and installs.ini first; one-way — release Firefox then refuses the profile)",
 		)
 		.action(
 			lazyAction(
