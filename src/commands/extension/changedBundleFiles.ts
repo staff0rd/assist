@@ -1,4 +1,7 @@
-const UNSHIPPED = /^(META-INF\/|updates\.json$)/;
+import { unshippedFiles } from "./unshippedFiles";
+
+const unshipped = (path: string) =>
+	path.startsWith("META-INF/") || unshippedFiles.includes(path);
 
 function withoutVersion(manifest: Buffer): string {
 	const { version: _, ...rest } = JSON.parse(manifest.toString("utf8")) as {
@@ -18,7 +21,7 @@ export function changedBundleFiles(
 ): string[] {
 	const paths = new Set([...built.keys(), ...signed.keys()]);
 	return [...paths]
-		.filter((path) => !UNSHIPPED.test(path))
+		.filter((path) => !unshipped(path))
 		.filter((path) => {
 			const a = built.get(path);
 			const b = signed.get(path);

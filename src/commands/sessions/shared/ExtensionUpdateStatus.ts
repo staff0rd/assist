@@ -4,4 +4,5 @@ export type ExtensionUpdateStatus = {
 	updateLink?: string;
 	installLink?: string;
 	behind: boolean;
+	unsigned?: { version: string; signing: "pending" | "failed" };
 };

@@ -21,6 +21,7 @@
 		"src/commands/extension/extensionChanged.ts",
 		"src/commands/sessions/web/ios/iosChanged.ts",
 		"src/commands/extension/publishUpdateManifest.ts",
+		"src/commands/extension/recordSigning.ts",
 		"src/test/mocks/*Mock.ts",
 		"src/docs/docsCoverage.ts",
 		"src/docs/printDocsInventory.ts",

@@ -53,6 +53,16 @@ jobs:
         if: inputs.only-if-changed
         run: npx tsx src/commands/extension/extensionChanged.ts
 
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Record signing pending
+        id: pending
+        if: steps.changes.outputs.changed != 'false'
+        run: npx tsx src/commands/extension/recordSigning.ts pending
+
       - name: Sign on AMO
         if: steps.changes.outputs.changed != 'false'
         env:
@@ -68,10 +78,15 @@ jobs:
 
       - name: Commit update manifest
         if: steps.changes.outputs.changed != 'false'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          npx tsx src/commands/extension/publishUpdateManifest.ts
+        run: npx tsx src/commands/extension/publishUpdateManifest.ts
+
+      - name: Record signing done
+        if: steps.changes.outputs.changed != 'false'
+        run: npx tsx src/commands/extension/recordSigning.ts signed
+
+      - name: Record signing failure
+        if: (failure() || cancelled()) && steps.pending.outcome == 'success'
+        run: npx tsx src/commands/extension/recordSigning.ts failed
 
       - name: Re-run release for commits a busy release run skipped as behind main
         if: steps.changes.outputs.changed != 'false'

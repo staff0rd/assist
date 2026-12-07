@@ -10,7 +10,11 @@ function versionsText(extension: ExtensionUpdateStatus | undefined): string {
 	const installed = extension.connected
 		? `v${extension.connected} installed`
 		: "not connected";
-	return `${installed} · v${extension.latest} latest`;
+	const unsigned = extension.unsigned;
+	const note = !unsigned
+		? ""
+		: ` · v${unsigned.version} ${unsigned.signing === "failed" ? "signing failed" : "pending signing"}`;
+	return `${installed} · v${extension.latest} latest${note}`;
 }
 
 export function FirefoxExtensionMenuItem({ onClose }: { onClose: () => void }) {

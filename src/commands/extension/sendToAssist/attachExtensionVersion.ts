@@ -11,6 +11,17 @@ function manifestVersion(): string | undefined {
 	}
 }
 
+function signingNote(
+	unsigned: { version: string; signing: string } | undefined,
+	installed: string,
+): string {
+	if (!unsigned || !valid(unsigned.version) || !gt(unsigned.version, installed))
+		return "";
+	const state =
+		unsigned.signing === "failed" ? "signing failed" : "pending signing";
+	return ` · v${unsigned.version} ${state}`;
+}
+
 function installLink(href: string): HTMLAnchorElement {
 	const link = document.createElement("a");
 	link.href = href;
@@ -34,10 +45,14 @@ export async function attachExtensionVersion(
 		element.textContent = `assist v${installed} · couldn't check for updates (server unreachable)`;
 		return;
 	}
+	const note = signingNote(latest.unsigned, installed);
 	if (!gt(latest.version, installed)) {
-		element.textContent = `assist v${installed} · up to date`;
+		element.textContent = note
+			? `assist v${installed} installed${note}`
+			: `assist v${installed} · up to date`;
 		return;
 	}
 	element.textContent = `assist v${installed} installed · v${latest.version} available `;
 	if (latest.installLink) element.append(installLink(latest.installLink));
+	if (note) element.append(note);
 }

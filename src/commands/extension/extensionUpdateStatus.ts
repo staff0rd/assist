@@ -2,10 +2,19 @@ import semver from "semver";
 import type { ExtensionUpdateStatus } from "../sessions/shared/ExtensionUpdateStatus";
 import type { LatestSignedExtension } from "./fetchLatestSignedExtension";
 
+function newerThan(
+	unsigned: LatestSignedExtension["unsigned"],
+	connected: string | undefined,
+) {
+	if (!unsigned || !connected || !semver.valid(connected)) return unsigned;
+	return semver.gt(unsigned.version, connected) ? unsigned : undefined;
+}
+
 export function extensionUpdateStatus(
 	connected: string | undefined,
-	latest: LatestSignedExtension["latest"],
+	signed: Pick<LatestSignedExtension, "latest" | "unsigned"> | undefined,
 ): ExtensionUpdateStatus {
+	const latest = signed?.latest;
 	const behind = Boolean(
 		connected &&
 		latest &&
@@ -19,5 +28,6 @@ export function extensionUpdateStatus(
 		updateLink: behind ? latest?.update_link : undefined,
 		installLink: latest?.update_link,
 		behind,
+		unsigned: newerThan(signed?.unsigned, connected),
 	};
 }

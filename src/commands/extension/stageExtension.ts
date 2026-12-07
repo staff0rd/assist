@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { stampManifestVersion } from "./stampManifestVersion";
+import { unshippedFiles } from "./unshippedFiles";
 
 export async function stageExtension(
 	source: string,
@@ -11,7 +12,7 @@ export async function stageExtension(
 	await mkdir(staging, { recursive: true });
 	await cp(source, staging, {
 		recursive: true,
-		filter: (path) => basename(path) !== "updates.json",
+		filter: (path) => !unshippedFiles.includes(basename(path)),
 	});
 	const manifest = join(staging, "manifest.json");
 	const stamped = stampManifestVersion(

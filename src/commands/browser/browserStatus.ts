@@ -7,16 +7,14 @@ export async function browserStatus(options: {
 	url?: string;
 	server: string;
 }): Promise<void> {
-	const latest = fetchLatestSignedExtension()
-		.then((signed) => signed.latest)
-		.catch(() => undefined);
+	const signed = fetchLatestSignedExtension().catch(() => undefined);
 	const result = await requestTab(options.server, {
 		op: "status",
 		url: options.url,
 	});
 	console.log(`extension: connected (v${result.version})`);
 	console.log(
-		formatExtensionUpdate(extensionUpdateStatus(result.version, await latest)),
+		formatExtensionUpdate(extensionUpdateStatus(result.version, await signed)),
 	);
 	console.log(
 		`content script: ${result.contentScript ? "running" : "not running (reload the tab, or update the extension)"}`,
