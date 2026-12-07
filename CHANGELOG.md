@@ -1,3 +1,16 @@
+# [0.1326.0](https://github.com/staff0rd/assist/compare/v0.1325.0...v0.1326.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* stream worktree install output to the pane ([de98cf4](https://github.com/staff0rd/assist/commit/de98cf4c8746d32befe7c8b8414a6b581946dd3e))
+
+
+### Features
+
+* add assist extension firefox setup ([f17e93e](https://github.com/staff0rd/assist/commit/f17e93ed10baddf33557fca011f5a0b44f30b4b9))
+* label several issues at once ([8b12505](https://github.com/staff0rd/assist/commit/8b12505e0ebaff2f02b2f5cfcfffe6e2a09dcf87))
+
 # [0.1325.0](https://github.com/staff0rd/assist/compare/v0.1324.0...v0.1325.0) (2026-12-07)
 
 
