@@ -1,3 +1,4 @@
+import type { UsageHold } from "../../../../shared/usageHold";
 import type {
 	AutopilotFailure,
 	AutopilotFollowUp,
@@ -17,6 +18,8 @@ export type AutopilotStatus = {
 	failure: AutopilotFailure | null;
 	running: AutopilotRun | null;
 	nextTickAt: string | null;
+	/** The usage windows holding the due tick back; nextTickAt is then when they recover. */
+	usageHold: UsageHold | null;
 	followUp: AutopilotFollowUp | null;
 	lastTick: AutopilotTick | null;
 	/** Every recorded finished run, newest first, with what each started and its closing message. */

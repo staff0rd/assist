@@ -20,7 +20,7 @@ export function startAutopilot(manager: SessionManager): () => void {
 				promptAutopilotSession(manager, sessionId, text),
 			itemStatuses: loadItemStatuses,
 			notify: notifyAutopilotPaused,
-			usageLevels: (harness) => manager.clients.usageLevels(harness),
+			usageHold: (harness) => manager.clients.usageHold(harness),
 			launch: ({ cwd, prompt, harness, model }) =>
 				manager.spawn({ prompt, cwd, harness, model }, { autopilot: true }),
 			closeIdle: (keep) =>

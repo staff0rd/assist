@@ -1,11 +1,8 @@
-import { clockTime } from "./clockTime";
-import { followUpRequester } from "../../../../../../../autopilot/followUpRequester";
+import type { LabelPart } from "../../../../../../../autopilot/usageLimitParts";
+import { nextTickParts } from "../../../../../../../autopilot/nextTickParts";
 import type { AutopilotStatus } from "../../../../../../daemon/autopilot/AutopilotStatus";
+import { clockTime } from "./clockTime";
 
-export function nextTickLabel(status: AutopilotStatus): string {
-	const { followUp, nextTickAt } = status;
-	if (followUp && nextTickAt === followUp.at)
-		return `${clockTime(nextTickAt)} · follow-up by ${followUpRequester(followUp)}`;
-	if (nextTickAt) return clockTime(nextTickAt);
-	return status.paused ? "none while paused" : "none on this node";
+export function nextTickLabel(status: AutopilotStatus): LabelPart[] {
+	return nextTickParts(status, clockTime);
 }

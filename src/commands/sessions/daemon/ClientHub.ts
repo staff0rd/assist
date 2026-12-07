@@ -1,7 +1,7 @@
 import type { ActiveWindow } from "../../../shared/activeWindows";
 import type { HarnessKind } from "../../../shared/harnesses";
 import type { RateLimits } from "../../../shared/RateLimits";
-import type { UsageLevels } from "../../../shared/usageLevels";
+import type { UsageHold } from "../../../shared/usageHold";
 import { broadcast, type SessionClient, sendTo } from "./broadcast";
 import { recentDaemonLogLines } from "./daemonLog";
 import { ObservedLimits } from "./ObservedLimits";
@@ -61,8 +61,8 @@ export class ClientHub extends Set<SessionClient> {
 		return this.limits.windows(harness);
 	}
 
-	usageLevels(harness?: HarnessKind): UsageLevels {
-		return this.limits.levels(harness);
+	usageHold(harness?: HarnessKind): UsageHold | undefined {
+		return this.limits.hold(harness);
 	}
 
 	greet(client: SessionClient): void {

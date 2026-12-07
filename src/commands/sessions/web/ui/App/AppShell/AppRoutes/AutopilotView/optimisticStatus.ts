@@ -6,7 +6,8 @@ export function optimisticStatus(
 	action: AutopilotAction,
 	status: AutopilotStatus,
 ): AutopilotStatus {
-	if (action === "pause") return { ...status, paused: true, nextTickAt: null };
+	if (action === "pause")
+		return { ...status, paused: true, nextTickAt: null, usageHold: null };
 	if (action === "resume") return { ...status, paused: false, failure: null };
 	return status;
 }

@@ -34,7 +34,7 @@ function boundaryAbove(
 	return undefined;
 }
 
-function fallsBelowBoundaryAt(
+export function fallsBelowBoundaryAt(
 	pct: number,
 	boundary: number,
 	resetsAt: number,

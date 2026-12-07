@@ -3,8 +3,16 @@ import type { AutopilotStatus } from "../sessions/daemon/autopilot/AutopilotStat
 import { autopilotState } from "./autopilotState";
 import { describeTick } from "./describeTick";
 import { followUpRequester } from "./followUpRequester";
+import { labelText } from "./usageLimitParts";
+import { nextTickParts } from "./nextTickParts";
 
 const time = (iso: string) => formatLocalTime(iso);
+
+function nextTick(status: AutopilotStatus): string {
+	if (!status.nextTickAt) return "none";
+	if (status.usageHold) return labelText(nextTickParts(status, time));
+	return time(status.nextTickAt);
+}
 
 export function formatAutopilotStatus(status: AutopilotStatus): string[] {
 	return [
@@ -16,7 +24,7 @@ export function formatAutopilotStatus(status: AutopilotStatus): string[] {
 				]
 			: []),
 		`  Every:     ${status.intervalMinutes} min`,
-		`  Next tick: ${status.nextTickAt ? time(status.nextTickAt) : "none"}`,
+		`  Next tick: ${nextTick(status)}`,
 		...(status.followUp
 			? [
 					`  Follow-up: ${time(status.followUp.at)}, requested by ${followUpRequester(status.followUp)}`,

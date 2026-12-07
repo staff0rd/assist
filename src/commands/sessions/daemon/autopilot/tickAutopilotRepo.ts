@@ -3,7 +3,6 @@ import { autopilotNextTickAt } from "./autopilotNextTickAt";
 import type { AutopilotStore } from "./createAutopilotStore";
 import { handOffHeldRun } from "./handOffHeldRun";
 import type { AutopilotTarget } from "./readAutopilotTarget";
-import { usageBlockReason } from "./usageBlockReason";
 
 export function tickAutopilotRepo(
 	store: AutopilotStore,
@@ -17,8 +16,8 @@ export function tickAutopilotRepo(
 	if (Date.now() < autopilotNextTickAt(repo, target.intervalMinutes)) return;
 	const live = runs.liveRun(target.cwd);
 	if (!live) {
-		const blocked = usageBlockReason(started.deps, target);
-		if (blocked) runs.blockOnUsage(target.cwd, blocked);
+		const hold = started.deps.usageHold?.(target.harness);
+		if (hold) runs.blockOnUsage(target.cwd, hold);
 		else runs.launch(target, "scheduled");
 	} else if (!handOffHeldRun(store, started, target, live.sessionId))
 		runs.skip(target.cwd, live.sessionId);

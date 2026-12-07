@@ -3,11 +3,12 @@ import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import { autopilotState } from "../../../../../../../autopilot/autopilotState";
-import { describeTick } from "../../../../../../../autopilot/describeTick";
+import { tickParts } from "../../../../../../../autopilot/describeTick";
 import type { AutopilotStatus } from "../../../../../../daemon/autopilot/AutopilotStatus";
 import { autopilotStateColor } from "./autopilotStateColor";
 import { nextTickLabel } from "./nextTickLabel";
 import { Field } from "./Field";
+import { LabelText } from "./LabelText";
 
 const barSx = {
 	display: "flex",
@@ -38,13 +39,18 @@ export function ScheduleBar({ status }: { status: AutopilotStatus }) {
 			/>
 			<Box component="dl" sx={listSx}>
 				<Field label="Every" value={`${status.intervalMinutes} min`} />
-				<Field label="Next tick" value={nextTickLabel(status)} />
+				<Field
+					label="Next tick"
+					value={<LabelText parts={nextTickLabel(status)} />}
+				/>
 				<Field
 					label="Last tick"
 					value={
-						status.lastTick
-							? describeTick(status.lastTick, clockTime)
-							: "none yet"
+						status.lastTick ? (
+							<LabelText parts={tickParts(status.lastTick, clockTime)} />
+						) : (
+							"none yet"
+						)
 					}
 				/>
 				{status.running && (

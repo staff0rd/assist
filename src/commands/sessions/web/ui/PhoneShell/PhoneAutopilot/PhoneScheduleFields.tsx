@@ -1,7 +1,8 @@
 import Box from "@mui/material/Box";
-import { describeTick } from "../../../../../autopilot/describeTick";
+import { tickParts } from "../../../../../autopilot/describeTick";
 import type { AutopilotStatus } from "../../../../daemon/autopilot/AutopilotStatus";
 import { clockTime } from "../../App/AppShell/AppRoutes/AutopilotView/clockTime";
+import { LabelText } from "../../App/AppShell/AppRoutes/AutopilotView/LabelText";
 import { PhoneNextTick } from "./PhoneNextTick";
 import { phoneAutopilotSx as sx } from "./phoneAutopilotSx";
 
@@ -16,9 +17,11 @@ export function PhoneScheduleFields({ status }: { status: AutopilotStatus }) {
 			</dd>
 			<dt>Last tick</dt>
 			<dd>
-				{status.lastTick
-					? describeTick(status.lastTick, clockTime)
-					: "none yet"}
+				{status.lastTick ? (
+					<LabelText parts={tickParts(status.lastTick, clockTime)} />
+				) : (
+					"none yet"
+				)}
 			</dd>
 		</Box>
 	);

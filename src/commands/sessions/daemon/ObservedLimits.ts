@@ -5,6 +5,8 @@ import {
 import { isPrimaryUsageAccount } from "../../../shared/harnessAdapters/isPrimaryUsageAccount";
 import type { HarnessKind } from "../../../shared/harnesses";
 import type { RateLimits } from "../../../shared/RateLimits";
+import { harnessUsageAccounts } from "../../../shared/harnessAdapters/harnessUsageAccounts";
+import { type UsageHold, usageHold } from "../../../shared/usageHold";
 import { type UsageLevels, usageLevels } from "../../../shared/usageLevels";
 import { readObservedLimits } from "./readObservedLimits";
 import { usageObservation } from "./usageObservation";
@@ -36,6 +38,15 @@ export class ObservedLimits {
 		const observation = usageObservation(harness, {});
 		return usageLevels(
 			observation ? this.byAccount.get(observation.account) : undefined,
+		);
+	}
+
+	hold(harness: HarnessKind | undefined): UsageHold | undefined {
+		const observation = usageObservation(harness, {});
+		if (!observation) return undefined;
+		return usageHold(
+			this.byAccount.get(observation.account),
+			harnessUsageAccounts[observation.account].windowPrefix,
 		);
 	}
 

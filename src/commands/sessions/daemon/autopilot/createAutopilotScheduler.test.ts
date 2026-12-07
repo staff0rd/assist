@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AutopilotRunItem } from "./AutopilotDeps";
+import type { UsageHold } from "../../../../shared/usageHold";
 import type { UsageLevels } from "../../../../shared/usageLevels";
 import type { AutopilotRecord } from "./AutopilotRecord";
 import type { AutopilotSessionState } from "./autopilotSessionState";
@@ -43,6 +44,7 @@ describe("createAutopilotScheduler", () => {
 	let prompted: string[];
 	let canPrompt: boolean;
 	let levels: UsageLevels;
+	let restored: UsageHold | undefined;
 	let stop: () => void = () => {};
 
 	const deps = () => ({
@@ -58,7 +60,18 @@ describe("createAutopilotScheduler", () => {
 			prompted.push(id);
 			return canPrompt;
 		},
-		usageLevels: () => levels,
+		usageHold: (): UsageHold | undefined => {
+			if (restored) return restored;
+			const windows = (["five_hour", "seven_day"] as const).flatMap(
+				(window) => {
+					const level = levels[window];
+					return level === "ok" ? [] : [{ window, level }];
+				},
+			);
+			return windows.length
+				? { windows, resumesAt: new Date(Date.now() + 3_600_000).toISOString() }
+				: undefined;
+		},
 		notify: (title: string, message: string) =>
 			notified.push(`${title}: ${message}`),
 		launch: () => {
@@ -89,6 +102,7 @@ describe("createAutopilotScheduler", () => {
 		canPrompt = false;
 		notified = [];
 		levels = { five_hour: "ok", seven_day: "ok" };
+		restored = undefined;
 		targets = [target];
 	});
 
@@ -418,12 +432,24 @@ describe("createAutopilotScheduler", () => {
 	describe("usage gating", () => {
 		it("holds a due tick while a window is not green, recording it once", async () => {
 			levels = { five_hour: "warn", seven_day: "over" };
-			start();
+			const scheduler = start();
 			await vi.advanceTimersByTimeAsync(5 * 60_000);
 			expect(launched).toBe(0);
+			const windows = [
+				{ window: "five_hour", level: "warn" },
+				{ window: "seven_day", level: "over" },
+			];
 			expect(saved()["/repo"].ticks).toMatchObject([
-				{ outcome: "skipped", reason: "usage 5h warn, 7d over" },
+				{
+					outcome: "skipped",
+					reason: "usage 5h warn, 7d over",
+					usage: { windows },
+				},
 			]);
+			const status = scheduler.status("/repo");
+			expect(status?.usageHold).toMatchObject({ windows });
+			expect(status?.nextTickAt).toBe(status?.usageHold?.resumesAt);
+			expect(Date.parse(status?.nextTickAt ?? "")).toBeGreaterThan(Date.now());
 		});
 
 		it("launches on the first check after both windows turn green", async () => {
@@ -463,7 +489,7 @@ describe("createAutopilotScheduler", () => {
 					resets_at: Math.floor(Date.now() / 1000) + 3600,
 				},
 			});
-			levels = new ObservedLimits(limitsPath).levels(undefined);
+			restored = new ObservedLimits(limitsPath).hold(undefined);
 			start();
 			await vi.advanceTimersByTimeAsync(60_000);
 			expect(launched).toBe(0);
@@ -480,7 +506,7 @@ describe("createAutopilotScheduler", () => {
 					resets_at: Math.floor(Date.now() / 1000) - 60,
 				},
 			});
-			levels = new ObservedLimits(limitsPath).levels(undefined);
+			restored = new ObservedLimits(limitsPath).hold(undefined);
 			start();
 			expect(launched).toBe(1);
 		});

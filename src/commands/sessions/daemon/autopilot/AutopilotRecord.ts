@@ -1,3 +1,5 @@
+import type { UsageHoldLimit } from "../../../../shared/usageHold";
+
 type AutopilotTickOutcome = "launched" | "skipped" | "failed" | "finished";
 
 export type AutopilotTick = {
@@ -8,6 +10,8 @@ export type AutopilotTick = {
 	reason?: string;
 	/** A skip that held a due tick without consuming it, so the schedule stays due. */
 	blockedBy?: "usage";
+	/** On a usage-held tick: the windows that held it. */
+	usage?: UsageHoldLimit;
 	/** On a finished tick: when the run started, the items it started and what it recorded. */
 	startedAt?: string;
 	items?: number[];

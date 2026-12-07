@@ -1,7 +1,8 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import type { ReactNode } from "react";
 
-export function Field({ label, value }: { label: string; value: string }) {
+export function Field({ label, value }: { label: string; value: ReactNode }) {
 	return (
 		<Box>
 			<Typography component="dt" variant="caption" color="text.secondary">

@@ -1,3 +1,4 @@
+import type { UsageHold } from "../../../../shared/usageHold";
 import { daemonLog } from "../daemonLog";
 import type { AutopilotDeps } from "./AutopilotDeps";
 import { awaitingSummary } from "./awaitingSummary";
@@ -5,6 +6,7 @@ import type { AutopilotStore } from "./createAutopilotStore";
 import { launchAutopilotRun } from "./launchAutopilotRun";
 import type { AutopilotTarget } from "./readAutopilotTarget";
 import { settleAutopilotRun } from "./settleAutopilotRun";
+import { usageBlockReason } from "./usageBlockReason";
 
 export function createAutopilotRuns(
 	store: AutopilotStore,
@@ -33,14 +35,16 @@ export function createAutopilotRuns(
 			});
 		},
 		/** Hold a due tick back on usage, recording it once per blocked period. */
-		blockOnUsage(cwd: string, reason: string): void {
+		blockOnUsage(cwd: string, hold: UsageHold): void {
 			if (store.repo(cwd).ticks.at(-1)?.blockedBy) return;
+			const reason = usageBlockReason(hold);
 			daemonLog(`autopilot: ${cwd} tick held, ${reason}`);
 			store.addTick(cwd, {
 				outcome: "skipped",
 				trigger: "scheduled",
 				reason,
 				blockedBy: "usage",
+				usage: { windows: hold.windows, harness: hold.harness },
 			});
 		},
 	};
