@@ -12,6 +12,15 @@ function stubBrowser(origins: string[]) {
 	});
 	vi.stubGlobal("browser", {
 		permissions: { getAll: async () => ({ origins }), remove },
+		runtime: {
+			getManifest: () => ({
+				host_permissions: ["http://*/*"],
+				content_scripts: [
+					{ matches: ["https://github.com/*", "https://*.visualstudio.com/*"] },
+					{ matches: ["https://*.visualstudio.com/*"] },
+				],
+			}),
+		},
 		storage: {
 			local: {
 				get: async (key: string) => ({ [key]: stored[key] }),
@@ -47,6 +56,17 @@ describe("attachSiteGrants", () => {
 		expect(
 			document.querySelector<HTMLElement>("[data-sites-empty]")?.hidden,
 		).toBe(true);
+	});
+
+	it("leaves out duplicate origins the manifest's content scripts declare", async () => {
+		stubBrowser([
+			"https://*.visualstudio.com/*",
+			"https://*.visualstudio.com/*",
+			"https://*.amazon.com/*",
+			"https://*.amazon.com/*",
+		]);
+		await attachSiteGrants();
+		expect(rows()).toEqual([expect.stringMatching(/^amazon\.com/)]);
 	});
 
 	it("revokes the Firefox permission on Remove and shows the empty state", async () => {
