@@ -4,6 +4,7 @@ import { registerCommentIssue } from "./github/issue/registerCommentIssue";
 import { registerCreateIssue } from "./github/issue/registerCreateIssue";
 import { registerEditIssue } from "./github/issue/registerEditIssue";
 import { registerEditIssueComment } from "./github/issue/registerEditIssueComment";
+import { registerLabelIssue } from "./github/issue/registerLabelIssue";
 import { registerRefineIssue } from "./github/issue/registerRefineIssue";
 import { registerRefineReply } from "./github/issue/registerRefineReply";
 import { registerStartIssue } from "./github/issue/registerStartIssue";
@@ -22,5 +23,6 @@ export function registerGithubIssue(githubCommand: Command): void {
 	registerEditIssueComment(issueCommand);
 	registerStartIssue(issueCommand);
 	registerUnassignIssue(issueCommand);
+	registerLabelIssue(issueCommand);
 	registerFixStructure(issueCommand);
 }

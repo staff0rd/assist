@@ -296,6 +296,25 @@ describe("findBuiltinDeny gh issue edit", () => {
 	});
 });
 
+describe("findBuiltinDeny label changes", () => {
+	it("points gh issue edit label changes to 'assist github issue label'", () => {
+		const decision = findBuiltinDeny(["gh issue edit 42 --add-label bug"]);
+		expect(decision?.permissionDecisionReason).toContain(
+			"assist github issue label",
+		);
+	});
+
+	it("points gh api label writes to 'assist github issue label'", () => {
+		const decision = findBuiltinDeny([
+			"gh api -X POST repos/acme/widgets/issues/42/labels -f labels[]=bug",
+		]);
+		expect(decision?.permissionDecision).toBe("deny");
+		expect(decision?.permissionDecisionReason).toContain(
+			"assist github issue label",
+		);
+	});
+});
+
 describe("findBuiltinDeny gh api assignee removal", () => {
 	it("points assignee removal to 'assist github issue unassign'", () => {
 		const decision = findBuiltinDeny([

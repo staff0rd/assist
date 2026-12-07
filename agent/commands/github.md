@@ -59,7 +59,13 @@ When you already have an image or video to add to the issue (e.g. a file the use
 
 For a targeted change to the current body (strike items out, tick a box), run `assist github issue edit <number> -R <owner>/<repo> --fetch` first: it writes the current body to the working file and prints its path without opening a preview. Edit that file in place, then run the command without `--fetch` so the first preview shows your revision. Never run it without `--fetch` just to get the body.
 
-Do not check for a web session yourself — the command already knows. In a web session it fetches the issue's current body, opens it in the preview pane, and pushes the pane's markdown back on approval; outside one it just prints the issue, or with `--title` / `--screenshot` applies the rename / attaches the files directly. Only the body and title are ever touched — labels, assignees and state are left alone.
+Do not check for a web session yourself — the command already knows. In a web session it fetches the issue's current body, opens it in the preview pane, and pushes the pane's markdown back on approval; outside one it just prints the issue, or with `--title` / `--screenshot` applies the rename / attaches the files directly. Only the body and title are ever touched — labels are left to the label command below, and assignees and state are left alone.
+
+To add or remove labels, run the label command. It applies directly with no preview and prints one line per issue changed; it touches only labels, never the body or title. Never change labels with `gh issue edit` or `gh api`.
+
+```
+assist github issue label <number> -R <owner>/<repo> [--add <label>]... [--remove <label>]... 2>&1
+```
 
 Display the output so the user can see what happened. If the command exits non-zero, relay what it reported and stop — nothing was pushed. Two cases to relay verbatim:
 
@@ -194,6 +200,7 @@ List the available actions and their arguments:
 - `/github update [ref]` — post a concise session-summary comment to the issue (previewed for approval before posting).
 - `/github started [ref]` — assign the issue to yourself and move its project boards to In Progress.
 - `/github done [ref]` — close the issue (no assignment change).
+- `assist github issue label <number> [--add <label>]... [--remove <label>]...` — add or remove labels directly, without a preview.
 - `/github help` — show this list.
 
 Note that every action's `[ref]` is optional: when omitted it resolves from the session's current backlog item.

@@ -928,6 +928,8 @@ Commands:
                                               boards to In Progress
   unassign [options] <number>                 Remove yourself, or the named logins, from a GitHub
                                               issue's assignees
+  label [options] <number>                    Add or remove labels on a GitHub issue, without a
+                                              preview
   fix-structure [options] <target>            Normalise the issue types across one issue subtree
   help [command]                              display help for command
 
@@ -1088,6 +1090,17 @@ Remove yourself, or the named logins, from a GitHub issue's assignees
 Options:
   -R, --repo <owner/repo>  Target repository (defaults to the current repo)
   --assignee <login>       Login to remove instead of @me (repeatable) (default: [])
+  -h, --help               display help for command
+
+=== assist github issue label --help
+Usage: assist github issue label [options] <number>
+
+Add or remove labels on a GitHub issue, without a preview
+
+Options:
+  -R, --repo <owner/repo>  Target repository (defaults to the current repo)
+  --add <label>            Label to add (repeatable) (default: [])
+  --remove <label>         Label to remove (repeatable) (default: [])
   -h, --help               display help for command
 
 === assist github issue fix-structure --help
