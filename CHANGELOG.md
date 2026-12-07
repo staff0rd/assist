@@ -1,3 +1,10 @@
+# [0.1324.0](https://github.com/staff0rd/assist/compare/v0.1323.0...v0.1324.0) (2026-12-07)
+
+
+### Features
+
+* show more phone past cycles ([11d8c5c](https://github.com/staff0rd/assist/commit/11d8c5c0a927648420548456d0ae6b03ff0fb146))
+
 # [0.1323.0](https://github.com/staff0rd/assist/compare/v0.1322.0...v0.1323.0) (2026-12-07)
 
 
