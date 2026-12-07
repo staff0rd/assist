@@ -1,3 +1,10 @@
+## [0.1327.1](https://github.com/staff0rd/assist/compare/v0.1327.0...v0.1327.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* show why Firefox policy write failed ([e7b856c](https://github.com/staff0rd/assist/commit/e7b856cadcc8238de108114f5f5190c21c926351))
+
 # [0.1327.0](https://github.com/staff0rd/assist/compare/v0.1326.0...v0.1327.0) (2026-12-07)
 
 
