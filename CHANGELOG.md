@@ -1,3 +1,10 @@
+## [0.1330.1](https://github.com/staff0rd/assist/compare/v0.1330.0...v0.1330.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* name target system in preview chips ([15756de](https://github.com/staff0rd/assist/commit/15756de71fa843402cca99611a9f927cef9a1056))
+
 # [0.1330.0](https://github.com/staff0rd/assist/compare/v0.1329.2...v0.1330.0) (2026-12-07)
 
 
