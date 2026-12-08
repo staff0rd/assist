@@ -1,3 +1,11 @@
+# [0.1334.0](https://github.com/staff0rd/assist/compare/v0.1333.0...v0.1334.0) (2026-12-08)
+
+
+### Features
+
+* refuse signal done on queued input ([f40cba1](https://github.com/staff0rd/assist/commit/f40cba1d57407676edf6bb298cf54cab8ee8f1e5))
+* surface predictions in status ([5c5766f](https://github.com/staff0rd/assist/commit/5c5766f30027bf65a7cc3e7972d4a0a5e04f5e55))
+
 # [0.1333.0](https://github.com/staff0rd/assist/compare/v0.1332.2...v0.1333.0) (2026-12-08)
 
 
