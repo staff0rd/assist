@@ -1074,10 +1074,10 @@ describe("PrPreviewPane inline comments", () => {
 			kind: "pr-comment",
 		};
 
-		it("shows a neutral Comment chip with no PR chain or screenshot UI", () => {
+		it("shows a neutral comment chip with no PR chain or screenshot UI", () => {
 			render(<PrPreviewPane preview={prComment} onDecision={vi.fn()} />);
 
-			expect(screen.getByText("Comment")).toBeTruthy();
+			expect(screen.getByText("PR comment")).toBeTruthy();
 			expect(screen.queryByText("New PR")).toBeNull();
 			expect(screen.queryByLabelText("Review PR")).toBeNull();
 			expect(screen.queryByLabelText("Post to Slack")).toBeNull();
@@ -1093,7 +1093,7 @@ describe("PrPreviewPane inline comments", () => {
 				/>,
 			);
 
-			expect(screen.getByText("Comment")).toBeTruthy();
+			expect(screen.getByText("PR comment")).toBeTruthy();
 			expect(screen.queryByText("Update #42")).toBeNull();
 			expect(screen.queryByLabelText("Review PR")).toBeNull();
 		});
@@ -1129,10 +1129,10 @@ describe("PrPreviewPane inline comments", () => {
 			kind: "github-issue-comment",
 		};
 
-		it("shows a neutral Comment chip with no PR chain or screenshot UI", () => {
+		it("shows a neutral comment chip with no PR chain or screenshot UI", () => {
 			render(<PrPreviewPane preview={issueComment} onDecision={vi.fn()} />);
 
-			expect(screen.getByText("Comment")).toBeTruthy();
+			expect(screen.getByText("GitHub issue comment")).toBeTruthy();
 			expect(screen.queryByText("New PR")).toBeNull();
 			expect(screen.queryByLabelText("Review PR")).toBeNull();
 			expect(screen.queryByLabelText("Post to Slack")).toBeNull();
@@ -1181,7 +1181,7 @@ describe("PrPreviewPane inline comments", () => {
 				<PrPreviewPane preview={newIssue} onDecision={vi.fn()} />,
 			);
 
-			expect(screen.getByText("New issue")).toBeTruthy();
+			expect(screen.getByText("New GitHub issue")).toBeTruthy();
 			expect(screen.getByText("acme/widgets")).toBeTruthy();
 			expect(screen.getByText("bug, needs triage")).toBeTruthy();
 			expect(container.querySelector(".markdown")?.textContent?.trim()).toBe(
@@ -1419,10 +1419,10 @@ describe("PrPreviewPane inline comments", () => {
 			expect(screen.getByText(/Tidy the history/)).toBeTruthy();
 		});
 
-		it("shows an Edit chip with no PR chain or screenshot UI", () => {
+		it("shows an Edit GitHub issue chip with no PR chain or screenshot UI", () => {
 			render(<PrPreviewPane preview={issueEdit} onDecision={vi.fn()} />);
 
-			expect(screen.getByText("Edit issue")).toBeTruthy();
+			expect(screen.getByText("Edit GitHub issue")).toBeTruthy();
 			expect(screen.queryByText("New PR")).toBeNull();
 			expect(screen.queryByLabelText("Review PR")).toBeNull();
 			expect(screen.queryByLabelText("Post to Slack")).toBeNull();

@@ -46,9 +46,9 @@ describe("previewChip", () => {
 		});
 	});
 
-	it("labels an ask as a review", () => {
+	it("labels an ask as an ask, not a write", () => {
 		expect(previewChip(preview({ kind: "ask" }), false)).toEqual({
-			label: "Review",
+			label: "Ask",
 			color: "info",
 		});
 	});
@@ -62,7 +62,7 @@ describe("previewChip", () => {
 
 	it("labels a PR comment neutrally", () => {
 		expect(previewChip(preview({ kind: "pr-comment" }), false)).toEqual({
-			label: "Comment",
+			label: "PR comment",
 			color: "default",
 		});
 	});
@@ -70,25 +70,25 @@ describe("previewChip", () => {
 	it("keeps a PR comment neutral even when it carries a PR number", () => {
 		expect(
 			previewChip(preview({ kind: "pr-comment", prNumber: 42 }), false),
-		).toEqual({ label: "Comment", color: "default" });
+		).toEqual({ label: "PR comment", color: "default" });
 	});
 
 	it("labels a GitHub issue comment neutrally", () => {
 		expect(
 			previewChip(preview({ kind: "github-issue-comment" }), false),
-		).toEqual({ label: "Comment", color: "default" });
+		).toEqual({ label: "GitHub issue comment", color: "default" });
 	});
 
 	it("labels a GitHub issue as one being created", () => {
 		expect(previewChip(preview({ kind: "github-issue" }), false)).toEqual({
-			label: "New issue",
+			label: "New GitHub issue",
 			color: "success",
 		});
 	});
 
 	it("labels an edit to an existing GitHub issue", () => {
 		expect(previewChip(preview({ kind: "github-issue-edit" }), false)).toEqual({
-			label: "Edit issue",
+			label: "Edit GitHub issue",
 			color: "warning",
 		});
 	});

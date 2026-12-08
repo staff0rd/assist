@@ -6,11 +6,14 @@ type ChipSpec = {
 };
 
 export function previewChip(preview: PrPreview, draft: boolean): ChipSpec {
-	if (preview.kind === "pr-comment" || preview.kind === "github-issue-comment")
-		return { label: "Comment", color: "default" };
+	if (preview.kind === "pr-comment")
+		return { label: "PR comment", color: "default" };
+
+	if (preview.kind === "github-issue-comment")
+		return { label: "GitHub issue comment", color: "default" };
 
 	if (preview.kind === "github-issue-edit")
-		return { label: "Edit issue", color: "warning" };
+		return { label: "Edit GitHub issue", color: "warning" };
 
 	if (preview.kind === "github-issue-refine")
 		return { label: "Refine stories", color: "warning" };
@@ -23,7 +26,7 @@ export function previewChip(preview: PrPreview, draft: boolean): ChipSpec {
 
 	if (preview.kind === "show") return { label: "Show", color: "default" };
 
-	if (preview.kind === "ask") return { label: "Review", color: "info" };
+	if (preview.kind === "ask") return { label: "Ask", color: "info" };
 
 	if (preview.kind === "rule") return { label: "Rule", color: "warning" };
 
@@ -37,7 +40,7 @@ export function previewChip(preview: PrPreview, draft: boolean): ChipSpec {
 		return { label: "Checklist", color: "info" };
 
 	if (preview.kind === "github-issue")
-		return { label: "New issue", color: "success" };
+		return { label: "New GitHub issue", color: "success" };
 
 	if (preview.kind === "backlog-item")
 		return preview.itemType === "bug"
