@@ -19,6 +19,8 @@ const typeLabels: Record<BacklogComment["type"], string> = {
 	why: "Why",
 	delivered: "Delivered",
 	result: "Result",
+	prediction: "Prediction",
+	"no-prediction": "No prediction",
 };
 
 export function CommentMeta({ comment }: { comment: BacklogComment }) {

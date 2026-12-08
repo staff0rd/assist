@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../../shared/db/getDb";
 import { comments, items } from "../../../shared/db/schema";
 import { replacePlan } from "../updatePlan/replacePlan";
@@ -41,6 +41,11 @@ export async function reviseProposedItem(
 	);
 	await orm
 		.delete(comments)
-		.where(and(eq(comments.itemId, itemId), eq(comments.type, "why")));
+		.where(
+			and(
+				eq(comments.itemId, itemId),
+				inArray(comments.type, ["why", "prediction", "no-prediction"]),
+			),
+		);
 	return "revised";
 }

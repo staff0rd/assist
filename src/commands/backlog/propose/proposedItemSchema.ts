@@ -40,6 +40,16 @@ export const proposedItemSchema = z.strictObject({
 			"summary is one line: the constraint and the predicted effect",
 		)
 		.optional(),
+	prediction: z.string().trim().min(1).optional(),
+	noPrediction: z
+		.string()
+		.trim()
+		.min(1)
+		.refine(
+			(reason) => !reason.includes("\n"),
+			"noPrediction is one line: why the story does not change behaviour",
+		)
+		.optional(),
 	acceptanceCriteria: z
 		.array(
 			z

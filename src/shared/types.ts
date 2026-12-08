@@ -62,6 +62,11 @@ const assistConfigShape = {
 		.strictObject({
 			parallelPhases: z.boolean().optional(),
 			maxParallelPhases: z.number().int().positive().optional(),
+			requirePrediction: z
+				.strictObject({
+					registry: z.string().min(1),
+				})
+				.optional(),
 		})
 		.optional(),
 	clone: z

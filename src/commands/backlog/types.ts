@@ -54,6 +54,8 @@ const backlogCommentTypeSchema = z.enum([
 	"why",
 	"delivered",
 	"result",
+	"prediction",
+	"no-prediction",
 ]);
 
 const backlogCommentSchema = z.strictObject({

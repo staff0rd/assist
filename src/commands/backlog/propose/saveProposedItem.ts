@@ -31,7 +31,7 @@ export async function saveProposedItem(
 	const predecessor = await tracker?.findPredecessor();
 	if (predecessor && (await tryRevise(predecessor, item))) {
 		tracker?.recordCreated(predecessor.itemId);
-		await saveSummary(predecessor.itemId, item.summary);
+		await saveItemLines(predecessor.itemId, item);
 		console.log(
 			chalk.green(
 				`Updated item ${formatItemId(predecessor.itemId)} with the revision (it was already created from the earlier preview): ${item.name}`,
@@ -42,11 +42,16 @@ export async function saveProposedItem(
 
 	const id = await createItemWithDefaults(item);
 	tracker?.recordCreated(id);
-	await saveSummary(id, item.summary);
+	await saveItemLines(id, item);
 	console.log(chalk.green(`Added item ${formatItemId(id)}: ${item.name}`));
 	return id;
 }
 
-async function saveSummary(id: number, summary: string | undefined) {
-	if (summary) await appendComment(await getDb(), id, summary, { type: "why" });
+async function saveItemLines(id: number, item: ProposedItem) {
+	const orm = await getDb();
+	if (item.summary) await appendComment(orm, id, item.summary, { type: "why" });
+	if (item.prediction)
+		await appendComment(orm, id, item.prediction, { type: "prediction" });
+	if (item.noPrediction)
+		await appendComment(orm, id, item.noPrediction, { type: "no-prediction" });
 }

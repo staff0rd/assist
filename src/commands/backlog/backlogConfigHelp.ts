@@ -17,6 +17,12 @@ export const backlogConfigHelp: ConfigHelpEntry[] = [
 		note: "with backlog.parallelPhases on, how many independent phases 'backlog run' runs at once, each in its own worktree (default: 3; 1 runs phases one at a time)",
 	},
 	{
+		key: "backlog.requirePrediction.registry",
+		setter:
+			"assist config set backlog.requirePrediction.registry docs/predictions.json",
+		note: 'path (from the repo root) to a JSON array of { id } predictions; when set, \'backlog propose\' refuses a story unless it names a registry id in "prediction" or gives a one-line "noPrediction" reason (default: unset, no check)',
+	},
+	{
 		key: "clone.baseDir",
 		setter: "assist config set clone.baseDir ~/git",
 		note: "base directory 'backlog clone' clones repos into (default: ~/git)",

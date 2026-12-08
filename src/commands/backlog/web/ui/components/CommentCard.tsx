@@ -12,6 +12,8 @@ const typeStyles: Record<
 	why: { bgcolor: "info.light", borderColor: "info.dark" },
 	delivered: { bgcolor: "success.light", borderColor: "success.dark" },
 	result: { bgcolor: "success.light", borderColor: "success.dark" },
+	prediction: { bgcolor: "info.light", borderColor: "info.dark" },
+	"no-prediction": { bgcolor: "info.light", borderColor: "info.dark" },
 };
 const headerRowSx = {
 	justifyContent: "space-between",

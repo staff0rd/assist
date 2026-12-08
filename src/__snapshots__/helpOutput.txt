@@ -1892,11 +1892,12 @@ Commands:
                                                   session's backlog item
 
 Config:
-  assist config set database.url postgresql://... # Postgres connection string for backlog storage (or ASSIST_DATABASE_URL)
-  assist config set backlog.parallelPhases true   # experimental: let 'backlog run' start independent phases at once, each in its own worktree session (default: off; off runs phases one at a time and hides parallel run state)
-  assist config set backlog.maxParallelPhases 3   # with backlog.parallelPhases on, how many independent phases 'backlog run' runs at once, each in its own worktree (default: 3; 1 runs phases one at a time)
-  assist config set clone.baseDir ~/git           # base directory 'backlog clone' clones repos into (default: ~/git)
-  assist config set docs.refreshAfter 5           # queue a 'Refresh docs' item once this many done stories are unswept (unset: Refresh docs is off — no button, no refresh-docs, no docs locking)
+  assist config set database.url postgresql://...                            # Postgres connection string for backlog storage (or ASSIST_DATABASE_URL)
+  assist config set backlog.parallelPhases true                              # experimental: let 'backlog run' start independent phases at once, each in its own worktree session (default: off; off runs phases one at a time and hides parallel run state)
+  assist config set backlog.maxParallelPhases 3                              # with backlog.parallelPhases on, how many independent phases 'backlog run' runs at once, each in its own worktree (default: 3; 1 runs phases one at a time)
+  assist config set backlog.requirePrediction.registry docs/predictions.json # path (from the repo root) to a JSON array of { id } predictions; when set, 'backlog propose' refuses a story unless it names a registry id in "prediction" or gives a one-line "noPrediction" reason (default: unset, no check)
+  assist config set clone.baseDir ~/git                                      # base directory 'backlog clone' clones repos into (default: ~/git)
+  assist config set docs.refreshAfter 5                                      # queue a 'Refresh docs' item once this many done stories are unswept (unset: Refresh docs is off — no button, no refresh-docs, no docs locking)
 
 === assist backlog list --help
 Usage: assist backlog list|ls [options]

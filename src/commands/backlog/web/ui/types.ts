@@ -46,7 +46,14 @@ export type BacklogComment = {
 	text: string;
 	phase?: number;
 	timestamp: string;
-	type: "comment" | "summary" | "why" | "delivered" | "result";
+	type:
+		| "comment"
+		| "summary"
+		| "why"
+		| "delivered"
+		| "result"
+		| "prediction"
+		| "no-prediction";
 };
 
 export type PhaseStatus = "done" | "current" | "upcoming";
