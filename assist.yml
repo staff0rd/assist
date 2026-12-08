@@ -107,6 +107,7 @@ run:
       - --passWithNoTests
       - --reporter
       - dot
+      - --silent=passed-only
   - name: verify:no-venv
     command: assist
     args:

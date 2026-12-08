@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { isAgentHarness } from "../../../lib/isAgentHarness";
 import { expandEnv } from "../../../shared/expandEnv";
+import { tailOutput } from "./tailOutput";
 
 let verboseMode = false;
 
@@ -37,6 +38,6 @@ export function collectOutput(child: ChildProcess, quiet?: boolean): Buffer[] {
 
 export function flushIfFailed(exitCode: number, chunks: Buffer[]): void {
 	if (exitCode !== 0 && chunks.length > 0) {
-		process.stdout.write(Buffer.concat(chunks));
+		process.stdout.write(tailOutput(Buffer.concat(chunks).toString()));
 	}
 }
