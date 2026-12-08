@@ -1,3 +1,10 @@
+## [0.1332.2](https://github.com/staff0rd/assist/compare/v0.1332.1...v0.1332.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* keep verify tail on trailing newline ([00a7c4a](https://github.com/staff0rd/assist/commit/00a7c4a6983fe99e5e2296d3462b94e3d562c337))
+
 ## [0.1332.1](https://github.com/staff0rd/assist/compare/v0.1332.0...v0.1332.1) (2026-12-08)
 
 
