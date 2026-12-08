@@ -1,3 +1,10 @@
+# [0.1331.0](https://github.com/staff0rd/assist/compare/v0.1330.1...v0.1331.0) (2026-12-08)
+
+
+### Features
+
+* require registered prediction on story ([3a48139](https://github.com/staff0rd/assist/commit/3a481399efba04bc839a7d4968c933b228a5660b))
+
 ## [0.1330.1](https://github.com/staff0rd/assist/compare/v0.1330.0...v0.1330.1) (2026-12-08)
 
 
