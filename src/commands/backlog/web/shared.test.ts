@@ -87,6 +87,28 @@ describe("listItems", () => {
 			expect(mockLoadBacklog).toHaveBeenCalledWith("/server/repo", statuses);
 		});
 
+		it("marks the order's ends among the listed items", async () => {
+			mockLoadBacklog.mockResolvedValue(
+				[2, 3].map((id) =>
+					makeBacklogItemSummary({ id, status: "todo", origin: "repo" }),
+				),
+			);
+			const { req, res, getJson } = makeReqRes("/api/items");
+
+			await listItems(req, res);
+
+			expect(
+				getJson().map(({ id, firstInOrder, lastInOrder }) => ({
+					id,
+					firstInOrder,
+					lastInOrder,
+				})),
+			).toEqual([
+				{ id: 3, lastInOrder: true },
+				{ id: 2, firstInOrder: true },
+			]);
+		});
+
 		it.each([
 			["/api/items?q=foo", open],
 			["/api/items?q=foo&filter=done", completed],

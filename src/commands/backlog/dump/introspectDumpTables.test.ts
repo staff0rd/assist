@@ -64,6 +64,7 @@ describe("introspectDumpTables", () => {
 			"jira_key",
 			"github_issue",
 			"manual_checks",
+			"priority",
 		]);
 	});
 

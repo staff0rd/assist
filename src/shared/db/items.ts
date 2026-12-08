@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { boolean, index, integer, pgTable, text } from "drizzle-orm/pg-core";
 
 /**
@@ -19,6 +20,12 @@ export const items = pgTable(
 		githubIssue: text("github_issue"),
 		/** JSON array of the item's manual checks, raised by its Review phase. */
 		manualChecks: text("manual_checks"),
+		priority: integer()
+			.notNull()
+			.default(sql`nextval('items_priority_seq')`),
 	},
-	(t) => [index("items_origin_idx").on(t.origin)],
+	(t) => [
+		index("items_origin_idx").on(t.origin),
+		index("items_origin_priority_idx").on(t.origin, t.priority),
+	],
 );
