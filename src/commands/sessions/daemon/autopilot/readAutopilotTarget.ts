@@ -11,7 +11,10 @@ export type AutopilotTarget = {
 	harness?: HarnessKind;
 	model?: string;
 	scheduledHere: boolean;
+	predictions?: { command: string; pollMinutes: number };
 };
+
+const DEFAULT_PREDICTIONS_POLL_MINUTES = 5;
 
 // why: the daemon's own cwd is not the repo, so read the repo's prompt-session harness here
 function launchHarness(harness: AssistConfig["harness"]) {
@@ -40,5 +43,18 @@ export function readAutopilotTarget(
 		node,
 		...launchHarness(config.harness),
 		scheduledHere: node === localNode,
+		...predictionsOf(autopilot),
+	};
+}
+
+function predictionsOf(autopilot: NonNullable<AssistConfig["autopilot"]>) {
+	const command = autopilot.predictionsCommand?.trim();
+	if (!command) return {};
+	return {
+		predictions: {
+			command,
+			pollMinutes:
+				autopilot.predictionsPollMinutes ?? DEFAULT_PREDICTIONS_POLL_MINUTES,
+		},
 	};
 }

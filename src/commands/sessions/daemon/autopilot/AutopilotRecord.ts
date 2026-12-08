@@ -2,10 +2,30 @@ import type { UsageHoldLimit } from "../../../../shared/usageHold";
 
 type AutopilotTickOutcome = "launched" | "skipped" | "failed" | "finished";
 
+export type AutopilotTrigger = "scheduled" | "manual" | "prediction";
+
+type PredictionStatus = "pending" | "pass" | "fail";
+
+export type Prediction = {
+	id: string;
+	status: PredictionStatus;
+	detail?: string;
+};
+
+/** The last run of autopilot.predictionsCommand and what it reported. */
+export type AutopilotPredictions = {
+	polledAt?: string;
+	statuses: Record<string, PredictionStatus>;
+	/** Why the last run failed; cleared by the next good run. */
+	error?: { at: string; reason: string };
+	/** Predictions that left pending and still wait for a tick to launch. */
+	wake?: Prediction[];
+};
+
 export type AutopilotTick = {
 	at: string;
 	outcome: AutopilotTickOutcome;
-	trigger?: "scheduled" | "manual";
+	trigger?: AutopilotTrigger;
 	sessionId?: string;
 	reason?: string;
 	/** A skip that held a due tick without consuming it, so the schedule stays due. */
@@ -69,6 +89,7 @@ export type AutopilotRepoRecord = {
 	failure?: AutopilotFailure;
 	/** Legacy reason-only form of failure, from records saved before it. */
 	pauseReason?: string;
+	predictions?: AutopilotPredictions;
 	ticks: AutopilotTick[];
 };
 

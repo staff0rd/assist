@@ -1,3 +1,4 @@
+import type { AutopilotTrigger } from "./AutopilotRecord";
 import type { UsageHold } from "../../../../shared/usageHold";
 import { daemonLog } from "../daemonLog";
 import type { AutopilotDeps } from "./AutopilotDeps";
@@ -22,7 +23,7 @@ export function createAutopilotRuns(
 				: undefined;
 		},
 		settle: (cwd: string) => settleAutopilotRun(store, deps, cwd),
-		launch: (target: AutopilotTarget, trigger: "scheduled" | "manual") =>
+		launch: (target: AutopilotTarget, trigger: AutopilotTrigger) =>
 			launchAutopilotRun(store, deps, target, trigger),
 		skip(cwd: string, sessionId: string): void {
 			const reason = `${sessionId} still live`;

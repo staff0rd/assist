@@ -1,3 +1,4 @@
+import type { AutopilotTrigger } from "./AutopilotRecord";
 import { daemonLog } from "../daemonLog";
 import type { AutopilotDeps } from "./AutopilotDeps";
 import type { AutopilotStore } from "./createAutopilotStore";
@@ -7,7 +8,7 @@ export function launchAutopilotRun(
 	store: AutopilotStore,
 	deps: AutopilotDeps,
 	target: AutopilotTarget,
-	trigger: "scheduled" | "manual",
+	trigger: AutopilotTrigger,
 ): void {
 	try {
 		const sessionId = deps.launch(target);

@@ -1150,13 +1150,15 @@ Commands:
   help [command]        display help for command
 
 Config:
-  assist config set autopilot.intervalMinutes 60 --repo                 # minutes between scheduled autopilot launches in this repo; nothing is scheduled while it, autopilot.prompt or autopilot.node is unset
-  assist config set autopilot.prompt /helm --repo                       # prompt each scheduled autopilot session starts with
-  assist config set autopilot.node <node name> --repo                   # the one node (sessions.nodeName, else its hostname) whose daemon runs this repo's schedule; unset means no node runs it
-  assist config set autopilot.context CLAUDE.md,docs/strategy.md --repo # files assist autopilot context prints in full at the start of each tick
-  assist config set autopilot.journal docs/journal.md --repo            # newest-first journal of `## ` entries; assist autopilot context prints only its newest 3
-  assist config set autopilot.contextBudget 30000 --repo                # estimated tokens (bytes / 4) assist autopilot context may print before it raises alert context-over-budget; default 30000
-  assist config set autopilot.statusCommand "pnpm status" --repo        # command whose output is the current state /autopilot judges each tick
+  assist config set autopilot.intervalMinutes 60 --repo                    # minutes between scheduled autopilot launches in this repo; nothing is scheduled while it, autopilot.prompt or autopilot.node is unset
+  assist config set autopilot.prompt /helm --repo                          # prompt each scheduled autopilot session starts with
+  assist config set autopilot.node <node name> --repo                      # the one node (sessions.nodeName, else its hostname) whose daemon runs this repo's schedule; unset means no node runs it
+  assist config set autopilot.context CLAUDE.md,docs/strategy.md --repo    # files assist autopilot context prints in full at the start of each tick
+  assist config set autopilot.journal docs/journal.md --repo               # newest-first journal of `## ` entries; assist autopilot context prints only its newest 3
+  assist config set autopilot.contextBudget 30000 --repo                   # estimated tokens (bytes / 4) assist autopilot context may print before it raises alert context-over-budget; default 30000
+  assist config set autopilot.statusCommand "pnpm status" --repo           # command whose output is the current state /autopilot judges each tick
+  assist config set autopilot.predictionsCommand "pnpm predictions" --repo # command printing JSON [{ "id", "status": "pending" | "pass" | "fail", "detail" }]; the daemon launches a tick as soon as a prediction moves from pending to pass or fail
+  assist config set autopilot.predictionsPollMinutes 5 --repo              # minutes between runs of autopilot.predictionsCommand; default 5
 
 === assist autopilot status --help
 Usage: assist autopilot status [options]

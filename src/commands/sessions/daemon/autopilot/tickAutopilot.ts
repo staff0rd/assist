@@ -3,9 +3,11 @@ import { clearStaleRuns } from "./clearStaleRuns";
 import type { AutopilotStore } from "./createAutopilotStore";
 import { listAutopilotTargets } from "./listAutopilotTargets";
 import { nudgeIdleRunMembers } from "./nudgeIdleRunMembers";
+import { pollPredictions } from "./pollPredictions";
 import { recordAutopilotItems } from "./recordAutopilotItems";
 import { recoverStalledItem } from "./recoverStalledItem";
 import { tickAutopilotRepo } from "./tickAutopilotRepo";
+import { wakeOnPredictions } from "./wakeOnPredictions";
 
 export function tickAutopilot(
 	store: AutopilotStore,
@@ -22,8 +24,14 @@ export function tickAutopilot(
 	for (const target of targets) {
 		recordAutopilotItems(store, started.deps, target.cwd);
 		nudgeIdleRunMembers(store, started, target.cwd);
-		if (!recoverStalledItem(store, started, target))
+		if (
+			!recoverStalledItem(store, started, target) &&
+			!wakeOnPredictions(store, started, target)
+		)
 			tickAutopilotRepo(store, started, target);
+		void pollPredictions(store, target, () =>
+			wakeOnPredictions(store, started, target),
+		);
 		started.items.refresh(
 			(store.repo(target.cwd).items ?? []).map((item) => item.id),
 		);

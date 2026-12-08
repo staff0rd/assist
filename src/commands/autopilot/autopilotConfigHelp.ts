@@ -37,4 +37,15 @@ export const autopilotConfigHelp: ConfigHelpEntry[] = [
 		setter: 'assist config set autopilot.statusCommand "pnpm status" --repo',
 		note: "command whose output is the current state /autopilot judges each tick",
 	},
+	{
+		key: "autopilot.predictionsCommand",
+		setter:
+			'assist config set autopilot.predictionsCommand "pnpm predictions" --repo',
+		note: 'command printing JSON [{ "id", "status": "pending" | "pass" | "fail", "detail" }]; the daemon launches a tick as soon as a prediction moves from pending to pass or fail',
+	},
+	{
+		key: "autopilot.predictionsPollMinutes",
+		setter: "assist config set autopilot.predictionsPollMinutes 5 --repo",
+		note: "minutes between runs of autopilot.predictionsCommand; default 5",
+	},
 ];

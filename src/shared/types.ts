@@ -284,6 +284,8 @@ const assistConfigShape = {
 			journal: z.string().optional(),
 			contextBudget: z.number().int().positive().optional(),
 			statusCommand: z.string().optional(),
+			predictionsCommand: z.string().optional(),
+			predictionsPollMinutes: z.number().int().positive().optional(),
 		})
 		.optional(),
 	autoUpdate: z
