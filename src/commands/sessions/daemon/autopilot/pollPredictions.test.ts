@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AutopilotDeps } from "./AutopilotDeps";
 import type { AutopilotStarted } from "./AutopilotStarted";
 import type { Prediction } from "./AutopilotRecord";
+import { autopilotStatusOf } from "./autopilotStatusOf";
 import { createAutopilotRuns } from "./createAutopilotRuns";
 import {
 	type AutopilotStore,
@@ -147,5 +148,24 @@ describe("pollPredictions", () => {
 		expect(wakeOnPredictions(store, started, target)).toBe(true);
 		expect(prompts[0]).toContain("p1: fail — still throttled");
 		expect(wakeOnPredictions(store, started, target)).toBe(false);
+	});
+
+	it("surfaces the last poll and its error in the status", async () => {
+		await poll();
+		report("not json");
+		await poll();
+		const { predictions } = autopilotStatusOf(
+			target,
+			"mac",
+			store,
+			started.runs,
+			started.deps,
+		);
+		expect(predictions).toMatchObject({
+			command: "cat predictions.json",
+			polledAt: expect.any(String),
+			statuses: { p1: "pending", p2: "pending" },
+			error: { reason: expect.stringMatching(/not valid JSON/) },
+		});
 	});
 });

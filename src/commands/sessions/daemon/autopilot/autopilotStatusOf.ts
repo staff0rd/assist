@@ -5,6 +5,7 @@ import type { AutopilotStatus } from "./AutopilotStatus";
 import { autopilotNextTickAt } from "./autopilotNextTickAt";
 import type { AutopilotRuns } from "./createAutopilotRuns";
 import type { AutopilotStore } from "./createAutopilotStore";
+import { predictionsStatus } from "./predictionsStatus";
 import type { AutopilotTarget } from "./readAutopilotTarget";
 
 export function autopilotStatusOf(
@@ -42,5 +43,6 @@ export function autopilotStatusOf(
 		lastTick: repo.ticks.at(-1) ?? null,
 		runs: repo.ticks.filter((t) => t.outcome === "finished").reverse(),
 		items: autopilotItemStatuses(repo, deps),
+		...predictionsStatus(target, repo),
 	};
 }

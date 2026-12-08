@@ -3,6 +3,7 @@ import type { AutopilotStatus } from "../sessions/daemon/autopilot/AutopilotStat
 import { autopilotState } from "./autopilotState";
 import { describeTick } from "./describeTick";
 import { followUpRequester } from "./followUpRequester";
+import { formatPredictions } from "./formatPredictions";
 import { labelText } from "./usageLimitParts";
 import { nextTickParts } from "./nextTickParts";
 
@@ -36,5 +37,6 @@ export function formatAutopilotStatus(status: AutopilotStatus): string[] {
 					`  Live run:  ${status.running.sessionId} since ${time(status.running.startedAt)}`,
 				]
 			: []),
+		...formatPredictions(status.predictions, time),
 	];
 }

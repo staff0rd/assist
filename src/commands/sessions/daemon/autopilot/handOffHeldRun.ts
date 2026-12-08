@@ -1,6 +1,7 @@
 import { daemonLog } from "../daemonLog";
 import type { AutopilotStarted } from "./AutopilotStarted";
 import { autopilotNextTickAt } from "./autopilotNextTickAt";
+import { contractPredictions } from "./contractPredictions";
 import type { AutopilotStore } from "./createAutopilotStore";
 import { formatTaskAge } from "./formatTaskAge";
 import { pauseHeldMember } from "./pauseHeldMember";
@@ -44,6 +45,13 @@ export function handOffHeldRun(
 		store.repo(cwd),
 		target.intervalMinutes,
 	);
-	sendHandOffs(store, started, cwd, held, new Date(nextTickAt).toISOString());
+	sendHandOffs(
+		store,
+		started,
+		cwd,
+		held,
+		new Date(nextTickAt).toISOString(),
+		contractPredictions(store, target),
+	);
 	return true;
 }

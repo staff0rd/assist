@@ -1,7 +1,7 @@
 import type { AutopilotRunSummary } from "./AutopilotRecord";
 import type { AutopilotStarted } from "./AutopilotStarted";
 import type { AutopilotStore } from "./createAutopilotStore";
-import { autopilotSessionNextTick } from "./autopilotSessionNextTick";
+import { autopilotSessionContract } from "./autopilotSessionContract";
 import { recordRunSummary } from "./recordRunSummary";
 import {
 	type AutopilotFailureReport,
@@ -15,8 +15,8 @@ export function autopilotRunReports(
 	started: () => AutopilotStarted | undefined,
 ) {
 	return {
-		nextTickAt: (sessionId: string) =>
-			autopilotSessionNextTick(store, started(), sessionId),
+		sessionContract: (sessionId: string) =>
+			autopilotSessionContract(store, started(), sessionId),
 		followUp: (sessionId: string, delayMs: number) =>
 			requestAutopilotFollowUp(store, started(), sessionId, delayMs),
 		recordSummary: (sessionId: string, summary: AutopilotRunSummary) =>

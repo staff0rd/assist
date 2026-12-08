@@ -3,6 +3,7 @@ import type {
 	AutopilotFailure,
 	AutopilotFollowUp,
 	AutopilotItem,
+	AutopilotPredictions,
 	AutopilotRun,
 	AutopilotTick,
 } from "./AutopilotRecord";
@@ -26,4 +27,6 @@ export type AutopilotStatus = {
 	runs: AutopilotTick[];
 	/** Newest first; sessionId is the item's live run session, if any. */
 	items: (AutopilotItem & { sessionId: string | null })[];
+	/** The last poll of autopilot.predictionsCommand; absent when it is unset. */
+	predictions?: AutopilotPredictions & { command: string };
 };

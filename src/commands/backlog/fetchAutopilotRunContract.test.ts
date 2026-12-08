@@ -44,6 +44,34 @@ describe("fetchAutopilotRunContract", () => {
 		);
 	});
 
+	it("names prediction ids instead of Check at when predictionsCommand is set", async () => {
+		reply.mockResolvedValue({
+			autopilot: true,
+			nextTickAt: "2026-11-24T19:55:56.000Z",
+			predictions: { command: "pnpm predictions", ids: ["p1", "p2"] },
+		});
+		const contract = await fetchAutopilotRunContract(1921);
+		expect(contract).toContain("The daemon polls `pnpm predictions`");
+		expect(contract).toContain("It reports: p1, p2.");
+		expect(contract).toContain(
+			'assist backlog comment a1921 "Prediction <id>: <the expected result>"',
+		);
+		expect(contract).not.toContain('"Check at <time>');
+	});
+
+	it("tells the run to add a prediction when the command reports none", async () => {
+		reply.mockResolvedValue({
+			autopilot: true,
+			nextTickAt: "2026-11-24T19:55:56.000Z",
+			predictions: { command: "pnpm predictions", ids: [] },
+		});
+		const contract = await fetchAutopilotRunContract(1921);
+		expect(contract).toContain("It reports no predictions yet.");
+		expect(contract).toContain(
+			"If no prediction settles it, add one to what `pnpm predictions` reports.",
+		);
+	});
+
 	it("leaves a session outside autopilot unchanged", async () => {
 		reply.mockResolvedValue({ autopilot: false });
 		expect(await fetchAutopilotRunContract(1921)).toBeUndefined();

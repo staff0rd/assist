@@ -1,6 +1,7 @@
 import { formatLocalTime } from "../../../../shared/formatLocalTime";
 import { formatItemId } from "../../../backlog/formatItemId";
 import { daemonLog } from "../daemonLog";
+import type { ContractPredictions } from "../../../backlog/autopilotRunContract";
 import type { AutopilotHeldMember } from "./AutopilotDeps";
 import type { AutopilotStarted } from "./AutopilotStarted";
 import type { AutopilotStore } from "./createAutopilotStore";
@@ -15,6 +16,7 @@ export function sendHandOffs(
 	cwd: string,
 	held: AutopilotHeldMember[],
 	nextTickAt: string,
+	predictions?: ContractPredictions,
 ): void {
 	for (const member of held) {
 		const age = formatTaskAge(member.taskAgeMs);
@@ -29,7 +31,7 @@ export function sendHandOffs(
 		if (
 			!started.deps.promptSession(
 				member.sessionId,
-				handOffPrompt(nextTickAt, item, age),
+				handOffPrompt(nextTickAt, item, age, predictions),
 			)
 		) {
 			pauseHeldMember(
