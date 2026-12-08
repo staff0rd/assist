@@ -27,9 +27,8 @@ export function registerSignal(program: Command): void {
 				"Write a done signal to end a --once launch session, once every item it set out to create exists",
 			)
 			.action(async (ids: string[]) => {
-				const { writeSignal } = await import("./backlog/writeSignal");
-				writeSignal("done", ids.length > 0 ? { ids } : undefined);
-				console.log("Signal written.");
+				const { signalDone } = await import("./backlog/signalDone");
+				await signalDone(ids);
 			}),
 		"/draft, /bug, /refine",
 	);

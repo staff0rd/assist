@@ -22,6 +22,7 @@ import { handleDismiss } from "./handleDismiss";
 import { handleOutputRequest } from "./handleOutputRequest";
 import { handleReloadLinks } from "./handleReloadLinks";
 import { handleRestartWebServer } from "./handleRestartWebServer";
+import { handleSessionQueued } from "./handleSessionQueued";
 import { handleSessionYolo } from "./handleSessionYolo";
 import { handleSetStatus } from "./handleSetStatus";
 import { handleSubscribeLogs } from "./handleSubscribeLogs";
@@ -104,6 +105,7 @@ export const messageHandlers: Record<string, Handler> = {
 		if (!live) daemonLog(`session-live: unknown session id=${d.sessionId}`);
 		sendTo(client, { type: "session-live", live });
 	},
+	"session-queued": handleSessionQueued,
 	...previewHandlers,
 	"user-activity": handleUserActivity,
 	"ui-status": (_client, _m, d) =>
