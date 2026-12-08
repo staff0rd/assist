@@ -1,3 +1,10 @@
+# [0.1333.0](https://github.com/staff0rd/assist/compare/v0.1332.2...v0.1333.0) (2026-12-08)
+
+
+### Features
+
+* wake autopilot on prediction change ([8e8903b](https://github.com/staff0rd/assist/commit/8e8903b23025092d3ee71a335b9acc24c9c62fd0))
+
 ## [0.1332.2](https://github.com/staff0rd/assist/compare/v0.1332.1...v0.1332.2) (2026-12-08)
 
 
