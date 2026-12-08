@@ -7,7 +7,8 @@ export function tailOutput(
 	if (output.length <= maxChars) return output;
 	const tail = output.slice(-maxChars);
 	const lineStart = tail.indexOf("\n");
-	const kept = lineStart === -1 ? tail : tail.slice(lineStart + 1);
+	const cutsWholeTail = lineStart === -1 || lineStart === tail.length - 1;
+	const kept = cutsWholeTail ? tail : tail.slice(lineStart + 1);
 	const dropped = output.length - kept.length;
 	return `[${dropped} earlier characters of output omitted]\n${kept}`;
 }

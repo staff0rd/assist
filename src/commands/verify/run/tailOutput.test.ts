@@ -21,5 +21,11 @@ describe("tailOutput", () => {
 				"[6 earlier characters of output omitted]\nghij",
 			);
 		});
+
+		it("keeps the raw tail when its only line break ends it", () => {
+			expect(tailOutput("abcdefghij\n", 5)).toBe(
+				"[6 earlier characters of output omitted]\nghij\n",
+			);
+		});
 	});
 });
