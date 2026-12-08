@@ -1,3 +1,10 @@
+# [0.1332.0](https://github.com/staff0rd/assist/compare/v0.1331.0...v0.1332.0) (2026-12-08)
+
+
+### Features
+
+* show prediction on backlog item ([aa6a4f0](https://github.com/staff0rd/assist/commit/aa6a4f04a7276b587df7079935479b1b9a3d267b))
+
 # [0.1331.0](https://github.com/staff0rd/assist/compare/v0.1330.1...v0.1331.0) (2026-12-08)
 
 
