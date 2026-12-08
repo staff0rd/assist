@@ -1,3 +1,10 @@
+## [0.1332.1](https://github.com/staff0rd/assist/compare/v0.1332.0...v0.1332.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* bound verify failure output to tail ([f5846ed](https://github.com/staff0rd/assist/commit/f5846ed7692fa70bca1c54b799f5e15a422dc1a2))
+
 # [0.1332.0](https://github.com/staff0rd/assist/compare/v0.1331.0...v0.1332.0) (2026-12-08)
 
 
