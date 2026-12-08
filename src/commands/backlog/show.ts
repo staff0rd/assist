@@ -8,6 +8,7 @@ import type { BacklogItem } from "./types";
 import { printActivity } from "./show/printActivity";
 import { printLinks } from "./show/printLinks";
 import { printPlan } from "./show/printPlan";
+import { printPrediction } from "./show/printPrediction";
 
 function printHeader(item: BacklogItem): void {
 	console.log(chalk.bold(`${formatItemId(item.id)} ${item.name}`));
@@ -62,6 +63,7 @@ export async function show(
 	}
 
 	printAcceptanceCriteria(item.acceptanceCriteria);
+	printPrediction(item);
 	await printLinks(orm, item);
 	printPlan(item);
 	printActivity(item, { allCommits: options.allCommits });

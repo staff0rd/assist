@@ -1,6 +1,7 @@
 import { isDocsRefreshItem } from "../../../isDocsRefreshItem";
 import type { BacklogItem, PhaseStatus } from "../types";
 import { ITEM_SECTION_IDS, phaseAnchor } from "./itemSectionAnchor";
+import { leadingNavSections } from "./leadingNavSections";
 import { phaseNavCaption } from "./phaseNavCaption";
 import { displayedPhases, phaseStatus } from "./sessionsByPhase";
 
@@ -39,13 +40,7 @@ function planSections(item: BacklogItem): ItemNavSection[] {
 
 export function itemNavSections(item: BacklogItem): ItemNavSection[] {
 	const sections: ItemNavSection[] = [];
-	if (item.description)
-		sections.push({ id: ITEM_SECTION_IDS.description, label: "Description" });
-	if (item.acceptanceCriteria.length > 0)
-		sections.push({
-			id: ITEM_SECTION_IDS.acceptanceCriteria,
-			label: "Acceptance Criteria",
-		});
+	sections.push(...leadingNavSections(item));
 	if ((item.docsRefreshFor?.length ?? 0) > 0)
 		sections.push({
 			id: ITEM_SECTION_IDS.docsRefreshFor,

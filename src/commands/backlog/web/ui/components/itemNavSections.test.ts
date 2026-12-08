@@ -23,6 +23,23 @@ describe("itemNavSections", () => {
 		]);
 	});
 
+	it("adds a prediction row after Acceptance Criteria", () => {
+		const sections = itemNavSections(
+			makeBacklogItem({
+				acceptanceCriteria: ["a"],
+				comments: [
+					{ text: "Refactor only", timestamp: "now", type: "no-prediction" },
+				],
+			}),
+		);
+
+		expect(sections.map((s) => s.label)).toEqual([
+			"Acceptance Criteria",
+			"No prediction",
+			"Comments",
+		]);
+	});
+
 	it("renders a nested numbered row per phase, status-tinted, named only in the title", () => {
 		const sections = itemNavSections(
 			makeBacklogItem({
