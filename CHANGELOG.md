@@ -1,3 +1,10 @@
+# [0.1335.0](https://github.com/staff0rd/assist/compare/v0.1334.3...v0.1335.0) (2026-12-09)
+
+
+### Features
+
+* install extension from local build ([de239aa](https://github.com/staff0rd/assist/commit/de239aaa213683859ff568a925bf79413fc235fb))
+
 ## [0.1334.3](https://github.com/staff0rd/assist/compare/v0.1334.2...v0.1334.3) (2026-12-09)
 
 
