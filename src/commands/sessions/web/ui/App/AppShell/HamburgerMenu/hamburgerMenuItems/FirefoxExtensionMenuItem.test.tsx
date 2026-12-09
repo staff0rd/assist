@@ -55,21 +55,6 @@ describe("FirefoxExtensionMenuItem", () => {
 		expect(screen.getByRole("menuitem").getAttribute("href")).toBe(link);
 	});
 
-	it("notes a released version whose signing failed", () => {
-		renderWith({
-			connected: "0.985.0",
-			latest: "0.985.0",
-			installLink: link,
-			behind: false,
-			unsigned: { version: "0.990.0", signing: "failed" },
-		});
-		expect(
-			screen.getByText(
-				"v0.985.0 installed · v0.985.0 latest · v0.990.0 signing failed",
-			),
-		).toBeTruthy();
-	});
-
 	it("is disabled and unavailable when no signed build is known", () => {
 		renderWith({ connected: "0.984.0", behind: false });
 		const item = screen.getByRole("menuitem");

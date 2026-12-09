@@ -4,15 +4,16 @@ import { firefoxPolicies } from "./firefoxPolicies";
 const URL = "file:///Users/me/.assist/extension/assist-extension.xpi";
 
 describe("firefoxPolicies", () => {
-	it("force-installs the local xpi and locks signature checks off", () => {
+	it("installs the local xpi, lets the web server install updates and locks signature checks off", () => {
 		expect(firefoxPolicies({}, URL)).toEqual({
 			ExtensionSettings: {
 				"assist@staff0rd.github.io": {
-					installation_mode: "force_installed",
+					installation_mode: "normal_installed",
 					install_url: URL,
 					updates_disabled: true,
 				},
 			},
+			InstallAddonsPermission: { Allow: ["http://localhost:3100"] },
 			Preferences: {
 				"xpinstall.signatures.required": { Value: false, Status: "locked" },
 			},
@@ -53,5 +54,18 @@ describe("firefoxPolicies", () => {
 		expect(merged.ExtensionSettings).toEqual(
 			firefoxPolicies({}, URL).ExtensionSettings,
 		);
+	});
+
+	it("adds the web server origin to existing install permissions once", () => {
+		const existing = {
+			InstallAddonsPermission: {
+				Allow: ["https://example.test", "http://localhost:3100"],
+				Default: false,
+			},
+		};
+		expect(firefoxPolicies(existing, URL).InstallAddonsPermission).toEqual({
+			Allow: ["https://example.test", "http://localhost:3100"],
+			Default: false,
+		});
 	});
 });

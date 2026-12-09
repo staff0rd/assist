@@ -37,7 +37,7 @@ export async function firefoxSetup(options: { profile?: string } = {}) {
 	else printFirefoxProfiles(profiles, installNames(platform, target));
 	console.log(
 		chalk.dim(
-			`restart Firefox Developer Edition to force-install ${xpi} with signature checks off`,
+			`restart Firefox Developer Edition to install ${xpi} with signature checks off`,
 		),
 	);
 }

@@ -4,7 +4,7 @@ import { parseRegValue } from "./parseRegValue";
 
 export const POLICY_KEY = String.raw`HKCU\Software\Policies\Mozilla\Firefox`;
 
-const VALUES = ["ExtensionSettings", "Preferences"];
+const VALUES = ["ExtensionSettings", "InstallAddonsPermission", "Preferences"];
 
 type RegResult = { ok: boolean; output: string };
 type RunReg = (args: string[]) => RegResult;

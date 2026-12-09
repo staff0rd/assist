@@ -1,9 +1,6 @@
-import coerce from "semver/functions/coerce";
-import gt from "semver/functions/gt";
-import valid from "semver/functions/valid";
+import { isNewerBuild } from "../isNewerBuild";
 import { extensionRuntime } from "./extensionRuntime";
 import { fetchLatestExtension } from "./fetchLatestExtension";
-import { signingNote } from "./signingNote";
 
 function manifestVersion(): string | undefined {
 	try {
@@ -11,10 +8,6 @@ function manifestVersion(): string | undefined {
 	} catch {
 		return undefined;
 	}
-}
-
-function releaseVersion(version: string): string {
-	return coerce(version)?.version ?? version;
 }
 
 function installLink(href: string): HTMLAnchorElement {
@@ -36,19 +29,19 @@ export async function attachExtensionVersion(
 	}
 	element.textContent = `assist v${installed}`;
 	const latest = await fetchLatestExtension();
-	if (!latest || !valid(latest.version) || !valid(releaseVersion(installed))) {
+	if (!latest) {
 		element.textContent = `assist v${installed} · couldn't check for updates (server unreachable)`;
 		return;
 	}
-	const release = releaseVersion(installed);
-	const note = signingNote(latest.unsigned, release);
-	if (!gt(latest.version, release)) {
-		element.textContent = note
-			? `assist v${installed} installed${note}`
-			: `assist v${installed} · up to date`;
+	const { build } = latest;
+	if (!build) {
+		element.textContent = `assist v${installed} · no local build (run assist extension)`;
 		return;
 	}
-	element.textContent = `assist v${installed} installed · v${latest.version} available `;
-	if (latest.installLink) element.append(installLink(latest.installLink));
-	if (note) element.append(note);
+	if (!isNewerBuild(build.version, installed)) {
+		element.textContent = `assist v${installed} · up to date`;
+		return;
+	}
+	element.textContent = `assist v${installed} installed · v${build.version} built `;
+	if (build.installLink) element.append(installLink(build.installLink));
 }

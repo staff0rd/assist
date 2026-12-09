@@ -5,10 +5,11 @@ import { ASSIST_VERSION } from "../../daemon/buildHello";
 import type { NodeUpdateStatus } from "../../shared/NodeUpdateStatus";
 import { resolveNodeName } from "../../shared/resolveNodeName";
 import { extensionUpdateStatus } from "../../../extension/extensionUpdateStatus";
+import { localBuildDir } from "../../../extension/localBuildDir";
+import { readLocalBuild } from "../../../extension/readLocalBuild";
 import { browserLink } from "../browser/browserLink";
 import { autoRestartEnabled } from "./autoRestartEnabled";
 import { autoRestartWait } from "./autoRestart/autoRestartWait";
-import { latestSignedExtension } from "./latestSignedExtension";
 import { readRestartState } from "./readRestartState";
 import { readUpdateHistory } from "./readUpdateHistory";
 
@@ -37,7 +38,7 @@ export async function updates(
 		history: readUpdateHistory(installDir),
 		extension: extensionUpdateStatus(
 			browserLink.connectedVersion(),
-			await latestSignedExtension(),
+			await readLocalBuild(localBuildDir()),
 		),
 	};
 	respondJson(res, 200, status);

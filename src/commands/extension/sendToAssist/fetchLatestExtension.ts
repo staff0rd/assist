@@ -2,43 +2,32 @@ import { assistServerUrl } from "./assistServerUrl";
 
 const UPDATES_TIMEOUT_MS = 5_000;
 
-type Unsigned = { version: string; signing: "pending" | "failed" };
+type LocalBuild = { version: string; installLink?: string };
 
-type LatestExtension = {
-	version: string;
-	installLink?: string;
-	unsigned?: Unsigned;
-};
-
-function parseUnsigned(value: unknown): Unsigned | undefined {
-	const { version, signing } = (value ?? {}) as Record<string, unknown>;
-	if (typeof version !== "string") return undefined;
-	if (signing !== "pending" && signing !== "failed") return undefined;
-	return { version, signing };
-}
-
+/** Resolves to `{}` when the server has no local build, `undefined` when it can't be reached. */
 export async function fetchLatestExtension(): Promise<
-	LatestExtension | undefined
+	{ build?: LocalBuild } | undefined
 > {
 	try {
-		const response = await fetch(`${await assistServerUrl()}/api/updates`, {
+		const server = await assistServerUrl();
+		const response = await fetch(`${server}/api/updates`, {
 			signal: AbortSignal.timeout(UPDATES_TIMEOUT_MS),
 		});
 		if (!response.ok) return undefined;
 		const body = (await response.json()) as {
-			extension?: {
-				latest?: unknown;
-				installLink?: unknown;
-				unsigned?: unknown;
-			};
+			extension?: { latest?: unknown; installLink?: unknown };
 		};
-		const latest = body.extension?.latest;
-		if (typeof latest !== "string") return undefined;
-		const installLink = body.extension?.installLink;
+		if (!body.extension) return undefined;
+		const { latest, installLink } = body.extension;
+		if (typeof latest !== "string") return {};
 		return {
-			version: latest,
-			installLink: typeof installLink === "string" ? installLink : undefined,
-			unsigned: parseUnsigned(body.extension?.unsigned),
+			build: {
+				version: latest,
+				installLink:
+					typeof installLink === "string"
+						? new URL(installLink, `${server}/`).href
+						: undefined,
+			},
 		};
 	} catch {
 		return undefined;

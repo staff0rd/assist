@@ -1,63 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { extensionUpdateStatus } from "./extensionUpdateStatus";
 
-const latest = { version: "0.985.0", update_link: "https://x/0.985.0.xpi" };
+const build = { version: "0.985.0.2" };
+const link = "/extension/assist-extension.xpi?v=0.985.0.2";
 
 describe("extensionUpdateStatus", () => {
-	it("offers the link when the connected extension is older", () => {
-		const status = extensionUpdateStatus("0.984.0", { latest });
-		expect(status).toEqual({
-			connected: "0.984.0",
-			latest: "0.985.0",
-			updateLink: latest.update_link,
-			installLink: latest.update_link,
+	it("links to the served local build when it is newer than the connected extension", () => {
+		expect(extensionUpdateStatus("0.985.0.1", build)).toEqual({
+			connected: "0.985.0.1",
+			latest: "0.985.0.2",
+			installLink: link,
 			behind: true,
-			unsigned: undefined,
 		});
 	});
 
-	it("is up to date at the latest version", () => {
-		const status = extensionUpdateStatus("0.985.0", { latest });
+	it("is not behind at or past the local build, or when not connected", () => {
+		expect(extensionUpdateStatus("0.985.0.2", build).behind).toBe(false);
+		expect(extensionUpdateStatus("0.986.0", build).behind).toBe(false);
+		const disconnected = extensionUpdateStatus(undefined, build);
+		expect(disconnected.behind).toBe(false);
+		expect(disconnected.installLink).toBe(link);
+	});
+
+	it("has no latest or install link without a local build", () => {
+		const status = extensionUpdateStatus("0.985.0.1", undefined);
+		expect(status.latest).toBeUndefined();
+		expect(status.installLink).toBeUndefined();
 		expect(status.behind).toBe(false);
-		expect(status.updateLink).toBeUndefined();
-		expect(status.installLink).toBe(latest.update_link);
-	});
-
-	it("compares a locally built version by its release part", () => {
-		expect(extensionUpdateStatus("0.984.0.3", { latest }).behind).toBe(true);
-		const status = extensionUpdateStatus("0.985.0.2", { latest });
-		expect(status.behind).toBe(false);
-		expect(status.connected).toBe("0.985.0.2");
-	});
-
-	it("keeps the install link when not connected, and drops it when the latest is unknown", () => {
-		expect(extensionUpdateStatus(undefined, { latest }).installLink).toBe(
-			latest.update_link,
-		);
-		expect(
-			extensionUpdateStatus("0.984.0", undefined).installLink,
-		).toBeUndefined();
-	});
-
-	it("is not behind when newer than the latest signed build or not connected", () => {
-		expect(extensionUpdateStatus("0.986.0", { latest }).behind).toBe(false);
-		expect(extensionUpdateStatus(undefined, { latest }).behind).toBe(false);
-		expect(extensionUpdateStatus("1.0.0-dev", undefined).behind).toBe(false);
-	});
-
-	it("reports a released version whose signing is pending or failed", () => {
-		const status = extensionUpdateStatus("0.985.0", {
-			latest,
-			unsigned: { version: "0.990.0", signing: "failed" },
-		});
-		expect(status.unsigned).toEqual({ version: "0.990.0", signing: "failed" });
-	});
-
-	it("drops the unsigned version when the connected extension already has it", () => {
-		const status = extensionUpdateStatus("0.990.0", {
-			latest,
-			unsigned: { version: "0.990.0", signing: "pending" },
-		});
-		expect(status.unsigned).toBeUndefined();
 	});
 });

@@ -3232,7 +3232,7 @@ Options:
   -h, --help       display help for command
 
 Commands:
-  setup [options]  Write a Firefox Developer Edition policy that force-installs
+  setup [options]  Write a Firefox Developer Edition policy that installs
                    ~/.assist/extension/assist-extension.xpi with signature checks disabled (packs
                    the xpi first if missing); without --profile, lists existing Firefox profiles
   help [command]   display help for command
@@ -3240,9 +3240,9 @@ Commands:
 === assist extension firefox setup --help
 Usage: assist extension firefox setup [options]
 
-Write a Firefox Developer Edition policy that force-installs
-~/.assist/extension/assist-extension.xpi with signature checks disabled (packs the xpi first if
-missing); without --profile, lists existing Firefox profiles
+Write a Firefox Developer Edition policy that installs ~/.assist/extension/assist-extension.xpi with
+signature checks disabled (packs the xpi first if missing); without --profile, lists existing
+Firefox profiles
 
 Options:
   --profile <name>  Make Firefox Developer Edition open this existing Firefox profile by default

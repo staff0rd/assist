@@ -31,7 +31,10 @@ describe("writeRegistryPolicies", () => {
 			JSON.parse(registry.values.ExtensionSettings)[
 				"assist@staff0rd.github.io"
 			],
-		).toMatchObject({ installation_mode: "force_installed", install_url: URL });
+		).toMatchObject({
+			installation_mode: "normal_installed",
+			install_url: URL,
+		});
 		expect(JSON.parse(registry.values.Preferences)).toEqual({
 			"xpinstall.signatures.required": { Value: false, Status: "locked" },
 		});

@@ -4,7 +4,7 @@ const STATES = ["pending", "failed", "signed"] as const;
 
 export type SigningState = (typeof STATES)[number];
 
-export type SigningRecord = { version: string; state: SigningState };
+type SigningRecord = { version: string; state: SigningState };
 
 export function parseSigningRecord(text: string): SigningRecord | undefined {
 	try {

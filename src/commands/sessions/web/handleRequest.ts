@@ -8,6 +8,7 @@ import { getRepoLocation } from "../../backlog/web/getRepoLocation";
 import { postItem } from "../../backlog/web/postItem";
 import { postNoteSession } from "../../backlog/web/postNoteSession";
 import { listItems } from "../../backlog/web/shared";
+import { localXpiRoute } from "../shared/localXpiRoute";
 import { browserRelay } from "./browser/browserRelay";
 import { clientErrors } from "./clientErrors/clientErrors";
 import { clientTimings } from "./clientTimings/clientTimings";
@@ -93,6 +94,7 @@ import { postTestflightTester } from "./postTestflightTester";
 import { setConfig } from "./setConfig";
 import { testflightTesters } from "./testflightTesters";
 import { unsetConfig } from "./unsetConfig";
+import { localExtensionXpi } from "./updates/localExtensionXpi";
 import { updates } from "./updates/updates";
 import { updatesControl } from "./updates/updatesControl";
 import { updateHistory } from "./updates/updateHistory";
@@ -207,6 +209,7 @@ const routes: Record<string, Handler> = {
 	"GET /api/testflight/testers": testflightTesters,
 	"POST /api/testflight/testers": postTestflightTester,
 	"GET /api/updates": updates,
+	[`GET ${localXpiRoute}`]: localExtensionXpi,
 	"POST /api/updates/control": updatesControl,
 	"GET /api/updates/history": updateHistory,
 	[`GET ${LINK_UPDATE_STATUS_PATH}`]: linkUpdateStatus,
