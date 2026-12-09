@@ -1,3 +1,10 @@
+# [0.1336.0](https://github.com/staff0rd/assist/compare/v0.1335.0...v0.1336.0) (2026-12-09)
+
+
+### Features
+
+* menu installs local extension build ([5483a11](https://github.com/staff0rd/assist/commit/5483a11a478b0a6ca47bea31170b9a02c5af92c0))
+
 # [0.1335.0](https://github.com/staff0rd/assist/compare/v0.1334.3...v0.1335.0) (2026-12-09)
 
 
