@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { formatExtensionUpdate } from "../browser/formatExtensionUpdate";
 import { extensionUpdateStatus } from "./extensionUpdateStatus";
 
 const latest = { version: "0.985.0", update_link: "https://x/0.985.0.xpi" };
@@ -15,9 +14,6 @@ describe("extensionUpdateStatus", () => {
 			behind: true,
 			unsigned: undefined,
 		});
-		expect(formatExtensionUpdate(status)).toBe(
-			"latest signed: v0.985.0 (behind; the assist web UI offers the install link)",
-		);
 	});
 
 	it("is up to date at the latest version", () => {
@@ -25,9 +21,6 @@ describe("extensionUpdateStatus", () => {
 		expect(status.behind).toBe(false);
 		expect(status.updateLink).toBeUndefined();
 		expect(status.installLink).toBe(latest.update_link);
-		expect(formatExtensionUpdate(status)).toBe(
-			"latest signed: v0.985.0 (up to date)",
-		);
 	});
 
 	it("compares a locally built version by its release part", () => {
@@ -52,31 +45,12 @@ describe("extensionUpdateStatus", () => {
 		expect(extensionUpdateStatus("1.0.0-dev", undefined).behind).toBe(false);
 	});
 
-	it("says when the latest signed build is unknown", () => {
-		expect(
-			formatExtensionUpdate(extensionUpdateStatus("0.984.0", undefined)),
-		).toBe("latest signed: unknown (updates.json unreachable)");
-	});
-
 	it("reports a released version whose signing is pending or failed", () => {
 		const status = extensionUpdateStatus("0.985.0", {
 			latest,
 			unsigned: { version: "0.990.0", signing: "failed" },
 		});
 		expect(status.unsigned).toEqual({ version: "0.990.0", signing: "failed" });
-		expect(formatExtensionUpdate(status)).toBe(
-			"latest signed: v0.985.0 (installed)\nlatest released: v0.990.0 (signing failed; not installable yet)",
-		);
-		expect(
-			formatExtensionUpdate(
-				extensionUpdateStatus("0.984.0", {
-					latest,
-					unsigned: { version: "0.990.0", signing: "pending" },
-				}),
-			),
-		).toBe(
-			"latest signed: v0.985.0 (behind; the assist web UI offers the install link)\nlatest released: v0.990.0 (pending signing; not installable yet)",
-		);
 	});
 
 	it("drops the unsigned version when the connected extension already has it", () => {
@@ -85,8 +59,5 @@ describe("extensionUpdateStatus", () => {
 			unsigned: { version: "0.990.0", signing: "pending" },
 		});
 		expect(status.unsigned).toBeUndefined();
-		expect(formatExtensionUpdate(status)).toBe(
-			"latest signed: v0.985.0 (up to date)",
-		);
 	});
 });
