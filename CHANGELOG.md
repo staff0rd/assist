@@ -1,3 +1,10 @@
+## [0.1336.1](https://github.com/staff0rd/assist/compare/v0.1336.0...v0.1336.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* refuse ask-check outside Review ([8878f5a](https://github.com/staff0rd/assist/commit/8878f5a2c7b64fe7d72c81896cdf11e579559997))
+
 # [0.1336.0](https://github.com/staff0rd/assist/compare/v0.1335.0...v0.1336.0) (2026-12-09)
 
 
