@@ -17,19 +17,23 @@ function backlogPhaseOf(session: Session): SessionBacklogPhase | undefined {
 	};
 }
 
-/** Whether a session is live for `ask-check`, with the backlog phase it is running. */
-export const handleCheckSession: Handler = (client, manager, data) => {
+/** Whether a session is live, with the backlog phase it is running. */
+export const handleSessionLive: Handler = (client, manager, data) => {
 	const id = String(data.sessionId);
 	const session = manager.session(id);
 	if (!session) {
-		daemonLog(`check-session: unknown session id=${id}`);
-		sendTo(client, { type: "check-session", live: false });
+		daemonLog(`session-live: unknown session id=${id}`);
+		sendTo(client, { type: "session-live", live: false });
 		return;
 	}
 	const backlogPhase = backlogPhaseOf(session);
-	if (backlogPhase && !isReviewBacklogPhase(backlogPhase))
+	if (
+		data.askCheck === true &&
+		backlogPhase &&
+		!isReviewBacklogPhase(backlogPhase)
+	)
 		daemonLog(
-			`check-session: refused ask-check id=${id} item=a${backlogPhase.itemId} phase=${backlogPhase.phase}/${backlogPhase.totalPhases ?? "?"} (${backlogPhase.phaseName ?? "unnamed"}), not Review`,
+			`session-live: refused ask-check id=${id} item=a${backlogPhase.itemId} phase=${backlogPhase.phase}/${backlogPhase.totalPhases ?? "?"} (${backlogPhase.phaseName ?? "unnamed"}), not Review`,
 		);
-	sendTo(client, { type: "check-session", live: true, backlogPhase });
+	sendTo(client, { type: "session-live", live: true, backlogPhase });
 };

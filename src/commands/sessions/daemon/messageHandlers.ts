@@ -16,7 +16,7 @@ import { handleWebLog } from "./handleWebLog";
 import { handleSearchHistory } from "./historySearch/handleSearchHistory";
 import { creator } from "./creator";
 import { daemonLog } from "./daemonLog";
-import { handleCheckSession } from "./handleCheckSession";
+import { handleSessionLive } from "./handleSessionLive";
 import { handleCodexUsage } from "./handleCodexUsage";
 import { handleCreateRun } from "./handleCreateRun";
 import { handleDismiss } from "./handleDismiss";
@@ -101,12 +101,7 @@ export const messageHandlers: Record<string, Handler> = {
 		m.verify.start(client, d.sessionId as string),
 	),
 	"session-yolo": handleSessionYolo,
-	"session-live": (client, m, d) => {
-		const live = m.hasSession(d.sessionId as string);
-		if (!live) daemonLog(`session-live: unknown session id=${d.sessionId}`);
-		sendTo(client, { type: "session-live", live });
-	},
-	"check-session": handleCheckSession,
+	"session-live": handleSessionLive,
 	"session-queued": handleSessionQueued,
 	...previewHandlers,
 	"user-activity": handleUserActivity,

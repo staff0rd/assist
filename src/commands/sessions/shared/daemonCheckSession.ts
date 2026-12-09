@@ -15,7 +15,11 @@ export async function daemonCheckSession(
 	const reply = await requestDaemonReply<{
 		live?: boolean;
 		backlogPhase?: SessionBacklogPhase;
-	}>({ type: "check-session", sessionId }, "check-session", CHECK_TIMEOUT_MS);
+	}>(
+		{ type: "session-live", sessionId, askCheck: true },
+		"session-live",
+		CHECK_TIMEOUT_MS,
+	);
 	if (!reply) return { liveness: "unreachable" };
 	if (reply.live !== true) return { liveness: "not-live" };
 	return { liveness: "live", backlogPhase: reply.backlogPhase };
