@@ -21,7 +21,7 @@ export async function requestTab<O extends BrowserOp>(
 	const reply = await requestBrowser<O>(target, request).catch((error: Error) =>
 		fail(error.message),
 	);
-	if (NAMES_BROWSER.includes(request.op) || reply.browsers.length > 1)
+	if (NAMES_BROWSER.includes(request.op) || (reply.browsers?.length ?? 0) > 1)
 		for (const line of formatAnsweringBrowser(reply.browser, reply.browsers))
 			console.log(line);
 	if (!reply.ok) {

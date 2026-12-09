@@ -8,6 +8,8 @@ import { sendLinkMessage } from "./sendLinkMessage";
 import { answerRelayRequest } from "./answerRelayRequest";
 import { buildLinkHello } from "./buildLinkHello";
 import { watchBrowserActivity } from "./watchBrowserActivity";
+import { storeActiveAt } from "./storeActiveAt";
+import { storedActiveAt } from "./storedActiveAt";
 
 const RECONNECT_MS = 5_000;
 
@@ -17,6 +19,7 @@ let lastActiveAt: number | undefined;
 
 function markActive(): void {
 	lastActiveAt = Date.now();
+	storeActiveAt(lastActiveAt);
 	if (socket) sendLinkMessage(socket, { type: "active" });
 	ensureSocket();
 }
@@ -45,6 +48,7 @@ function ensureSocket(): void {
 
 async function openSocket(): Promise<void> {
 	const server = await assistServerUrl();
+	lastActiveAt ??= await storedActiveAt();
 	const hello = await buildLinkHello(browserApi(), () => lastActiveAt);
 	const ws = new WebSocket(
 		`${server.replace(/^http/, "ws")}${BROWSER_LINK_PATH}`,

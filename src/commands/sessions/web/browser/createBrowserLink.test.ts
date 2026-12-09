@@ -132,6 +132,23 @@ describe("createBrowserLink", () => {
 		expect(other.sent).toEqual([]);
 	});
 
+	it("keeps a browser's activity when it reconnects without reporting any", async () => {
+		const link = createBrowserLink();
+		const used = connect(link);
+		await vi.advanceTimersByTimeAsync(1000);
+		used.receive({ type: "active" });
+		await vi.advanceTimersByTimeAsync(1000);
+		const other = connect(link, dev);
+		used.emit("close");
+		const reconnected = connect(link);
+		await vi.advanceTimersByTimeAsync(1000);
+		other.emit("close");
+		connect(link, dev);
+		link.request({ op: "status" }, 1000).catch(() => undefined);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(reconnected.sent).toHaveLength(1);
+	});
+
 	it("relays to the browser the user chose", async () => {
 		const link = createBrowserLink();
 		connect(link);

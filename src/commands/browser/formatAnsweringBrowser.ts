@@ -2,9 +2,13 @@ import { describeBrowser as describe } from "../extension/browserLink/describeBr
 import type { BrowserIdentity } from "../extension/browserLink/types";
 
 export function formatAnsweringBrowser(
-	browser: BrowserIdentity,
-	browsers: BrowserIdentity[],
+	browser: BrowserIdentity | undefined,
+	browsers: BrowserIdentity[] = [],
 ): string[] {
+	if (!browser)
+		return [
+			"browser: not named (the assist web server predates browser naming; restart it)",
+		];
 	const others = browsers.filter((other) => other.id !== browser.id);
 	const lines = [`browser: ${describe(browser)}`];
 	if (others.length > 0)

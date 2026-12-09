@@ -127,8 +127,8 @@ export type BrowserLinkMessage =
 export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =
 	BrowserReply<O> & {
 		version: string;
-		browser: BrowserIdentity;
-		browsers: BrowserIdentity[];
+		browser?: BrowserIdentity;
+		browsers?: BrowserIdentity[];
 	};
 
 export const NO_MATCHING_TAB = "no open tab has a URL containing";
@@ -144,3 +144,5 @@ export const SITE_GRANT_TIMEOUT_MS = 120_000;
 export const BROWSER_LINK_PATH = "/ws/browser";
 
 export const BROWSER_LINK_ALARM = "assist-browser-link";
+
+export const BROWSER_LINK_ACTIVE_AT_KEY = "browserLinkActiveAt";

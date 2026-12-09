@@ -3,6 +3,7 @@ import { type LinkHello, linkFromHello } from "./linkFromHello";
 import { replaceLink } from "./replaceLink";
 import { type RankedLink, rankLinks } from "./rankLinks";
 import { relayError } from "./relayError";
+import { rememberActivity } from "./rememberActivity";
 
 export type Link<S> = RankedLink & { ws: S; version: string };
 
@@ -21,6 +22,7 @@ export function createLinkState<S>({
 	now = Date.now,
 }: LinkStateOptions) {
 	const links = new Map<S, Link<S>>();
+	const activeAtById = new Map<string, number>();
 	let lastSeen = now();
 	let unnamed = 0;
 	const waiters = createLinkWaiters<void>();
@@ -28,16 +30,14 @@ export function createLinkState<S>({
 	return {
 		open(ws: S, hello: LinkHello): void {
 			lastSeen = now();
-			replaceLink(
-				links,
-				ws,
-				linkFromHello(ws, hello, lastSeen, `unnamed-${++unnamed}`),
-			);
+			const link = linkFromHello(ws, hello, lastSeen, `unnamed-${++unnamed}`);
+			rememberActivity(activeAtById, link);
+			replaceLink(links, ws, link);
 			waiters.notify();
 		},
 		active(ws: S): void {
 			const link = links.get(ws);
-			if (link) link.activeAt = now();
+			if (link) rememberActivity(activeAtById, link, now());
 		},
 		close(ws: S): void {
 			if (!links.delete(ws)) return;

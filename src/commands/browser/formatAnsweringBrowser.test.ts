@@ -17,4 +17,10 @@ describe("formatAnsweringBrowser", () => {
 			"other browsers: Firefox 147.0b5 (id 9f8e7d) (choose one with --browser <id>)",
 		]);
 	});
+
+	it("says when an older web server names no browser", () => {
+		expect(formatAnsweringBrowser(undefined, undefined)).toEqual([
+			"browser: not named (the assist web server predates browser naming; restart it)",
+		]);
+	});
 });
