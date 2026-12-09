@@ -1,3 +1,10 @@
+## [0.1334.3](https://github.com/staff0rd/assist/compare/v0.1334.2...v0.1334.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* drop latest signed from status ([0508fb2](https://github.com/staff0rd/assist/commit/0508fb2e0be4fa8933126febb068e095658eca18))
+
 ## [0.1334.2](https://github.com/staff0rd/assist/compare/v0.1334.1...v0.1334.2) (2026-12-09)
 
 
