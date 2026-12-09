@@ -1,3 +1,10 @@
+## [0.1334.1](https://github.com/staff0rd/assist/compare/v0.1334.0...v0.1334.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* relay browser commands to browser in use ([a83c9db](https://github.com/staff0rd/assist/commit/a83c9db1d13dbc29950a0d9e740c76b5887fd8d1))
+
 # [0.1334.0](https://github.com/staff0rd/assist/compare/v0.1333.0...v0.1334.0) (2026-12-08)
 
 
