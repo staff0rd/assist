@@ -16,6 +16,7 @@ import { handleWebLog } from "./handleWebLog";
 import { handleSearchHistory } from "./historySearch/handleSearchHistory";
 import { creator } from "./creator";
 import { daemonLog } from "./daemonLog";
+import { handleCheckSession } from "./handleCheckSession";
 import { handleCodexUsage } from "./handleCodexUsage";
 import { handleCreateRun } from "./handleCreateRun";
 import { handleDismiss } from "./handleDismiss";
@@ -105,6 +106,7 @@ export const messageHandlers: Record<string, Handler> = {
 		if (!live) daemonLog(`session-live: unknown session id=${d.sessionId}`);
 		sendTo(client, { type: "session-live", live });
 	},
+	"check-session": handleCheckSession,
 	"session-queued": handleSessionQueued,
 	...previewHandlers,
 	"user-activity": handleUserActivity,

@@ -5,8 +5,8 @@ const mockReadStdin = vi.fn();
 const mockLoadConfig = vi.fn();
 const mockIsLive = vi.fn();
 
-vi.mock("./sessions/shared/daemonSessionLiveness", () => ({
-	daemonSessionLiveness: (id: string) => mockIsLive(id),
+vi.mock("./sessions/shared/daemonCheckSession", () => ({
+	daemonCheckSession: (id: string) => mockIsLive(id),
 }));
 
 vi.mock("./sessions/shared/requestPreviewDecision", () => ({
@@ -55,7 +55,7 @@ describe("askCheck", () => {
 		vi.stubEnv("ASSIST_SESSION", "1");
 		vi.stubEnv("ASSIST_SESSION_ID", "s1");
 		mockLoadConfig.mockReturnValue({ sessions: { askQuestion: true } });
-		mockIsLive.mockResolvedValue("live");
+		mockIsLive.mockResolvedValue({ liveness: "live" });
 	});
 
 	afterEach(() => {
@@ -173,12 +173,12 @@ describe("askCheck", () => {
 		],
 		[
 			"when the daemon does not know the session",
-			() => mockIsLive.mockResolvedValue("not-live"),
+			() => mockIsLive.mockResolvedValue({ liveness: "not-live" }),
 			"session s1 is not live",
 		],
 		[
 			"when the daemon does not answer",
-			() => mockIsLive.mockResolvedValue("unreachable"),
+			() => mockIsLive.mockResolvedValue({ liveness: "unreachable" }),
 			"daemon did not respond in time",
 		],
 	])("tells Claude to ask in chat %s", async (_, arrange, message) => {
@@ -192,11 +192,51 @@ describe("askCheck", () => {
 	});
 
 	it("does not call a session not live when the daemon does not answer", async () => {
-		mockIsLive.mockResolvedValue("unreachable");
+		mockIsLive.mockResolvedValue({ liveness: "unreachable" });
 		stdin(check);
 
 		await expect(askCheck({ json: "-" })).rejects.toThrow("process.exit(1)");
 		expect(errored.join("\n")).not.toContain("not live");
+	});
+
+	it("refuses a session on a backlog phase other than Review", async () => {
+		mockIsLive.mockResolvedValue({
+			liveness: "live",
+			backlogPhase: {
+				itemId: 2211,
+				phase: 1,
+				phaseName: "Plan",
+				totalPhases: 3,
+			},
+		});
+		stdin(check);
+
+		await expect(askCheck({ json: "-" })).rejects.toThrow("process.exit(1)");
+		const message = errored.join("\n");
+		expect(message).toContain("raised only in the item's Review phase");
+		expect(message).toContain(
+			'assist backlog update-phase a2211 3 --add-check "<check>"',
+		);
+		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		[
+			"on the item's Review phase",
+			{ itemId: 2211, phase: 3, phaseName: "Review", totalPhases: 3 },
+		],
+		["not on a backlog phase", undefined],
+	])("opens the pane for a session %s", async (_, backlogPhase) => {
+		mockIsLive.mockResolvedValue({ liveness: "live", backlogPhase });
+		stdin(check);
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			answers: { result: "works" },
+		});
+
+		await askCheck({ json: "-" });
+
+		expect(mockRequestPreviewDecision).toHaveBeenCalled();
 	});
 
 	it("sends a check preview and prints the result with the note", async () => {
