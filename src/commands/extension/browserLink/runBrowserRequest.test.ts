@@ -25,8 +25,27 @@ describe("runBrowserRequest", () => {
 		stubBrowser([github], vi.fn().mockResolvedValue({ running: true }));
 		await expect(runBrowserRequest({ op: "status" })).resolves.toEqual({
 			ok: true,
-			result: { tabUrl: github.url, contentScript: true },
+			result: {
+				tabUrl: github.url,
+				contentScript: true,
+				siteAccess: "granted",
+			},
 		});
+	});
+
+	it("reports a site without access instead of asking for it", async () => {
+		const sendMessage = stubBrowser([
+			{ ...github, url: "https://member.example.com/x" },
+		]);
+		await expect(runBrowserRequest({ op: "status" })).resolves.toEqual({
+			ok: true,
+			result: {
+				tabUrl: "https://member.example.com/x",
+				contentScript: false,
+				siteAccess: "not granted",
+			},
+		});
+		expect(sendMessage).not.toHaveBeenCalled();
 	});
 
 	it("reports the content script missing when the tab does not answer", async () => {
@@ -39,10 +58,19 @@ describe("runBrowserRequest", () => {
 
 	it("refuses a tab that is not a web page and names its URL", async () => {
 		const sendMessage = stubBrowser([{ ...github, url: "about:addons" }]);
-		await expect(runBrowserRequest({ op: "status" })).resolves.toMatchObject({
+		await expect(runBrowserRequest({ op: "snapshot" })).resolves.toMatchObject({
 			ok: false,
 			tabUrl: "about:addons",
 			error: expect.stringContaining("not on an assist host"),
+		});
+		expect(sendMessage).not.toHaveBeenCalled();
+	});
+
+	it("reports an unsupported tab's status without probing it", async () => {
+		const sendMessage = stubBrowser([{ ...github, url: "about:addons" }]);
+		await expect(runBrowserRequest({ op: "status" })).resolves.toMatchObject({
+			ok: true,
+			result: { contentScript: false, siteAccess: "unsupported" },
 		});
 		expect(sendMessage).not.toHaveBeenCalled();
 	});

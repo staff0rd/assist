@@ -6,11 +6,17 @@ export const SERVER_OPTION = [
 	"http://localhost:3100",
 ] as const;
 
+export const BROWSER_OPTION = [
+	"--browser <id>",
+	"Send the command to this connected browser (its id or name, as `assist browser status` prints them) instead of the one used most recently",
+] as const;
+
 export function withTargetOptions(command: Command): Command {
 	return command
 		.option(
 			"--url <substring>",
 			"Target the most recently active tab whose URL contains this, instead of the focused window's active tab",
 		)
+		.option(...BROWSER_OPTION)
 		.option(...SERVER_OPTION);
 }

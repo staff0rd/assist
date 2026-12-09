@@ -19,17 +19,21 @@ export async function browserRelay(
 		respondJson(res, 403, { error: "browser relay is CLI-only" });
 		return;
 	}
-	const request = parseBrowserRequest(
-		await readJsonBody(req).catch(() => undefined),
-	);
-	if (!request) {
+	const body = await readJsonBody(req).catch(() => undefined);
+	const request = parseBrowserRequest(body);
+	const choice = (body as { browser?: unknown } | undefined)?.browser;
+	if (!request || (choice !== undefined && typeof choice !== "string")) {
 		respondJson(res, 400, { error: "Invalid browser request" });
 		return;
 	}
 	try {
 		const timeoutMs =
 			request.op === "run" ? RUN_RELAY_TIMEOUT_MS : RELAY_TIMEOUT_MS;
-		respondJson(res, 200, await browserLink.request(request, timeoutMs));
+		respondJson(
+			res,
+			200,
+			await browserLink.request(request, timeoutMs, choice),
+		);
 	} catch (error) {
 		const status = (error as { status?: number }).status ?? 500;
 		respondJson(res, status, {

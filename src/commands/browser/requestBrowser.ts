@@ -6,11 +6,13 @@ import {
 	SITE_GRANT_TIMEOUT_MS,
 } from "../extension/browserLink/types";
 
+export type BrowserTarget = { server: string; browser?: string };
+
 const CLI_TIMEOUT_MS = SITE_GRANT_TIMEOUT_MS + 75_000;
 const RUN_CLI_TIMEOUT_MS = CLI_TIMEOUT_MS + RUN_APPROVAL_TIMEOUT_MS;
 
 export async function requestBrowser<O extends BrowserOp>(
-	server: string,
+	{ server, browser }: BrowserTarget,
 	request: BrowserRequest & { op: O },
 ): Promise<BrowserRelayReply<O>> {
 	let response: Response;
@@ -18,7 +20,7 @@ export async function requestBrowser<O extends BrowserOp>(
 		response = await fetch(`${server}/api/browser`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(request),
+			body: JSON.stringify({ ...request, browser }),
 			signal: AbortSignal.timeout(
 				request.op === "run" ? RUN_CLI_TIMEOUT_MS : CLI_TIMEOUT_MS,
 			),

@@ -4,8 +4,9 @@ export async function browserRead(options: {
 	interactive?: boolean;
 	url?: string;
 	server: string;
+	browser?: string;
 }): Promise<void> {
-	const result = await requestTab(options.server, {
+	const result = await requestTab(options, {
 		op: "read",
 		url: options.url,
 		interactive: options.interactive,

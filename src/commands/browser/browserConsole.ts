@@ -9,12 +9,13 @@ export async function browserConsole(options: {
 	grep?: string;
 	limit?: number;
 	server: string;
+	browser?: string;
 }): Promise<void> {
 	if (options.all && options.url) {
 		console.error(chalk.red("Error: pass either --url or --all, not both"));
 		process.exit(1);
 	}
-	const result = await requestTab(options.server, {
+	const result = await requestTab(options, {
 		op: "console",
 		url: options.url,
 		all: options.all,

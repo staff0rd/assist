@@ -12,12 +12,23 @@ class FakeSocket extends EventEmitter {
 	}
 }
 
-function connect(link: ReturnType<typeof createBrowserLink>): FakeSocket {
+function connect(
+	link: ReturnType<typeof createBrowserLink>,
+	browser = { id: "ab12cd", name: "Firefox 146.0" },
+	activeAgoMs?: number,
+): FakeSocket {
 	const ws = new FakeSocket();
 	link.attach(ws as unknown as LinkSocket);
-	ws.receive({ type: "hello", version: "1.2.3" });
+	ws.receive({ type: "hello", version: "1.2.3", browser, activeAgoMs });
 	return ws;
 }
+
+function answer(ws: FakeSocket, reply: Record<string, unknown>): void {
+	const { id } = ws.sent.at(-1) as { id: string };
+	ws.receive({ type: "response", id, ...reply });
+}
+
+const dev = { id: "9f8e7d", name: "Firefox 147.0b5" };
 
 describe("createBrowserLink", () => {
 	beforeEach(() => vi.useFakeTimers());
@@ -36,6 +47,8 @@ describe("createBrowserLink", () => {
 			ok: true,
 			result,
 			version: "1.2.3",
+			browser: { id: "ab12cd", name: "Firefox 146.0" },
+			browsers: [{ id: "ab12cd", name: "Firefox 146.0" }],
 		});
 	});
 
@@ -89,6 +102,75 @@ describe("createBrowserLink", () => {
 		vi.advanceTimersByTime(1);
 		await expect(link.request({ op: "status" }, 1000)).rejects.toMatchObject({
 			status: 503,
+		});
+	});
+
+	it("relays to the browser the user used last, not the last to connect", async () => {
+		const link = createBrowserLink();
+		const used = connect(link);
+		await vi.advanceTimersByTimeAsync(1000);
+		used.receive({ type: "active" });
+		await vi.advanceTimersByTimeAsync(1000);
+		const other = connect(link, dev);
+		const reply = link.request({ op: "tabs", action: "list" }, 1000);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(other.sent).toEqual([]);
+		answer(used, { ok: true, result: { tabUrl: "", tabs: [] } });
+		await expect(reply).resolves.toMatchObject({
+			browser: { id: "ab12cd" },
+			browsers: [{ id: "ab12cd" }, { id: "9f8e7d" }],
+		});
+	});
+
+	it("ranks a reconnecting browser by the activity it reports", async () => {
+		const link = createBrowserLink();
+		const other = connect(link, dev, 60_000);
+		await vi.advanceTimersByTimeAsync(1000);
+		connect(link, { id: "ab12cd", name: "Firefox 146.0" }, 0);
+		link.request({ op: "status" }, 1000).catch(() => undefined);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(other.sent).toEqual([]);
+	});
+
+	it("relays to the browser the user chose", async () => {
+		const link = createBrowserLink();
+		connect(link);
+		const chosen = connect(link, dev);
+		link.request({ op: "status" }, 1000, "147").catch(() => undefined);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(chosen.sent).toHaveLength(1);
+	});
+
+	it("refuses a choice that matches no connected browser", async () => {
+		const link = createBrowserLink();
+		connect(link);
+		await expect(
+			link.request({ op: "status" }, 1000, "chrome"),
+		).rejects.toMatchObject({
+			status: 404,
+			message: expect.stringContaining("Firefox 146.0 (id ab12cd)"),
+		});
+	});
+
+	it("tries the next browser when the first has no tab matching --url", async () => {
+		const link = createBrowserLink();
+		const other = connect(link, dev);
+		await vi.advanceTimersByTimeAsync(1000);
+		const used = connect(link);
+		const reply = link.request({ op: "read", url: "b4ff81ee" }, 1000);
+		await vi.advanceTimersByTimeAsync(0);
+		answer(used, {
+			ok: false,
+			error: 'no open tab has a URL containing "b4ff81ee"',
+		});
+		await vi.advanceTimersByTimeAsync(0);
+		answer(other, {
+			ok: true,
+			result: { tabUrl: "https://x/b4ff81ee", tree: "" },
+		});
+		await expect(reply).resolves.toMatchObject({
+			ok: true,
+			browser: { id: "9f8e7d" },
 		});
 	});
 });

@@ -7,6 +7,7 @@ export async function browserRun(options: {
 	file: string;
 	url?: string;
 	server: string;
+	browser?: string;
 }): Promise<void> {
 	let code: string;
 	try {
@@ -20,7 +21,7 @@ export async function browserRun(options: {
 		process.exit(1);
 	}
 	console.log("waiting for approval in the browser…");
-	const result = await requestTab(options.server, {
+	const result = await requestTab(options, {
 		op: "run",
 		url: options.url,
 		code,

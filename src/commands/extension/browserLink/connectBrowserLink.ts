@@ -6,11 +6,20 @@ import { browserApi } from "./browserApi";
 import { BROWSER_LINK_ALARM, BROWSER_LINK_PATH } from "./types";
 import { sendLinkMessage } from "./sendLinkMessage";
 import { answerRelayRequest } from "./answerRelayRequest";
+import { buildLinkHello } from "./buildLinkHello";
+import { watchBrowserActivity } from "./watchBrowserActivity";
 
 const RECONNECT_MS = 5_000;
 
 let socket: WebSocket | undefined;
 let opening: Promise<void> | undefined;
+let lastActiveAt: number | undefined;
+
+function markActive(): void {
+	lastActiveAt = Date.now();
+	if (socket) sendLinkMessage(socket, { type: "active" });
+	ensureSocket();
+}
 
 export function connectBrowserLink(): void {
 	const api = browserApi();
@@ -19,6 +28,7 @@ export function connectBrowserLink(): void {
 	api.alarms?.onAlarm.addListener((alarm) => {
 		if (alarm.name === BROWSER_LINK_ALARM) ensureSocket();
 	});
+	watchBrowserActivity(api, markActive);
 	api.runtime.onUpdateAvailable?.addListener(() => api.runtime.reload?.());
 	api.storage?.onChanged.addListener((changes) => {
 		if (SERVER_URL_KEY in changes) socket?.close();
@@ -35,16 +45,12 @@ function ensureSocket(): void {
 
 async function openSocket(): Promise<void> {
 	const server = await assistServerUrl();
+	const hello = await buildLinkHello(browserApi(), () => lastActiveAt);
 	const ws = new WebSocket(
 		`${server.replace(/^http/, "ws")}${BROWSER_LINK_PATH}`,
 	);
 	socket = ws;
-	ws.addEventListener("open", () =>
-		sendLinkMessage(ws, {
-			type: "hello",
-			version: browserApi()?.runtime.getManifest().version ?? "unknown",
-		}),
-	);
+	ws.addEventListener("open", () => sendLinkMessage(ws, hello()));
 	ws.addEventListener(
 		"message",
 		(event) => void answerRelayRequest(ws, event.data),

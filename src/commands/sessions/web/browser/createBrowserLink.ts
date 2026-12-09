@@ -1,10 +1,13 @@
 import type {
-	BrowserLinkMessage,
 	BrowserRelayReply,
 	BrowserReply,
 	BrowserRequest,
 } from "../../../extension/browserLink/types";
+import { askLink } from "./askLink";
 import { createLinkState, type LinkStateOptions } from "./createLinkState";
+import { relayToLinks } from "./relayToLinks";
+import { logLinkHello } from "./logLinkHello";
+import { parseLinkMessage } from "./parseLinkMessage";
 import { createPendingReplies } from "./createPendingReplies";
 
 export type LinkSocket = {
@@ -13,14 +16,6 @@ export type LinkSocket = {
 	on(event: "close", listener: () => void): unknown;
 };
 
-function parseLinkMessage(raw: unknown): BrowserLinkMessage | undefined {
-	try {
-		return JSON.parse(String(raw)) as BrowserLinkMessage;
-	} catch {
-		return undefined;
-	}
-}
-
 export function createBrowserLink(options: LinkStateOptions = {}) {
 	const state = createLinkState<LinkSocket>(options);
 	const replies = createPendingReplies<LinkSocket>();
@@ -28,9 +23,10 @@ export function createBrowserLink(options: LinkStateOptions = {}) {
 	function onMessage(ws: LinkSocket, raw: unknown): void {
 		const message = parseLinkMessage(raw);
 		if (message?.type === "hello") {
-			console.log(`browser link: extension v${message.version} connected`);
-			state.open(ws, message.version);
-		} else if (message?.type === "response") {
+			logLinkHello(message);
+			state.open(ws, message);
+		} else if (message?.type === "active") state.active(ws);
+		else if (message?.type === "response") {
 			const { type: _type, id, ...reply } = message;
 			replies.settle(id, reply as BrowserReply);
 		}
@@ -46,17 +42,17 @@ export function createBrowserLink(options: LinkStateOptions = {}) {
 			});
 		},
 
-		connectedVersion: (): string | undefined => state.version(),
+		connectedVersion: (): string | undefined => state.ranked()[0]?.version,
 
 		async request(
 			request: BrowserRequest,
 			timeoutMs: number,
+			choice?: string,
 		): Promise<BrowserRelayReply> {
-			const current = await state.connected();
-			const reply = await replies.send(current.ws, timeoutMs, (id) =>
-				current.ws.send(JSON.stringify({ ...request, type: "request", id })),
-			);
-			return { ...reply, version: current.version };
+			const links = await state.connected(choice);
+			const browsers = state.ranked().map((link) => link.browser);
+			const ask = askLink(replies, request, timeoutMs, browsers);
+			return relayToLinks(links, request, ask);
 		},
 	};
 }

@@ -4,7 +4,10 @@ import type {
 	BrowserRequest,
 	ProbeResults,
 } from "../extension/browserLink/types";
-import { requestBrowser } from "./requestBrowser";
+import { formatAnsweringBrowser } from "./formatAnsweringBrowser";
+import { type BrowserTarget, requestBrowser } from "./requestBrowser";
+
+const NAMES_BROWSER: BrowserOp[] = ["status", "tabs"];
 
 function fail(message: string): never {
 	console.error(chalk.red(`Error: ${message}`));
@@ -12,12 +15,15 @@ function fail(message: string): never {
 }
 
 export async function requestTab<O extends BrowserOp>(
-	server: string,
+	target: BrowserTarget,
 	request: BrowserRequest & { op: O },
 ): Promise<{ tabUrl: string } & ProbeResults[O] & { version: string }> {
-	const reply = await requestBrowser<O>(server, request).catch((error: Error) =>
+	const reply = await requestBrowser<O>(target, request).catch((error: Error) =>
 		fail(error.message),
 	);
+	if (NAMES_BROWSER.includes(request.op) || reply.browsers.length > 1)
+		for (const line of formatAnsweringBrowser(reply.browser, reply.browsers))
+			console.log(line);
 	if (!reply.ok) {
 		if (reply.tabUrl) console.log(`tab: ${reply.tabUrl}`);
 		fail(reply.error);

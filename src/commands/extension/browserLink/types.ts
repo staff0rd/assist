@@ -49,8 +49,10 @@ export type InspectMatch = {
 
 export type InspectResult = { matches: InspectMatch[]; total: number };
 
+export type SiteAccess = "granted" | "not granted" | "unsupported";
+
 export type ProbeResults = {
-	status: { contentScript: boolean };
+	status: { contentScript: boolean; siteAccess?: SiteAccess };
 	snapshot: { html: string };
 	inspect: InspectResult;
 	run: RunOutcome;
@@ -110,12 +112,26 @@ export type BrowserRelayRequest = BrowserRequest & {
 	id: string;
 };
 
+export type BrowserIdentity = { id: string; name: string };
+
 export type BrowserLinkMessage =
-	| { type: "hello"; version: string }
+	| {
+			type: "hello";
+			version: string;
+			browser?: BrowserIdentity;
+			activeAgoMs?: number;
+	  }
+	| { type: "active" }
 	| (BrowserReply & { type: "response"; id: string });
 
 export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =
-	BrowserReply<O> & { version: string };
+	BrowserReply<O> & {
+		version: string;
+		browser: BrowserIdentity;
+		browsers: BrowserIdentity[];
+	};
+
+export const NO_MATCHING_TAB = "no open tab has a URL containing";
 
 export const BROWSER_PROBE_TYPE = "assist-browser-probe";
 

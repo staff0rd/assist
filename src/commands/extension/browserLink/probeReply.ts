@@ -5,9 +5,7 @@ export function probeReply(
 	tabUrl: string,
 	answer: ProbeAnswer | undefined,
 ): BrowserReply {
-	const contentScript = answer?.running === true;
-	if (op === "status") return { ok: true, result: { tabUrl, contentScript } };
-	if (!contentScript)
+	if (answer?.running !== true)
 		return {
 			ok: false,
 			tabUrl,

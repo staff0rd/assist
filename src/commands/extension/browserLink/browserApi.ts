@@ -21,6 +21,7 @@ type BrowserApi = {
 		openOptionsPage?: () => Promise<void>;
 		reload?: () => void;
 		onUpdateAvailable?: Listener<unknown>;
+		getBrowserInfo?: () => Promise<{ name: string; version: string }>;
 	};
 	tabs: {
 		query: (filter: Record<string, unknown>) => Promise<BrowserTab[]>;
@@ -35,6 +36,7 @@ type BrowserApi = {
 		captureTab?: (tabId: number, options: { format: "png" }) => Promise<string>;
 		goBack?: (tabId: number) => Promise<void>;
 		goForward?: (tabId: number) => Promise<void>;
+		onActivated?: Listener<unknown>;
 	};
 	windows?: {
 		getLastFocused: () => Promise<{ id?: number }>;
@@ -47,6 +49,7 @@ type BrowserApi = {
 		remove: (windowId: number) => Promise<void>;
 		update?: (windowId: number, props: { focused: true }) => Promise<unknown>;
 		onRemoved: Listener<number>;
+		onFocusChanged?: Listener<number>;
 	};
 	alarms?: {
 		create: (name: string, info: { periodInMinutes: number }) => void;

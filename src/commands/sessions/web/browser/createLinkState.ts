@@ -1,7 +1,10 @@
 import { createLinkWaiters } from "./createLinkWaiters";
+import { type LinkHello, linkFromHello } from "./linkFromHello";
+import { replaceLink } from "./replaceLink";
+import { type RankedLink, rankLinks } from "./rankLinks";
 import { relayError } from "./relayError";
 
-type Link<S> = { ws: S; version: string };
+export type Link<S> = RankedLink & { ws: S; version: string };
 
 export type LinkStateOptions = {
 	recentLinkMs?: number;
@@ -17,28 +20,36 @@ export function createLinkState<S>({
 	reconnectWaitMs = 35_000,
 	now = Date.now,
 }: LinkStateOptions) {
-	let link: Link<S> | undefined;
+	const links = new Map<S, Link<S>>();
 	let lastSeen = now();
-	const waiters = createLinkWaiters<Link<S>>();
+	let unnamed = 0;
+	const waiters = createLinkWaiters<void>();
 
 	return {
-		open(ws: S, version: string): void {
-			link = { ws, version };
+		open(ws: S, hello: LinkHello): void {
 			lastSeen = now();
-			waiters.notify(link);
+			replaceLink(
+				links,
+				ws,
+				linkFromHello(ws, hello, lastSeen, `unnamed-${++unnamed}`),
+			);
+			waiters.notify();
+		},
+		active(ws: S): void {
+			const link = links.get(ws);
+			if (link) link.activeAt = now();
 		},
 		close(ws: S): void {
-			if (link?.ws !== ws) return;
-			link = undefined;
+			if (!links.delete(ws)) return;
 			lastSeen = now();
 		},
-		version(): string | undefined {
-			return link?.version;
-		},
-		connected(): Promise<Link<S>> {
-			if (link) return Promise.resolve(link);
-			if (now() - lastSeen > recentLinkMs) return Promise.reject(noExtension());
-			return waiters.wait(reconnectWaitMs, noExtension);
+		ranked: (): Link<S>[] => rankLinks([...links.values()]),
+		async connected(choice?: string): Promise<Link<S>[]> {
+			if (links.size === 0) {
+				if (now() - lastSeen > recentLinkMs) throw noExtension();
+				await waiters.wait(reconnectWaitMs, noExtension);
+			}
+			return rankLinks([...links.values()], choice);
 		},
 	};
 }

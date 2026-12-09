@@ -1,6 +1,10 @@
 import type { Command } from "commander";
 import { lazyAction } from "../../shared/lazyAction";
-import { SERVER_OPTION, withTargetOptions } from "./withTargetOptions";
+import {
+	BROWSER_OPTION,
+	SERVER_OPTION,
+	withTargetOptions,
+} from "./withTargetOptions";
 
 export function registerBrowserActions(command: Command): void {
 	withTargetOptions(
@@ -39,6 +43,7 @@ export function registerBrowserActions(command: Command): void {
 			"--focus <id>",
 			"Make the tab with this id active and focus its window",
 		)
+		.option(...BROWSER_OPTION)
 		.option(...SERVER_OPTION)
 		.action(lazyAction(() => import("./browserTabs"), "browserTabs"));
 }

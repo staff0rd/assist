@@ -1,0 +1,20 @@
+import type { ProbeResults } from "../extension/browserLink/types";
+
+const ACCESS_NOTES = {
+	granted: "granted",
+	"not granted":
+		"not granted (the first command that acts on the tab asks for it)",
+	unsupported: "unsupported (not an assist host or an https:// site)",
+};
+
+export function formatSiteStatus({
+	contentScript,
+	siteAccess,
+}: ProbeResults["status"]): string {
+	const lines = siteAccess ? [`site access: ${ACCESS_NOTES[siteAccess]}`] : [];
+	if (siteAccess === undefined || siteAccess === "granted")
+		lines.push(
+			`content script: ${contentScript ? "running" : "not running (reload the tab, or update the extension)"}`,
+		);
+	return lines.join("\n");
+}

@@ -6,8 +6,9 @@ import { snapshotPath } from "./snapshotPath";
 export async function browserSnapshot(options: {
 	url?: string;
 	server: string;
+	browser?: string;
 }): Promise<void> {
-	const result = await requestTab(options.server, {
+	const result = await requestTab(options, {
 		op: "snapshot",
 		url: options.url,
 	});

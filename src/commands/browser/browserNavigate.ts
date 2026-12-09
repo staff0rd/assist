@@ -4,7 +4,7 @@ import { requestTab } from "./requestTab";
 
 export async function browserNavigate(
 	target: string,
-	options: { url?: string; server: string },
+	options: { url?: string; server: string; browser?: string },
 ): Promise<void> {
 	const to = navigateTarget(target);
 	if (!to) {
@@ -15,5 +15,5 @@ export async function browserNavigate(
 		);
 		process.exit(1);
 	}
-	await requestTab(options.server, { op: "navigate", url: options.url, to });
+	await requestTab(options, { op: "navigate", url: options.url, to });
 }
