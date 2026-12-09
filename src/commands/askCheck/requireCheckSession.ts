@@ -15,9 +15,8 @@ function askInChat(reason: string): never {
 
 function refuseOutsideReview(backlogPhase: SessionBacklogPhase): never {
 	const id = formatItemId(backlogPhase.itemId);
-	const reviewPhase = backlogPhase.totalPhases ?? "<review-phase>";
 	console.error(
-		`Error: this session is on phase ${backlogPhase.phase}${backlogPhase.phaseName ? ` (${backlogPhase.phaseName})` : ""} of ${id}; manual checks are raised only in the item's Review phase. Add the check to the item's manual-check list instead: assist backlog update-phase ${id} ${reviewPhase} --add-check "<check>"`,
+		`Error: this session is on phase ${backlogPhase.phase}${backlogPhase.phaseName ? ` (${backlogPhase.phaseName})` : ""} of ${id}; manual checks are raised only in the item's Review phase. Add the check to the item's manual-check list instead: assist backlog update-phase ${id} ${backlogPhase.phase} --add-check "<check>"`,
 	);
 	process.exit(1);
 }

@@ -215,7 +215,7 @@ describe("askCheck", () => {
 		const message = errored.join("\n");
 		expect(message).toContain("raised only in the item's Review phase");
 		expect(message).toContain(
-			'assist backlog update-phase a2211 3 --add-check "<check>"',
+			'assist backlog update-phase a2211 1 --add-check "<check>"',
 		);
 		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
 	});
