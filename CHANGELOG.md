@@ -1,3 +1,10 @@
+## [0.1334.2](https://github.com/staff0rd/assist/compare/v0.1334.1...v0.1334.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* keep browser rank across reconnects ([565ce20](https://github.com/staff0rd/assist/commit/565ce20896efff10d4b8fa37c918f5e7800b2c92))
+
 ## [0.1334.1](https://github.com/staff0rd/assist/compare/v0.1334.0...v0.1334.1) (2026-12-09)
 
 
