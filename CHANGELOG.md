@@ -1,3 +1,10 @@
+## [0.1336.2](https://github.com/staff0rd/assist/compare/v0.1336.1...v0.1336.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* add-check hint names a real phase ([82e339e](https://github.com/staff0rd/assist/commit/82e339ecdc7db4db816fda32bef04b3f87b78d58))
+
 ## [0.1336.1](https://github.com/staff0rd/assist/compare/v0.1336.0...v0.1336.1) (2026-12-09)
 
 
