@@ -1,3 +1,10 @@
+## [0.1336.3](https://github.com/staff0rd/assist/compare/v0.1336.2...v0.1336.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* ask-check phase via session-live ([80e8a2a](https://github.com/staff0rd/assist/commit/80e8a2a72d199c3de0f0e3e5def57bd17a806a1c))
+
 ## [0.1336.2](https://github.com/staff0rd/assist/compare/v0.1336.1...v0.1336.2) (2026-12-09)
 
 
