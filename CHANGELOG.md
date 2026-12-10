@@ -1,3 +1,10 @@
+# [0.1337.0](https://github.com/staff0rd/assist/compare/v0.1336.3...v0.1337.0) (2026-12-10)
+
+
+### Features
+
+* yolo toggle on prompt sessions ([6adf27a](https://github.com/staff0rd/assist/commit/6adf27ada2337565ed316c8456f8eded99347e0a))
+
 ## [0.1336.3](https://github.com/staff0rd/assist/compare/v0.1336.2...v0.1336.3) (2026-12-09)
 
 
