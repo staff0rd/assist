@@ -1390,6 +1390,7 @@ Commands:
 
 Config:
   assist config set prs.slack "#pull-requests" # Slack channel PRs are announced to, falling back to slack.channel (read by 'assist prs slack-channel', used by /prs-slack)
+  assist config set prs.slackPrefix "`{repo}`" # text /prs-slack puts before 'PR: [<title>](<url>)'; {repo} becomes the PR's owner/name (unset or empty: no prefix)
   assist config set prs.required false         # require a branch when running a backlog item (default true; set false to opt out)
   assist config set prs.promptJira true        # 'assist prs raise' help asks the user for a Jira key to --resolves (default false)
   assist config set prs.promptGithub true      # 'assist prs raise' help asks the user for a GitHub issue to --resolves (default false)

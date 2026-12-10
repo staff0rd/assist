@@ -30,6 +30,11 @@ export const prsConfigHelp: ConfigHelpEntry[] = [
 		note: "Slack channel PRs are announced to, falling back to slack.channel (read by 'assist prs slack-channel', used by /prs-slack)",
 	},
 	{
+		key: "prs.slackPrefix",
+		setter: 'assist config set prs.slackPrefix "`{repo}`"',
+		note: "text /prs-slack puts before 'PR: [<title>](<url>)'; {repo} becomes the PR's owner/name (unset or empty: no prefix)",
+	},
+	{
 		key: "prs.required",
 		setter: "assist config set prs.required false",
 		note: "require a branch when running a backlog item (default true; set false to opt out)",
