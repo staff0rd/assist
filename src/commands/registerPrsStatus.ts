@@ -25,4 +25,16 @@ export function registerPrsStatus(prsCommand: Command): void {
 			),
 		"/prs-slack",
 	);
+
+	internalCommand(
+		prsCommand
+			.command("slack-prefix <repo>")
+			.description(
+				"Print prs.slackPrefix with {repo} replaced by the given owner/name (empty when unset)",
+			)
+			.action(
+				lazyAction(() => import("./prs/prsSlackPrefix"), "prsSlackPrefix"),
+			),
+		"/prs-slack",
+	);
 }

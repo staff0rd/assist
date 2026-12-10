@@ -32,7 +32,7 @@ export const prsConfigHelp: ConfigHelpEntry[] = [
 	{
 		key: "prs.slackPrefix",
 		setter: 'assist config set prs.slackPrefix "`{repo}`"',
-		note: "text /prs-slack puts before 'PR: [<title>](<url>)'; {repo} becomes the PR's owner/name (unset or empty: no prefix)",
+		note: "text /prs-slack puts before 'PR: [<title>](<url>)'; {repo} becomes the PR's owner/name (read by 'assist prs slack-prefix'; unset or empty: no prefix)",
 	},
 	{
 		key: "prs.required",
