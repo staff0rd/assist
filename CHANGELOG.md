@@ -1,3 +1,10 @@
+## [0.1338.1](https://github.com/staff0rd/assist/compare/v0.1338.0...v0.1338.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* prs slack-prefix for /prs-slack ([919b5df](https://github.com/staff0rd/assist/commit/919b5df9ce03286d08819a5bdae449a25147b4ba))
+
 # [0.1338.0](https://github.com/staff0rd/assist/compare/v0.1337.0...v0.1338.0) (2026-12-10)
 
 
