@@ -24,6 +24,9 @@ export function sessionToggles(session: SessionInfo): SessionToggle[] {
 		toggles.push(yoloToggle(session));
 	}
 
+	if (type === "prompt" && session.commandType === "claude")
+		toggles.push(yoloToggle(session));
+
 	if (session.activity?.kind === "backlog") {
 		const checked = session.autoAdvance ?? true;
 		if (!isReviewPhase(session))

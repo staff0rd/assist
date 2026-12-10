@@ -13,6 +13,10 @@ function session(assistArgs: string[], yolo?: boolean): Session {
 	return { commandType: "assist", assistArgs, cwd: "/r", yolo } as Session;
 }
 
+function prompt(fields: Partial<Session>): Session {
+	return { commandType: "claude", cwd: "/r", ...fields } as Session;
+}
+
 beforeEach(() => {
 	yoloEnabled.mockReset();
 	yoloEnabled.mockReturnValue(false);
@@ -35,6 +39,26 @@ describe("toSessionYolo", () => {
 
 	it("keeps reporting draft sessions", () => {
 		expect(toSessionYolo(session(["draft"], true))).toBe(true);
+	});
+
+	it("reports a plain prompt session's yolo flag", () => {
+		expect(toSessionYolo(prompt({ initialPrompt: "fix it", yolo: true }))).toBe(
+			true,
+		);
+	});
+
+	it("falls back to yolo config for a prompt session without a flag", () => {
+		yoloEnabled.mockReturnValue(true);
+		expect(toSessionYolo(prompt({ initialPrompt: "fix it" }))).toBe(true);
+		expect(toSessionYolo(prompt({}))).toBe(true);
+	});
+
+	it("skips design sessions and slash-command prompt sessions", () => {
+		expect(toSessionYolo(prompt({ design: true, yolo: true }))).toBeUndefined();
+		expect(
+			toSessionYolo(prompt({ initialPrompt: "/draft x", yolo: true })),
+		).toBeUndefined();
+		expect(yoloEnabled).not.toHaveBeenCalled();
 	});
 
 	it("skips sessions without a Yolo toggle", () => {

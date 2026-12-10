@@ -45,9 +45,11 @@ describe("sessionToggles auto-approve", () => {
 	});
 
 	it("offers no auto-approve toggle on other sessions", () => {
-		expect(sessionToggles(makeSessionInfo({ commandType: "claude" }))).toEqual(
-			[],
-		);
+		expect(
+			sessionToggles(makeSessionInfo({ commandType: "claude" })).map(
+				(t) => t.key,
+			),
+		).toEqual(["yolo"]);
 	});
 });
 
@@ -66,6 +68,49 @@ describe("sessionToggles yolo", () => {
 			).toEqual({ key: "yolo", label: "Yolo", checked: true, caption: "yolo" });
 		},
 	);
+
+	it("offers a yolo toggle on a plain prompt session", () => {
+		expect(sessionToggles(makeSessionInfo({ commandType: "claude" }))).toEqual([
+			{ key: "yolo", label: "Yolo", checked: false },
+		]);
+		expect(
+			sessionToggles(makeSessionInfo({ commandType: "claude", yolo: true })),
+		).toEqual([{ key: "yolo", label: "Yolo", checked: true, caption: "yolo" }]);
+	});
+
+	it("offers no yolo toggle on design or slash-command prompt sessions", () => {
+		expect(
+			sessionToggles(
+				makeSessionInfo({ commandType: "claude", design: true, yolo: true }),
+			),
+		).toEqual([]);
+		expect(
+			sessionToggles(
+				makeSessionInfo({ commandType: "claude", promptType: "review" }),
+			),
+		).toEqual([]);
+	});
+
+	it.each(["update", "review", "run"])(
+		"offers no yolo toggle on an assist %s session",
+		(command) => {
+			expect(
+				sessionToggles(
+					makeSessionInfo({
+						commandType: "assist",
+						assistArgs: [command],
+						yolo: true,
+					}),
+				),
+			).toEqual([]);
+		},
+	);
+
+	it("offers no yolo toggle on a run session", () => {
+		expect(
+			sessionToggles(makeSessionInfo({ commandType: "run", yolo: true })),
+		).toEqual([]);
+	});
 
 	it("offers no yolo toggle on other sessions, even when they run yolo", () => {
 		expect(

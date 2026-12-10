@@ -1,11 +1,21 @@
+import { promptSessionType } from "../shared/promptSessionType";
 import type { Session } from "./createSession";
 import { isBacklogRunSession, isRunPhaseSession } from "./isBacklogRunSession";
 import { sessionYolo } from "./sessionYolo";
 
 const yoloToggleCommands = new Set(["draft", "bug", "refine"]);
 
+function isPlainPromptSession(session: Session): boolean {
+	return (
+		session.commandType === "claude" &&
+		!session.design &&
+		promptSessionType(session.initialPrompt) === undefined
+	);
+}
+
 function offersYoloToggle(session: Session): boolean {
 	if (isBacklogRunSession(session) || isRunPhaseSession(session)) return true;
+	if (isPlainPromptSession(session)) return true;
 	const command =
 		session.commandType === "assist" ? session.assistArgs?.[0] : undefined;
 	return command !== undefined && yoloToggleCommands.has(command);

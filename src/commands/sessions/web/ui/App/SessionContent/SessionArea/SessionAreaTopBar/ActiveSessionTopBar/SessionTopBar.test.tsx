@@ -707,7 +707,9 @@ describe("SessionTopBar toggles", () => {
 	});
 
 	it("offers no switch for a session with nothing to advance", () => {
-		renderTopBar(makeSessionInfo());
+		renderTopBar(
+			makeSessionInfo({ commandType: "assist", assistArgs: ["review"] }),
+		);
 
 		expect(screen.queryByRole("switch")).toBeNull();
 	});
