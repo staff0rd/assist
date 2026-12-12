@@ -1,35 +1,34 @@
 import { loadConfig } from "../../shared/loadConfig";
 import { pushCommit } from "../commit/pushCommit";
 import { azureDevopsRemote } from "../review/azureDevopsRemote";
+import { exitWithError } from "../review/instance/exitWithError";
 import { buildReviewReplyBody } from "./buildReviewReplyBody";
 import { rejectHarnessNames } from "./rejectHarnessNames";
 import { previewTitleLink } from "./previewTitleLink";
 import { reviewProposedPrComment } from "./reviewProposedPrComment";
-import { getCurrentPrNumber, getRepoInfo, isGhNotInstalled } from "./shared";
+import { getBaseRepoInfo } from "./getBaseRepoInfo";
+import { getCurrentPrNumber, isGhNotInstalled } from "./shared";
 import { validateShaReferences } from "./validateShaReferences";
 import { fetchReview } from "./fetchReview";
 import { postIssueComment } from "./postIssueComment";
-
-function fail(message: string): never {
-	console.error(`Error: ${message}`);
-	process.exit(1);
-}
 
 export async function reviewReply(
 	reviewId: number,
 	body: string,
 ): Promise<void> {
 	if (!Number.isInteger(reviewId) || reviewId < 1)
-		fail("review id must be a positive integer.");
+		exitWithError("review id must be a positive integer.");
 	if (azureDevopsRemote(process.cwd()))
-		fail("review-reply is GitHub only; Azure DevOps has no review bodies.");
-	if (!body.trim()) fail("Body must not be empty.");
+		exitWithError(
+			"review-reply is GitHub only; Azure DevOps has no review bodies.",
+		);
+	if (!body.trim()) exitWithError("Body must not be empty.");
 	rejectHarnessNames("Body", body);
 	validateShaReferences(body);
 
 	try {
 		const prNumber = getCurrentPrNumber();
-		const { org, repo } = getRepoInfo();
+		const { org, repo } = getBaseRepoInfo();
 		const review = fetchReview(
 			`repos/${org}/${repo}/pulls/${prNumber}/reviews`,
 			reviewId,
