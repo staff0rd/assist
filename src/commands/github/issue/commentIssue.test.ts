@@ -22,6 +22,10 @@ vi.mock("../../sessions/shared/requestPreviewDecision", () => ({
 		mockRequestPreviewDecision(...args),
 }));
 
+vi.mock("../../prs/shared", () => ({
+	getRepoInfo: () => ({ org: "acme", repo: "local" }),
+}));
+
 vi.mock("../../prs/stageScreenshots", () => ({
 	stageScreenshots: (...args: unknown[]) =>
 		stageScreenshots(...(args as [{ path: string }[]])),
@@ -138,6 +142,24 @@ describe("commentIssue preview", () => {
 			}),
 		);
 		expect(execFileSync).toHaveBeenCalled();
+	});
+
+	it("titles the preview with the current repo when -R is omitted", async () => {
+		process.env.ASSIST_SESSION = "1";
+		process.env.ASSIST_SESSION_ID = "s1";
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "approve" });
+
+		await commentIssue("42", { body: "Details" });
+
+		expect(mockRequestPreviewDecision).toHaveBeenCalledWith(
+			expect.objectContaining({ title: "Comment on acme/local#42" }),
+		);
+		expect(console.log).toHaveBeenCalledWith("Comment posted to acme/local#42");
+		expect(execFileSync).toHaveBeenCalledWith(
+			"gh",
+			["issue", "comment", "42", "--body", "Details"],
+			expect.anything(),
+		);
 	});
 
 	it("exits non-zero without posting when the preview is rejected", async () => {

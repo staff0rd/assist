@@ -3,6 +3,7 @@ import { appendScreenshots } from "../../prs/appendScreenshots";
 import { attachArgs } from "../../prs/attachArgs";
 import { parseScreenshotSpecs } from "../../prs/parseScreenshotSpecs";
 import { runGhWithAttachments } from "../../prs/runGhWithAttachments";
+import { resolveIssueRepoTarget } from "./resolveIssueRepoTarget";
 import { reviewProposedIssueComment } from "./reviewProposedIssueComment";
 
 type CommentIssueOptions = {
@@ -25,14 +26,13 @@ export async function commentIssue(
 	}
 
 	const { body } = options;
-	const target = options.repo
-		? `${options.repo}#${number}`
-		: `issue #${number}`;
 	validateProposedContent(
 		{ subject: "Comment", context: "GitHub issues" },
 		"",
 		body,
 	);
+	const { owner, repo } = resolveIssueRepoTarget(options.repo);
+	const target = `${owner}/${repo}#${number}`;
 
 	const screenshots = parseScreenshotSpecs(options.screenshot);
 	const decision = await reviewProposedIssueComment(
