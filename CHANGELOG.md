@@ -1,3 +1,10 @@
+## [0.1338.7](https://github.com/staff0rd/assist/compare/v0.1338.6...v0.1338.7) (2026-12-15)
+
+
+### Bug Fixes
+
+* retry autopilot roots failing pre-turn ([4f154fe](https://github.com/staff0rd/assist/commit/4f154fe3f7c82c98e4cf2fb66b35da49948ad49b))
+
 ## [0.1338.6](https://github.com/staff0rd/assist/compare/v0.1338.5...v0.1338.6) (2026-12-15)
 
 
