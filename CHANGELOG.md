@@ -1,3 +1,10 @@
+## [0.1338.4](https://github.com/staff0rd/assist/compare/v0.1338.3...v0.1338.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* link edit-comment preview title ([3c14772](https://github.com/staff0rd/assist/commit/3c14772150c36c648882000a4f077bfc4bcff8d5))
+
 ## [0.1338.3](https://github.com/staff0rd/assist/compare/v0.1338.2...v0.1338.3) (2026-12-15)
 
 
