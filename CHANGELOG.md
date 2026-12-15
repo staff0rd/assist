@@ -1,3 +1,10 @@
+## [0.1338.3](https://github.com/staff0rd/assist/compare/v0.1338.2...v0.1338.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* prs.slackRepo boolean for /prs-slack ([b6ceeb1](https://github.com/staff0rd/assist/commit/b6ceeb1e3e46218eb6226a1d0e8d0799ed9cda28))
+
 ## [0.1338.2](https://github.com/staff0rd/assist/compare/v0.1338.1...v0.1338.2) (2026-12-15)
 
 
