@@ -164,7 +164,7 @@ const assistConfigShape = {
 	prs: z
 		.strictObject({
 			slack: z.string().optional(),
-			slackPrefix: z.string().optional(),
+			slackRepo: z.boolean().default(false),
 			required: z.boolean().default(true),
 			promptJira: z.boolean().default(false),
 			promptGithub: z.boolean().default(false),

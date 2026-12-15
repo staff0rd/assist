@@ -30,9 +30,9 @@ export const prsConfigHelp: ConfigHelpEntry[] = [
 		note: "Slack channel PRs are announced to, falling back to slack.channel (read by 'assist prs slack-channel', used by /prs-slack)",
 	},
 	{
-		key: "prs.slackPrefix",
-		setter: 'assist config set prs.slackPrefix "`{repo}`"',
-		note: "text put before each /prs-slack message; {repo} is replaced with the repo, e.g. MakerXStudio/verify",
+		key: "prs.slackRepo",
+		setter: "assist config set prs.slackRepo true",
+		note: "start /prs-slack messages with the PR's repo, e.g. `MakerXStudio/verify` PR: ... (default false)",
 	},
 	{
 		key: "prs.required",
