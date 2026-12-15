@@ -1,8 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { validateProposedContent } from "../../../shared/validateProposedContent";
 import { resolveIssueRepoTarget } from "./resolveIssueRepoTarget";
 import { reviewProposedIssueComment } from "./reviewProposedIssueComment";
-import { commentUrl } from "./commentUrl";
+import { patchIssueComment } from "./patchIssueComment";
+import { fetchIssueComment } from "./fetchIssueComment";
 
 type EditIssueCommentOptions = {
 	body?: string;
@@ -32,7 +32,21 @@ export async function editIssueComment(
 		body,
 	);
 
-	const decision = await reviewProposedIssueComment(`Amend ${target}`, body);
+	const comment = fetchIssueComment(owner, repo, commentId);
+	if (!comment) {
+		console.error(
+			`Could not fetch ${target}; check the comment id and repository.`,
+		);
+		process.exit(1);
+	}
+
+	const reference = `${owner}/${repo}#${comment.issueNumber}`;
+	const decision = await reviewProposedIssueComment(
+		`Amend comment on ${reference}`,
+		body,
+		[],
+		{ reference, url: comment.htmlUrl },
+	);
 	if (decision?.screenshots?.length) {
 		console.error(
 			`Screenshots cannot be uploaded to an amended comment; ${target} was left unchanged. Post them in a new comment with assist github issue comment --screenshot instead.`,
@@ -40,24 +54,6 @@ export async function editIssueComment(
 		process.exit(1);
 	}
 
-	const args = [
-		"api",
-		"-X",
-		"PATCH",
-		`repos/${owner}/${repo}/issues/comments/${commentId}`,
-		"--input",
-		"-",
-	];
-
-	let raw: string;
-	try {
-		raw = execFileSync("gh", args, {
-			input: JSON.stringify({ body }),
-			encoding: "utf8",
-		});
-	} catch {
-		process.exit(1);
-	}
-
-	console.log(`Comment updated: ${commentUrl(raw) ?? target}`);
+	const url = patchIssueComment(owner, repo, commentId, body);
+	console.log(`Comment updated: ${url ?? target}`);
 }

@@ -23,9 +23,22 @@ vi.mock("../../prs/shared", () => ({
 
 import { editIssueComment } from "./editIssueComment";
 
+const COMMENT_URL =
+	"https://github.com/acme/widgets/issues/7#issuecomment-12345";
+const COMMENT_JSON = JSON.stringify({
+	html_url: COMMENT_URL,
+	issue_url: "https://api.github.com/repos/acme/widgets/issues/7",
+});
+
+function patchCalls() {
+	return execFileSync.mock.calls.filter(
+		([, args]) => Array.isArray(args) && args.includes("PATCH"),
+	);
+}
+
 beforeEach(() => {
 	execFileSync.mockReset();
-	execFileSync.mockReturnValue("{}");
+	execFileSync.mockReturnValue(COMMENT_JSON);
 	mockRequestPreviewDecision.mockReset();
 	mockGetRepoInfo.mockReset();
 	mockGetRepoInfo.mockReturnValue({ org: "acme", repo: "widgets" });
@@ -115,6 +128,48 @@ describe("editIssueComment arguments", () => {
 	});
 });
 
+describe("editIssueComment fetch", () => {
+	it("fetches the comment from the target repo before patching", async () => {
+		await editIssueComment("12345", { body: "Details", repo: "other/thing" });
+
+		expect(execFileSync.mock.calls[0]?.slice(0, 2)).toEqual([
+			"gh",
+			["api", "repos/other/thing/issues/comments/12345"],
+		]);
+	});
+
+	it("exits non-zero without a preview or patch when the comment cannot be fetched", async () => {
+		process.env.ASSIST_SESSION = "1";
+		process.env.ASSIST_SESSION_ID = "s1";
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		execFileSync.mockImplementation(() => {
+			throw new Error("HTTP 404");
+		});
+
+		await expect(
+			editIssueComment("12345", { body: "Details" }),
+		).rejects.toThrow("process.exit");
+
+		expect(errorSpy.mock.calls[0]?.[0]).toContain(
+			"Could not fetch acme/widgets comment 12345",
+		);
+		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+		expect(patchCalls()).toHaveLength(0);
+	});
+
+	it("exits non-zero when the fetched comment lacks its urls", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		execFileSync.mockReturnValue("{}");
+
+		await expect(
+			editIssueComment("12345", { body: "Details" }),
+		).rejects.toThrow("process.exit");
+		expect(patchCalls()).toHaveLength(0);
+	});
+});
+
 describe("editIssueComment preview", () => {
 	it("patches without a preview outside a web session", async () => {
 		await editIssueComment("12345", { body: "Details" });
@@ -133,7 +188,8 @@ describe("editIssueComment preview", () => {
 		expect(mockRequestPreviewDecision).toHaveBeenCalledWith(
 			expect.objectContaining({
 				sessionId: "s1",
-				title: "Amend acme/widgets comment 12345",
+				title: "Amend comment on acme/widgets#7",
+				titleLink: { reference: "acme/widgets#7", url: COMMENT_URL },
 				body: "Details",
 				kind: "github-issue-comment",
 				prNumber: null,
@@ -158,7 +214,7 @@ describe("editIssueComment preview", () => {
 
 		const output = errorSpy.mock.calls.map((c) => c.join(" ")).join("\n");
 		expect(output).toContain("too terse");
-		expect(execFileSync).not.toHaveBeenCalled();
+		expect(patchCalls()).toHaveLength(0);
 	});
 
 	it("refuses to patch when the reviewer dropped screenshots into the amend", async () => {
@@ -176,6 +232,6 @@ describe("editIssueComment preview", () => {
 		).rejects.toThrow("process.exit");
 
 		expect(errorSpy.mock.calls[0]?.[0]).toContain("left unchanged");
-		expect(execFileSync).not.toHaveBeenCalled();
+		expect(patchCalls()).toHaveLength(0);
 	});
 });
