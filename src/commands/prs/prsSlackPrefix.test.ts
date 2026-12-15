@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 describe("prsSlackPrefix", () => {
-	it("prints an empty line when prs.slackRepo is unset", () => {
+	it("prints an empty line when prs.slackPrefix is unset", () => {
 		mockLoadConfig.mockReturnValue(makeAssistConfig());
 
 		prsSlackPrefix("MakerXStudio/verify");
@@ -28,9 +28,9 @@ describe("prsSlackPrefix", () => {
 		expect(mockLog).toHaveBeenCalledWith("");
 	});
 
-	it("prints the backticked repo when prs.slackRepo is true", () => {
+	it("prints the backticked repo when prs.slackPrefix is true", () => {
 		mockLoadConfig.mockReturnValue(
-			makeAssistConfig({ prs: { slackRepo: true } }),
+			makeAssistConfig({ prs: { slackPrefix: true } }),
 		);
 
 		prsSlackPrefix("MakerXStudio/verify");

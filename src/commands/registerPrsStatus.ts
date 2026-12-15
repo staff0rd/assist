@@ -30,7 +30,7 @@ export function registerPrsStatus(prsCommand: Command): void {
 		prsCommand
 			.command("slack-prefix <repo>")
 			.description(
-				"Print the /prs-slack message prefix for an owner/name repo (empty unless prs.slackRepo is true)",
+				"Print the /prs-slack message prefix for an owner/name repo (empty unless prs.slackPrefix is true)",
 			)
 			.action(
 				lazyAction(() => import("./prs/prsSlackPrefix"), "prsSlackPrefix"),

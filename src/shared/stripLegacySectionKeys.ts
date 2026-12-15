@@ -14,7 +14,6 @@ const LEGACY_SECTION_KEYS: Record<string, string[]> = {
 	worktree: ["watcher", "includeDrafts"],
 	devlog: ["skip"],
 	testflight: ["account"],
-	prs: ["slackPrefix"],
 };
 
 function withoutKeys(value: unknown, keys: string[]): unknown {

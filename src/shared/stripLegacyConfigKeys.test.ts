@@ -117,15 +117,6 @@ describe("stripLegacyConfigKeys", () => {
 		expect(assistConfigSchema.safeParse(stripped).success).toBe(true);
 	});
 
-	it("drops the retired prs.slackPrefix key so old configs still parse", () => {
-		const stripped = stripLegacyConfigKeys({
-			prs: { slack: "#pull-requests", slackPrefix: "`{repo}`" },
-		});
-
-		expect(stripped).toEqual({ prs: { slack: "#pull-requests" } });
-		expect(assistConfigSchema.safeParse(stripped).success).toBe(true);
-	});
-
 	it("drops the retired review.highLevel.slices flag so old configs still parse", () => {
 		const stripped = stripLegacyConfigKeys({
 			review: { highLevel: { uiPaths: ["src/ui/**"], slices: true } },
