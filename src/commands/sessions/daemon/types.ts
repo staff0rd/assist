@@ -81,6 +81,8 @@ export type Session = SdkViewState & {
 	restored?: boolean;
 	interrupted?: SessionInterruption;
 	error?: string;
+	/** Set once a turn ran to completion (running → waiting). */
+	turnCompleted?: boolean;
 	discoverOnRestore?: boolean;
 	activity?: Activity;
 	activityWatcher?: FSWatcher;

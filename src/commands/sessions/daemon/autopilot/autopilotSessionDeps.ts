@@ -29,6 +29,7 @@ export function autopilotSessionDeps(
 					itemId: session.activity?.itemId,
 					phase: activityPhaseLabel(session.activity),
 					error: session.error,
+					turnCompleted: session.turnCompleted ?? false,
 				}
 			);
 		},

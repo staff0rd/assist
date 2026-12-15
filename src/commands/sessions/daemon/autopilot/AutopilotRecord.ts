@@ -90,6 +90,8 @@ export type AutopilotRepoRecord = {
 	/** Legacy reason-only form of failure, from records saved before it. */
 	pauseReason?: string;
 	predictions?: AutopilotPredictions;
+	/** Consecutive runs whose root errored before its first turn; reset by a run that got further. */
+	preTurnFailures?: number;
 	ticks: AutopilotTick[];
 };
 

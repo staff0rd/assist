@@ -17,6 +17,7 @@ export function setAutopilotPaused(
 			if (paused) return;
 			repo.failure = undefined;
 			repo.pauseReason = undefined;
+			repo.preTurnFailures = undefined;
 			for (const item of repo.items ?? []) item.resumes = 0;
 		});
 		return { ok: true };

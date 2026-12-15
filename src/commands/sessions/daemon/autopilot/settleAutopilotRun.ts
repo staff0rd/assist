@@ -4,6 +4,7 @@ import { awaitingSummary } from "./awaitingSummary";
 import type { AutopilotStore } from "./createAutopilotStore";
 import { pauseOnFailure } from "./pauseOnFailure";
 import { requestRunSummary } from "./requestRunSummary";
+import { retryPreTurnFailure } from "./retryPreTurnFailure";
 import { runFailure } from "./runFailure";
 
 export function settleAutopilotRun(
@@ -17,6 +18,10 @@ export function settleAutopilotRun(
 	if (state === "live" || awaitingSummary(current, state)) return;
 	if (state === "ended" && requestRunSummary(store, deps, cwd)) return;
 	const failure = runFailure(deps, current.sessionId, state);
+	if (failure?.preTurn) {
+		retryPreTurnFailure(store, deps, cwd, current, failure);
+		return;
+	}
 	const reason = failure?.reason;
 	daemonLog(
 		`autopilot: ${cwd} run ${current.sessionId} finished${reason ? ` (${reason})` : ""}${current.summary ? "" : " without a summary"}`,
@@ -36,6 +41,7 @@ export function settleAutopilotRun(
 		},
 		(repo) => {
 			repo.current = undefined;
+			repo.preTurnFailures = undefined;
 		},
 	);
 	if (failure) pauseOnFailure(store, deps, cwd, failure);

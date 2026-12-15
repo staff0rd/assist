@@ -37,3 +37,21 @@ describe("setStatus verifying", () => {
 		expect(daemonLogMock).not.toHaveBeenCalled();
 	});
 });
+
+describe("setStatus turnCompleted", () => {
+	it("marks a turn completed when running gives way to waiting", () => {
+		const s = makeSession({ status: "running" });
+
+		setStatus(s, "waiting");
+
+		expect(s.turnCompleted).toBe(true);
+	});
+
+	it("leaves it unset when the session errors mid-turn", () => {
+		const s = makeSession({ status: "running" });
+
+		setStatus(s, "error");
+
+		expect(s.turnCompleted).toBeUndefined();
+	});
+});

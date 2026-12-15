@@ -38,6 +38,8 @@ export type AutopilotDeps = {
 				itemId?: number;
 				phase?: string;
 				error?: string;
+				/** False when the session never completed a turn. */
+				turnCompleted?: boolean;
 		  }
 		| undefined;
 	launch: (target: AutopilotTarget) => string;

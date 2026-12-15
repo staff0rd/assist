@@ -35,7 +35,13 @@ describe("createAutopilotScheduler", () => {
 	let launched: number;
 	let links: Record<
 		string,
-		{ launchedFrom?: string; itemId?: number; phase?: string; error?: string }
+		{
+			launchedFrom?: string;
+			itemId?: number;
+			phase?: string;
+			error?: string;
+			turnCompleted?: boolean;
+		}
 	>;
 	let notified: string[];
 	let runItems: AutopilotRunItem[];
@@ -383,6 +389,90 @@ describe("createAutopilotScheduler", () => {
 		]);
 		await vi.advanceTimersByTimeAsync(60 * 60_000);
 		expect(launched).toBe(1);
+	});
+
+	describe("root errors before its first turn", () => {
+		const failPreTurn = async (id: string) => {
+			states[id] = "errored";
+			links[id] = { error: "process exited with code 1", turnCompleted: false };
+			await vi.advanceTimersByTimeAsync(60_000);
+		};
+		const reason = "the autopilot session errored: process exited with code 1";
+
+		it("records a failed tick and keeps the schedule running", async () => {
+			const scheduler = start();
+			await failPreTurn("s1");
+			expect(saved()["/repo"]).toMatchObject({
+				paused: false,
+				preTurnFailures: 1,
+			});
+			expect(saved()["/repo"].ticks.at(-1)).toMatchObject({
+				outcome: "failed",
+				sessionId: "s1",
+				reason,
+			});
+			expect(notified).toEqual([]);
+			expect(scheduler.status("/repo")?.nextTickAt).not.toBeNull();
+			await vi.advanceTimersByTimeAsync(30 * 60_000);
+			expect(launched).toBe(2);
+		});
+
+		it("pauses on the third consecutive failure, naming the count", async () => {
+			const scheduler = start();
+			await failPreTurn("s1");
+			await vi.advanceTimersByTimeAsync(30 * 60_000);
+			await failPreTurn("s2");
+			await vi.advanceTimersByTimeAsync(30 * 60_000);
+			await failPreTurn("s3");
+			expect(outcomes()).toEqual([
+				"launched",
+				"failed",
+				"launched",
+				"failed",
+				"launched",
+				"failed",
+			]);
+			expect(scheduler.status("/repo")).toMatchObject({
+				paused: true,
+				failure: {
+					sessionId: "s3",
+					reason: `${reason} (3 consecutive failures before the first turn)`,
+				},
+			});
+			expect(notified).toEqual([
+				`Autopilot paused: repo: ${reason} (3 consecutive failures before the first turn)`,
+			]);
+			await vi.advanceTimersByTimeAsync(60 * 60_000);
+			expect(launched).toBe(3);
+		});
+
+		it("resets the count after a good run", async () => {
+			start();
+			await failPreTurn("s1");
+			await vi.advanceTimersByTimeAsync(30 * 60_000);
+			await failPreTurn("s2");
+			await vi.advanceTimersByTimeAsync(30 * 60_000);
+			states.s3 = "ended";
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(saved()["/repo"].preTurnFailures).toBeUndefined();
+			await vi.advanceTimersByTimeAsync(30 * 60_000);
+			await failPreTurn("s4");
+			expect(saved()["/repo"]).toMatchObject({
+				paused: false,
+				preTurnFailures: 1,
+			});
+		});
+
+		it("still pauses at once when the root errors after a completed turn", async () => {
+			const scheduler = start();
+			states.s1 = "errored";
+			links.s1 = { error: "process exited with code 1", turnCompleted: true };
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(scheduler.status("/repo")).toMatchObject({
+				paused: true,
+				failure: { reason },
+			});
+		});
 	});
 
 	it("pauses with the item and phase when a backlog session the run started errored", async () => {

@@ -14,6 +14,8 @@ export function setStatus(
 	if (session.status === "running" && session.runningSince != null) {
 		session.runningMs += now - session.runningSince;
 	}
+	if (session.status === "running" && newStatus === "waiting")
+		session.turnCompleted = true;
 	session.runningSince = newStatus === "running" ? now : null;
 	session.waitingSince = newStatus === "waiting" ? now : null;
 	session.status = newStatus;
