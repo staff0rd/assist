@@ -1,3 +1,10 @@
+## [0.1338.6](https://github.com/staff0rd/assist/compare/v0.1338.5...v0.1338.6) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep prs.slackPrefix as the key name ([9cefbbb](https://github.com/staff0rd/assist/commit/9cefbbb1e7cf42e340040fdc5ddbbe743f6fa221))
+
 ## [0.1338.5](https://github.com/staff0rd/assist/compare/v0.1338.4...v0.1338.5) (2026-12-15)
 
 
