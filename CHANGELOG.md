@@ -1,3 +1,11 @@
+## [0.1338.5](https://github.com/staff0rd/assist/compare/v0.1338.4...v0.1338.5) (2026-12-15)
+
+
+### Bug Fixes
+
+* bump mssql to pull patched tedious ([e75fd06](https://github.com/staff0rd/assist/commit/e75fd061e90d4abded2793de0e628bde074d5bac))
+* link comment preview title without -R ([8dae72a](https://github.com/staff0rd/assist/commit/8dae72ad72fb428997cb18ab73735a4c5eac8e2b))
+
 ## [0.1338.4](https://github.com/staff0rd/assist/compare/v0.1338.3...v0.1338.4) (2026-12-15)
 
 
