@@ -25,7 +25,6 @@ screenshots:
           repo: website
           prompt: Why does the **footer** overlap the cookie banner in `Layout.tsx`?
           title: Cookie banner overlap
-          harness: claude-sdk
           reply:
             - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it.\n\nThe footer sets `z-index: 20` in `Footer.module.css` to stay above the page content, while the banner was given `z-index: 10` when it was added.\n\nWhenever they overlap, which is on any page shorter than the window, the footer wins."
             - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
@@ -57,7 +56,6 @@ screenshots:
           repo: website
           prompt: Why does the footer overlap the cookie banner?
           title: Cookie banner overlap
-          harness: claude-sdk
           reply:
             - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it."
             - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
@@ -81,7 +79,6 @@ screenshots:
           repo: website
           prompt: Fix the footer overlapping the cookie banner
           title: Raise the cookie banner
-          harness: claude-sdk
           hold: true
           reply:
             - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's. I'll raise the banner above it."
@@ -107,7 +104,6 @@ screenshots:
           repo: website
           prompt: Why does the footer overlap the cookie banner?
           title: Cookie banner overlap
-          harness: claude-sdk
           reply:
             - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it."
             - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
@@ -130,7 +126,6 @@ screenshots:
           repo: website
           prompt: Fix the footer overlapping the cookie banner
           title: Raise the cookie banner
-          harness: claude-sdk
           hold: true
           reply:
             - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's. I'll raise the banner above it."
@@ -155,7 +150,6 @@ screenshots:
           repo: website
           prompt: <session-message from="2" agent="calm-otter-2">The footer now sits in its own stacking context. Rebase onto my branch before you raise the cookie banner.</session-message>
           title: Rebase before raising the banner
-          harness: claude-sdk
           reply:
             - "Rebased onto session 2's branch. The banner now only needs `z-index: 50` to clear the footer."
     waitFor: text="Rebase before raising the banner"

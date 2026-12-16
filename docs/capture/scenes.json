@@ -393,9 +393,6 @@
 							"tasks": [
 								"Fall back to `prefers-color-scheme` when no choice is saved",
 								"Update the scheme when the operating system's changes"
-							],
-							"manualChecks": [
-								"Switch the operating system to dark mode and confirm the page follows"
 							]
 						},
 						{
@@ -403,6 +400,9 @@
 							"tasks": ["Save the choice to localStorage"],
 							"dependsOn": [1]
 						}
+					],
+					"manualChecks": [
+						"Switch the operating system to dark mode and confirm the page follows"
 					]
 				},
 				"phaseSummaries": [
