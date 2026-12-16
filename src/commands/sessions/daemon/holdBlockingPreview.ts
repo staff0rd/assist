@@ -3,6 +3,7 @@ import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { highLevelReviewHead } from "./highLevelReviewHead";
+import { insertOpenPreview } from "./insertOpenPreview";
 import { supersedePendingPreview } from "./supersedePendingPreview";
 import type { OpenPreview } from "./types";
 
@@ -29,10 +30,11 @@ export function holdBlockingPreview(
 		previewKey: key,
 		taskId: optionalString(taskId),
 		waiter: client,
+		restoredRank: index === -1 ? undefined : open[index].restoredRank,
 	};
 	session.openPreviewEntries =
 		index === -1
-			? [entry, ...open]
+			? insertOpenPreview(session, entry)
 			: open.map((e, i) => (i === index ? entry : e));
 	const head = highLevelReviewHead(preview);
 	if (head) {

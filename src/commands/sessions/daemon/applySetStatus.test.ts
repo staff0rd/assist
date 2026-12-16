@@ -126,10 +126,28 @@ describe("applySetStatus", () => {
 		const sessions = new Map([[s.id, s]]);
 
 		applySetStatus(sessions, s.id, "waiting", "stop", vi.fn());
-		expect(s.resumedOverPreview).toBeUndefined();
+		expect(s.resumedOverPreviews).toBeUndefined();
 
 		applySetStatus(sessions, s.id, "running", "posttool", vi.fn());
-		expect(s.resumedOverPreview).toBe("check-1");
+		expect(s.resumedOverPreviews).toEqual(["check-1"]);
+	});
+
+	it("records a resume over every open decision preview", () => {
+		const preview = (requestId: string, kind: "check" | "show") => ({
+			preview: { requestId, title: "t", body: "", prNumber: null, kind },
+		});
+		const s = makeSession({
+			status: "waiting",
+			openPreviewEntries: [
+				preview("check-2", "check"),
+				preview("show-1", "show"),
+				preview("check-1", "check"),
+			],
+		});
+
+		applySetStatus(new Map([[s.id, s]]), s.id, "running", "prompt", vi.fn());
+
+		expect(s.resumedOverPreviews).toEqual(["check-2", "check-1"]);
 	});
 
 	it("does not record a resume over a show preview", () => {
@@ -150,6 +168,6 @@ describe("applySetStatus", () => {
 
 		applySetStatus(new Map([[s.id, s]]), s.id, "running", "pretool", vi.fn());
 
-		expect(s.resumedOverPreview).toBeUndefined();
+		expect(s.resumedOverPreviews).toBeUndefined();
 	});
 });

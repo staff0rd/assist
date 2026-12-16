@@ -24,6 +24,8 @@ export type OpenPreview = {
 	previewKey?: string;
 	taskId?: string;
 	waiter?: SessionClient;
+	/** Position (0 = newest) a preview reopened after a daemon restart held before it. */
+	restoredRank?: number;
 };
 
 export type SessionStatus =
@@ -132,7 +134,9 @@ export type Session = SdkViewState & {
 	/** Previews open as tabs (decisions and shows), newest first. */
 	openPreviewEntries?: OpenPreview[];
 	highLevelReviewHead?: string;
-	resumedOverPreview?: string;
+	resumedOverPreviews?: string[];
+	/** Tab positions (0 = newest) of the previews reopened deferred commands have yet to reopen, by previewKey. */
+	restoredPreviewRanks?: Record<string, number>;
 	pendingRestart?: () => void;
 	pendingDismiss?: () => void;
 	pendingStart?: () => Session["pty"];

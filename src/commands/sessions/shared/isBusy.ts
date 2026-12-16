@@ -1,18 +1,17 @@
 import type { PrPreview } from "./SessionInfoBase";
+import { sessionDecisionPreviews } from "./sessionDecisionPreviews";
 
 export function isBusy(session: {
 	status: string;
 	node?: string;
 	commandType?: string;
+	openPreviews?: PrPreview[];
 	pendingPrPreview?: PrPreview;
-	resumedOverPreview?: string;
+	resumedOverPreviews?: string[];
 }): boolean {
 	if (session.node !== undefined || session.commandType === "run") return false;
 	if (session.status !== "running") return false;
-	const preview = session.pendingPrPreview;
-	return (
-		preview === undefined ||
-		preview.kind === "show" ||
-		preview.requestId === session.resumedOverPreview
+	return sessionDecisionPreviews(session).every((p) =>
+		session.resumedOverPreviews?.includes(p.requestId),
 	);
 }

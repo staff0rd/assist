@@ -8,8 +8,9 @@ export type LiveSession = {
 	status: string;
 	commandType?: string;
 	node?: string;
+	openPreviews?: PrPreview[];
 	pendingPrPreview?: PrPreview;
-	resumedOverPreview?: string;
+	resumedOverPreviews?: string[];
 };
 
 export type AutoRestartInput = {

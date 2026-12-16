@@ -107,7 +107,7 @@ export type SessionInfoBase = SdkViewState & {
 	pendingPrPreview?: PrPreview;
 	pendingShow?: PrPreview;
 	highLevelReviewHead?: string;
-	resumedOverPreview?: string;
+	resumedOverPreviews?: string[];
 	undurable?: { reason: string; removesTree?: boolean };
 	joinable?: boolean;
 	closing?: boolean;

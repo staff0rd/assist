@@ -113,7 +113,7 @@ describe("displayStatus", () => {
 				makeSessionInfo({
 					status: "running",
 					pendingPrPreview: { ...preview, kind: "check" },
-					resumedOverPreview: "req-1",
+					resumedOverPreviews: ["req-1"],
 				}),
 			),
 		).toBe("running");
@@ -125,7 +125,7 @@ describe("displayStatus", () => {
 				makeSessionInfo({
 					status: "waiting",
 					pendingPrPreview: { ...preview, kind: "check" },
-					resumedOverPreview: "req-1",
+					resumedOverPreviews: ["req-1"],
 				}),
 			),
 		).toBe("check");
@@ -137,7 +137,7 @@ describe("displayStatus", () => {
 				makeSessionInfo({
 					status: "running",
 					pendingPrPreview: { ...preview, kind: "check" },
-					resumedOverPreview: "req-0",
+					resumedOverPreviews: ["req-0"],
 				}),
 			),
 		).toBe("check");

@@ -23,7 +23,7 @@ export function displayStatus(session: SessionInfo): DisplayStatus {
 		(p) =>
 			session.status === "waiting" ||
 			(session.status === "running" &&
-				p.requestId !== session.resumedOverPreview),
+				!session.resumedOverPreviews?.includes(p.requestId)),
 	);
 	if (preview) {
 		if (QUESTION_KINDS.has(preview.kind)) return "question";

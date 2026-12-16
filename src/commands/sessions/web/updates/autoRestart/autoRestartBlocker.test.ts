@@ -72,7 +72,7 @@ describe("autoRestartBlocker", () => {
 						session({
 							name: "resumed",
 							pendingPrPreview: preview("check"),
-							resumedOverPreview: "r",
+							resumedOverPreviews: ["r"],
 						}),
 					],
 				}),
@@ -87,7 +87,25 @@ describe("autoRestartBlocker", () => {
 					sessions: [
 						session({
 							pendingPrPreview: preview("question"),
-							resumedOverPreview: "earlier",
+							resumedOverPreviews: ["earlier"],
+						}),
+					],
+				}),
+			),
+		).toBeUndefined();
+	});
+
+	it("passes while an open preview opened after the resume is pending", () => {
+		expect(
+			autoRestartBlocker(
+				input({
+					sessions: [
+						session({
+							openPreviews: [
+								{ ...preview("question"), requestId: "new" },
+								preview("check"),
+							],
+							resumedOverPreviews: ["r"],
 						}),
 					],
 				}),

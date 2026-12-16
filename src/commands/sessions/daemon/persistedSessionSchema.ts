@@ -48,6 +48,7 @@ export const persistedSessionSchema = z.object({
 	deferredCommands: z
 		.array(z.union([z.string(), pendingDeferredCommandSchema]))
 		.optional(),
+	openPreviewKeys: z.array(z.string()).optional(),
 	interrupted: z.object({ reason: z.string(), at: z.number() }).optional(),
 	awaitingSeed: z.boolean().optional(),
 	output: z.string().optional(),

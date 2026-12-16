@@ -1,4 +1,5 @@
 import type { RefineCriterionUpdate } from "../shared/RefineCriterionUpdate";
+import { autoApprovePreview } from "./autoApprovePreview";
 import { appendRefineUpdate } from "./appendRefineUpdate";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
@@ -25,10 +26,18 @@ export class PrPreviewCoordinator {
 	}
 
 	answerYolo(id: string): void {
+		this.answerOpen(id, yoloAnswerPreview);
+	}
+
+	answerAutoApprove(id: string): void {
+		this.answerOpen(id, autoApprovePreview);
+	}
+
+	private answerOpen(id: string, answer: typeof yoloAnswerPreview): void {
 		const session = this.sessions.get(id);
 		if (!session) return;
 		for (const { preview } of session.openPreviewEntries ?? [])
-			yoloAnswerPreview(this.sessions, this.notify, session, preview);
+			answer(this.sessions, this.notify, session, preview);
 	}
 
 	appendRefineUpdate(id: string, update: RefineCriterionUpdate) {

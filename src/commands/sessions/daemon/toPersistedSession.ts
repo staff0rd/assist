@@ -1,5 +1,6 @@
 import type { Session } from "./createSession";
 import type { PersistedSession } from "./persistedSessionSchema";
+import { openPreviewKeys } from "./openPreviewKeys";
 import { updateOutputTail } from "./updateOutputTail";
 
 export function toPersistedSession(session: Session): PersistedSession {
@@ -40,6 +41,7 @@ export function toPersistedSession(session: Session): PersistedSession {
 		pendingPrompts: session.pendingPrompts,
 		pendingDeferredResults: session.pendingDeferredResults,
 		deferredCommands: session.deferredCommands,
+		openPreviewKeys: openPreviewKeys(session),
 		interrupted: session.interrupted,
 		undurable: session.undurable,
 		awaitingSeed: session.awaitingSeed,

@@ -28,7 +28,7 @@ export function toSessionInfo(session: Session): SessionInfo {
 		seeding,
 		seedingInstall,
 		highLevelReviewHead,
-		resumedOverPreview,
+		resumedOverPreviews,
 		undurable,
 	} = session;
 	return {
@@ -54,7 +54,7 @@ export function toSessionInfo(session: Session): SessionInfo {
 		seedingInstall,
 		...sessionPreviewInfo(session),
 		highLevelReviewHead,
-		resumedOverPreview,
+		resumedOverPreviews,
 		undurable,
 		promptIssue: promptIssueRef(session.initialPrompt),
 		promptPr: promptPrNumber(session.initialPrompt),
