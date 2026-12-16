@@ -1,3 +1,10 @@
+## [0.1342.3](https://github.com/staff0rd/assist/compare/v0.1342.2...v0.1342.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* recapture all docs shots as SDK ([bb08819](https://github.com/staff0rd/assist/commit/bb08819e0576aa40c85c3dff8881847b8c57affd))
+
 ## [0.1342.2](https://github.com/staff0rd/assist/compare/v0.1342.1...v0.1342.2) (2026-12-16)
 
 
