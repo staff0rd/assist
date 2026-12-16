@@ -1,3 +1,10 @@
+# [0.1339.0](https://github.com/staff0rd/assist/compare/v0.1338.7...v0.1339.0) (2026-12-16)
+
+
+### Features
+
+* open several previews at once as tabs ([65f33dc](https://github.com/staff0rd/assist/commit/65f33dc87444c0ec1946705f68ff0f08d4a8d821))
+
 ## [0.1338.7](https://github.com/staff0rd/assist/compare/v0.1338.6...v0.1338.7) (2026-12-15)
 
 
