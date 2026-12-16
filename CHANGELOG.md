@@ -1,3 +1,11 @@
+# [0.1341.0](https://github.com/staff0rd/assist/compare/v0.1340.0...v0.1341.0) (2026-12-16)
+
+
+### Features
+
+* open previews as pills on the phone ([abc60fb](https://github.com/staff0rd/assist/commit/abc60fb540084b616abdc1660e0eba9a8d20f56c))
+* recapture session shots as SDK sessions ([a0feaa6](https://github.com/staff0rd/assist/commit/a0feaa68578855967a4560286c8d2052237fc13c))
+
 # [0.1340.0](https://github.com/staff0rd/assist/compare/v0.1339.0...v0.1340.0) (2026-12-16)
 
 
