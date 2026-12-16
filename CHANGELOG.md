@@ -1,3 +1,10 @@
+## [0.1342.2](https://github.com/staff0rd/assist/compare/v0.1342.1...v0.1342.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* hide preview tabs when only one open ([815fd82](https://github.com/staff0rd/assist/commit/815fd823f543cc961106bc52f091400d29ffa5be))
+
 ## [0.1342.1](https://github.com/staff0rd/assist/compare/v0.1342.0...v0.1342.1) (2026-12-16)
 
 
