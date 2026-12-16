@@ -2,6 +2,7 @@ import { harnessKinds } from "../../../shared/harnessKinds";
 import { z } from "zod";
 import { activitySchema } from "../../../shared/emitActivity";
 import { pendingDeferredCommandSchema } from "./pendingDeferredCommandSchema";
+import { persistedOpenPreviewSchema } from "./persistedOpenPreviewSchema";
 
 export const persistedSessionSchema = z.object({
 	id: z.string().optional(),
@@ -48,7 +49,9 @@ export const persistedSessionSchema = z.object({
 	deferredCommands: z
 		.array(z.union([z.string(), pendingDeferredCommandSchema]))
 		.optional(),
+	// why: legacy decision-only order, read when openPreviews is absent
 	openPreviewKeys: z.array(z.string()).optional(),
+	openPreviews: z.array(persistedOpenPreviewSchema).optional(),
 	interrupted: z.object({ reason: z.string(), at: z.number() }).optional(),
 	awaitingSeed: z.boolean().optional(),
 	output: z.string().optional(),

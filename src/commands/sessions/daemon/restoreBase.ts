@@ -2,6 +2,7 @@ import type { PersistedSession } from "./loadPersistedSessions";
 import { restoredAutoAdvance } from "./restoredAutoAdvance";
 import { restoredDeferredCommands } from "./restoredDeferredCommands";
 import { restoredPreviewRanks } from "./restoredPreviewRanks";
+import { restoredShows } from "./restoredShows";
 
 export function restoreBase(id: string, persisted: PersistedSession) {
 	const deferredCommands = restoredDeferredCommands(id, persisted);
@@ -36,5 +37,6 @@ export function restoreBase(id: string, persisted: PersistedSession) {
 		pendingDeferredResults: persisted.pendingDeferredResults,
 		deferredCommands,
 		restoredPreviewRanks: restoredPreviewRanks(persisted, deferredCommands),
+		openPreviewEntries: restoredShows(id, persisted),
 	};
 }

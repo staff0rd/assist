@@ -22,6 +22,17 @@ function open(coord: PrPreviewCoordinator, requestId: string, key: string) {
 	});
 }
 
+function show(coord: PrPreviewCoordinator, requestId: string) {
+	coord.set(client(), {
+		sessionId: "1",
+		requestId,
+		title: requestId,
+		body: "",
+		prNumber: null,
+		kind: "show",
+	});
+}
+
 const command = (previewKey: string) => ({
 	argv: ["ask", previewKey],
 	cwd: "/repo",
@@ -105,6 +116,36 @@ describe("reopening previews after a daemon restart", () => {
 
 		const restored = restoreBase("1", toPersistedSession(before));
 
-		expect(restored.restoredPreviewRanks).toEqual({ b: 0 });
+		expect(restored.restoredPreviewRanks).toEqual({ b: 1 });
+	});
+
+	it("restores open shows in place among the reopened previews", () => {
+		const before = makeSession({
+			id: "1",
+			deferredCommands: [command("b"), command("a")],
+		});
+		const coord = new PrPreviewCoordinator(new Map([["1", before]]), vi.fn());
+		open(coord, "old-b", "b");
+		show(coord, "show-1");
+		open(coord, "old-a", "a");
+		show(coord, "show-2");
+
+		const session = makeSession(restoreBase("1", toPersistedSession(before)));
+		expect(openIds(session)).toEqual(["show-2", "show-1"]);
+		const after = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
+		for (const key of ["b", "a"]) open(after, `new-${key}`, key);
+
+		expect(openIds(session)).toEqual(["show-2", "new-a", "show-1", "new-b"]);
+	});
+
+	it("reads the legacy decision-only order", () => {
+		const restored = restoreBase("1", {
+			...toPersistedSession(
+				makeSession({ id: "1", deferredCommands: [command("b")] }),
+			),
+			openPreviewKeys: ["a", "b"],
+		});
+
+		expect(restored.restoredPreviewRanks).toEqual({ b: 1 });
 	});
 });
