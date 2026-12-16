@@ -1,3 +1,10 @@
+## [0.1342.1](https://github.com/staff0rd/assist/compare/v0.1342.0...v0.1342.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* restore open shows after restart ([108954e](https://github.com/staff0rd/assist/commit/108954e44519bc0d7ea213abbb91cf97ea5d7c19))
+
 # [0.1342.0](https://github.com/staff0rd/assist/compare/v0.1341.0...v0.1342.0) (2026-12-16)
 
 
