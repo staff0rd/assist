@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { PrPreview } from "../../shared/SessionInfoBase";
 import type { Session } from "../types";
 import { autopilotIdleMembers } from "./autopilotIdleMembers";
 
@@ -43,7 +44,7 @@ describe("autopilotIdleMembers", () => {
 			session({ autopilot: "s9" }),
 			session({ status: "running", waitingSince: null }),
 			session({
-				pendingPrPreview: { requestId: "r" } as Session["pendingPrPreview"],
+				openPreviewEntries: [{ preview: { requestId: "r" } as PrPreview }],
 			}),
 			session({ permissionActive: true }),
 			session({ sdkBackgroundTasks: ["live check"] }),

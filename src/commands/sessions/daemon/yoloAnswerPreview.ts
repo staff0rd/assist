@@ -1,4 +1,4 @@
-import type { SessionClient } from "./broadcast";
+import type { PrPreview } from "../shared/SessionInfoBase";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
@@ -16,19 +16,18 @@ const yoloRules: Record<
 
 export function yoloAnswerPreview(
 	sessions: Map<string, Session>,
-	waiters: Map<string, SessionClient>,
 	notify: () => void,
 	session: Session,
+	preview: PrPreview,
 ): boolean {
-	const preview = session.pendingPrPreview;
-	const rule = preview?.kind ? yoloRules[preview.kind] : undefined;
-	if (!preview || !rule) return false;
+	const rule = preview.kind ? yoloRules[preview.kind] : undefined;
+	if (!rule) return false;
 	const answers = rule(preview.body, session);
 	if (!answers || !sessionYolo(session)) return false;
 	daemonLog(
 		`pr-preview yolo answer: id=${session.id} requestId=${preview.requestId} kind=${preview.kind}${session.reviewStarted ? " phase=review" : ""} answers=${JSON.stringify(answers)}`,
 	);
-	decidePrPreview(sessions, waiters, notify, {
+	decidePrPreview(sessions, notify, {
 		sessionId: session.id,
 		requestId: preview.requestId,
 		decision: "approve",

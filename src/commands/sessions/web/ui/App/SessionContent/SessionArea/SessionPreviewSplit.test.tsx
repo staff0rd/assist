@@ -27,6 +27,7 @@ type Entries = Awaited<ReturnType<typeof fetchEntries>>;
 
 class TestResizeObserver {
 	observe() {}
+	unobserve() {}
 	disconnect() {}
 }
 

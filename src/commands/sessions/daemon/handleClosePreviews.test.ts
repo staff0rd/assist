@@ -54,7 +54,7 @@ describe("close-previews handler", () => {
 			reason: "phase done",
 		});
 
-		expect(session.pendingPrPreview).toBeUndefined();
+		expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
 		expect(session.pendingShow).toBeUndefined();
 		expect(waiter.sent).toContainEqual({
 			type: "pr-decision",

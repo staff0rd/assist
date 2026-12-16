@@ -15,13 +15,17 @@ const update = {
 function session(kind: string): Session {
 	return {
 		id: "7",
-		pendingPrPreview: {
-			requestId: "r",
-			title: "t",
-			body: "{}",
-			prNumber: null,
-			kind,
-		},
+		openPreviewEntries: [
+			{
+				preview: {
+					requestId: "r",
+					title: "t",
+					body: "{}",
+					prNumber: null,
+					kind,
+				},
+			},
+		],
 	} as unknown as Session;
 }
 
@@ -30,10 +34,9 @@ describe("appendRefineUpdate", () => {
 		const s = session("github-issue-refine");
 		expect(appendRefineUpdate(s, update).ok).toBe(true);
 		expect(appendRefineUpdate(s, { ...update, id: "u2" }).ok).toBe(true);
-		expect(s.pendingPrPreview?.refineUpdates?.map((u) => u.id)).toEqual([
-			"u1",
-			"u2",
-		]);
+		expect(
+			s.openPreviewEntries?.[0]?.preview?.refineUpdates?.map((u) => u.id),
+		).toEqual(["u1", "u2"]);
 	});
 
 	it("refuses when the session has no refine pane open", () => {
@@ -42,6 +45,6 @@ describe("appendRefineUpdate", () => {
 			ok: false,
 			message: "This session has no open refine pane to update",
 		});
-		expect(s.pendingPrPreview?.refineUpdates).toBeUndefined();
+		expect(s.openPreviewEntries?.[0]?.preview?.refineUpdates).toBeUndefined();
 	});
 });

@@ -65,7 +65,7 @@ describe("yoloAnswerPreview", () => {
 				question("C", "D (Recommended)"),
 			]),
 		);
-		expect(session.pendingPrPreview).toBeUndefined();
+		expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
 		expect(waiter.sent).toEqual([
 			expect.objectContaining({
 				type: "pr-decision",
@@ -87,7 +87,7 @@ describe("yoloAnswerPreview", () => {
 				question("C (Recommended)", "D", true),
 			]),
 		);
-		expect(session.pendingPrPreview?.requestId).toBe("r1");
+		expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 		expect(waiter.sent).toEqual([]);
 	});
 
@@ -95,7 +95,7 @@ describe("yoloAnswerPreview", () => {
 		const { session, waiter } = run(
 			preview([question("A (Recommended)", "B"), question("C", "D")]),
 		);
-		expect(session.pendingPrPreview?.requestId).toBe("r1");
+		expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 		expect(waiter.sent).toEqual([]);
 	});
 
@@ -104,7 +104,7 @@ describe("yoloAnswerPreview", () => {
 		const { session, waiter } = run(
 			preview([question("A (Recommended)", "B")]),
 		);
-		expect(session.pendingPrPreview?.requestId).toBe("r1");
+		expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 		expect(waiter.sent).toEqual([]);
 	});
 
@@ -114,7 +114,7 @@ describe("yoloAnswerPreview", () => {
 			preview([question("A (Recommended)", "B")]),
 			true,
 		);
-		expect(session.pendingPrPreview).toBeUndefined();
+		expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
 		expect(waiter.sent).toEqual([
 			expect.objectContaining({
 				type: "pr-decision",
@@ -142,7 +142,7 @@ describe("yoloAnswerPreview", () => {
 			]),
 			true,
 		);
-		expect(session.pendingPrPreview).toBeUndefined();
+		expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
 		expect(waiter.sent).toEqual([
 			expect.objectContaining({
 				type: "pr-decision",
@@ -162,7 +162,7 @@ describe("yoloAnswerPreview", () => {
 		expect(waiter.sent).toEqual([]);
 		session.yolo = true;
 		coord.answerYolo("1");
-		expect(session.pendingPrPreview).toBeUndefined();
+		expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
 		expect(waiter.sent).toEqual([
 			expect.objectContaining({
 				type: "pr-decision",
@@ -176,7 +176,7 @@ describe("yoloAnswerPreview", () => {
 		const { session, waiter, coord } = run(preview([question("C", "D")]));
 		session.yolo = false;
 		coord.answerYolo("1");
-		expect(session.pendingPrPreview?.requestId).toBe("r1");
+		expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 		expect(waiter.sent).toEqual([]);
 	});
 
@@ -184,7 +184,7 @@ describe("yoloAnswerPreview", () => {
 		const { session, waiter } = run(
 			preview([question("A (Recommended)", "B")], "ask"),
 		);
-		expect(session.pendingPrPreview?.requestId).toBe("r1");
+		expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 		expect(waiter.sent).toEqual([]);
 	});
 
@@ -202,13 +202,13 @@ describe("yoloAnswerPreview", () => {
 
 		it("leaves a check outside Review for the user, even in yolo", () => {
 			const { session, waiter } = run(check());
-			expect(session.pendingPrPreview?.requestId).toBe("r1");
+			expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 			expect(waiter.sent).toEqual([]);
 		});
 
 		it("marks a Review-phase check Works", () => {
 			const { session, waiter } = run(check(), false, true);
-			expect(session.pendingPrPreview).toBeUndefined();
+			expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
 			expect(waiter.sent).toEqual([
 				expect.objectContaining({
 					type: "pr-decision",
@@ -222,7 +222,7 @@ describe("yoloAnswerPreview", () => {
 		it("leaves a Review-phase check for the user when yolo is off", () => {
 			yolo.on = false;
 			const { session, waiter } = run(check(), false, true);
-			expect(session.pendingPrPreview?.requestId).toBe("r1");
+			expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 			expect(waiter.sent).toEqual([]);
 		});
 	});

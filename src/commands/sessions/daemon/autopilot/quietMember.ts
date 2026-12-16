@@ -5,7 +5,8 @@ export function quietMember(session: Session): boolean {
 	return (
 		session.status === "waiting" &&
 		session.waitingSince !== null &&
-		!session.pendingPrPreview &&
+		!session.openPreviewEntries &&
+		!session.pendingShow &&
 		!session.permissionActive &&
 		!session.pendingPrompts?.length &&
 		!session.deferredCommands?.length

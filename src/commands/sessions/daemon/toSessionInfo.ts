@@ -2,6 +2,7 @@ import { promptIssueRef } from "../shared/promptIssueRef";
 import { promptPrNumber } from "../shared/promptPrNumber";
 import { promptSessionType } from "../shared/promptSessionType";
 import type { Session, SessionInfo } from "./createSession";
+import { sessionPreviewInfo } from "./sessionPreviewInfo";
 import { sessionRepoGroup } from "./sessionRepoGroup";
 import { toSessionRunInfo } from "./toSessionRunInfo";
 import { toSessionViewInfo } from "./toSessionViewInfo";
@@ -26,8 +27,6 @@ export function toSessionInfo(session: Session): SessionInfo {
 		verifying,
 		seeding,
 		seedingInstall,
-		pendingPrPreview,
-		pendingShow,
 		highLevelReviewHead,
 		resumedOverPreview,
 		undurable,
@@ -53,8 +52,7 @@ export function toSessionInfo(session: Session): SessionInfo {
 		verifying,
 		seeding,
 		seedingInstall,
-		pendingPrPreview,
-		pendingShow,
+		...sessionPreviewInfo(session),
 		highLevelReviewHead,
 		resumedOverPreview,
 		undurable,

@@ -101,6 +101,9 @@ export type SessionInfoBase = SdkViewState & {
 	wrapUp?: WrapUpStage;
 	usedPct?: number;
 	design?: boolean;
+	/** Open decision previews, newest first. */
+	openPreviews?: PrPreview[];
+	/** The newest open preview, else the show; kept for views not yet on `openPreviews`. */
 	pendingPrPreview?: PrPreview;
 	pendingShow?: PrPreview;
 	highLevelReviewHead?: string;

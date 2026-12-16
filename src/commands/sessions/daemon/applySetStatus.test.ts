@@ -119,7 +119,10 @@ describe("applySetStatus", () => {
 			prNumber: null,
 			kind: "check" as const,
 		};
-		const s = makeSession({ status: "running", pendingPrPreview });
+		const s = makeSession({
+			status: "running",
+			openPreviewEntries: [{ preview: pendingPrPreview }],
+		});
 		const sessions = new Map([[s.id, s]]);
 
 		applySetStatus(sessions, s.id, "waiting", "stop", vi.fn());
@@ -132,7 +135,7 @@ describe("applySetStatus", () => {
 	it("does not record a resume over a show preview", () => {
 		const s = makeSession({
 			status: "running",
-			pendingPrPreview: {
+			pendingShow: {
 				requestId: "show-1",
 				title: "t",
 				body: "",

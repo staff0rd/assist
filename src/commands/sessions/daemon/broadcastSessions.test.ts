@@ -38,12 +38,16 @@ it("ignores server runs, review waits and linked sessions", () => {
 	const idle = activity();
 	expect(activity()).toBe(idle);
 	session.commandType = "assist";
-	session.pendingPrPreview = {
-		requestId: "review",
-		title: "Review",
-		body: "",
-		prNumber: null,
-		kind: "ask",
-	};
+	session.openPreviewEntries = [
+		{
+			preview: {
+				requestId: "review",
+				title: "Review",
+				body: "",
+				prNumber: null,
+				kind: "ask",
+			},
+		},
+	];
 	expect(activity()).toBe(idle);
 });

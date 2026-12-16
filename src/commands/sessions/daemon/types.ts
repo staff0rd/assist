@@ -2,6 +2,7 @@ import type { FSWatcher } from "node:fs";
 import type { Activity } from "../../../shared/emitActivity";
 import type { SessionProcess } from "../../../shared/harnessAdapters/types";
 import type { HarnessKind } from "../../../shared/harnesses";
+import type { SessionClient } from "./broadcast";
 import type {
 	CommandType,
 	WrapUpStage,
@@ -17,6 +18,13 @@ import type { SessionInterruption } from "./SessionInterruption";
 import type { StateWatcher } from "./worktree/watchGitState";
 
 type WrapUp = { stage: WrapUpStage; prompt: string };
+
+export type OpenPreview = {
+	preview: PrPreview;
+	previewKey?: string;
+	taskId?: string;
+	waiter?: SessionClient;
+};
 
 export type SessionStatus =
 	| "running"
@@ -121,9 +129,8 @@ export type Session = SdkViewState & {
 	verifying?: boolean;
 	reviewStarted?: boolean;
 	usageSeeded?: boolean;
-	pendingPrPreview?: PrPreview;
-	pendingPreviewTaskId?: string;
-	pendingPreviewKey?: string;
+	/** Decision previews awaiting the user, newest first. */
+	openPreviewEntries?: OpenPreview[];
 	pendingShow?: PrPreview;
 	highLevelReviewHead?: string;
 	resumedOverPreview?: string;

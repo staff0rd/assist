@@ -4,34 +4,43 @@ import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { highLevelReviewHead } from "./highLevelReviewHead";
 import { supersedePendingPreview } from "./supersedePendingPreview";
+import type { OpenPreview } from "./types";
+
+const optionalString = (value: unknown) =>
+	typeof value === "string" ? value : undefined;
 
 export function holdBlockingPreview(
 	session: Session,
-	waiters: Map<string, SessionClient>,
 	client: SessionClient,
 	preview: PrPreview,
 	{ taskId, previewKey }: Record<string, unknown>,
 ): void {
-	const supersedes = supersedePendingPreview(
-		session,
-		waiters,
-		preview.requestId,
-	);
-	session.pendingPrPreview = supersedes ? { ...preview, supersedes } : preview;
+	const key = optionalString(previewKey);
+	const open = session.openPreviewEntries ?? [];
+	const index = open.findIndex((e) => e.previewKey === key);
+	const supersedes =
+		index === -1
+			? undefined
+			: supersedePendingPreview(session, open[index], preview.requestId);
+	const entry: OpenPreview = {
+		preview: supersedes ? { ...preview, supersedes } : preview,
+		previewKey: key,
+		taskId: optionalString(taskId),
+		waiter: client,
+	};
+	session.openPreviewEntries =
+		index === -1
+			? [entry, ...open]
+			: open.map((e, i) => (i === index ? entry : e));
 	const head = highLevelReviewHead(preview);
 	if (head) {
 		session.highLevelReviewHead = head;
 		daemonLog(`pr-preview high-level head: id=${session.id} head=${head}`);
 	}
-	session.pendingPreviewKey =
-		typeof previewKey === "string" ? previewKey : undefined;
-	session.pendingPreviewTaskId =
-		typeof taskId === "string" ? taskId : undefined;
 	if (session.pendingShow) {
 		daemonLog(
 			`pr-preview show closed: id=${session.id} requestId=${session.pendingShow.requestId} by=${preview.requestId}`,
 		);
 		session.pendingShow = undefined;
 	}
-	waiters.set(session.id, client);
 }

@@ -1,20 +1,19 @@
-import type { SessionClient } from "./broadcast";
+import type { PrPreview } from "../shared/SessionInfoBase";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
 
 export function autoApprovePreview(
 	sessions: Map<string, Session>,
-	waiters: Map<string, SessionClient>,
 	notify: () => void,
 	session: Session,
+	preview: PrPreview,
 ): boolean {
-	const preview = session.pendingPrPreview;
-	if (!session.autoApprove || !preview?.canStart) return false;
+	if (!session.autoApprove || !preview.canStart) return false;
 	daemonLog(
 		`pr-preview auto-approve: id=${session.id} requestId=${preview.requestId} (approving with autostart)`,
 	);
-	decidePrPreview(sessions, waiters, notify, {
+	decidePrPreview(sessions, notify, {
 		sessionId: session.id,
 		requestId: preview.requestId,
 		decision: "approve",

@@ -32,14 +32,26 @@ function paneSession(
 	return makeSession({
 		id: "1",
 		pty: (sdk ? { sdk: {} } : {}) as Session["pty"],
-		pendingPrPreview: {
-			requestId: "r1",
-			title: "T",
-			body,
-			prNumber: null,
-			kind,
-		},
+		openPreviewEntries: [
+			{
+				preview: {
+					requestId: "r1",
+					title: "T",
+					body,
+					prNumber: null,
+					kind,
+				},
+			},
+		],
 	});
+}
+
+function echo(session: Session, d: Record<string, unknown>) {
+	recordPaneEcho(
+		session,
+		session.openPreviewEntries?.[0]?.preview as PrPreview,
+		d,
+	);
 }
 
 describe("recordPaneEcho", () => {
@@ -47,7 +59,7 @@ describe("recordPaneEcho", () => {
 
 	it("records a question's full answer tied to ask-question", () => {
 		const session = paneSession("question");
-		recordPaneEcho(session, {
+		echo(session, {
 			answers: { "Which colour?": "Red, but darker" },
 		});
 		expect(appendTranscriptEcho).toHaveBeenCalledWith("conv-1", {
@@ -59,7 +71,7 @@ describe("recordPaneEcho", () => {
 	});
 
 	it("records Dismissed for a dismissed question", () => {
-		recordPaneEcho(paneSession("question"), {
+		echo(paneSession("question"), {
 			answers: { "Which colour?": "Red" },
 			dismissed: true,
 		});
@@ -71,7 +83,7 @@ describe("recordPaneEcho", () => {
 	});
 
 	it("records nothing for a non-SDK session", () => {
-		recordPaneEcho(paneSession("question", false), {
+		echo(paneSession("question", false), {
 			answers: { "Which colour?": "Red" },
 		});
 		expect(appendTranscriptEcho).not.toHaveBeenCalled();
@@ -96,7 +108,7 @@ describe("recordPaneEcho", () => {
 	] as const)(
 		"records a %s reply tied to its command",
 		(kind, d, command, text) => {
-			recordPaneEcho(paneSession(kind, true, ""), d);
+			echo(paneSession(kind, true, ""), d);
 			expect(appendTranscriptEcho).toHaveBeenCalledWith("conv-1", {
 				at: expect.any(String),
 				command,
@@ -106,7 +118,7 @@ describe("recordPaneEcho", () => {
 	);
 
 	it("records nothing for a preview kind with no reply", () => {
-		recordPaneEcho(paneSession("pr", true, ""), { decision: "approve" });
+		echo(paneSession("pr", true, ""), { decision: "approve" });
 		expect(appendTranscriptEcho).not.toHaveBeenCalled();
 	});
 });

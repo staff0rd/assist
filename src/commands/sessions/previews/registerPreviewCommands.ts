@@ -15,9 +15,12 @@ export function registerPreviewCommands(cmd: Command): void {
 			.command("previews")
 			.argument("<session-id>", SESSION_ID)
 			.description(
-				"Show a session's pending preview: kind, title, body and a question form's options",
+				"Show a session's open previews, newest first: kind, title, body and a question form's options",
 			)
-			.option("--json", "Print the pending preview as JSON (null when none)")
+			.option(
+				"--json",
+				"Print the open previews as a JSON array (empty when none)",
+			)
 			.action(lazyAction(() => import("./sessionPreviews"), "sessionPreviews")),
 		"agents driving other sessions",
 	);
@@ -27,7 +30,7 @@ export function registerPreviewCommands(cmd: Command): void {
 			.command("decide")
 			.argument("<session-id>", SESSION_ID)
 			.description(
-				"Answer a session's pending preview, unblocking the command waiting on it",
+				"Answer a session's newest pending preview, unblocking the command waiting on it",
 			)
 			.option(
 				"--approve [note]",

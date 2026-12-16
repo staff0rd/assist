@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { PrDecisionDetails } from "../../../PrDecisionDetails";
 import { useReopeningHighLevelReview } from "../../useReopeningHighLevelReview";
 import { PrPreviewSplit } from "./SessionPreviewSplit/PrPreviewSplit";
+import { useSessionPreviewTabs } from "./SessionPreviewSplit/PreviewTabs/useSessionPreviewTabs";
 import { ReopeningPlaceholder } from "./SessionPreviewSplit/ReopeningPlaceholder";
 import type { SessionInfo } from "../../../types";
 
@@ -24,6 +25,7 @@ export function SessionPreviewSplit({
 	children: ReactNode;
 }) {
 	const reopeningPr = useReopeningHighLevelReview(session?.id);
+	const tabbed = useSessionPreviewTabs(session);
 	return (
 		<PrPreviewSplit
 			placeholder={
@@ -31,8 +33,7 @@ export function SessionPreviewSplit({
 					<ReopeningPlaceholder prNumber={reopeningPr} />
 				) : undefined
 			}
-			preview={session?.pendingPrPreview ?? session?.pendingShow ?? null}
-			stackedShow={session?.pendingPrPreview ? session.pendingShow : undefined}
+			{...tabbed}
 			session={session}
 			sessionId={session?.id}
 			cwd={session?.cwd}

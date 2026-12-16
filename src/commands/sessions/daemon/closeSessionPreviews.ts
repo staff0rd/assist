@@ -1,27 +1,26 @@
-import { type SessionClient, sendTo } from "./broadcast";
+import { sendTo } from "./broadcast";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 
 export function closeSessionPreviews(
 	session: Session,
-	waiters: Map<string, SessionClient>,
 	reason: string,
 ): boolean {
-	const previews = [session.pendingPrPreview, session.pendingShow].filter(
-		(p) => p !== undefined,
-	);
-	const waiter = waiters.get(session.id);
-	const blocking = session.pendingPrPreview;
-	if (waiter && blocking && blocking.kind !== "show")
-		sendTo(waiter, {
-			type: "pr-decision",
-			requestId: blocking.requestId,
-			decision: "reject",
-			reason,
-			dismissed: true,
-		});
-	waiters.delete(session.id);
-	session.pendingPrPreview = undefined;
+	const open = session.openPreviewEntries ?? [];
+	for (const { preview, waiter } of open)
+		if (waiter)
+			sendTo(waiter, {
+				type: "pr-decision",
+				requestId: preview.requestId,
+				decision: "reject",
+				reason,
+				dismissed: true,
+			});
+	const previews = [
+		...open.map((e) => e.preview),
+		...(session.pendingShow ? [session.pendingShow] : []),
+	];
+	session.openPreviewEntries = undefined;
 	session.pendingShow = undefined;
 	for (const p of previews)
 		daemonLog(

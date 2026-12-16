@@ -4,6 +4,7 @@ import { formatAskQuestionAnswers } from "../../askQuestion/formatAskQuestionAns
 import type { SessionClient } from "../daemon/broadcast";
 import { PrPreviewCoordinator } from "../daemon/PrPreviewCoordinator";
 import { sendToDaemon } from "../daemon/sendToDaemon";
+import { toSessionInfo } from "../daemon/toSessionInfo";
 import type { AskQuestion } from "../shared/askQuestionInputSchema";
 import { decideSession } from "./decideSession";
 import { findDaemonSession } from "./findDaemonSession";
@@ -46,7 +47,7 @@ function waitingSession(
 		prNumber: null,
 		kind,
 	});
-	vi.mocked(findDaemonSession).mockResolvedValue(session);
+	vi.mocked(findDaemonSession).mockResolvedValue(toSessionInfo(session));
 	vi.mocked(sendToDaemon).mockImplementation(async (message) =>
 		coord.decide(message),
 	);

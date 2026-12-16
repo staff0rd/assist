@@ -16,10 +16,10 @@ const replyCommands: Partial<Record<NonNullable<PrPreview["kind"]>, string>> = {
 
 export function recordPaneEcho(
 	session: Session,
+	preview: PrPreview,
 	d: Record<string, unknown>,
 ): void {
-	const preview = session.pendingPrPreview;
-	if (!session.pty?.sdk || !preview) return;
+	if (!session.pty?.sdk) return;
 	const command = preview.kind && replyCommands[preview.kind];
 	const text = command ? paneEchoText(preview, d) : "";
 	const conversationId = conversationOf(session)?.id;

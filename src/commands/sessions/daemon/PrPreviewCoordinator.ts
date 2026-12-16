@@ -11,25 +11,24 @@ import { yoloAnswerPreview } from "./yoloAnswerPreview";
 type Msg = Record<string, unknown>;
 
 export class PrPreviewCoordinator {
-	private readonly waiters = new Map<string, SessionClient>();
-
 	constructor(
 		private readonly sessions: Map<string, Session>,
 		private readonly notify: () => void,
 	) {}
 
 	set(client: SessionClient, d: Msg): void {
-		setPrPreview(this.sessions, this.waiters, this.notify, client, d);
+		setPrPreview(this.sessions, this.notify, client, d);
 	}
 
 	decide(d: Msg): void {
-		decidePrPreview(this.sessions, this.waiters, this.notify, d);
+		decidePrPreview(this.sessions, this.notify, d);
 	}
 
 	answerYolo(id: string): void {
 		const session = this.sessions.get(id);
-		if (session)
-			yoloAnswerPreview(this.sessions, this.waiters, this.notify, session);
+		if (!session) return;
+		for (const { preview } of session.openPreviewEntries ?? [])
+			yoloAnswerPreview(this.sessions, this.notify, session, preview);
 	}
 
 	appendRefineUpdate(id: string, update: RefineCriterionUpdate) {
@@ -40,17 +39,20 @@ export class PrPreviewCoordinator {
 
 	closeAll(id: string, reason: string): void {
 		const session = this.sessions.get(id);
-		if (session && closeSessionPreviews(session, this.waiters, reason))
-			this.notify();
+		if (session && closeSessionPreviews(session, reason)) this.notify();
 	}
 
 	clearWaiter(client: SessionClient): void {
-		for (const [id, waiter] of this.waiters) {
-			if (waiter !== client) continue;
-			this.waiters.delete(id);
-			const session = this.sessions.get(id);
-			if (session) session.pendingPrPreview = undefined;
-			daemonLog(`pr-preview cleared: id=${id} (waiting client disconnected)`);
+		for (const session of this.sessions.values()) {
+			const open = session.openPreviewEntries ?? [];
+			const lost = open.filter((e) => e.waiter === client);
+			if (lost.length === 0) continue;
+			const rest = open.filter((e) => e.waiter !== client);
+			session.openPreviewEntries = rest.length > 0 ? rest : undefined;
+			for (const { preview } of lost)
+				daemonLog(
+					`pr-preview cleared: id=${session.id} requestId=${preview.requestId} (waiting client disconnected)`,
+				);
 			this.notify();
 		}
 	}

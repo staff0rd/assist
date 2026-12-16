@@ -4,13 +4,9 @@ import { daemonLog } from "./daemonLog";
 import { previewTargetLabel } from "./previewTargetLabel";
 
 export function placeShowPreview(session: Session, show: PrPreview): boolean {
-	const pending = session.pendingPrPreview;
-	if (!pending || pending.kind === "show") {
-		session.pendingPrPreview = show;
-		session.pendingShow = undefined;
-		return false;
-	}
 	session.pendingShow = show;
+	const pending = session.openPreviewEntries?.[0]?.preview;
+	if (!pending) return false;
 	const target = previewTargetLabel(
 		pending.kind ?? "pr",
 		pending.itemType ?? "story",

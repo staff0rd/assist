@@ -13,46 +13,45 @@ function preview(requestId: string, kind: PrPreview["kind"]): PrPreview {
 	return { requestId, kind, title: "t", body: "b", prNumber: null };
 }
 
-describe("closeSessionPreviews", () => {
-	it("rejects the blocking preview so its waiter exits, and clears both panels", () => {
-		const session = makeSession({ id: "1" });
-		session.pendingPrPreview = preview("r1", "ask");
-		session.pendingShow = preview("s1", "show");
-		const waiter = makeClient();
-		const waiters = new Map([["1", waiter as SessionClient]]);
+const dismissal = (requestId: string) => ({
+	type: "pr-decision",
+	requestId,
+	decision: "reject",
+	reason: "session dismissed",
+	dismissed: true,
+});
 
-		const closed = closeSessionPreviews(session, waiters, "session dismissed");
+describe("closeSessionPreviews", () => {
+	it("rejects every open preview so each waiter exits, and clears the show", () => {
+		const session = makeSession({ id: "1" });
+		const first = makeClient();
+		const second = makeClient();
+		session.openPreviewEntries = [
+			{ preview: preview("r2", "question"), waiter: second },
+			{ preview: preview("r1", "ask"), waiter: first },
+		];
+		session.pendingShow = preview("s1", "show");
+
+		const closed = closeSessionPreviews(session, "session dismissed");
 
 		expect(closed).toBe(true);
-		expect(waiter.sent).toEqual([
-			{
-				type: "pr-decision",
-				requestId: "r1",
-				decision: "reject",
-				reason: "session dismissed",
-				dismissed: true,
-			},
-		]);
-		expect(waiters.size).toBe(0);
-		expect(session.pendingPrPreview).toBeUndefined();
+		expect(first.sent).toEqual([dismissal("r1")]);
+		expect(second.sent).toEqual([dismissal("r2")]);
+		expect(session.openPreviewEntries).toBeUndefined();
 		expect(session.pendingShow).toBeUndefined();
 	});
 
 	it("clears a show preview without messaging anyone", () => {
 		const session = makeSession({ id: "1" });
-		session.pendingPrPreview = preview("s1", "show");
+		session.pendingShow = preview("s1", "show");
 
-		expect(closeSessionPreviews(session, new Map(), "session dismissed")).toBe(
-			true,
-		);
-		expect(session.pendingPrPreview).toBeUndefined();
+		expect(closeSessionPreviews(session, "session dismissed")).toBe(true);
+		expect(session.pendingShow).toBeUndefined();
 	});
 
 	it("reports nothing closed when no preview is open", () => {
 		const session = makeSession({ id: "1" });
 
-		expect(closeSessionPreviews(session, new Map(), "session dismissed")).toBe(
-			false,
-		);
+		expect(closeSessionPreviews(session, "session dismissed")).toBe(false);
 	});
 });

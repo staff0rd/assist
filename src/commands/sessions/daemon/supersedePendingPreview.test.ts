@@ -83,7 +83,7 @@ describe("supersedePendingPreview", () => {
 		]);
 	});
 
-	it("refuses a preview from another command and keeps the pending one", () => {
+	it("opens a preview from another command alongside the pending one", () => {
 		const stopTask = vi.fn();
 		const session = sdkSession(stopTask);
 		const coord = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
@@ -95,33 +95,53 @@ describe("supersedePendingPreview", () => {
 
 		expect(stopTask).not.toHaveBeenCalled();
 		expect(oldWaiter.sent).toEqual([]);
-		expect(newClient.sent).toEqual([
-			{
-				type: "pr-preview-pending",
-				requestId: "r2",
-				pending: "prs wontfix 11",
-			},
-		]);
-		expect(session.pendingPrPreview?.requestId).toBe("r1");
+		expect(newClient.sent).toEqual([]);
+		expect(session.openPreviewEntries?.map((e) => e.preview.requestId)).toEqual(
+			["r2", "r1"],
+		);
 
 		coord.decide({ sessionId: "1", requestId: "r1", decision: "approve" });
 		expect(oldWaiter.sent).toEqual([
 			expect.objectContaining({ type: "pr-decision", requestId: "r1" }),
 		]);
+		expect(newClient.sent).toEqual([]);
+		expect(session.openPreviewEntries?.map((e) => e.preview.requestId)).toEqual(
+			["r2"],
+		);
 	});
 
-	it("refuses the same command for another target", () => {
-		const coord = new PrPreviewCoordinator(
-			new Map([["1", sdkSession(vi.fn())]]),
-			vi.fn(),
-		);
+	it("opens the same command for another target alongside", () => {
+		const session = sdkSession(vi.fn());
+		const coord = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
 		const oldWaiter = makeClient();
 		coord.set(oldWaiter, ask("r1", undefined, "prs wontfix 11"));
-		const newClient = makeClient();
 
-		coord.set(newClient, ask("r2", undefined, "prs wontfix 12"));
+		coord.set(makeClient(), ask("r2", undefined, "prs wontfix 12"));
 
 		expect(oldWaiter.sent).toEqual([]);
-		expect(newClient.sent[0]).toMatchObject({ type: "pr-preview-pending" });
+		expect(session.openPreviewEntries).toHaveLength(2);
+	});
+
+	it("supersedes in place, keeping the tab's position", () => {
+		const session = sdkSession(vi.fn());
+		const coord = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
+		const oldWaiter = makeClient();
+		coord.set(oldWaiter, ask("r1", undefined, "prs wontfix 11"));
+		coord.set(makeClient(), ask("r2", undefined, "ask"));
+
+		coord.set(makeClient(), ask("r3", undefined, "prs wontfix 11"));
+
+		expect(oldWaiter.sent).toEqual([
+			{ type: "pr-superseded", requestId: "r1", supersededBy: "r3" },
+		]);
+		expect(
+			session.openPreviewEntries?.map((e) => [
+				e.preview.requestId,
+				e.preview.supersedes,
+			]),
+		).toEqual([
+			["r2", undefined],
+			["r3", "r1"],
+		]);
 	});
 });

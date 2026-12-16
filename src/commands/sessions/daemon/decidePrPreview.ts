@@ -1,15 +1,16 @@
-import { type SessionClient, sendTo } from "./broadcast";
+import { sendTo } from "./broadcast";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
+import { findOpenPreview } from "./findOpenPreview";
 import { logPrDecision } from "./logPrDecision";
 import { prDecisionMessage } from "./prDecisionMessage";
 import { recordPaneEcho } from "./recordPaneEcho";
+import { removeOpenPreview } from "./removeOpenPreview";
 
 type Msg = Record<string, unknown>;
 
 export function decidePrPreview(
 	sessions: Map<string, Session>,
-	waiters: Map<string, SessionClient>,
 	notify: () => void,
 	d: Msg,
 ): void {
@@ -24,17 +25,16 @@ export function decidePrPreview(
 		notify();
 		return;
 	}
-	if (!session || session.pendingPrPreview?.requestId !== requestId) {
+	const entry = findOpenPreview(session, requestId);
+	if (!session || !entry) {
 		daemonLog(
 			`pr-decision for stale/unknown preview id=${id} requestId=${requestId} (ignoring)`,
 		);
 		return;
 	}
 	logPrDecision(id, requestId, d);
-	recordPaneEcho(session, d);
-	const waiter = waiters.get(id);
-	if (waiter) sendTo(waiter, prDecisionMessage(requestId, d));
-	waiters.delete(id);
-	session.pendingPrPreview = undefined;
+	recordPaneEcho(session, entry.preview, d);
+	if (entry.waiter) sendTo(entry.waiter, prDecisionMessage(requestId, d));
+	removeOpenPreview(session, entry);
 	notify();
 }

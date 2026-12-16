@@ -3,6 +3,7 @@ import { makeSession } from "../../../test/mothers/makeSession";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
 import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
+import { toSessionInfo } from "./toSessionInfo";
 
 function makeClient(): SessionClient & { sent: Record<string, unknown>[] } {
 	const sent: Record<string, unknown>[] = [];
@@ -11,6 +12,12 @@ function makeClient(): SessionClient & { sent: Record<string, unknown>[] } {
 
 function makeSessions(...ids: string[]): Map<string, Session> {
 	return new Map(ids.map((id) => [id, makeSession({ id })]));
+}
+
+/** The preview the session reports to views as pending. */
+function pendingOf(sessions: Map<string, Session>, id: string) {
+	const session = sessions.get(id);
+	return session ? toSessionInfo(session).pendingPrPreview : undefined;
 }
 
 function previewMsg(sessionId: string, requestId: string) {
@@ -32,7 +39,7 @@ describe("PrPreviewCoordinator", () => {
 
 		coord.set(makeClient(), previewMsg("1", "r1"));
 
-		expect(sessions.get("1")?.pendingPrPreview).toMatchObject({
+		expect(pendingOf(sessions, "1")).toMatchObject({
 			requestId: "r1",
 			title: "Add feature",
 			prNumber: null,
@@ -46,7 +53,7 @@ describe("PrPreviewCoordinator", () => {
 
 		coord.set(makeClient(), { ...previewMsg("1", "r1"), draft: true });
 
-		expect(sessions.get("1")?.pendingPrPreview?.draft).toBe(true);
+		expect(pendingOf(sessions, "1")?.draft).toBe(true);
 	});
 
 	it("leaves the draft state off an update to an existing PR", () => {
@@ -59,7 +66,7 @@ describe("PrPreviewCoordinator", () => {
 			draft: true,
 		});
 
-		expect(sessions.get("1")?.pendingPrPreview?.draft).toBeUndefined();
+		expect(pendingOf(sessions, "1")?.draft).toBeUndefined();
 	});
 
 	it("replies with an error for an unknown session", () => {
@@ -91,7 +98,7 @@ describe("PrPreviewCoordinator", () => {
 			decision: "approve",
 			screenshots: ["![a](u1)"],
 		});
-		expect(sessions.get("1")?.pendingPrPreview).toBeUndefined();
+		expect(pendingOf(sessions, "1")).toBeUndefined();
 	});
 
 	it("forwards the Review and Post chain choices to the waiting client", () => {
@@ -131,12 +138,12 @@ describe("PrPreviewCoordinator", () => {
 			startOrigin: "github.com/me/other",
 		});
 
-		expect(sessions.get("1")?.pendingPrPreview).toMatchObject({
+		expect(pendingOf(sessions, "1")).toMatchObject({
 			canStart: true,
 			startOrigin: "github.com/me/other",
 		});
-		expect(sessions.get("2")?.pendingPrPreview?.canStart).toBeUndefined();
-		expect(sessions.get("2")?.pendingPrPreview?.startOrigin).toBeUndefined();
+		expect(pendingOf(sessions, "2")?.canStart).toBeUndefined();
+		expect(pendingOf(sessions, "2")?.startOrigin).toBeUndefined();
 	});
 
 	it("forwards the autostart choice to the waiting client", () => {
@@ -176,7 +183,7 @@ describe("PrPreviewCoordinator", () => {
 			decision: "approve",
 			autostart: true,
 		});
-		expect(sessions.get("1")?.pendingPrPreview).toBeUndefined();
+		expect(pendingOf(sessions, "1")).toBeUndefined();
 		expect(notify).toHaveBeenCalled();
 	});
 
@@ -221,7 +228,7 @@ describe("PrPreviewCoordinator", () => {
 		coord.set(client, { ...previewMsg("1", "r1"), kind, canStart: true });
 
 		expect(client.sent).toEqual([]);
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r1");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r1");
 	});
 
 	it("forwards inline comments to the waiting client on rejection", () => {
@@ -261,7 +268,7 @@ describe("PrPreviewCoordinator", () => {
 		});
 
 		expect(client.sent.length).toBe(before);
-		expect(sessions.get("1")?.pendingPrPreview).toBeDefined();
+		expect(pendingOf(sessions, "1")).toBeDefined();
 	});
 
 	it("clears a pending preview when its waiting client disconnects", () => {
@@ -272,7 +279,7 @@ describe("PrPreviewCoordinator", () => {
 
 		coord.clearWaiter(client);
 
-		expect(sessions.get("1")?.pendingPrPreview).toBeUndefined();
+		expect(pendingOf(sessions, "1")).toBeUndefined();
 	});
 
 	it("supersedes a pending preview in place when another blocking preview arrives", () => {
@@ -289,7 +296,7 @@ describe("PrPreviewCoordinator", () => {
 		expect(oldWaiter.sent).toEqual([
 			{ type: "pr-superseded", requestId: "r1", supersededBy: "r2" },
 		]);
-		expect(sessions.get("1")?.pendingPrPreview).toMatchObject({
+		expect(pendingOf(sessions, "1")).toMatchObject({
 			requestId: "r2",
 			supersedes: "r1",
 		});
@@ -314,7 +321,7 @@ describe("PrPreviewCoordinator", () => {
 		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "show" });
 
 		expect(waiter.sent).toEqual([]);
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r1");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r1");
 	});
 
 	it("replaces a show with a blocking preview without a supersede", () => {
@@ -326,8 +333,8 @@ describe("PrPreviewCoordinator", () => {
 		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "ask" });
 
 		expect(shower.sent).toEqual([{ type: "show-ack", requestId: "r1" }]);
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r2");
-		expect(sessions.get("1")?.pendingPrPreview?.supersedes).toBeUndefined();
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r2");
+		expect(pendingOf(sessions, "1")?.supersedes).toBeUndefined();
 	});
 
 	it("keeps a show preview after its sending client disconnects", () => {
@@ -338,7 +345,7 @@ describe("PrPreviewCoordinator", () => {
 
 		coord.clearWaiter(client);
 
-		expect(sessions.get("1")?.pendingPrPreview?.kind).toBe("show");
+		expect(pendingOf(sessions, "1")?.kind).toBe("show");
 	});
 
 	it("clears a show preview when the user closes it", () => {
@@ -353,7 +360,7 @@ describe("PrPreviewCoordinator", () => {
 			decision: "reject",
 		});
 
-		expect(sessions.get("1")?.pendingPrPreview).toBeUndefined();
+		expect(pendingOf(sessions, "1")).toBeUndefined();
 	});
 
 	it("acknowledges a show so its sender can exit", () => {
@@ -375,7 +382,7 @@ describe("PrPreviewCoordinator", () => {
 
 		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "show" });
 
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r2");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r2");
 	});
 
 	it("stacks a show over a pending approval without disturbing it", () => {
@@ -395,7 +402,7 @@ describe("PrPreviewCoordinator", () => {
 			type: "show-ack",
 			requestId: "r2",
 		});
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r1");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r1");
 		expect(sessions.get("1")?.pendingShow?.requestId).toBe("r2");
 		coord.decide({
 			type: "pr-decision",
@@ -404,7 +411,7 @@ describe("PrPreviewCoordinator", () => {
 			decision: "reject",
 		});
 		expect(sessions.get("1")?.pendingShow).toBeUndefined();
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r1");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r1");
 		expect(waiter.sent).toHaveLength(0);
 		coord.decide({
 			type: "pr-decision",
@@ -430,8 +437,8 @@ describe("PrPreviewCoordinator", () => {
 		});
 
 		expect(waiter.sent.at(-1)).toMatchObject({ decision: "reject" });
-		expect(sessions.get("1")?.pendingPrPreview).toBeUndefined();
-		expect(sessions.get("1")?.pendingShow?.requestId).toBe("r2");
+		expect(sessions.get("1")?.openPreviewEntries).toBeUndefined();
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r2");
 	});
 
 	it("closes a stacked show when a new blocking preview arrives", () => {
@@ -442,10 +449,10 @@ describe("PrPreviewCoordinator", () => {
 
 		coord.set(makeClient(), { ...previewMsg("1", "r3"), kind: "backlog-item" });
 
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r3");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r3");
 		expect(sessions.get("1")?.pendingShow).toBeUndefined();
 		coord.set(makeClient(), { ...previewMsg("1", "r4"), kind: "show" });
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r3");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r3");
 		expect(sessions.get("1")?.pendingShow?.requestId).toBe("r4");
 	});
 
@@ -456,7 +463,7 @@ describe("PrPreviewCoordinator", () => {
 
 		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "ask" });
 
-		expect(sessions.get("1")?.pendingPrPreview?.requestId).toBe("r2");
+		expect(pendingOf(sessions, "1")?.requestId).toBe("r2");
 		expect(sessions.get("1")?.pendingShow).toBeUndefined();
 	});
 });

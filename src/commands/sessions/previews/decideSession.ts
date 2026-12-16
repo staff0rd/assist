@@ -1,3 +1,4 @@
+import { sessionOpenPreviews } from "../shared/sessionOpenPreviews";
 import { sendToDaemon } from "../daemon/sendToDaemon";
 import type { DecideOptions } from "./DecideOptions";
 import { decisionFor } from "./decisionFor";
@@ -9,7 +10,7 @@ export async function decideSession(
 	options: DecideOptions,
 ): Promise<void> {
 	try {
-		const preview = (await findDaemonSession(sessionId)).pendingPrPreview;
+		const [preview] = sessionOpenPreviews(await findDaemonSession(sessionId));
 		if (!preview)
 			throw new Error(`Session ${sessionId} has no pending preview to decide`);
 		const decision = decisionFor(preview, options);

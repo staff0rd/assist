@@ -7,7 +7,9 @@ export function appendRefineUpdate(
 	session: Session | undefined,
 	update: RefineCriterionUpdate,
 ): TypePromptReply {
-	const preview = session?.pendingPrPreview;
+	const preview = session?.openPreviewEntries?.find(
+		(e) => e.preview.kind === "github-issue-refine",
+	)?.preview;
 	const target = `${update.repo}#${update.number} criterion ${update.criterion}`;
 	if (!session || preview?.kind !== "github-issue-refine") {
 		daemonLog(

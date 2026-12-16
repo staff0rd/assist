@@ -1,5 +1,10 @@
+import { newestOpenPreview } from "../../newestOpenPreview";
 import type { SessionInfo } from "../../types";
 
 export function cardPanePreview(session: SessionInfo) {
-	return session.pendingPrPreview ?? session.pendingShow;
+	return (
+		newestOpenPreview(session) ??
+		session.pendingPrPreview ??
+		session.pendingShow
+	);
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { PrPreview } from "../../shared/SessionInfoBase";
 import type { Session } from "../types";
 import { closeIdleAutopilotRoots } from "./closeIdleAutopilotRoots";
 
@@ -20,7 +21,7 @@ describe("closeIdleAutopilotRoots", () => {
 			[
 				session("root", { status: "running" }),
 				session("root", {
-					pendingPrPreview: { requestId: "r" } as Session["pendingPrPreview"],
+					openPreviewEntries: [{ preview: { requestId: "r" } as PrPreview }],
 				}),
 				session("root", { status: "error" }),
 			],

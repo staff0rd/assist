@@ -721,7 +721,7 @@ describe("SessionManager", () => {
 
 			manager.restart("1", fresh);
 
-			expect(session.pendingPrPreview).toBeUndefined();
+			expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
 			expect(session.pendingShow).toBeUndefined();
 			expect(sent).toContainEqual({
 				type: "pr-decision",
@@ -743,7 +743,7 @@ describe("SessionManager", () => {
 
 			manager.restart("1");
 
-			expect(session.pendingPrPreview?.requestId).toBe("r1");
+			expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
 			expect(session.pendingShow?.requestId).toBe("s1");
 			expect(sent.some((m) => m.type === "pr-decision")).toBe(false);
 		});

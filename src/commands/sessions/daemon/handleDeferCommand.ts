@@ -3,7 +3,6 @@ import { daemonLog } from "./daemonLog";
 import { deferredCommandEnv } from "./deferredCommandEnv";
 import { deferredCommandLabel } from "./deferredCommandLabel";
 import type { Handler } from "./routed";
-import { refuseConflictingPreview } from "./refuseConflictingPreview";
 import { refuseRunningApproved } from "./refuseRunningApproved";
 import { startDeferredCommand } from "./startDeferredCommand";
 
@@ -25,7 +24,6 @@ export const handleDeferCommand: Handler = (client, m, d) => {
 		return;
 	}
 	if (refuseRunningApproved(session, client, d, label)) return;
-	if (refuseConflictingPreview(session, client, d, label)) return;
 	const env = (d.env ?? {}) as Record<string, string>;
 	const command = {
 		argv,

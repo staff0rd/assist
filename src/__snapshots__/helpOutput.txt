@@ -4029,9 +4029,9 @@ Commands:
   idle-compactions                 Summarise idle compactions: count, p50/p90 duration and the share
                                    that finished within the cache TTL
   output [options] [session-id]    Print a snapshot of a session's output with ANSI codes stripped
-  previews [options] <session-id>  Show a session's pending preview: kind, title, body and a
-                                   question form's options
-  decide [options] <session-id>    Answer a session's pending preview, unblocking the command
+  previews [options] <session-id>  Show a session's open previews, newest first: kind, title, body
+                                   and a question form's options
+  decide [options] <session-id>    Answer a session's newest pending preview, unblocking the command
                                    waiting on it
   send [options] <id> <text>       Submit a prompt in a session (an id from assist sessions list,
                                    <node>:<id> for a linked node)
@@ -4172,19 +4172,19 @@ Options:
 === assist sessions previews --help
 Usage: assist sessions previews [options] <session-id>
 
-Show a session's pending preview: kind, title, body and a question form's options
+Show a session's open previews, newest first: kind, title, body and a question form's options
 
 Arguments:
   session-id  Session id from assist sessions list (<node>:<id> for a linked node)
 
 Options:
-  --json      Print the pending preview as JSON (null when none)
+  --json      Print the open previews as a JSON array (empty when none)
   -h, --help  display help for command
 
 === assist sessions decide --help
 Usage: assist sessions decide [options] <session-id>
 
-Answer a session's pending preview, unblocking the command waiting on it
+Answer a session's newest pending preview, unblocking the command waiting on it
 
 Arguments:
   session-id         Session id from assist sessions list (<node>:<id> for a linked node)
