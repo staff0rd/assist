@@ -1,3 +1,10 @@
+# [0.1342.0](https://github.com/staff0rd/assist/compare/v0.1341.0...v0.1342.0) (2026-12-16)
+
+
+### Features
+
+* restore preview order after restart ([b215335](https://github.com/staff0rd/assist/commit/b21533590413314c23a38bc1cd32453e13835fd8))
+
 # [0.1341.0](https://github.com/staff0rd/assist/compare/v0.1340.0...v0.1341.0) (2026-12-16)
 
 
