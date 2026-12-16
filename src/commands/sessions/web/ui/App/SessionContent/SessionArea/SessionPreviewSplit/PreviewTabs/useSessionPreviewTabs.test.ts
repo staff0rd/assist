@@ -72,15 +72,25 @@ describe("useSessionPreviewTabs", () => {
 		expect(result.current.preview?.requestId).toBe("a2");
 	});
 
-	it("lists a show as a tab when no decision is open", () => {
+	it("selects a lone show without a tab strip", () => {
 		const show = { ...preview("s"), kind: "show" as const };
 		const { result } = renderHook(() =>
 			useSessionPreviewTabs(makeSessionInfo({ id: "old", pendingShow: show })),
 		);
 		expect(result.current.preview?.requestId).toBe("s");
-		expect(result.current.tabs?.previews.map((p) => p.requestId)).toEqual([
-			"s",
-		]);
+		expect(result.current.tabs).toBeUndefined();
+	});
+
+	it("shows the tab strip only once a second preview opens", () => {
+		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
+			initialProps: tabsFor(preview("a")),
+		});
+		expect(result.current.tabs).toBeUndefined();
+		rerender(tabsFor(preview("b"), preview("a")));
+		expect(result.current.tabs?.previews).toHaveLength(2);
+		rerender(tabsFor(preview("b")));
+		expect(result.current.tabs).toBeUndefined();
+		expect(result.current.preview?.requestId).toBe("b");
 	});
 
 	it("marks a new tab unseen until it is selected", () => {
