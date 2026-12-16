@@ -8,10 +8,8 @@ import {
 	screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeSessionInfo } from "../../../../../../test/mothers/makeSessionInfo";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
 import { createDesignTheme } from "../../designSystem/createDesignTheme";
-import type { SessionInfo } from "../../types";
 import { PhoneAskSheet } from "../PhoneAskSheet";
 import { questionPageStore } from "../PhoneQuestionCard/questionPageStore";
 import { usePhoneAskCollapse } from "./usePhoneAskCollapse";
@@ -40,9 +38,9 @@ const check: PrPreview = {
 	}),
 };
 
-function Harness({ session }: { session: SessionInfo }) {
+function Harness({ selected }: { selected: PrPreview }) {
 	const { footer, collapsed, expand, pull, transcriptRef } =
-		usePhoneAskCollapse(session);
+		usePhoneAskCollapse("s1", selected);
 	return (
 		<>
 			<div ref={transcriptRef}>
@@ -65,9 +63,7 @@ function Harness({ session }: { session: SessionInfo }) {
 function renderAsk(pending: PrPreview) {
 	render(
 		<ThemeProvider theme={createDesignTheme("dark", "touch")}>
-			<Harness
-				session={makeSessionInfo({ id: "s1", pendingPrPreview: pending })}
-			/>
+			<Harness selected={pending} />
 		</ThemeProvider>,
 	);
 	const scroller = screen.getByTestId("scroller");

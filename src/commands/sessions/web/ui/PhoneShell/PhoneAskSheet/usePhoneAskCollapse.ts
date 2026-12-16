@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import type { SessionInfo } from "../../types";
+import type { PrPreview } from "../../../../shared/SessionInfoBase";
 import { usePinCard } from "../PhonePinCard/pinCardStore";
 import { createPullStore } from "./createPullStore";
 import { useAskCollapse } from "./useAskCollapse";
@@ -8,9 +8,12 @@ import { useBottomAnchor } from "./useBottomAnchor";
 import { useReaderScrollCollapse } from "./useReaderScrollCollapse";
 import { useTugToExpand } from "./useTugToExpand";
 
-export function usePhoneAskCollapse(session: SessionInfo) {
-	const ask = usePendingAsk(session);
-	const pinCard = usePinCard(session.id);
+export function usePhoneAskCollapse(
+	sessionId: string,
+	selected: PrPreview | undefined,
+) {
+	const ask = usePendingAsk(selected);
+	const pinCard = usePinCard(sessionId);
 	const footer = ask && !pinCard ? ask.footer : undefined;
 	const collapsible = footer !== undefined;
 	const { collapsed, collapse, expand } = useAskCollapse(

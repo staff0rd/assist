@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { makeSessionInfo } from "../../../../../test/mothers/makeSessionInfo";
 import type { PrPreview, PreviewKind } from "../../../shared/SessionInfoBase";
 import { pendingPreview } from "./pendingPreview";
 
@@ -12,27 +11,22 @@ const preview = (kind: PreviewKind): PrPreview => ({
 });
 
 describe("pendingPreview", () => {
-	it("returns non-question previews", () => {
+	it("returns a selected non-question preview", () => {
 		const pr = preview("backlog-item");
-		expect(pendingPreview(makeSessionInfo({ pendingPrPreview: pr }))).toBe(pr);
+		expect(pendingPreview(pr)).toBe(pr);
+	});
+
+	it("returns a selected show", () => {
+		const show = preview("show");
+		expect(pendingPreview(show)).toBe(show);
 	});
 
 	it("leaves question and check previews to their native cards", () => {
 		for (const kind of ["question", "check"] as const)
-			expect(
-				pendingPreview(makeSessionInfo({ pendingPrPreview: preview(kind) })),
-			).toBeUndefined();
+			expect(pendingPreview(preview(kind))).toBeUndefined();
 	});
 
-	it("prefers a stacked show preview", () => {
-		const show = preview("show");
-		expect(
-			pendingPreview(
-				makeSessionInfo({
-					pendingPrPreview: preview("question"),
-					pendingShow: show,
-				}),
-			),
-		).toBe(show);
+	it("returns nothing when no preview is selected", () => {
+		expect(pendingPreview(undefined)).toBeUndefined();
 	});
 });

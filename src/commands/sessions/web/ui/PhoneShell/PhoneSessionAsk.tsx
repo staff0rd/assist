@@ -1,3 +1,4 @@
+import type { PrPreview } from "../../../shared/SessionInfoBase";
 import type { SessionInfo } from "../types";
 import type { SessionSocket } from "../useSessionSocket";
 import { PhoneSessionDock } from "./PhoneSessionDock";
@@ -11,17 +12,19 @@ import type { usePhoneSessionIo } from "./usePhoneSessionIo";
 
 export function PhoneSessionAsk({
 	session,
+	selected,
 	socket,
 	io,
 	keyboardOpen,
 }: {
 	session: SessionInfo;
+	selected: PrPreview | undefined;
 	socket: SessionSocket;
 	io: ReturnType<typeof usePhoneSessionIo>;
 	keyboardOpen: boolean;
 }) {
 	const shared = { session, socket, keyboardOpen };
-	const preview = pendingPreview(session);
+	const preview = pendingPreview(selected);
 	if (preview)
 		return (
 			<PhonePendingPreview
@@ -30,7 +33,7 @@ export function PhoneSessionAsk({
 				{...shared}
 			/>
 		);
-	const question = pendingQuestion(session);
+	const question = pendingQuestion(selected);
 	if (question)
 		return (
 			<PhoneSessionQuestion
@@ -42,7 +45,7 @@ export function PhoneSessionAsk({
 				keyboardOpen={keyboardOpen}
 			/>
 		);
-	const check = pendingCheck(session);
+	const check = pendingCheck(selected);
 	if (check)
 		return (
 			<PhoneSessionCheck key={check.requestId} check={check} {...shared} />

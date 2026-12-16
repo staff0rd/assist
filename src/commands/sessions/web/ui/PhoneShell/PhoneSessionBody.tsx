@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import type { PrPreview } from "../../../shared/SessionInfoBase";
 import type { SessionInfo } from "../types";
 import type { SessionSocket } from "../useSessionSocket";
 import { LiveTranscriptArea } from "../App/SessionContent/SessionArea/LiveTranscriptArea";
@@ -15,16 +16,17 @@ const sdkBodySx = { flex: 1, minHeight: 0, display: "flex" } as const;
 
 export function PhoneSessionBody(props: {
 	session: SessionInfo;
+	selected: PrPreview | undefined;
 	socket: SessionSocket;
 	io: ReturnType<typeof usePhoneSessionIo>;
 	keyboardOpen: boolean;
 }) {
-	const { session, socket, io } = props;
+	const { session, selected, socket, io } = props;
 	const { footer, collapsible, collapsed, expand, pull, transcriptRef } =
-		usePhoneAskCollapse(session);
+		usePhoneAskCollapse(session.id, selected);
 	return (
 		<SocketShellProviders socket={socket}>
-			<Box ref={transcriptRef} sx={phoneTranscriptSx(session, collapsible)}>
+			<Box ref={transcriptRef} sx={phoneTranscriptSx(selected, collapsible)}>
 				{session.sdk ? (
 					<Box sx={sdkBodySx}>
 						<LiveTranscriptArea

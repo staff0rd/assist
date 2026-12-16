@@ -1,4 +1,4 @@
-import type { SessionInfo } from "../types";
+import type { PrPreview } from "../../../shared/SessionInfoBase";
 import { pendingCheck } from "./pendingCheck";
 import { pendingPreview } from "./pendingPreview";
 import { pendingQuestion } from "./pendingQuestion";
@@ -14,12 +14,15 @@ const askTerminalSx = { ...terminalSx, flex: "0 0 22%" } as const;
 
 const collapsibleTerminalSx = { ...terminalSx, minHeight: "22%" } as const;
 
-export function phoneTranscriptSx(session: SessionInfo, collapsible: boolean) {
+export function phoneTranscriptSx(
+	selected: PrPreview | undefined,
+	collapsible: boolean,
+) {
 	if (collapsible) return collapsibleTerminalSx;
 	const asking = Boolean(
-		pendingPreview(session) ??
-		pendingQuestion(session) ??
-		pendingCheck(session),
+		pendingPreview(selected) ??
+		pendingQuestion(selected) ??
+		pendingCheck(selected),
 	);
 	return asking ? askTerminalSx : terminalSx;
 }

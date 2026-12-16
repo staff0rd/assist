@@ -1,3 +1,4 @@
+import type { PrPreview } from "../../../shared/SessionInfoBase";
 import type { SessionInfo } from "../types";
 import type { SessionSocket } from "../useSessionSocket";
 import { PhonePinCard } from "./PhonePinCard";
@@ -7,6 +8,7 @@ import type { usePhoneSessionIo } from "./usePhoneSessionIo";
 
 export function PhoneSessionPin(props: {
 	session: SessionInfo;
+	selected: PrPreview | undefined;
 	socket: SessionSocket;
 	io: ReturnType<typeof usePhoneSessionIo>;
 	keyboardOpen: boolean;

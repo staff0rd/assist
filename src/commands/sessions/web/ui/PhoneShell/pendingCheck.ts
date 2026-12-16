@@ -1,6 +1,5 @@
-import type { SessionInfo } from "../types";
+import type { PrPreview } from "../../../shared/SessionInfoBase";
 
-export function pendingCheck(session: SessionInfo) {
-	const preview = session.pendingPrPreview;
-	return preview?.kind === "check" ? preview : undefined;
+export function pendingCheck(selected: PrPreview | undefined) {
+	return selected?.kind === "check" ? selected : undefined;
 }

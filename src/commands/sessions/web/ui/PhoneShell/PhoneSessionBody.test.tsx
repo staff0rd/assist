@@ -40,6 +40,7 @@ function renderBody(sdk: boolean, messages = conversation) {
 		<ThemeProvider theme={createDesignTheme("dark", "touch")}>
 			<PhoneSessionBody
 				session={makeSessionInfo({ id: "s1", sdk })}
+				selected={undefined}
 				socket={socket}
 				io={io}
 				keyboardOpen={false}

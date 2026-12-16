@@ -1,10 +1,10 @@
-import type { SessionInfo } from "../types";
+import type { PrPreview } from "../../../shared/SessionInfoBase";
 
 const NATIVE_CARD_KINDS = new Set(["question", "check"]);
 
-export function pendingPreview(session: SessionInfo) {
-	if (session.pendingShow) return session.pendingShow;
-	const preview = session.pendingPrPreview;
-	if (!preview || NATIVE_CARD_KINDS.has(preview.kind ?? "pr")) return undefined;
-	return preview;
+/** The selected preview when it shows as a preview card, not a native card. */
+export function pendingPreview(selected: PrPreview | undefined) {
+	if (!selected || NATIVE_CARD_KINDS.has(selected.kind ?? "pr"))
+		return undefined;
+	return selected;
 }

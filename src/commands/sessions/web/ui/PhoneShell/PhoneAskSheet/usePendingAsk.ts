@@ -1,4 +1,4 @@
-import type { SessionInfo } from "../../types";
+import type { PrPreview } from "../../../../shared/SessionInfoBase";
 import { pendingCheck } from "../pendingCheck";
 import { pendingPreview } from "../pendingPreview";
 import { pendingQuestion } from "../pendingQuestion";
@@ -9,10 +9,10 @@ import { previewFooter } from "./previewFooter";
 import { questionFooter } from "./questionFooter";
 
 export function usePendingAsk(
-	session: SessionInfo,
+	selected: PrPreview | undefined,
 ): { requestId: string; footer: AskFooter } | undefined {
-	const preview = pendingPreview(session);
-	const question = preview ? undefined : pendingQuestion(session);
+	const preview = pendingPreview(selected);
+	const question = preview ? undefined : pendingQuestion(selected);
 	const [page] = useQuestionPage(question?.requestId ?? "");
 	if (preview)
 		return { requestId: preview.requestId, footer: previewFooter(preview) };
@@ -21,7 +21,7 @@ export function usePendingAsk(
 			requestId: question.requestId,
 			footer: questionFooter(question, page),
 		};
-	const check = pendingCheck(session);
+	const check = pendingCheck(selected);
 	if (check) return { requestId: check.requestId, footer: checkFooter(check) };
 	return undefined;
 }

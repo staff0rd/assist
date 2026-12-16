@@ -1,10 +1,12 @@
 import type { SessionSocket } from "../useSessionSocket";
+import { useSessionPreviewTabs } from "../App/SessionContent/SessionArea/SessionPreviewSplit/PreviewTabs/useSessionPreviewTabs";
 import { sessionTitle } from "../App/sessionTitle";
 import { PhoneMoreButton } from "./PhoneActions/PhoneMoreButton";
 import { PhoneBackButton } from "./PhoneBackButton";
 import { PhoneNavBar } from "./PhoneNavBar";
 import { PhoneReconnectingBar } from "./PhoneReconnectingBar";
 import { PhoneSessionBody } from "./PhoneSessionBody";
+import { PhoneSessionPills } from "./PhoneSessionPills";
 import { PhoneStatusStrip } from "./PhoneStatusStrip";
 import { useOpenPhoneSession } from "./useOpenPhoneSession";
 import { usePhoneSessionIo } from "./usePhoneSessionIo";
@@ -18,6 +20,7 @@ export function PhoneSessionScreen({
 }) {
 	const session = useOpenPhoneSession(socket);
 	const io = usePhoneSessionIo(session, socket);
+	const tabbed = useSessionPreviewTabs(session);
 	const reconnectingBar = socket.reconnecting && <PhoneReconnectingBar />;
 	if (!session) {
 		return (
@@ -36,10 +39,16 @@ export function PhoneSessionScreen({
 				title={sessionTitle(session)}
 				right={<PhoneMoreButton session={session} />}
 			/>
+			<PhoneSessionPills
+				sessionId={session.id}
+				tabs={tabbed.tabs}
+				socket={socket}
+			/>
 			{reconnectingBar}
 			<PhoneStatusStrip session={session} localNode={socket.nodes?.local} />
 			<PhoneSessionBody
 				session={session}
+				selected={tabbed.preview ?? undefined}
 				socket={socket}
 				io={io}
 				keyboardOpen={keyboardOpen}
