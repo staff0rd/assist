@@ -15,7 +15,6 @@ screenshots:
     waitFor: text=Pricing page copy
     actions:
       - click: "[aria-label='New session']"
-      - click: "[role='dialog'] [aria-label='Mode'] >> text=draft"
       - click: "[role='dialog'] textarea"
       - type: Show prices in the visitor's currency
     highlight:

@@ -1,5 +1,7 @@
 autoUpdate:
   enabled: false
+clone:
+  baseDir: ~/repos
 harness:
   engine: claude-sdk
 sessions:

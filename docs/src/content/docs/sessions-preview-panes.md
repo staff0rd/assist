@@ -343,8 +343,8 @@ When an agent has something for you to approve or read, it opens a preview pane 
 
 ## Working in a pane
 
-- The width toggle in the pane's header widens it over the terminal or shrinks it back. With the session's card focused, :kbd[Alt+A] does the same.
-- :kbd[Alt+D] moves focus to the pane's main button, such as **Approve**, and pressing it again returns to the terminal with the pane left open.
+- The width toggle in the pane's header widens it over the session or shrinks it back. With the session's card focused, :kbd[Alt+A] does the same.
+- :kbd[Alt+D] moves focus to the pane's main button, such as **Approve**, and pressing it again returns to the session with the pane left open.
 - **Approve** accepts what is shown and the agent carries on. **Reject** turns it down, and the agent revises it and shows you the next version.
 
 ## Commenting
@@ -370,7 +370,7 @@ When the agent designs a story or fix, the design opens in the pane with a summa
 
 ## Answering questions
 
-Questions the agent asks you open in the pane as a form instead of in the terminal. Pick one option, or several where the question allows it, or choose **Other** and type your own answer, then press **Answer**. In an **Other** box, :kbd[Enter] sends the answers once every question is answered and :kbd[Shift+Enter] adds a new line. **Dismiss** declines to answer.
+Questions the agent asks you open in the pane as a form. Pick one option, or several where the question allows it, or choose **Other** and type your own answer, then press **Answer**. In an **Other** box, :kbd[Enter] sends the answers once every question is answered and :kbd[Shift+Enter] adds a new line. **Dismiss** declines to answer.
 
 ::screenshot{file="sessions-question.png"}
 

@@ -103,14 +103,14 @@ screenshots:
       - session:
           repo: website
           prompt: Why does the footer overlap the cookie banner?
-          title: Cookie banner overlap
+          title: Footer over cookie banner
           reply:
             - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it."
             - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
           suggestion: Raise the banner's z-index
-    waitFor: text="Cookie banner overlap"
+    waitFor: text="Footer over cookie banner"
     actions:
-      - click: text="Cookie banner overlap"
+      - click: text="Footer over cookie banner"
       - click: "[aria-label='Message Claude']"
       - type: "!git log --oneline -3"
       - press: Enter
@@ -241,7 +241,7 @@ Start a message with `!` to run it as a shell command in the session's working c
 
 ## Your last message
 
-Your last prompt to the session shows over the terminal, cut to one line. Hover to read all of it, or click to pin it open. Scrolling over it steps back through your earlier prompts, with a counter showing which one you're on.
+In a terminal session, your last prompt shows over the terminal, cut to one line. Hover to read all of it, or click to pin it open. Scrolling over it steps back through your earlier prompts, with a counter showing which one you're on.
 
 ## Transcripts
 

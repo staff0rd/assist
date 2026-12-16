@@ -16,9 +16,20 @@
 		: {};
 	const args = process.argv.slice(2);
 	const prompt = args.at(-1)?.startsWith("-") ? undefined : args.at(-1);
+	const writeEdits = (script) => {
+		for (const [path, content] of Object.entries(script?.edits ?? {})) {
+			mkdirSync(dirname(path), { recursive: true });
+			writeFileSync(path, content);
+		}
+	};
+
+	if (args.includes("--version")) {
+		console.log("2.0.0 (Claude Code)");
+		return;
+	}
 
 	if (args.includes("--input-format")) {
-		await runSdk(args, scripts);
+		await runSdk(args, scripts, writeEdits);
 		return;
 	}
 
@@ -29,12 +40,7 @@
 		return;
 	}
 
-	for (const [path, content] of Object.entries(
-		(prompt && scripts[prompt]?.edits) ?? {},
-	)) {
-		mkdirSync(dirname(path), { recursive: true });
-		writeFileSync(path, content);
-	}
+	writeEdits(prompt && scripts[prompt]);
 
 	const width = Math.min(process.stdout.columns || 100, 100);
 	const accent = (text) => `\x1b[38;5;174m${text}\x1b[0m`;
@@ -64,7 +70,7 @@
 // Agent SDK mode: speaks the stream-json protocol the SDK drives a headless
 // claude with, answering each user message from the scripted reply and writing
 // the conversation's JSONL transcript as the real CLI does.
-async function runSdk(args, scripts) {
+async function runSdk(args, scripts, writeEdits) {
 	const { appendFileSync, mkdirSync } = await import("node:fs");
 	const { randomUUID } = await import("node:crypto");
 	const { join } = await import("node:path");
@@ -131,22 +137,52 @@ async function runSdk(args, scripts) {
 		});
 	const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+	// Scripts write tool calls as the terminal shows them, "Read(path)" then an
+	// optional "⎿  result" line; send those as tool calls so they render as such.
+	const toolInputKey = { Bash: "command", Grep: "pattern", Glob: "pattern" };
+	const replySteps = (reply) => {
+		const steps = [];
+		for (let i = 0; i < reply.length; i++) {
+			const call = /^(Read|Write|Update|Edit|Bash|Grep|Glob)\((.*)\)$/.exec(
+				reply[i],
+			);
+			if (!call) {
+				steps.push({ block: { type: "text", text: reply[i] } });
+				continue;
+			}
+			const name = call[1] === "Update" ? "Edit" : call[1];
+			const next = reply[i + 1];
+			const result = next?.startsWith("⎿") ? next.slice(1).trim() : undefined;
+			if (result !== undefined) i++;
+			steps.push({
+				block: {
+					type: "tool_use",
+					id: `toolu_${randomUUID()}`,
+					name,
+					input: { [toolInputKey[name] ?? "file_path"]: call[2] },
+				},
+				result,
+			});
+		}
+		return steps;
+	};
 	let turns = Promise.resolve();
 	const answer = async (prompt) => {
 		// An unscripted prompt, such as a backlog run's phase prompt, keeps its
 		// turn open as the terminal fake keeps running.
 		const script = scripts[prompt] ?? { hold: true };
+		writeEdits(script);
 		record("user", { role: "user", content: prompt });
-		const reply = script.reply ?? [];
-		for (const [index, text] of reply.entries()) {
+		const steps = replySteps(script.reply ?? []);
+		for (const [index, turn] of steps.entries()) {
 			await sleep(200);
-			const last = index === reply.length - 1;
+			const last = index === steps.length - 1;
 			const message = {
 				id: `msg_${randomUUID()}`,
 				type: "message",
 				role: "assistant",
 				model,
-				content: [{ type: "text", text }],
+				content: [turn.block],
 				stop_reason: last && !script.hold ? "end_turn" : null,
 				usage: { input_tokens: 2000, output_tokens: 100 },
 			};
@@ -157,6 +193,24 @@ async function runSdk(args, scripts) {
 				parent_tool_use_id: null,
 				session_id: sessionId,
 				uuid,
+			});
+			if (turn.result === undefined) continue;
+			const result = {
+				role: "user",
+				content: [
+					{
+						type: "tool_result",
+						tool_use_id: turn.block.id,
+						content: turn.result,
+					},
+				],
+			};
+			emit({
+				type: "user",
+				message: result,
+				parent_tool_use_id: null,
+				session_id: sessionId,
+				uuid: record("user", result),
 			});
 		}
 		if (script.hold) return;

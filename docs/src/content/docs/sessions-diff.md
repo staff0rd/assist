@@ -21,7 +21,7 @@ screenshots:
       - press: Alt+D
       - click: "[aria-label='Unified view']"
       - click: "[aria-label='Fill the window with diff']"
-      - click: text=README.md
+      - click: "[aria-label='Changed files'] >> text=README.md"
     highlight:
       - "[data-testid='git-status-counts']"
   - file: sessions-diff-comment.png
@@ -37,7 +37,7 @@ screenshots:
       - press: Alt+D
       - click: "[aria-label='Unified view']"
       - click: "[aria-label='Fill the window with diff']"
-      - click: text=useColourScheme.ts
+      - click: "[aria-label='Changed files'] >> text=useColourScheme.ts"
       - drag:
           from: text=document.documentElement.dataset.scheme = scheme;
           to: text=document.documentElement.dataset.scheme = scheme;

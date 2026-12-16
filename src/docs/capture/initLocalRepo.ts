@@ -12,4 +12,8 @@ export function initLocalRepo(dir: string, env: NodeJS.ProcessEnv): void {
 	git("add", ".");
 	git("commit", "--quiet", "--message", "Initial commit");
 	git("remote", "add", "origin", `https://github.com/example/${name}.git`);
+	// No real remote exists, so record main as pushed; otherwise every session
+	// here holds "unpushed" work and survives the capture's drain.
+	git("update-ref", "refs/remotes/origin/main", "HEAD");
+	git("branch", "--set-upstream-to", "origin/main");
 }

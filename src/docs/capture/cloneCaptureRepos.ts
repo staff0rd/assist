@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { captureRepos } from "../captureSetupStepSchema";
 import { initLocalRepo } from "./initLocalRepo";
 
-const SANDBOX_REPO = "https://github.com/staff0rd/sandbox.git";
+export const SANDBOX_REPO = "https://github.com/staff0rd/sandbox.git";
 
 export function cloneCaptureRepos(reposDir: string, env: NodeJS.ProcessEnv) {
 	const sandbox = join(reposDir, "sandbox");

@@ -36,6 +36,7 @@ export type CaptureHome = {
 	apiStubs: Map<string, unknown>;
 	feedServer?: Server;
 	testflight?: CaptureTestflight;
+	restartServer?: () => Promise<void>;
 };
 
 function socketPathSafeTempDir(): string {

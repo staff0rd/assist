@@ -21,7 +21,7 @@ screenshots:
       height: 560
     actions:
       - click: text=Dark mode toggle
-      - click: "[data-testid=session-top-bar] >> text=Review"
+      - click: "[data-testid=session-top-bar] [aria-label='Review PR']"
 ---
 
 A session with a pull request has a **Review** button on its card and in its [top bar](../sessions-session-area/#the-top-bar). It starts an adversarial review of the pull request by Claude and Codex in a new session.

@@ -120,7 +120,7 @@ Clicking an entry shows its transcript, and **Resume** starts it again as a live
 
 ## Card mode
 
-:badge[experimental] **Card mode** in the dashboard menu (`sessions.cardMode`) swaps the sidebar and terminal for a board of session cards: **Needs you** holds the sessions waiting on you, **Working** those still running, and the collapsed **Other** group those that are done, stopped or failed. The chips above the board narrow it to one repo. Dev servers sit in the **Servers** strip instead of on cards, each with its port link and **Stop**, or **Restart** once it has exited; click one to read its log.
+:badge[experimental] **Card mode** in the dashboard menu (`sessions.cardMode`) swaps the sidebar and session area for a board of session cards: **Needs you** holds the sessions waiting on you, **Working** those still running, and the collapsed **Other** group those that are done, stopped or failed. The chips above the board narrow it to one repo. Dev servers sit in the **Servers** strip instead of on cards, each with its port link and **Stop**, or **Restart** once it has exited; click one to read its log.
 
 ::screenshot{file="sessions-card-mode.png"}
 

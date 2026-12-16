@@ -57,6 +57,7 @@ screenshots:
       height: 640
     actions:
       - click: text=Show prices in the visitor's currency
+      - hover: "button:has-text('Done')"
     highlight:
       - "button:has-text('Done')"
 ---

@@ -58,7 +58,7 @@ assist sync
 <div class="assist-landing-blurb">
 <span class="assist-landing-step">03 · <strong>Review</strong></span>
 <h3>Review the diff as it happens</h3>
-<p>Open a session’s changes beside its terminal and comment on lines for the agent to address.</p>
+<p>Open a session’s changes beside it and comment on lines for the agent to address.</p>
 <a class="assist-landing-more" href="sessions-diff/">Diff and file views <span class="assist-landing-arrow" aria-hidden="true">→</span></a>
 </div>
 <div class="assist-landing-shot">

@@ -12,8 +12,9 @@ type CaptureServer = { url: string; stop: () => Promise<void> };
 
 export async function startCaptureServer(
 	capture: CaptureHome,
+	port?: number,
 ): Promise<CaptureServer> {
-	const port = await findFreePort();
+	port ??= await findFreePort();
 	const url = `http://localhost:${port}`;
 	const log = join(capture.home, "web.log");
 	const logFd = openSync(log, "a");

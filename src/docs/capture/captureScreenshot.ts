@@ -3,16 +3,13 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import type { DocsScreenshot } from "../docsPageSchema";
 import { docsPaths } from "../docsPaths";
 import { screenshotVariants } from "../screenshotVariants";
-import { drawHighlights } from "./drawHighlights";
 import { openExtensionPage } from "./openExtensionPage";
 import { openGithubPage } from "./openGithubPage";
 import { saveScreenshot } from "./saveScreenshot";
-import { performAction } from "./performAction";
 import { framePhoneScreenshot } from "./framePhoneScreenshot";
 import { newCaptureContext } from "./newCaptureContext";
+import { runCaptureActions } from "./runCaptureActions";
 import { routeApiStubs } from "./routeApiStubs";
-
-const SETTLE_MS = 750;
 
 async function openPage(
 	context: BrowserContext,
@@ -43,11 +40,7 @@ export async function captureScreenshot(
 		);
 		await routeApiStubs(context, apiStubs);
 		const page = await openPage(context, baseUrl, screenshot);
-		if (screenshot.waitFor) await page.waitForSelector(screenshot.waitFor);
-		for (const action of screenshot.actions ?? [])
-			await performAction(page, action);
-		await page.waitForTimeout(SETTLE_MS);
-		await drawHighlights(page, screenshot.highlight ?? []);
+		await runCaptureActions(page, context, screenshot, variant.file);
 		const path = join(docsPaths.screenshotsDir, variant.file);
 		if (screenshot.phone) await framePhoneScreenshot(page, variant.theme, path);
 		else await saveScreenshot(page, screenshot, path);

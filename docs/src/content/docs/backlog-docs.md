@@ -11,6 +11,7 @@ screenshots:
     route: /backlog
     scene: backlog
     setup:
+      - assist: [config, set, docs.refreshAfter, "5", --node]
       - backlogItem:
           item:
             name: Search the product catalogue

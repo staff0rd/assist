@@ -61,7 +61,9 @@ screenshots:
     actions:
       - click: '[aria-label="New session"]'
       - click: "role=radio[name='Prompt']"
-      - click: '[aria-label="Prompt"]'
+      - click: text=Repo >> visible=true
+      - click: '.MuiDrawer-root >> text="sandbox"'
+      - click: '[aria-label="Prompt"] >> visible=true'
       - type: /re
   - file: ios-app-connect.png
     alt: Connecting the iOS app to a home node on first launch
@@ -164,7 +166,7 @@ screenshots:
 
 :badge[experimental] The iOS app is still being worked out, and its screens and features may change or be removed.
 
-The assist iOS app shows your sessions on your phone: see which agents are waiting on you, read their terminals, reply and answer their questions, away from your desk. It connects to one of your web servers over [Tailscale](https://tailscale.com/) and shows that node's sessions along with those of every [linked node](../sessions-linked-nodes/).
+The assist iOS app shows your sessions on your phone: see which agents are waiting on you, read their transcripts, reply and answer their questions, away from your desk. It connects to one of your web servers over [Tailscale](https://tailscale.com/) and shows that node's sessions along with those of every [linked node](../sessions-linked-nodes/).
 
 ::screenshot{file="ios-app-sessions.png"}
 

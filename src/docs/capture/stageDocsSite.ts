@@ -44,6 +44,7 @@ export function stageDocsSite(page: string, edits: DocsEdit[]): string {
 				source.slice(join(repoRoot, "docs").length + 1),
 			),
 		mode: constants.COPYFILE_FICLONE,
+		verbatimSymlinks: true,
 	});
 	for (const entry of ["node_modules", "agent", "claude", "extension"])
 		symlinkSync(join(repoRoot, entry), join(root, entry));

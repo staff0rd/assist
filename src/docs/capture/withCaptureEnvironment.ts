@@ -21,7 +21,12 @@ export async function withCaptureEnvironment(
 		const asc = await startFakeAppStoreConnect(() => home.testflight);
 		capture.env.ASSIST_ASC_BASE_URL = asc.url;
 		try {
-			const server = await startCaptureServer(capture);
+			let server = await startCaptureServer(capture);
+			const port = Number(new URL(server.url).port);
+			capture.restartServer = async () => {
+				await server.stop();
+				server = await startCaptureServer(home, port);
+			};
 			try {
 				await run({ capture, url: server.url });
 			} finally {
