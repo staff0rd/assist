@@ -1,4 +1,4 @@
-import { sessionOpenPreviews } from "../../shared/sessionOpenPreviews";
+import { sessionDecisionPreviews } from "../../shared/sessionDecisionPreviews";
 import type { SessionInfo, SessionStatus } from "./types";
 
 const QUESTION_KINDS = new Set<string | undefined>([
@@ -19,7 +19,7 @@ export type DisplayStatus =
 	| "check";
 
 export function displayStatus(session: SessionInfo): DisplayStatus {
-	const preview = sessionOpenPreviews(session).find(
+	const preview = sessionDecisionPreviews(session).find(
 		(p) =>
 			session.status === "waiting" ||
 			(session.status === "running" &&

@@ -16,12 +16,8 @@ export function closeSessionPreviews(
 				reason,
 				dismissed: true,
 			});
-	const previews = [
-		...open.map((e) => e.preview),
-		...(session.pendingShow ? [session.pendingShow] : []),
-	];
+	const previews = open.map((e) => e.preview);
 	session.openPreviewEntries = undefined;
-	session.pendingShow = undefined;
 	for (const p of previews)
 		daemonLog(
 			`pr-preview closed: id=${session.id} requestId=${p.requestId} kind=${p.kind ?? "pr"} (${reason})`,

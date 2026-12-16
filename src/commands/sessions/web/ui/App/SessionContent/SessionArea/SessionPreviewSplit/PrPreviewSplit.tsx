@@ -9,7 +9,6 @@ import { usePreviewLayout } from "./PrPreviewSplit/usePreviewLayout";
 
 export function PrPreviewSplit({
 	preview,
-	stackedShow,
 	tabs,
 	session,
 	sessionId,
@@ -37,7 +36,6 @@ export function PrPreviewSplit({
 				<PrPreviewSlideIn
 					rendered={rendered}
 					placeholder={placeholder}
-					stackedShow={open ? stackedShow : undefined}
 					tabs={preview ? tabs : undefined}
 					session={session}
 					sessionId={sessionId}

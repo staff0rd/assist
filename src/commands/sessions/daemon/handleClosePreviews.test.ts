@@ -45,7 +45,7 @@ describe("close-previews handler", () => {
 			body: "b",
 			prNumber: null,
 		});
-		session.pendingShow = preview("s1", "show");
+		session.openPreviewEntries?.push({ preview: preview("s1", "show") });
 		const caller = makeClient();
 
 		handleClosePreviews(caller, m, {
@@ -54,8 +54,7 @@ describe("close-previews handler", () => {
 			reason: "phase done",
 		});
 
-		expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
-		expect(session.pendingShow).toBeUndefined();
+		expect(session.openPreviewEntries).toBeUndefined();
 		expect(waiter.sent).toContainEqual({
 			type: "pr-decision",
 			requestId: "r1",
@@ -82,13 +81,13 @@ describe("close-previews handler", () => {
 
 	it("leaves a session on a linked node to its own daemon", () => {
 		const { session, m } = setup(true);
-		session.pendingShow = preview("s1", "show");
+		session.openPreviewEntries = [{ preview: preview("s1", "show") }];
 
 		handleClosePreviews(makeClient(), m, {
 			sessionId: "1",
 			reason: "phase done",
 		});
 
-		expect(session.pendingShow).toBeDefined();
+		expect(session.openPreviewEntries).toHaveLength(1);
 	});
 });

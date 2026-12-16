@@ -135,13 +135,17 @@ describe("applySetStatus", () => {
 	it("does not record a resume over a show preview", () => {
 		const s = makeSession({
 			status: "running",
-			pendingShow: {
-				requestId: "show-1",
-				title: "t",
-				body: "",
-				prNumber: null,
-				kind: "show",
-			},
+			openPreviewEntries: [
+				{
+					preview: {
+						requestId: "show-1",
+						title: "t",
+						body: "",
+						prNumber: null,
+						kind: "show",
+					},
+				},
+			],
 		});
 
 		applySetStatus(new Map([[s.id, s]]), s.id, "running", "pretool", vi.fn());

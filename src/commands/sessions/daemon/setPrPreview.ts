@@ -32,7 +32,7 @@ export function setPrPreview(
 	const preview = buildPrPreview(d, kind, prNumber);
 	if (kind === "show") {
 		sendTo(client, { type: "show-ack", requestId: d.requestId });
-		if (placeShowPreview(session, preview)) return notify();
+		placeShowPreview(session, preview);
 	} else holdBlockingPreview(session, client, preview, d);
 	const target = previewTargetLabel(
 		kind,

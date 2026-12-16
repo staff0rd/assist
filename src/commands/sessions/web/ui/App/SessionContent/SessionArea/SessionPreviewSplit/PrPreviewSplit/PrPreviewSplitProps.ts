@@ -6,7 +6,6 @@ import type { PreviewTabsProps } from "../PreviewTabs";
 
 export type PrPreviewSplitProps = {
 	preview: PrPreview | null;
-	stackedShow?: PrPreview | undefined;
 	tabs?: PreviewTabsProps | undefined;
 	session?: SessionInfo | undefined;
 	sessionId?: string;

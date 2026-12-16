@@ -2,7 +2,9 @@ import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 
 export function markResumedOverPreview(session: Session): void {
-	const preview = session.openPreviewEntries?.[0]?.preview;
+	const preview = session.openPreviewEntries?.find(
+		(e) => e.preview.kind !== "show",
+	)?.preview;
 	if (!preview) return;
 	if (session.resumedOverPreview === preview.requestId) return;
 	session.resumedOverPreview = preview.requestId;

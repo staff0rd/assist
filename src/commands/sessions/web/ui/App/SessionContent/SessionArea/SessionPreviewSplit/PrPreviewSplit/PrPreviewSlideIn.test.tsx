@@ -15,14 +15,13 @@ const show = {
 
 afterEach(cleanup);
 
-describe("PrPreviewSlideIn stacked show", () => {
-	it("sends a selection comment from a stacked show pane to the session", async () => {
+describe("PrPreviewSlideIn show tab", () => {
+	it("sends a selection comment from a show pane to the session", async () => {
 		const sendInput = vi.fn();
 		const onDecision = vi.fn();
 		render(
 			<PrPreviewSlideIn
-				rendered={null}
-				stackedShow={show}
+				rendered={show}
 				session={makeSessionInfo({
 					id: "daemon-1",
 					name: "show-42",

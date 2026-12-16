@@ -11,9 +11,7 @@ export function autopilotSessionState(
 	/* why: an interactive session idles at "waiting" once its turn ends, so it
 	 * only still counts as live while a preview or permission prompt holds it. */
 	if (session.status === "waiting")
-		return session.openPreviewEntries ||
-			session.pendingShow ||
-			session.permissionActive
+		return session.openPreviewEntries || session.permissionActive
 			? "live"
 			: "ended";
 	return "ended";

@@ -702,13 +702,15 @@ describe("SessionManager", () => {
 					prNumber: null,
 				},
 			);
-			session.pendingShow = {
-				requestId: "s1",
-				kind: "show",
-				title: "t",
-				body: "b",
-				prNumber: null,
-			};
+			session.openPreviewEntries?.push({
+				preview: {
+					requestId: "s1",
+					kind: "show",
+					title: "t",
+					body: "b",
+					prNumber: null,
+				},
+			});
 			daemonLogMock.mockClear();
 			return { manager, session, sent };
 		}
@@ -721,8 +723,7 @@ describe("SessionManager", () => {
 
 			manager.restart("1", fresh);
 
-			expect(session.openPreviewEntries?.[0]?.preview).toBeUndefined();
-			expect(session.pendingShow).toBeUndefined();
+			expect(session.openPreviewEntries).toBeUndefined();
 			expect(sent).toContainEqual({
 				type: "pr-decision",
 				requestId: "r1",
@@ -743,8 +744,9 @@ describe("SessionManager", () => {
 
 			manager.restart("1");
 
-			expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
-			expect(session.pendingShow?.requestId).toBe("s1");
+			expect(
+				session.openPreviewEntries?.map((e) => e.preview.requestId),
+			).toEqual(["r1", "s1"]);
 			expect(sent.some((m) => m.type === "pr-decision")).toBe(false);
 		});
 

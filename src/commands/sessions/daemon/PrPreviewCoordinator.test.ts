@@ -20,6 +20,10 @@ function pendingOf(sessions: Map<string, Session>, id: string) {
 	return session ? toSessionInfo(session).pendingPrPreview : undefined;
 }
 
+function openIds(sessions: Map<string, Session>, id: string) {
+	return sessions.get(id)?.openPreviewEntries?.map((e) => e.preview.requestId);
+}
+
 function previewMsg(sessionId: string, requestId: string) {
 	return {
 		type: "pr-preview",
@@ -375,17 +379,17 @@ describe("PrPreviewCoordinator", () => {
 		});
 	});
 
-	it("replaces an earlier show with a later one", () => {
+	it("opens a later show alongside an earlier one", () => {
 		const sessions = makeSessions("1");
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());
 		coord.set(makeClient(), { ...previewMsg("1", "r1"), kind: "show" });
 
 		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "show" });
 
-		expect(pendingOf(sessions, "1")?.requestId).toBe("r2");
+		expect(openIds(sessions, "1")).toEqual(["r2", "r1"]);
 	});
 
-	it("stacks a show over a pending approval without disturbing it", () => {
+	it("opens a show as a tab beside a pending approval without disturbing it", () => {
 		const sessions = makeSessions("1");
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());
 		const waiter = makeClient();
@@ -402,16 +406,15 @@ describe("PrPreviewCoordinator", () => {
 			type: "show-ack",
 			requestId: "r2",
 		});
+		expect(openIds(sessions, "1")).toEqual(["r2", "r1"]);
 		expect(pendingOf(sessions, "1")?.requestId).toBe("r1");
-		expect(sessions.get("1")?.pendingShow?.requestId).toBe("r2");
 		coord.decide({
 			type: "pr-decision",
 			sessionId: "1",
 			requestId: "r2",
 			decision: "reject",
 		});
-		expect(sessions.get("1")?.pendingShow).toBeUndefined();
-		expect(pendingOf(sessions, "1")?.requestId).toBe("r1");
+		expect(openIds(sessions, "1")).toEqual(["r1"]);
 		expect(waiter.sent).toHaveLength(0);
 		coord.decide({
 			type: "pr-decision",
@@ -422,7 +425,7 @@ describe("PrPreviewCoordinator", () => {
 		expect(waiter.sent.at(-1)).toMatchObject({ decision: "approve" });
 	});
 
-	it("resolves an approval decided while a show is stacked over it", () => {
+	it("keeps a show open when the approval beside it is decided", () => {
 		const sessions = makeSessions("1");
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());
 		const waiter = makeClient();
@@ -437,33 +440,31 @@ describe("PrPreviewCoordinator", () => {
 		});
 
 		expect(waiter.sent.at(-1)).toMatchObject({ decision: "reject" });
-		expect(sessions.get("1")?.openPreviewEntries).toBeUndefined();
+		expect(openIds(sessions, "1")).toEqual(["r2"]);
 		expect(pendingOf(sessions, "1")?.requestId).toBe("r2");
 	});
 
-	it("closes a stacked show when a new blocking preview arrives", () => {
-		const sessions = makeSessions("1");
-		const coord = new PrPreviewCoordinator(sessions, vi.fn());
-		coord.set(makeClient(), { ...previewMsg("1", "r1"), kind: "ask" });
-		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "show" });
-
-		coord.set(makeClient(), { ...previewMsg("1", "r3"), kind: "backlog-item" });
-
-		expect(pendingOf(sessions, "1")?.requestId).toBe("r3");
-		expect(sessions.get("1")?.pendingShow).toBeUndefined();
-		coord.set(makeClient(), { ...previewMsg("1", "r4"), kind: "show" });
-		expect(pendingOf(sessions, "1")?.requestId).toBe("r3");
-		expect(sessions.get("1")?.pendingShow?.requestId).toBe("r4");
-	});
-
-	it("replaces an open show with a new blocking preview", () => {
+	it("keeps an open show when a new blocking preview arrives", () => {
 		const sessions = makeSessions("1");
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());
 		coord.set(makeClient(), { ...previewMsg("1", "r1"), kind: "show" });
 
 		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "ask" });
 
+		expect(openIds(sessions, "1")).toEqual(["r2", "r1"]);
 		expect(pendingOf(sessions, "1")?.requestId).toBe("r2");
-		expect(sessions.get("1")?.pendingShow).toBeUndefined();
+	});
+
+	it("never lets a show supersede a decision preview", () => {
+		const sessions = makeSessions("1");
+		const coord = new PrPreviewCoordinator(sessions, vi.fn());
+		const waiter = makeClient();
+		coord.set(waiter, { ...previewMsg("1", "r1"), kind: "ask" });
+
+		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "show" });
+		coord.set(makeClient(), { ...previewMsg("1", "r3"), kind: "ask" });
+
+		expect(openIds(sessions, "1")).toEqual(["r2", "r3"]);
+		expect(waiter.sent.at(-1)).toMatchObject({ type: "pr-superseded" });
 	});
 });

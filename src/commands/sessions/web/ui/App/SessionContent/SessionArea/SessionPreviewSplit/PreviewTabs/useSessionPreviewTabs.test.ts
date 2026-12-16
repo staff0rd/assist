@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from "@testing-library/react";
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { makeSessionInfo } from "../../../../../../../../../test/mothers/makeSessionInfo";
 import type { PrPreview } from "../../../../../../../shared/SessionInfoBase";
 import { useSessionPreviewTabs } from "./useSessionPreviewTabs";
@@ -17,11 +17,23 @@ function preview(requestId: string, supersedes?: string): PrPreview {
 	};
 }
 
-function tabsFor(...openPreviews: PrPreview[]) {
-	return makeSessionInfo({ id: "1", openPreviews });
+let sessionCount = 0;
+
+/* why: previewTabMarkers remembers sessions at module scope, so each test
+ * gets a session id no other test has shown. */
+function tabsSession() {
+	sessionCount += 1;
+	const id = `s${sessionCount}`;
+	return (...openPreviews: PrPreview[]) =>
+		makeSessionInfo({ id, openPreviews });
 }
 
 describe("useSessionPreviewTabs", () => {
+	let tabsFor: ReturnType<typeof tabsSession>;
+	beforeEach(() => {
+		tabsFor = tabsSession();
+	});
+
 	it("selects the newest preview at first and lists every tab", () => {
 		const { result } = renderHook(() =>
 			useSessionPreviewTabs(tabsFor(preview("b"), preview("a"))),
@@ -60,14 +72,45 @@ describe("useSessionPreviewTabs", () => {
 		expect(result.current.preview?.requestId).toBe("a2");
 	});
 
-	it("shows the show preview with no tabs when no decision is open", () => {
+	it("lists a show as a tab when no decision is open", () => {
 		const show = { ...preview("s"), kind: "show" as const };
 		const { result } = renderHook(() =>
-			useSessionPreviewTabs(
-				makeSessionInfo({ id: "1", pendingPrPreview: show }),
-			),
+			useSessionPreviewTabs(makeSessionInfo({ id: "old", pendingShow: show })),
 		);
 		expect(result.current.preview?.requestId).toBe("s");
-		expect(result.current.tabs).toBeUndefined();
+		expect(result.current.tabs?.previews.map((p) => p.requestId)).toEqual([
+			"s",
+		]);
+	});
+
+	it("marks a new tab unseen until it is selected", () => {
+		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
+			initialProps: tabsFor(preview("unseen-a")),
+		});
+		rerender(tabsFor(preview("unseen-b"), preview("unseen-a")));
+		const markerOf = () => result.current.tabs?.markerOf;
+		expect(markerOf()?.(preview("unseen-b"))).toBe("unseen");
+		expect(markerOf()?.(preview("unseen-a"))).toBeUndefined();
+		act(() => result.current.tabs?.onSelect("unseen-b"));
+		act(() => result.current.tabs?.onSelect("unseen-a"));
+		expect(markerOf()?.(preview("unseen-b"))).toBeUndefined();
+	});
+
+	it("marks a tab revised in the background until it is selected", () => {
+		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
+			initialProps: tabsFor(preview("rev-b"), preview("rev-a")),
+		});
+		const revised = preview("rev-a2", "rev-a");
+		rerender(tabsFor(preview("rev-b"), revised));
+		expect(result.current.tabs?.markerOf(revised)).toBe("revised");
+		act(() => result.current.tabs?.onSelect("rev-a2"));
+		expect(result.current.tabs?.markerOf(revised)).toBeUndefined();
+	});
+
+	it("treats previews already open when a session is first shown as viewed", () => {
+		const { result } = renderHook(() =>
+			useSessionPreviewTabs(tabsFor(preview("b"), preview("a"))),
+		);
+		expect(result.current.tabs?.markerOf(preview("a"))).toBeUndefined();
 	});
 });

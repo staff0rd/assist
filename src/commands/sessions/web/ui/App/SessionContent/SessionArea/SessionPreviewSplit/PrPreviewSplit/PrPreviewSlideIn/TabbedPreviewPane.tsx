@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { PrPreview } from "../../../../../../../../shared/SessionInfoBase";
+import { miroDecisionDetails } from "../../../../miroDecisionDetails";
 import { PrPreviewSlideInPane } from "../../../../PrPreviewSlideInPane";
 import { PreviewTabs } from "../../PreviewTabs";
 import type { PrPreviewSlideInProps } from "./PrPreviewSlideInProps";
@@ -24,7 +25,14 @@ export function TabbedPreviewPane({
 }: TabbedPreviewPaneProps) {
 	return (
 		<Box sx={columnSx}>
-			{tabs && <PreviewTabs {...tabs} />}
+			{tabs && (
+				<PreviewTabs
+					{...tabs}
+					onClose={(requestId) =>
+						onDecision(requestId, "reject", miroDecisionDetails())
+					}
+				/>
+			)}
 			<Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
 				<PrPreviewSlideInPane
 					key={preview.requestId}

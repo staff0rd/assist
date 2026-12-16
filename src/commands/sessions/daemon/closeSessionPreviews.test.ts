@@ -22,15 +22,15 @@ const dismissal = (requestId: string) => ({
 });
 
 describe("closeSessionPreviews", () => {
-	it("rejects every open preview so each waiter exits, and clears the show", () => {
+	it("rejects every open preview so each waiter exits, and closes the shows", () => {
 		const session = makeSession({ id: "1" });
 		const first = makeClient();
 		const second = makeClient();
 		session.openPreviewEntries = [
 			{ preview: preview("r2", "question"), waiter: second },
+			{ preview: preview("s1", "show") },
 			{ preview: preview("r1", "ask"), waiter: first },
 		];
-		session.pendingShow = preview("s1", "show");
 
 		const closed = closeSessionPreviews(session, "session dismissed");
 
@@ -38,15 +38,14 @@ describe("closeSessionPreviews", () => {
 		expect(first.sent).toEqual([dismissal("r1")]);
 		expect(second.sent).toEqual([dismissal("r2")]);
 		expect(session.openPreviewEntries).toBeUndefined();
-		expect(session.pendingShow).toBeUndefined();
 	});
 
 	it("clears a show preview without messaging anyone", () => {
 		const session = makeSession({ id: "1" });
-		session.pendingShow = preview("s1", "show");
+		session.openPreviewEntries = [{ preview: preview("s1", "show") }];
 
 		expect(closeSessionPreviews(session, "session dismissed")).toBe(true);
-		expect(session.pendingShow).toBeUndefined();
+		expect(session.openPreviewEntries).toBeUndefined();
 	});
 
 	it("reports nothing closed when no preview is open", () => {

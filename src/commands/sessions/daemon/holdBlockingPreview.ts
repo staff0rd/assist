@@ -17,7 +17,9 @@ export function holdBlockingPreview(
 ): void {
 	const key = optionalString(previewKey);
 	const open = session.openPreviewEntries ?? [];
-	const index = open.findIndex((e) => e.previewKey === key);
+	const index = open.findIndex(
+		(e) => e.preview.kind !== "show" && e.previewKey === key,
+	);
 	const supersedes =
 		index === -1
 			? undefined
@@ -36,11 +38,5 @@ export function holdBlockingPreview(
 	if (head) {
 		session.highLevelReviewHead = head;
 		daemonLog(`pr-preview high-level head: id=${session.id} head=${head}`);
-	}
-	if (session.pendingShow) {
-		daemonLog(
-			`pr-preview show closed: id=${session.id} requestId=${session.pendingShow.requestId} by=${preview.requestId}`,
-		);
-		session.pendingShow = undefined;
 	}
 }

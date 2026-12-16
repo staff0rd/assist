@@ -160,41 +160,6 @@ describe("PrPreviewSplit", () => {
 		expect(paneStyle().transition).toContain("transform");
 	});
 
-	it("stacks a show over the review and keeps the review mounted", () => {
-		const onDecision = vi.fn();
-		const review = preview();
-		const show = preview({
-			requestId: "show-1",
-			kind: "show",
-			title: "Stacked",
-			body: "hello",
-		});
-		const tree = (stackedShow?: PrPreview) => (
-			<PrPreviewSplit
-				preview={review}
-				stackedShow={stackedShow}
-				onDecision={onDecision}
-			>
-				<div />
-			</PrPreviewSplit>
-		);
-		const { rerender } = render(tree());
-		const toggle = screen.getByLabelText("Fill the window with preview");
-
-		rerender(tree(show));
-		expect(screen.getByText("hello")).toBeTruthy();
-		fireEvent.click(screen.getAllByText("Close").at(-1) as HTMLElement);
-		expect(onDecision).toHaveBeenCalledWith(
-			"show-1",
-			"reject",
-			expect.anything(),
-		);
-
-		rerender(tree());
-		expect(screen.queryByText("hello")).toBeNull();
-		expect(screen.getByLabelText("Fill the window with preview")).toBe(toggle);
-	});
-
 	it("shares its width mode per session with the sidebar hotkey", () => {
 		function Mode() {
 			return <output aria-label="mode">{usePreviewWidthMode("s1")}</output>;

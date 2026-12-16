@@ -1,16 +1,13 @@
 import Box from "@mui/material/Box";
 import { SessionTextSizeTheme } from "../../../../SessionTextSizeTheme";
-import { CoveredPane } from "./PrPreviewSlideIn/CoveredPane";
 import { exitOnSlideOut } from "./PrPreviewSlideIn/exitOnSlideOut";
 import type { PrPreviewSlideInProps } from "./PrPreviewSlideIn/PrPreviewSlideInProps";
-import { StackedShowPane } from "./PrPreviewSlideIn/StackedShowPane";
 import { TabbedPreviewPane } from "./PrPreviewSlideIn/TabbedPreviewPane";
 import { useSlideInSx } from "./PrPreviewSlideIn/useSlideInSx";
 
 export function PrPreviewSlideIn({
 	rendered,
 	placeholder,
-	stackedShow,
 	tabs,
 	session,
 	sessionId,
@@ -33,22 +30,12 @@ export function PrPreviewSlideIn({
 			<SessionTextSizeTheme>
 				{placeholder}
 				{!placeholder && rendered && (
-					<CoveredPane covered={stackedShow !== undefined}>
-						<TabbedPreviewPane
-							preview={rendered}
-							tabs={tabs}
-							session={session}
-							sessionId={sessionId}
-							cwd={cwd}
-							sendInput={sendInput}
-							onDecision={onDecision}
-						/>
-					</CoveredPane>
-				)}
-				{stackedShow && (
-					<StackedShowPane
-						show={stackedShow}
+					<TabbedPreviewPane
+						preview={rendered}
+						tabs={tabs}
 						session={session}
+						sessionId={sessionId}
+						cwd={cwd}
 						sendInput={sendInput}
 						onDecision={onDecision}
 					/>

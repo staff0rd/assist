@@ -129,9 +129,8 @@ export type Session = SdkViewState & {
 	verifying?: boolean;
 	reviewStarted?: boolean;
 	usageSeeded?: boolean;
-	/** Decision previews awaiting the user, newest first. */
+	/** Previews open as tabs (decisions and shows), newest first. */
 	openPreviewEntries?: OpenPreview[];
-	pendingShow?: PrPreview;
 	highLevelReviewHead?: string;
 	resumedOverPreview?: string;
 	pendingRestart?: () => void;

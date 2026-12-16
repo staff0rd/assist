@@ -17,19 +17,17 @@ export function decidePrPreview(
 	const id = d.sessionId as string;
 	const requestId = d.requestId as string;
 	const session = sessions.get(id);
-	if (session?.pendingShow?.requestId === requestId) {
-		daemonLog(
-			`pr-preview stacked show closed: id=${id} requestId=${requestId}`,
-		);
-		session.pendingShow = undefined;
-		notify();
-		return;
-	}
 	const entry = findOpenPreview(session, requestId);
 	if (!session || !entry) {
 		daemonLog(
 			`pr-decision for stale/unknown preview id=${id} requestId=${requestId} (ignoring)`,
 		);
+		return;
+	}
+	if (entry.preview.kind === "show") {
+		daemonLog(`pr-preview show closed: id=${id} requestId=${requestId}`);
+		removeOpenPreview(session, entry);
+		notify();
 		return;
 	}
 	logPrDecision(id, requestId, d);
