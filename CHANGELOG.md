@@ -1,3 +1,10 @@
+# [0.1340.0](https://github.com/staff0rd/assist/compare/v0.1339.0...v0.1340.0) (2026-12-16)
+
+
+### Features
+
+* show previews as tabs with markers ([46dd4d9](https://github.com/staff0rd/assist/commit/46dd4d9ccdc1598cada53e81ac1ce960e0230322))
+
 # [0.1339.0](https://github.com/staff0rd/assist/compare/v0.1338.7...v0.1339.0) (2026-12-16)
 
 
