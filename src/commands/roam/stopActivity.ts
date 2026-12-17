@@ -16,10 +16,11 @@ export async function stopActivity(): Promise<void> {
 	const previous = loadRoamActivityState();
 	const resolved = await resolveRoamUserId(token, previous);
 	if (!resolved?.userId) return;
-	if (resolved !== previous) saveRoamActivityState(resolved);
+	const { tokenFingerprint, userId } = resolved;
+	saveRoamActivityState({ tokenFingerprint, userId });
 
 	await callRoamApi(token, "user.activity.clear", {
-		userId: resolved.userId,
+		userId,
 		externalId: roamActivityExternalId,
 	});
 }

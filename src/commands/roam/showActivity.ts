@@ -18,15 +18,19 @@ export async function showActivity(): Promise<void> {
 	const resolved = await resolveRoamUserId(token, previous);
 	if (!resolved?.userId) return;
 
-	const activity = pickRoamActivity(
-		resolved === previous ? previous.activity : undefined,
-		Date.now(),
-	);
-	saveRoamActivityState({ ...resolved, activity });
+	const kept = resolved === previous ? previous.activity : undefined;
+	const activity = pickRoamActivity(kept, Date.now());
+	if (activity.pickedAt === kept?.pickedAt) return;
 
-	await callRoamApi(token, "user.activity.set", {
+	const sent = await callRoamApi(token, "user.activity.set", {
 		userId: resolved.userId,
 		externalId: roamActivityExternalId,
 		display: { emoji: activity.emoji, title: activity.title },
 	});
+	const { tokenFingerprint, userId } = resolved;
+	saveRoamActivityState(
+		sent
+			? { tokenFingerprint, userId, activity }
+			: { tokenFingerprint, userId },
+	);
 }
