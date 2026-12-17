@@ -1786,8 +1786,6 @@ Options:
 Commands:
   show-claude-code-icon  Forward Claude Code hook activity to Roam local API
   stop-claude-code-icon  Signal Claude Code session stop to Roam local API
-  show-codex-icon        Forward Codex hook activity to Roam local API
-  stop-codex-icon        Signal Codex session stop to Roam local API
   help [command]         display help for command
 
 === assist roam show-claude-code-icon --help
@@ -1802,22 +1800,6 @@ Options:
 Usage: assist roam stop-claude-code-icon [options]
 
 Signal Claude Code session stop to Roam local API
-
-Options:
-  -h, --help  display help for command
-
-=== assist roam show-codex-icon --help
-Usage: assist roam show-codex-icon [options]
-
-Forward Codex hook activity to Roam local API
-
-Options:
-  -h, --help  display help for command
-
-=== assist roam stop-codex-icon --help
-Usage: assist roam stop-codex-icon [options]
-
-Signal Codex session stop to Roam local API
 
 Options:
   -h, --help  display help for command

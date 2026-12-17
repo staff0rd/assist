@@ -19,14 +19,4 @@ export function registerRoam(program: Command): void {
 		.action(
 			lazyAction(() => import("./stopClaudeCodeIcon"), "stopClaudeCodeIcon"),
 		);
-
-	roamCommand
-		.command("show-codex-icon")
-		.description("Forward Codex hook activity to Roam local API")
-		.action(lazyAction(() => import("./showCodexIcon"), "showCodexIcon"));
-
-	roamCommand
-		.command("stop-codex-icon")
-		.description("Signal Codex session stop to Roam local API")
-		.action(lazyAction(() => import("./stopCodexIcon"), "stopCodexIcon"));
 }

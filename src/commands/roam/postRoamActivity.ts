@@ -28,7 +28,6 @@ function findPortFile(roamDir: string): string | undefined {
 
 const PID_BY_APP: Record<string, number> = {
 	"claude-code": 99999,
-	codex: 99998,
 	pi: 99997,
 };
 
