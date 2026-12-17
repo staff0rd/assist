@@ -1,3 +1,10 @@
+## [0.1343.2](https://github.com/staff0rd/assist/compare/v0.1343.1...v0.1343.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* throttle roam activity set ([dd1dc9d](https://github.com/staff0rd/assist/commit/dd1dc9d9c1a10d4386332f51d0ecfbe088573397))
+
 ## [0.1343.1](https://github.com/staff0rd/assist/compare/v0.1343.0...v0.1343.1) (2026-12-17)
 
 
