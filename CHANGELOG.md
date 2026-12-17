@@ -1,3 +1,10 @@
+## [0.1343.1](https://github.com/staff0rd/assist/compare/v0.1343.0...v0.1343.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* land parallel phases only via land ([b5f00b2](https://github.com/staff0rd/assist/commit/b5f00b2b82d03caa540d0fef14588bd751bbb0a6))
+
 # [0.1343.0](https://github.com/staff0rd/assist/compare/v0.1342.4...v0.1343.0) (2026-12-17)
 
 
