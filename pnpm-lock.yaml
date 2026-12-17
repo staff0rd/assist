@@ -396,7 +396,7 @@ importers:
         specifier: ^8.18.1
         version: 8.18.1
       '@vitest/coverage-v8':
-        specifier: ^4.1.2
+        specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
       devicons-react:
         specifier: ^1.5.0
@@ -450,7 +450,7 @@ importers:
         specifier: ^4.23.0
         version: 4.23.0
       vitest:
-        specifier: ^4.0.18
+        specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.10.1)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.4.4(@types/node@24.10.1)(esbuild@0.27.7)(jiti@2.6.1)(tsx@4.23.0)(yaml@2.9.1))
 
 packages:
