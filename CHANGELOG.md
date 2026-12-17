@@ -1,3 +1,11 @@
+## [0.1342.4](https://github.com/staff0rd/assist/compare/v0.1342.3...v0.1342.4) (2026-12-17)
+
+
+### Bug Fixes
+
+* bump vite past GHSA-p4f5-76q4-ffq7 ([db875f2](https://github.com/staff0rd/assist/commit/db875f29a84cc1a123635f4651fcc0c4eec31ba2))
+* remove roam codex icon commands ([c7da284](https://github.com/staff0rd/assist/commit/c7da2846dd5c4d43e15ce300e324439ff6570489))
+
 ## [0.1342.3](https://github.com/staff0rd/assist/compare/v0.1342.2...v0.1342.3) (2026-12-16)
 
 
