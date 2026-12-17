@@ -1784,14 +1784,40 @@ Options:
   -h, --help             display help for command
 
 Commands:
-  show-claude-code-icon  Forward Claude Code hook activity to Roam local API
-  stop-claude-code-icon  Signal Claude Code session stop to Roam local API
+  show-activity          Light the agent icons via the Roam local API and set a random emoji status
+                         on your office
+  stop-activity          Clear the agent icons via the Roam local API and the emoji status on your
+                         office
+  show-claude-code-icon  Deprecated: use show-activity
+  stop-claude-code-icon  Deprecated: use stop-activity
   help [command]         display help for command
+
+=== assist roam show-activity --help
+Usage: assist roam show-activity [options]
+
+Light the agent icons via the Roam local API and set a random emoji status on your office
+
+Options:
+  -h, --help  display help for command
+
+Config:
+  assist config set roam.token <pat> # Roam personal access token (User Settings → Developer); enables the office emoji status
+
+=== assist roam stop-activity --help
+Usage: assist roam stop-activity [options]
+
+Clear the agent icons via the Roam local API and the emoji status on your office
+
+Options:
+  -h, --help  display help for command
+
+Config:
+  assist config set roam.token <pat> # Roam personal access token (User Settings → Developer); enables the office emoji status
 
 === assist roam show-claude-code-icon --help
 Usage: assist roam show-claude-code-icon [options]
 
-Forward Claude Code hook activity to Roam local API
+Deprecated: use show-activity
 
 Options:
   -h, --help  display help for command
@@ -1799,7 +1825,7 @@ Options:
 === assist roam stop-claude-code-icon --help
 Usage: assist roam stop-claude-code-icon [options]
 
-Signal Claude Code session stop to Roam local API
+Deprecated: use stop-activity
 
 Options:
   -h, --help  display help for command

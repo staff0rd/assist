@@ -156,6 +156,11 @@ const assistConfigShape = {
 			acField: z.string().default("customfield_11937"),
 		})
 		.optional(),
+	roam: z
+		.strictObject({
+			token: secretConfigValue(z.string()).optional(),
+		})
+		.optional(),
 	slack: z
 		.strictObject({
 			channel: z.string().optional(),

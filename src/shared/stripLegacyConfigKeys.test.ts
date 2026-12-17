@@ -143,6 +143,22 @@ describe("stripLegacyConfigKeys", () => {
 		},
 	);
 
+	it("keeps roam.token while dropping the retired roam OAuth keys", () => {
+		const stripped = stripLegacyConfigKeys({
+			roam: {
+				clientId: "id",
+				clientSecret: "secret",
+				accessToken: "access",
+				refreshToken: "refresh",
+				tokenExpiresAt: 1234,
+				token: "pat",
+			},
+		});
+
+		expect(stripped).toEqual({ roam: { token: "pat" } });
+		expect(assistConfigSchema.safeParse(stripped).success).toBe(true);
+	});
+
 	it("drops retired keys inside repos entries so old global configs still parse", () => {
 		const stripped = stripLegacyConfigKeys({
 			repos: {

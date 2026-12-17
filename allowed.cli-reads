@@ -69,7 +69,9 @@ assist ravendb query
 assist read-time
 assist refactor
 assist releases
+assist roam show-activity
 assist roam show-claude-code-icon
+assist roam stop-activity
 assist rules list
 assist run
 assist screenshot

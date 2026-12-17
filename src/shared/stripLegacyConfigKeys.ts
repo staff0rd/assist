@@ -1,6 +1,7 @@
 import { stripLegacyAdviceKeys } from "./stripLegacyAdviceKeys";
 import { stripLegacyBacklogKeys } from "./stripLegacyBacklogKeys";
 import { stripLegacyReviewKeys } from "./stripLegacyReviewKeys";
+import { stripLegacyRoamKeys } from "./stripLegacyRoamKeys";
 import { stripLegacySectionKeys } from "./stripLegacySectionKeys";
 
 function stripRepos(repos: unknown): unknown {
@@ -24,7 +25,8 @@ export function stripLegacyConfigKeys(
 		stripped.backlog = stripLegacyBacklogKeys(stripped.backlog);
 	if (stripped.backlog === undefined) delete stripped.backlog;
 	delete stripped.cliReadVerbs;
-	delete stripped.roam;
+	if (stripped.roam) stripped.roam = stripLegacyRoamKeys(stripped.roam);
+	if (stripped.roam === undefined) delete stripped.roam;
 	const news = stripped.news;
 	if (news && typeof news === "object" && "feeds" in news) {
 		const { feeds: _feeds, ...rest } = news as Record<string, unknown>;
