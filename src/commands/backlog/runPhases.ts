@@ -1,6 +1,7 @@
 import { withoutResumeSession } from "../../shared/spawnClaude";
 import { loadPhaseProgress } from "./phaseRun/loadPhaseProgress";
 import { parallelPhaseCap } from "./phaseRun/parallelPhaseCap";
+import { publishItemTree } from "./phaseRun/publishItemTree";
 import type { PhasesResult } from "./phaseRun/PhasesResult";
 import { runPhaseStep } from "./phaseRun/runPhaseStep";
 import { schedulePhases } from "./phaseRun/schedulePhases";
@@ -44,7 +45,10 @@ export async function runPhases(
 			await loadPhaseProgress(orm, item.id),
 		);
 		const settled = settledResult(schedule, parallel.pauseRequested);
-		if (settled) return settled;
+		if (settled) {
+			if (settled.kind === "completed") publishItemTree(itemTree);
+			return settled;
+		}
 		const step = await runPhaseStep(
 			item,
 			currentPlan,

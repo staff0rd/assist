@@ -2,7 +2,7 @@ import type { AssistConfig } from "../../shared/types";
 import { warnIfUnexpectedBranch } from "../../shared/warnIfUnexpectedBranch";
 import { abortOnConflicts } from "./abortOnConflicts";
 import { pullKeepingIndex } from "./pullKeepingIndex";
-import { pushCommit } from "./pushCommit";
+import { pushAfterCommit } from "./pushAfterCommit";
 import { PushFailedError } from "./PushFailedError";
 import { shouldPull } from "./shouldPull";
 import { refuseLockedDocs } from "./refuseLockedDocs";
@@ -35,10 +35,7 @@ export async function execCommit(
 		await recordCommitActivity(
 			message ?? tryGit("log", "-1", "--format=%B") ?? "",
 		);
-		if (config.commit?.push) {
-			pushCommit(config.worktree?.trunk === true);
-			console.log("Pushed to remote");
-		}
+		pushAfterCommit(config);
 		process.exit(0);
 	} catch (error) {
 		if (error instanceof PushFailedError) reportUnpushed(error.message);

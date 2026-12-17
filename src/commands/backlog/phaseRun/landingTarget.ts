@@ -15,12 +15,13 @@ function fastForwardItemTree(itemTree: string, head: string): boolean {
 }
 
 /**
- * The branch a parallel phase lands on: the remote branch this worktree
- * tracks (pushed to, then pulled into the run's item tree), or, with no
- * upstream, the run's item tree itself.
+ * The branch a parallel phase lands on: the remote branch the run's item tree
+ * tracks (pushed to, then fast-forwarded into the item tree), or, when the
+ * item tree tracks none, the item tree itself.
  */
 export function landingTarget(itemTree: string): LandingTarget {
-	const upstream = phaseUpstream();
+	// why: read from the item tree, not this worktree, whose own tracking can be missing when sibling phases race on .git/config.
+	const upstream = phaseUpstream(itemTree);
 	if (!upstream)
 		return {
 			label: `the item tree ${itemTree}`,
