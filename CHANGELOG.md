@@ -1,3 +1,15 @@
+# [0.1343.0](https://github.com/staff0rd/assist/compare/v0.1342.4...v0.1343.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* bump vitest to patch vite advisory ([b4fed06](https://github.com/staff0rd/assist/commit/b4fed0661136a81c77f2b37b6f037f0f2661a050))
+
+
+### Features
+
+* add roam show-activity emoji status ([6a37738](https://github.com/staff0rd/assist/commit/6a37738821b147042666f7dda90e876fff507590))
+
 ## [0.1342.4](https://github.com/staff0rd/assist/compare/v0.1342.3...v0.1342.4) (2026-12-17)
 
 
