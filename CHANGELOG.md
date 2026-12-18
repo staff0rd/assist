@@ -1,3 +1,16 @@
+# [0.1345.0](https://github.com/staff0rd/assist/compare/v0.1344.0...v0.1345.0) (2026-12-18)
+
+
+### Bug Fixes
+
+* launch Next PR reviews on the top nav node ([bf5a077](https://github.com/staff0rd/assist/commit/bf5a077947444ca253d4c1bfd8321f2fe94736ee))
+* resume backlog runs after restart ([e293838](https://github.com/staff0rd/assist/commit/e293838e1ee5715f7bf68c2898fe95175f13fa9f))
+
+
+### Features
+
+* add assist sessions restart ([8629161](https://github.com/staff0rd/assist/commit/8629161039e2528cbe31c796f7d3f31372dcd855))
+
 # [0.1344.0](https://github.com/staff0rd/assist/compare/v0.1343.2...v0.1344.0) (2026-12-18)
 
 
