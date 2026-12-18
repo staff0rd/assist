@@ -1,5 +1,6 @@
 import type { NextPr } from "../../../../../next/types";
 import { prLaunchMeta } from "../../../prLaunchMeta";
+import { useMachineNode } from "../../../../useMachineNode";
 import { useRepoSelectionContext } from "../../../../useRepoSelectionContext";
 import { useSessionLaunchContext } from "../../../../useSessionLaunchContext";
 import { ReviewTypeDialog } from "../../ReviewTypeDialog";
@@ -13,15 +14,16 @@ export function NextReviewDialog({
 	review: NextReview;
 	onClose: () => void;
 }) {
-	const { selectedNode } = useRepoSelectionContext();
+	const node = useMachineNode();
+	const { cloneOn } = useRepoSelectionContext();
 	const { launchAssist } = useSessionLaunchContext();
 	return (
 		<ReviewTypeDialog
 			pr={pr}
 			onSelect={(args) => {
-				launchAssist([...args, String(pr.number)], cwd, {
+				launchAssist([...args, String(pr.number)], cloneOn(cwd, node) ?? cwd, {
 					...prLaunchMeta(pr),
-					node: selectedNode,
+					node,
 				});
 				onClose();
 			}}
