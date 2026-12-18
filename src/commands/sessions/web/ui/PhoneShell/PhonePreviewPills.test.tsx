@@ -81,11 +81,11 @@ describe("PhonePreviewPills", () => {
 		).toBe("true");
 	});
 
-	it("keeps the selection when a new preview opens, marking it unseen", () => {
+	it("selects a new preview when it opens, without an unseen marker", () => {
 		const { rerender } = renderPills(preview("new-b", "backlog-item"));
 		rerender(preview("new-q", "question"), preview("new-b", "backlog-item"));
-		expect(selected()).toBe("new-b");
-		expect(screen.getByLabelText("Unseen")).toBeTruthy();
+		expect(selected()).toBe("new-q");
+		expect(screen.queryByLabelText("Unseen")).toBeNull();
 	});
 
 	it("selects the newest remaining pill when the selected one is decided", () => {

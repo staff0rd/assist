@@ -45,11 +45,41 @@ describe("useSessionPreviewTabs", () => {
 		]);
 	});
 
-	it("keeps the selection when a new preview opens", () => {
+	it("selects a new preview when it opens", () => {
+		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
+			initialProps: tabsFor(preview("b"), preview("a")),
+		});
+		act(() => result.current.tabs?.onSelect("a"));
+		rerender(tabsFor(preview("c"), preview("b"), preview("a")));
+		expect(result.current.preview?.requestId).toBe("c");
+		expect(result.current.tabs?.markerOf(preview("c"))).toBeUndefined();
+	});
+
+	it("selects the revision of a background tab", () => {
+		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
+			initialProps: tabsFor(preview("b"), preview("a")),
+		});
+		const revised = preview("a2", "a");
+		rerender(tabsFor(preview("b"), revised));
+		expect(result.current.preview?.requestId).toBe("a2");
+		expect(result.current.tabs?.markerOf(revised)).toBeUndefined();
+	});
+
+	it("selects the newest of several previews that arrive at once", () => {
 		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
 			initialProps: tabsFor(preview("a")),
 		});
-		rerender(tabsFor(preview("b"), preview("a")));
+		rerender(tabsFor(preview("c"), preview("b"), preview("a")));
+		expect(result.current.preview?.requestId).toBe("c");
+	});
+
+	it("does not treat previews open at mount as arrivals", () => {
+		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
+			initialProps: tabsFor(preview("c"), preview("b"), preview("a")),
+		});
+		expect(result.current.preview?.requestId).toBe("c");
+		act(() => result.current.tabs?.onSelect("a"));
+		rerender(tabsFor(preview("c"), preview("b"), preview("a")));
 		expect(result.current.preview?.requestId).toBe("a");
 	});
 
@@ -93,12 +123,18 @@ describe("useSessionPreviewTabs", () => {
 		expect(result.current.preview?.requestId).toBe("b");
 	});
 
-	it("marks a new tab unseen until it is selected", () => {
-		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
-			initialProps: tabsFor(preview("unseen-a")),
-		});
-		rerender(tabsFor(preview("unseen-b"), preview("unseen-a")));
+	it("marks a tab that opened while the pane was away unseen until it is selected", () => {
+		const first = renderHook(() =>
+			useSessionPreviewTabs(tabsFor(preview("unseen-a"))),
+		);
+		first.unmount();
+		const { result } = renderHook(() =>
+			useSessionPreviewTabs(
+				tabsFor(preview("unseen-c"), preview("unseen-b"), preview("unseen-a")),
+			),
+		);
 		const markerOf = () => result.current.tabs?.markerOf;
+		expect(result.current.preview?.requestId).toBe("unseen-c");
 		expect(markerOf()?.(preview("unseen-b"))).toBe("unseen");
 		expect(markerOf()?.(preview("unseen-a"))).toBeUndefined();
 		act(() => result.current.tabs?.onSelect("unseen-b"));
@@ -106,12 +142,16 @@ describe("useSessionPreviewTabs", () => {
 		expect(markerOf()?.(preview("unseen-b"))).toBeUndefined();
 	});
 
-	it("marks a tab revised in the background until it is selected", () => {
-		const { result, rerender } = renderHook((s) => useSessionPreviewTabs(s), {
-			initialProps: tabsFor(preview("rev-b"), preview("rev-a")),
-		});
+	it("marks a tab revised while the pane was away until it is selected", () => {
+		const first = renderHook(() =>
+			useSessionPreviewTabs(tabsFor(preview("rev-b"), preview("rev-a"))),
+		);
+		first.unmount();
 		const revised = preview("rev-a2", "rev-a");
-		rerender(tabsFor(preview("rev-b"), revised));
+		const { result } = renderHook(() =>
+			useSessionPreviewTabs(tabsFor(preview("rev-b"), revised)),
+		);
+		expect(result.current.preview?.requestId).toBe("rev-b");
 		expect(result.current.tabs?.markerOf(revised)).toBe("revised");
 		act(() => result.current.tabs?.onSelect("rev-a2"));
 		expect(result.current.tabs?.markerOf(revised)).toBeUndefined();
