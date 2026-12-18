@@ -4032,6 +4032,8 @@ Commands:
                                    overriding the generated title for the rest of its life
   interrupt [options]              Interrupt the running turn of a Claude session (the current one
                                    by default)
+  restart [options] <ids...>       Restart sessions, resuming their conversations (--fresh starts
+                                   them over)
   list [options]                   List every session on this node and linked nodes, with the ids
                                    other sessions commands accept
   idle-compactions                 Summarise idle compactions: count, p50/p90 duration and the share
@@ -4142,6 +4144,18 @@ Interrupt the running turn of a Claude session (the current one by default)
 
 Options:
   --id <id>   Session id from assist sessions list (<node>:<id> for a linked node)
+  -h, --help  display help for command
+
+=== assist sessions restart --help
+Usage: assist sessions restart [options] <ids...>
+
+Restart sessions, resuming their conversations (--fresh starts them over)
+
+Arguments:
+  ids         Session id from assist sessions list (<node>:<id> for a linked node)
+
+Options:
+  --fresh     Start over without resuming the conversation
   -h, --help  display help for command
 
 === assist sessions list --help

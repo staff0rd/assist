@@ -294,7 +294,7 @@ describe("restart handler", () => {
 
 		messageHandlers.restart(client as never, m, { sessionId: "1" });
 
-		expect(m.restart).toHaveBeenCalledWith("1");
+		expect(m.restart).toHaveBeenCalledWith("1", false);
 		expect(client.send).toHaveBeenCalledWith(
 			JSON.stringify({
 				type: "error",

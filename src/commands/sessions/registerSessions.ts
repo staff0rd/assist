@@ -1,8 +1,9 @@
 import type { Command } from "commander";
-import { internalCommand } from "../../shared/internalCommand";
 import { configHelp } from "../../shared/configHelp";
 import { registerNodes } from "./nodes/registerNodes";
 import { registerInterruptCommand } from "./registerInterruptCommand";
+import { registerListCommands } from "./registerListCommands";
+import { registerRestartCommand } from "./registerRestartCommand";
 import { registerCloseRenameCommands } from "./registerCloseRenameCommands";
 import { registerOutputCommand } from "./registerOutputCommand";
 import { registerPreviewCommands } from "./previews/registerPreviewCommands";
@@ -12,7 +13,6 @@ import { registerSessionsWeb } from "./registerSessionsWeb";
 import { registerWrapUpCommand } from "./registerWrapUpCommand";
 import { harnessDefaultsConfigHelp } from "../backlog/harnessDefaultsConfigHelp";
 import { sessionsConfigHelp } from "./sessionsConfigHelp";
-import { lazyAction } from "../../shared/lazyAction";
 
 export function registerSessions(program: Command): void {
 	const cmd = program
@@ -30,33 +30,9 @@ export function registerSessions(program: Command): void {
 
 	registerCloseRenameCommands(cmd);
 	registerInterruptCommand(cmd);
+	registerRestartCommand(cmd);
 
-	internalCommand(
-		cmd
-			.command("list")
-			.description(
-				"List every session on this node and linked nodes, with the ids other sessions commands accept",
-			)
-			.option("--json", "Print the sessions as JSON")
-			.option(
-				"--node <name>",
-				"Only list sessions on this node (local for this one)",
-			)
-			.action(lazyAction(() => import("./list/listSessions"), "listSessions")),
-		"agents driving other sessions",
-	);
-
-	cmd
-		.command("idle-compactions")
-		.description(
-			"Summarise idle compactions: count, p50/p90 duration and the share that finished within the cache TTL",
-		)
-		.action(
-			lazyAction(
-				() => import("./idleCompactions/idleCompactions"),
-				"idleCompactions",
-			),
-		);
+	registerListCommands(cmd);
 
 	registerOutputCommand(cmd);
 	registerPreviewCommands(cmd);

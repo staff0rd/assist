@@ -1,4 +1,5 @@
 import { sendTo } from "./broadcast";
+import { restartHandler } from "./restartHandler";
 import { type Handler, routed } from "./routed";
 
 export const retryHandlers: Record<string, Handler> = {
@@ -11,14 +12,6 @@ export const retryHandlers: Record<string, Handler> = {
 				existing: conflict,
 			});
 	}),
-	"start-over": routed((client, m, d) => {
-		const result = m.restart(d.sessionId as string, true);
-		if (!result.ok && result.reason)
-			sendTo(client, { type: "error", message: result.reason });
-	}),
-	restart: routed((client, m, d) => {
-		const result = m.restart(d.sessionId as string);
-		if (!result.ok && result.reason)
-			sendTo(client, { type: "error", message: result.reason });
-	}),
+	"start-over": restartHandler(true),
+	restart: restartHandler(false),
 };

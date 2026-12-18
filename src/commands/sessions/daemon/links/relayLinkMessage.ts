@@ -40,6 +40,7 @@ const relays: Record<string, Relay> = {
 	history: relayHistory,
 	"auto-update": relayReply,
 	"restart-webserver": relayReply,
+	"restart-result": relayReply,
 	"session-output": (state, msg) =>
 		relayReply(state, {
 			...msg,
