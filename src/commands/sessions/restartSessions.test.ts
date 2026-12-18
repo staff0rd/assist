@@ -60,6 +60,19 @@ describe("restartSessions", () => {
 		expect(process.exitCode).toBe(1);
 	});
 
+	it("keeps restarting the rest after a request throws", async () => {
+		vi.mocked(requestRestart)
+			.mockRejectedValueOnce(new Error("socket closed"))
+			.mockResolvedValueOnce({ ok: true });
+
+		await restartSessions(["1", "laptop:2"], { fresh: true });
+
+		expect(requestRestart).toHaveBeenNthCalledWith(2, "laptop:2", true);
+		expect(console.error).toHaveBeenCalledWith("Session 1: socket closed");
+		expect(console.log).toHaveBeenCalledWith("Session laptop:2 started over.");
+		expect(process.exitCode).toBe(1);
+	});
+
 	it("reports a daemon that is not running", async () => {
 		vi.mocked(requestRestart).mockRejectedValue(
 			new Error("No sessions daemon is running"),
