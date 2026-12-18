@@ -1,3 +1,10 @@
+# [0.1344.0](https://github.com/staff0rd/assist/compare/v0.1343.2...v0.1344.0) (2026-12-18)
+
+
+### Features
+
+* select new previews when they open ([90e62ab](https://github.com/staff0rd/assist/commit/90e62ab1f71e074346893f9a5907b02622da7308))
+
 ## [0.1343.2](https://github.com/staff0rd/assist/compare/v0.1343.1...v0.1343.2) (2026-12-17)
 
 
