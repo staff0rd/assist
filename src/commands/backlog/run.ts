@@ -2,6 +2,8 @@ import chalk from "chalk";
 import { harnessAdapter } from "../../shared/harnessAdapters/harnessAdapter";
 import { buildFeature } from "../../shared/harnessAdapters/harnessFeatures";
 import { acquireLock, foreignLockHolder, releaseLock } from "./acquireLock";
+import { awaitLockHolderExit } from "./awaitLockHolderExit";
+import { releaseLockOnSignal } from "./releaseLockOnSignal";
 import { launchBlocker } from "../../shared/harnessAdapters/launchBlocker";
 import { parseItemId } from "./formatItemId";
 import { prepareRun } from "./prepareRun";
@@ -28,15 +30,20 @@ export async function run(
 		return false;
 	}
 	const itemId = parseItemId(id);
-	const holder = foreignLockHolder(itemId);
+	// A restored session's pre-restart process may still be exiting and holding the lock.
+	const holder = spawnOptions?.resumeSessionId
+		? await awaitLockHolderExit(itemId)
+		: foreignLockHolder(itemId);
 	if (holder) {
 		reportDuplicateRun(itemId, holder);
 		return false;
 	}
 	acquireLock(itemId);
+	const disposeSignalRelease = releaseLockOnSignal(itemId);
 	try {
 		return await runLocked(id, spawnOptions);
 	} finally {
+		disposeSignalRelease();
 		releaseLock(itemId);
 	}
 }

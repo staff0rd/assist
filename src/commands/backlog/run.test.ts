@@ -1,4 +1,5 @@
 import {
+	afterEach,
 	beforeEach,
 	describe,
 	expect,
@@ -1082,6 +1083,53 @@ describe("run", () => {
 			);
 			expect(process.exitCode).toBe(duplicateRunExitCode);
 			process.exitCode = undefined;
+		});
+
+		describe("when resumed after a daemon restart", () => {
+			const preRestartHolder = {
+				pid: 4242,
+				timestamp: "2026-07-25T02:51:21.996Z",
+			};
+
+			beforeEach(() => {
+				vi.useFakeTimers();
+				mockPrepareRun.mockReturnValue(undefined);
+			});
+
+			afterEach(() => {
+				vi.useRealTimers();
+				process.exitCode = undefined;
+			});
+
+			it("takes the lock once the pre-restart process exits", async () => {
+				mockLockHolder
+					.mockReturnValueOnce(preRestartHolder)
+					.mockReturnValueOnce(preRestartHolder)
+					.mockReturnValue(null);
+
+				const result = run("1", { resumeSessionId: "sess-1" });
+				await vi.advanceTimersByTimeAsync(1000);
+				await result;
+
+				expect(mockAcquireLock).toHaveBeenCalledWith(1);
+				expect(mockPrepareRun).toHaveBeenCalled();
+				expect(mockAppendDaemonLog).not.toHaveBeenCalledWith(
+					expect.stringContaining("refused"),
+				);
+				expect(process.exitCode).not.toBe(duplicateRunExitCode);
+			});
+
+			it("still refuses when the holder stays alive", async () => {
+				mockLockHolder.mockReturnValue(preRestartHolder);
+
+				const result = run("1", { resumeSessionId: "sess-1" });
+				await vi.advanceTimersByTimeAsync(20_000);
+
+				expect(await result).toBe(false);
+				expect(mockAcquireLock).not.toHaveBeenCalled();
+				expect(mockPrepareRun).not.toHaveBeenCalled();
+				expect(process.exitCode).toBe(duplicateRunExitCode);
+			});
 		});
 	});
 });
