@@ -11,3 +11,4 @@ overrides:
   dompurify: ^3.5.0
   effect: ^3.22.1
   cross-spawn: ^7.1.2
+  parse5@8: ^8.1.1
