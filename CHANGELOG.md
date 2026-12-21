@@ -1,3 +1,10 @@
+# [0.1346.0](https://github.com/staff0rd/assist/compare/v0.1345.1...v0.1346.0) (2026-12-21)
+
+
+### Features
+
+* show scan badge on probed tabs ([3518ed1](https://github.com/staff0rd/assist/commit/3518ed136ef26856cdc0fd1e2accaf3688ebad64))
+
 ## [0.1345.1](https://github.com/staff0rd/assist/compare/v0.1345.0...v0.1345.1) (2026-12-21)
 
 
