@@ -1,5 +1,6 @@
-import { BADGE_FADE_MS, buildScanBadge } from "./buildScanBadge";
+import { buildScanBadge } from "./buildScanBadge";
 import { createScanLinger } from "./createScanLinger";
+import { FADE_OUT_MS, fadeShade } from "./fadeShade";
 import { STILL_FRAME, scanBadgeMotion } from "./scanBadgeMotion";
 import { paintScanBadge } from "./paintScanBadge";
 import { prefersStill } from "./prefersStill";
@@ -32,12 +33,13 @@ function createScanBadge() {
 		clearTimeout(removeTimer);
 		removeTimer = undefined;
 		if (badge) {
-			badge.host.style.setProperty("opacity", "1", "important");
 			if (!badge.host.isConnected) document.documentElement.append(badge.host);
+			fadeShade(badge.host, true);
 			return;
 		}
 		badge = buildScanBadge();
 		document.documentElement.append(badge.host);
+		fadeShade(badge.host, true);
 		if (prefersStill()) {
 			paintScanBadge(badge, STILL_FRAME);
 			return;
@@ -47,8 +49,8 @@ function createScanBadge() {
 	}
 
 	function hide(): void {
-		badge?.host.style.setProperty("opacity", "0", "important");
-		removeTimer = setTimeout(stop, BADGE_FADE_MS);
+		if (badge) fadeShade(badge.host, false);
+		removeTimer = setTimeout(stop, FADE_OUT_MS);
 	}
 
 	return createScanLinger({ lingerMs: LINGER_MS, show, hide });

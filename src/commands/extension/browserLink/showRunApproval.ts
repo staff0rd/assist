@@ -18,7 +18,8 @@ export function showRunApproval(
 	timeoutMs: number,
 ): Promise<RunDecision> {
 	const panel = buildRunApprovalPanel(code);
-	document.body.append(panel.host);
+	// why: a page whose body is its own stacking context would trap the panel under the shade
+	document.documentElement.append(panel.host);
 	const deadline = Date.now() + timeoutMs;
 	const stopKeepingAwake = keepEventPageAwake();
 	return new Promise((resolve) => {

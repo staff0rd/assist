@@ -1,7 +1,9 @@
 import { drawIconTiles } from "./drawIconTiles";
 import type { ScanBadgeFrame } from "./scanBadgeMotion";
 
-export const BADGE_PX = 34;
+export const BADGE_PX = 96;
+
+const ARTWORK_PX = 34;
 
 export function drawScanBadgeIcon(
 	canvas: HTMLCanvasElement,
@@ -15,7 +17,8 @@ export function drawScanBadgeIcon(
 		canvas.width = px;
 		canvas.height = px;
 	}
-	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-	ctx.clearRect(0, 0, BADGE_PX, BADGE_PX);
+	const scale = px / ARTWORK_PX;
+	ctx.setTransform(scale, 0, 0, scale, 0, 0);
+	ctx.clearRect(0, 0, ARTWORK_PX, ARTWORK_PX);
 	drawIconTiles(ctx, frame);
 }
