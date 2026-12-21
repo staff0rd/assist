@@ -1,3 +1,4 @@
+import { claudeSlackPostOperation } from "./claudeSlackPostOperation";
 import { editTexts } from "./editTexts";
 import type { NativeToolCall, ToolOperation } from "./types";
 
@@ -52,5 +53,7 @@ export function claudeToolOperations({
 				questionsJson: JSON.stringify({ questions: toolInput.questions }),
 			},
 		];
+	const slackPost = claudeSlackPostOperation({ toolName, toolInput });
+	if (slackPost) return [slackPost];
 	return [];
 }

@@ -22,6 +22,10 @@
 				"hooks": [{ "type": "command", "command": "assist cli-hook" }]
 			},
 			{
+				"matcher": "mcp__claude_ai_Slack__slack_(send_message|send_message_draft|schedule_message)",
+				"hooks": [{ "type": "command", "command": "assist cli-hook" }]
+			},
+			{
 				"matcher": "Edit|Write|MultiEdit|NotebookEdit",
 				"hooks": [{ "type": "command", "command": "assist edit-hook" }]
 			}

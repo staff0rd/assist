@@ -71,6 +71,33 @@ describe("syncSettings", () => {
 		expect(allow).toContain("mcp__claude_ai_Slack__slack_send_message");
 	});
 
+	it("installs the shipped Slack unfurl hook alongside existing user hooks", async () => {
+		const userHook = {
+			matcher: "Bash",
+			hooks: [{ type: "command", command: "my-hook" }],
+		};
+		writeTarget({ hooks: { PreToolUse: [userHook] } });
+
+		await syncSettings(resolve(__dirname, "../../../claude"), targetBase, {
+			yes: true,
+		});
+
+		const { PreToolUse } = readTarget().hooks as {
+			PreToolUse: { matcher: string; hooks: { command: string }[] }[];
+		};
+		expect(PreToolUse[0]).toEqual(userHook);
+		const slack = PreToolUse.find((entry) =>
+			new RegExp(`^(?:${entry.matcher})$`).test(
+				"mcp__claude_ai_Slack__slack_send_message",
+			),
+		);
+		expect(slack?.hooks).toEqual([
+			{ type: "command", command: "assist cli-hook" },
+		]);
+		for (const tool of ["send_message_draft", "schedule_message"])
+			expect(slack?.matcher).toMatch(tool);
+	});
+
 	it("preserves arbitrary marketplace keys absent from the repo source", async () => {
 		writeSource({ permissions: { allow: ["Read"] } });
 		writeTarget({

@@ -16,6 +16,8 @@ function describe(operation: ToolOperation): string {
 			return operation.path;
 		case "question":
 			return operation.questionsJson;
+		case "slackPost":
+			return operation.unfurlFlags.join(" ");
 	}
 }
 

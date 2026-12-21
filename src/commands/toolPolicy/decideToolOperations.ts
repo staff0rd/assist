@@ -7,6 +7,7 @@ import { decideCommand } from "../cliHook/decideCommand";
 import { findAskQuestionDeny } from "../cliHook/findAskQuestionDeny";
 import { findDocsPathDeny } from "../cliHook/findDocsPathDeny";
 import { findRestrictedPathDeny } from "../cliHook/findRestrictedPathDeny";
+import { findSlackUnfurlDeny } from "../cliHook/findSlackUnfurlDeny";
 import { findSchemaPathDeny } from "../cliHook/findSchemaPathDeny";
 import type { HookDecision } from "../cliHook/resolvePermission";
 import { decideDocsGuard } from "../editHook/decideDocsGuard";
@@ -61,6 +62,8 @@ function decideOperation(
 			return decideFileWrite(operation, identity);
 		case "question":
 			return findAskQuestionDeny(operation.questionsJson);
+		case "slackPost":
+			return findSlackUnfurlDeny(operation.unfurlFlags);
 	}
 }
 

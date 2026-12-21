@@ -366,6 +366,30 @@ describe("preview questions", () => {
 	);
 });
 
+describe("Slack posts", () => {
+	const toolName = "mcp__claude_ai_Slack__slack_send_message";
+	const toolInput = { channel_id: "C1", message: "PR: [t](https://x/1)" };
+
+	it("denies a send with link previews on", async () => {
+		const decision = await decide(
+			claudeAdapter,
+			{ toolName, toolInput: { ...toolInput, unfurl_app_links: true } },
+			identity("claude"),
+		);
+		expect(decision?.permissionDecision).toBe("deny");
+		expect(decision?.permissionDecisionReason).toContain("unfurl_app_links");
+	});
+
+	it("leaves a send without link previews to the normal permission flow", async () => {
+		const decision = await decide(
+			claudeAdapter,
+			{ toolName, toolInput: { ...toolInput, unfurl_media: false } },
+			identity("claude"),
+		);
+		expect(decision).toBeUndefined();
+	});
+});
+
 describe("auto-approval", () => {
 	it("never auto-approves a compound command whose patch is denied", async () => {
 		const command = `cat a.ts && apply_patch <<'EOF'\n${patch(SCHEMA, "x")}\nEOF`;

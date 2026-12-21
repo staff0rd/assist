@@ -245,7 +245,8 @@ export type ToolOperation =
 	| { kind: "command"; tool: string; command: string }
 	| { kind: "fileRead"; tool: string; paths: string[] }
 	| { kind: "fileWrite"; tool: string; path: string; contents: string[] }
-	| { kind: "question"; tool: string; questionsJson: string };
+	| { kind: "question"; tool: string; questionsJson: string }
+	| { kind: "slackPost"; tool: string; unfurlFlags: string[] };
 
 export type ExecutionIdentity = {
 	harness: string;
