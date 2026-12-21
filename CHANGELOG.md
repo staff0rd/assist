@@ -1,3 +1,11 @@
+# [0.1348.0](https://github.com/staff0rd/assist/compare/v0.1347.1...v0.1348.0) (2026-12-21)
+
+
+### Features
+
+* copy Gmail message link button ([7906edd](https://github.com/staff0rd/assist/commit/7906edd661ea41df3b40aba070aadfe0e151f759))
+* skip approved slack parts on re-run ([3f79bad](https://github.com/staff0rd/assist/commit/3f79bad55f154a90f62552f75c78f5aca57c4444))
+
 ## [0.1347.1](https://github.com/staff0rd/assist/compare/v0.1347.0...v0.1347.1) (2026-12-21)
 
 
