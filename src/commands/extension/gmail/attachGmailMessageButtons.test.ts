@@ -162,6 +162,27 @@ describe("attachGmailMessageButtons", () => {
 		);
 	});
 
+	it("shows an error toast and keeps the popover open when the clipboard write is refused", async () => {
+		const { sendMessage, writeText } = stubGmail(
+			Promise.resolve({
+				ok: true,
+				text: async () => "Message-ID: <first@example.com>\r\n\r\nbody",
+			}),
+		);
+		writeText.mockRejectedValue(new Error("Clipboard write was blocked"));
+		document.body.innerHTML = THREAD;
+		attachGmailMessageButtons();
+		await act(async () => buttons()[0].click());
+		await act(async () => popoverButton("Copy link")?.click());
+		await vi.waitFor(() =>
+			expect(toast()?.textContent).toBe("Clipboard write was blocked"),
+		);
+		expect(popoverButton("Copy link")?.disabled).toBe(false);
+		expect(sendMessage).not.toHaveBeenCalledWith(
+			expect.objectContaining({ url: expect.anything() }),
+		);
+	});
+
 	it("copies the permalink on Ctrl+C in the empty instructions field", async () => {
 		const { writeText } = stubGmail(
 			Promise.resolve({
