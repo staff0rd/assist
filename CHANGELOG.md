@@ -1,3 +1,10 @@
+# [0.1347.0](https://github.com/staff0rd/assist/compare/v0.1346.0...v0.1347.0) (2026-12-21)
+
+
+### Features
+
+* badge navigate, screenshot, console ([a81f842](https://github.com/staff0rd/assist/commit/a81f84207a8ed8cd8499b0b49ef0c6c0127441c4))
+
 # [0.1346.0](https://github.com/staff0rd/assist/compare/v0.1345.1...v0.1346.0) (2026-12-21)
 
 
