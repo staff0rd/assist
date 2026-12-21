@@ -1,3 +1,10 @@
+# [0.1351.0](https://github.com/staff0rd/assist/compare/v0.1350.0...v0.1351.0) (2026-12-21)
+
+
+### Features
+
+* require --doing on all tab commands ([9ee00e2](https://github.com/staff0rd/assist/commit/9ee00e2f7ddcba5462c0ab6cef0bb46dbabd07c8))
+
 # [0.1350.0](https://github.com/staff0rd/assist/compare/v0.1349.0...v0.1350.0) (2026-12-21)
 
 
