@@ -158,3 +158,103 @@ describe("postSlackMessage with --body", () => {
 		]);
 	});
 });
+
+describe("postSlackMessage --parts re-run after a rejection", () => {
+	const rejectSecond = () =>
+		review
+			.mockImplementationOnce(async () => {})
+			.mockImplementationOnce(() => {
+				throw new Error("process.exit");
+			});
+	const previewed = () =>
+		review.mock.calls.map(([target, body]) => [target.part?.index, body]);
+
+	it("skips an unchanged approved part and resumes at the rejected one", async () => {
+		rejectSecond();
+		await expect(
+			postSlackMessage("#skip", {
+				parts: [
+					part("a.md", "one"),
+					part("b.md", "two"),
+					part("c.md", "three"),
+				],
+			}),
+		).rejects.toThrow("process.exit");
+		vi.clearAllMocks();
+
+		await postSlackMessage("#skip", {
+			parts: [
+				part("a.md", "one"),
+				part("b.md", "two v2"),
+				part("c.md", "three"),
+			],
+		});
+
+		expect(previewed()).toEqual([
+			[2, "two v2"],
+			[3, "three"],
+		]);
+		expect(mockLog.mock.calls.map(([line]) => line).slice(1, 4)).toEqual([
+			`1/3 ${join(slackDir(), "skip-1.md")}`,
+			`2/3 ${join(slackDir(), "skip-2.md")}`,
+			`3/3 ${join(slackDir(), "skip-3.md")}`,
+		]);
+	});
+
+	it("re-previews an approved part whose body changed", async () => {
+		rejectSecond();
+		await expect(
+			postSlackMessage("#change", {
+				parts: [part("a.md", "one"), part("b.md", "two")],
+			}),
+		).rejects.toThrow("process.exit");
+		vi.clearAllMocks();
+
+		await postSlackMessage("#change", {
+			parts: [part("a.md", "one v2"), part("b.md", "two v2")],
+		});
+
+		expect(previewed()).toEqual([
+			[1, "one v2"],
+			[2, "two v2"],
+		]);
+	});
+
+	it("does not carry an approval to another channel or thread", async () => {
+		rejectSecond();
+		await expect(
+			postSlackMessage("#iso", {
+				parts: [part("a.md", "one"), part("b.md", "two")],
+			}),
+		).rejects.toThrow("process.exit");
+		vi.clearAllMocks();
+
+		await postSlackMessage("#iso-other", {
+			parts: [part("a.md", "one"), part("b.md", "two")],
+		});
+		await postSlackMessage("#iso", {
+			parts: [part("a.md", "one"), part("b.md", "two")],
+			thread: "1712345678.123456",
+		});
+
+		expect(previewed()).toEqual([
+			[1, "one"],
+			[2, "two"],
+			[1, "one"],
+			[2, "two"],
+		]);
+	});
+
+	it("previews every part again once the whole batch was approved", async () => {
+		const parts = () => [part("a.md", "one"), part("b.md", "two")];
+		await postSlackMessage("#again", { parts: parts() });
+		vi.clearAllMocks();
+
+		await postSlackMessage("#again", { parts: parts() });
+
+		expect(previewed()).toEqual([
+			[1, "one"],
+			[2, "two"],
+		]);
+	});
+});

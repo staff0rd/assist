@@ -40,7 +40,7 @@ export async function reviewProposedSlackMessage(
 		},
 		{
 			rejectionAdvice: part
-				? `Nothing was posted to ${channel} and no part of this thread was handed back. The previewed markdown for part ${part.index} of ${part.total} is at ${workingPath}: revise that file in place, then re-run the whole batch with it in place of part ${part.index} to preview again from part 1.`
+				? `Nothing was posted to ${channel} and no part of this thread was handed back. The previewed markdown for part ${part.index} of ${part.total} is at ${workingPath}: revise that file in place, then re-run the whole batch with it in place of part ${part.index}: parts already approved with unchanged bodies are skipped, so the preview resumes at the first unapproved or changed part.`
 				: `Nothing was posted to ${channel}. The previewed markdown is at ${workingPath}: revise that file in place and re-run this command to preview the revision.`,
 		},
 	);
