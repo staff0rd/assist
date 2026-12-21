@@ -35,7 +35,10 @@ export function useRepoSelection(
 	const pinOf = useSessionPins(merged);
 
 	const repos = useMemo(
-		() => merged.map((repo) => preferredClone(repo, machine)),
+		() =>
+			merged
+				.filter((repo) => repo.origin || repo.clones[machine])
+				.map((repo) => preferredClone(repo, machine)),
 		[merged, machine],
 	);
 	const { cwd: worktreeCwd, node: worktreeNode } = deriveWorktree(

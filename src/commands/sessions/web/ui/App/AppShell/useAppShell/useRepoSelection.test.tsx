@@ -279,5 +279,45 @@ describe("useRepoSelection", () => {
 			expect(result.current.selection.selectedCwd).toBe(pcClone);
 			expect(result.current.selectedCardId).toBe("feature");
 		});
+
+		it("lists only repos cloned on or clonable to the selected node", () => {
+			const pcOnly = "/pc/config/assist";
+			const pcOriginOnly = "/pc/cloned";
+			const peerHistory: HistoricalSession[] = [
+				...pcHistory,
+				{
+					sessionId: "pc:loose",
+					name: "pc loose",
+					project: "proj",
+					cwd: pcOnly,
+					node: "pc",
+					timestamp: "2026-01-01",
+				},
+				{
+					sessionId: "pc:cloned",
+					name: "pc cloned",
+					project: "proj",
+					cwd: pcOriginOnly,
+					node: "pc",
+					timestamp: "2026-01-01",
+					repoGroup: { origin: "host/org/cloned", clone: pcOriginOnly },
+				},
+			];
+			const { result, rerender } = renderHook(
+				({ node }: { node: string | undefined }) =>
+					useShell({}, sessions, onNode(node), peerHistory),
+				{ initialProps: { node: "wsl" }, wrapper: MemoryRouter },
+			);
+
+			expect(result.current.selection.repos).not.toContain(pcOnly);
+			expect(result.current.selection.repos).toContain(pcOriginOnly);
+			expect(result.current.selection.repos).toContain(otherClone);
+
+			rerender({ node: "pc" });
+
+			expect(result.current.selection.repos).toContain(pcOnly);
+			expect(result.current.selection.repos).toContain(pcOriginOnly);
+			expect(result.current.selection.repos).not.toContain(otherClone);
+		});
 	});
 });
