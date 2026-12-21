@@ -1,5 +1,6 @@
 import { screenshotGrantError } from "../siteGrant/screenshotGrantError";
 import type { browserApi } from "./browserApi";
+import { sendBadge } from "./sendBadge";
 import type { BrowserReply } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -23,6 +24,7 @@ export async function captureScreenshot(
 			tabUrl: tab.url,
 			error: `${NEEDS_ALL_URLS}: tabs.captureTab is unavailable`,
 		};
+	await sendBadge(api, tab.id, "conceal");
 	try {
 		const dataUrl = await capture(tab.id, { format: "png" });
 		if (!dataUrl.startsWith(PNG_DATA_URL))
@@ -44,5 +46,7 @@ export async function captureScreenshot(
 				? `${NEEDS_ALL_URLS}: ${message}`
 				: `could not capture the tab: ${message}`,
 		};
+	} finally {
+		await sendBadge(api, tab.id, "reveal");
 	}
 }

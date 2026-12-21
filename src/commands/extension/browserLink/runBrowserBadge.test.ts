@@ -1,0 +1,98 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { runBrowserRequest } from "./runBrowserRequest";
+import { BROWSER_BADGE_TYPE, type BrowserRequest } from "./types";
+
+const github = {
+	id: 7,
+	windowId: 1,
+	active: true,
+	url: "https://github.com/a/b",
+};
+
+function stub(tabs: Record<string, unknown> = {}) {
+	const calls: string[] = [];
+	const sendMessage = vi.fn(async (_tabId: number, message: unknown) => {
+		const { type, action } = message as { type?: string; action?: string };
+		calls.push(type === BROWSER_BADGE_TYPE ? `badge:${action}` : "probe");
+		return type === BROWSER_BADGE_TYPE ? true : { running: true };
+	});
+	vi.stubGlobal("browser", {
+		runtime: { getManifest: () => ({ version: "1.0.0" }) },
+		tabs: { query: async () => [github], sendMessage, ...tabs },
+		windows: { getLastFocused: async () => ({ id: 1 }) },
+		permissions: {
+			contains: async () => true,
+			getAll: async () => ({ origins: [] }),
+		},
+	});
+	return calls;
+}
+
+async function run(request: BrowserRequest) {
+	vi.useFakeTimers();
+	const reply = runBrowserRequest(request);
+	await vi.runAllTimersAsync();
+	vi.useRealTimers();
+	return reply;
+}
+
+describe("runBrowserRequest scan badge", () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it.each<BrowserRequest>([{ op: "status" }, { op: "tabs", action: "list" }])(
+		"sends no badge message for $op",
+		async (request) => {
+			const calls = stub();
+			await run(request);
+			expect(calls.filter((call) => call.startsWith("badge"))).toEqual([]);
+		},
+	);
+
+	it("hides the badge for the capture and restores it after", async () => {
+		const calls = stub({
+			captureTab: vi.fn(async () => {
+				calls.push("capture");
+				return "data:image/png;base64,iVBORw0KGgo=";
+			}),
+		});
+		await expect(run({ op: "screenshot" })).resolves.toMatchObject({
+			ok: true,
+		});
+		expect(calls).toEqual([
+			"badge:show",
+			"badge:conceal",
+			"capture",
+			"badge:reveal",
+		]);
+	});
+
+	it("restores the badge when the capture fails", async () => {
+		const calls = stub({
+			captureTab: vi.fn(async () => {
+				calls.push("capture");
+				throw new Error("tab closed");
+			}),
+		});
+		await expect(run({ op: "screenshot" })).resolves.toMatchObject({
+			ok: false,
+		});
+		expect(calls.slice(-2)).toEqual(["capture", "badge:reveal"]);
+	});
+
+	it("shows the badge on the console's tab", async () => {
+		const calls = stub();
+		await run({ op: "console" });
+		expect(calls[0]).toBe("badge:show");
+	});
+
+	it("shows the badge before navigating and again on the landed page", async () => {
+		const calls = stub({
+			update: vi.fn(async () => {
+				calls.push("navigate");
+			}),
+			get: async () => ({ status: "complete", url: "https://github.com/" }),
+		});
+		await run({ op: "navigate", to: "https://github.com/" });
+		expect(calls).toEqual(["badge:show", "navigate", "badge:show"]);
+	});
+});

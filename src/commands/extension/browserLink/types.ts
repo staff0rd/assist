@@ -146,3 +146,7 @@ export const BROWSER_LINK_PATH = "/ws/browser";
 export const BROWSER_LINK_ALARM = "assist-browser-link";
 
 export const BROWSER_LINK_ACTIVE_AT_KEY = "browserLinkActiveAt";
+
+export const BROWSER_BADGE_TYPE = "assist-browser-badge";
+
+export type BadgeAction = "show" | "conceal" | "reveal";

@@ -3,6 +3,8 @@ import { BADGE_PX } from "./drawScanBadgeIcon";
 
 export const BADGE_FADE_MS = 600;
 
+export const SCAN_BADGE_TAG = "assist-scan-badge";
+
 const { color } = slateDesign.dark;
 const ringStops = `${color.primary.main},${color.secondary.main},${color.info.main},${color.primary.main}`;
 
@@ -33,7 +35,7 @@ export function ringBackground(deg: number): string {
 }
 
 export function buildScanBadge() {
-	const host = document.createElement("assist-scan-badge");
+	const host = document.createElement(SCAN_BADGE_TAG);
 	for (const [name, value] of Object.entries(HOST_STYLE))
 		host.style.setProperty(name, value, "important");
 	host.setAttribute("aria-hidden", "true");

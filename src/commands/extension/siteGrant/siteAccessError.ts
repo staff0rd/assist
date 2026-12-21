@@ -2,30 +2,12 @@ import type { browserApi } from "../browserLink/browserApi";
 import { isAssistHost } from "../browserLink/isAssistHost";
 import { grantDecision } from "./grantDecision";
 import { requestSiteGrant } from "./requestSiteGrant";
+import { injectBrowseScript } from "./injectBrowseScript";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 const ASSIST_HOSTS =
 	"github.com, dev.azure.com, *.visualstudio.com, any http:// host";
-
-const BROWSE_SCRIPT = "browse.js";
-
-async function injectBrowseScript(
-	api: Api,
-	tabId: number,
-): Promise<string | undefined> {
-	if (!api.scripting)
-		return "this Firefox has no scripting API to reach the tab";
-	try {
-		await api.scripting.executeScript({
-			target: { tabId },
-			files: [BROWSE_SCRIPT],
-		});
-		return undefined;
-	} catch (error) {
-		return `could not load assist into the tab: ${error instanceof Error ? error.message : String(error)}`;
-	}
-}
 
 export async function siteAccessError(
 	api: Api,
