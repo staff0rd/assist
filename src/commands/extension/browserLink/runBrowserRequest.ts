@@ -24,12 +24,12 @@ export async function runBrowserRequest(
 	const tab = await resolveTargetTab(api, request.url);
 	if ("ok" in tab) return tab;
 	if (request.op === "screenshot" || request.op === "console") {
-		await sendBadge(api, tab.id, "show");
+		await sendBadge(api, tab.id, "show", request.doing);
 		return request.op === "screenshot"
 			? captureScreenshot(api, tab)
 			: answerConsoleRequest(request, tab);
 	}
-	if (request.op === "navigate") return navigateWithBadge(api, tab, request.to);
+	if (request.op === "navigate") return navigateWithBadge(api, tab, request);
 	const askTab = () => probeTab(api, tab.id, request);
 	if (request.op === "run")
 		return runApprovedScript(api, tab.id, tab.url, askTab, request.code);

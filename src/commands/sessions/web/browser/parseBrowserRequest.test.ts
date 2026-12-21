@@ -12,12 +12,13 @@ describe("parseBrowserRequest console", () => {
 			sinceMs: 60_000,
 			grep: "boom",
 			limit: 5,
+			doing,
 		};
 		expect(parseBrowserRequest(request)).toEqual(request);
 	});
 
 	it("accepts a request with no filters", () => {
-		expect(parseBrowserRequest({ op: "console" })).toMatchObject({
+		expect(parseBrowserRequest({ op: "console", doing })).toMatchObject({
 			op: "console",
 		});
 	});
@@ -31,7 +32,9 @@ describe("parseBrowserRequest console", () => {
 		{ limit: 1.5 },
 		{ url: 7 },
 	])("rejects %o", (fields) => {
-		expect(parseBrowserRequest({ op: "console", ...fields })).toBeUndefined();
+		expect(
+			parseBrowserRequest({ op: "console", doing, ...fields }),
+		).toBeUndefined();
 	});
 });
 
@@ -93,10 +96,13 @@ describe("parseBrowserRequest actions", () => {
 	});
 
 	it("normalises a navigate target", () => {
-		expect(parseBrowserRequest({ op: "navigate", to: "amazon.com" })).toEqual({
+		expect(
+			parseBrowserRequest({ op: "navigate", to: "amazon.com", doing }),
+		).toEqual({
 			op: "navigate",
 			url: undefined,
 			to: "https://amazon.com/",
+			doing,
 		});
 	});
 
@@ -104,7 +110,7 @@ describe("parseBrowserRequest actions", () => {
 		"rejects navigate %o",
 		(fields) => {
 			expect(
-				parseBrowserRequest({ op: "navigate", ...fields }),
+				parseBrowserRequest({ op: "navigate", doing, ...fields }),
 			).toBeUndefined();
 		},
 	);
@@ -123,9 +129,12 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 	});
 
 	it("accepts a screenshot of the target tab", () => {
-		expect(parseBrowserRequest({ op: "screenshot", url: "amazon" })).toEqual({
+		expect(
+			parseBrowserRequest({ op: "screenshot", url: "amazon", doing }),
+		).toEqual({
 			op: "screenshot",
 			url: "amazon",
+			doing,
 		});
 	});
 
@@ -168,6 +177,10 @@ describe("parseBrowserRequest doing", () => {
 		{ op: "click", ref: "ref_1" },
 		{ op: "type", ref: "ref_1", text: "usb" },
 		{ op: "run", code: "return 1" },
+		{ op: "navigate", to: "https://example.com/" },
+		{ op: "screenshot" },
+		{ op: "console" },
+		{ op: "console", all: false },
 	];
 
 	it.each(described)("passes the trimmed description on $op", (fields) => {
@@ -184,7 +197,11 @@ describe("parseBrowserRequest doing", () => {
 			).toBeUndefined();
 	});
 
-	it("needs none for status", () => {
-		expect(parseBrowserRequest({ op: "status" })).toEqual({ op: "status" });
+	it.each([
+		{ op: "status" },
+		{ op: "tabs", action: "list" },
+		{ op: "console", all: true },
+	])("needs none for %o", (fields) => {
+		expect(parseBrowserRequest(fields)).toEqual(fields);
 	});
 });

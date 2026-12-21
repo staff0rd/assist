@@ -7,12 +7,12 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function showBadgeOnLandedPage(
 	api: Api,
-	tabId: number,
-	url: string,
+	tab: { id: number; url: string },
+	doing?: string,
 ): Promise<void> {
-	if (await sendBadge(api, tabId, "show")) return;
+	if (await sendBadge(api, tab.id, "show", doing)) return;
 	const all = await api.permissions?.getAll().catch(() => undefined);
-	if (grantDecision(url, all?.origins ?? []).kind !== "granted") return;
-	if (await injectBrowseScript(api, tabId)) return;
-	await sendBadge(api, tabId, "show");
+	if (grantDecision(tab.url, all?.origins ?? []).kind !== "granted") return;
+	if (await injectBrowseScript(api, tab.id)) return;
+	await sendBadge(api, tab.id, "show", doing);
 }

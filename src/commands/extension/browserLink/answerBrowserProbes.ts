@@ -12,10 +12,10 @@ import { showScanBadge } from "./scanBadge/showScanBadge";
 export function answerBrowserProbes(): void {
 	extensionRuntime()?.onMessage.addListener((message) => {
 		const badge = message as
-			| { type?: unknown; action?: BadgeAction }
+			| { type?: unknown; action?: BadgeAction; doing?: string }
 			| undefined;
 		if (badge?.type === BROWSER_BADGE_TYPE && badge.action)
-			return answerBadge(badge.action);
+			return answerBadge(badge.action, badge.doing);
 		const probe = message as ({ type?: unknown } & BrowserRequest) | undefined;
 		if (probe?.type !== BROWSER_PROBE_TYPE) return undefined;
 		if (probe.op === "status") return answerProbe(probe);

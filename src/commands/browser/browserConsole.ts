@@ -4,6 +4,7 @@ import { requestTab } from "./requestTab";
 
 export async function browserConsole(options: {
 	url?: string;
+	doing?: string;
 	all?: boolean;
 	since?: number;
 	grep?: string;
@@ -18,6 +19,7 @@ export async function browserConsole(options: {
 	const result = await requestTab(options, {
 		op: "console",
 		url: options.url,
+		doing: options.doing,
 		all: options.all,
 		sinceMs: options.since,
 		grep: options.grep,

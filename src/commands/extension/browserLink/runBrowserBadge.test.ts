@@ -9,11 +9,17 @@ const github = {
 	url: "https://github.com/a/b",
 };
 
+const doing = "Opening order 1042";
+
 function stub(tabs: Record<string, unknown> = {}) {
 	const calls: string[] = [];
 	const sendMessage = vi.fn(async (_tabId: number, message: unknown) => {
-		const { type, action } = message as { type?: string; action?: string };
-		calls.push(type === BROWSER_BADGE_TYPE ? `badge:${action}` : "probe");
+		const { type, action, doing } = message as Record<string, unknown>;
+		calls.push(
+			type === BROWSER_BADGE_TYPE
+				? ["badge", action, doing].filter(Boolean).join(":")
+				: "probe",
+		);
 		return type === BROWSER_BADGE_TYPE ? true : { running: true };
 	});
 	vi.stubGlobal("browser", {
@@ -39,14 +45,15 @@ async function run(request: BrowserRequest) {
 describe("runBrowserRequest scan badge", () => {
 	afterEach(() => vi.unstubAllGlobals());
 
-	it.each<BrowserRequest>([{ op: "status" }, { op: "tabs", action: "list" }])(
-		"sends no badge message for $op",
-		async (request) => {
-			const calls = stub();
-			await run(request);
-			expect(calls.filter((call) => call.startsWith("badge"))).toEqual([]);
-		},
-	);
+	it.each<BrowserRequest>([
+		{ op: "status" },
+		{ op: "tabs", action: "list" },
+		{ op: "console", all: true },
+	])("sends no badge message for $op", async (request) => {
+		const calls = stub();
+		await run(request);
+		expect(calls.filter((call) => call.startsWith("badge"))).toEqual([]);
+	});
 
 	it("hides the badge for the capture and restores it after", async () => {
 		const calls = stub({
@@ -92,7 +99,22 @@ describe("runBrowserRequest scan badge", () => {
 			}),
 			get: async () => ({ status: "complete", url: "https://github.com/" }),
 		});
-		await run({ op: "navigate", to: "https://github.com/" });
-		expect(calls).toEqual(["badge:show", "navigate", "badge:show"]);
+		await run({ op: "navigate", to: "https://github.com/", doing });
+		expect(calls).toEqual([
+			`badge:show:${doing}`,
+			"navigate",
+			`badge:show:${doing}`,
+		]);
 	});
+
+	it.each<BrowserRequest>([{ op: "screenshot" }, { op: "console" }])(
+		"sends the description with the badge for $op",
+		async (request) => {
+			const calls = stub({
+				captureTab: async () => "data:image/png;base64,iVBORw0KGgo=",
+			});
+			await run({ ...request, doing });
+			expect(calls[0]).toBe(`badge:show:${doing}`);
+		},
+	);
 });

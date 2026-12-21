@@ -36,12 +36,14 @@ export function registerBrowserProbes(command: Command): void {
 		),
 	).action(lazyAction(() => import("./browserInspect"), "browserInspect"));
 
-	withTargetOptions(
-		command
-			.command("screenshot")
-			.description(
-				"Capture the target tab's visible area to ~/.assist/browser/<host>-<timestamp>.png and print its path",
-			),
+	withDoingOption(
+		withTargetOptions(
+			command
+				.command("screenshot")
+				.description(
+					"Capture the target tab's visible area to ~/.assist/browser/<host>-<timestamp>.png and print its path",
+				),
+		),
 	).action(
 		lazyAction(() => import("./browserScreenshot"), "browserScreenshot"),
 	);

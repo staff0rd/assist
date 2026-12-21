@@ -9,10 +9,15 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 export async function navigateWithBadge(
 	api: Api,
 	tab: { id: number; url: string },
-	to: string,
+	{ to, doing }: { to: string; doing?: string },
 ): Promise<BrowserReply> {
-	await sendBadge(api, tab.id, "show");
+	await sendBadge(api, tab.id, "show", doing);
 	const reply = await navigateTab(api, tab, to);
-	if (reply.ok) await showBadgeOnLandedPage(api, tab.id, reply.result.tabUrl);
+	if (reply.ok)
+		await showBadgeOnLandedPage(
+			api,
+			{ id: tab.id, url: reply.result.tabUrl },
+			doing,
+		);
 	return reply;
 }

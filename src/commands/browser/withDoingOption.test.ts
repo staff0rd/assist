@@ -52,6 +52,9 @@ describe("withDoingOption", () => {
 		["click", "ref_1"],
 		["type", "ref_1", "usb"],
 		["run", "--file", "missing.js"],
+		["navigate", "example.com"],
+		["screenshot"],
+		["console"],
 	])(
 		"is required by browser %s, without contacting the server",
 		async (...args) => {
@@ -64,6 +67,27 @@ describe("withDoingOption", () => {
 			).rejects.toThrow("--doing");
 			expect(fetched).not.toHaveBeenCalled();
 			fetched.mockRestore();
+		},
+	);
+
+	it.each([["status"], ["tabs"], ["console", "--all"]])(
+		"is not needed by browser %s %s",
+		async (...args) => {
+			const fetched = vi
+				.spyOn(globalThis, "fetch")
+				.mockRejectedValue(new Error("server down"));
+			const exit = vi.spyOn(process, "exit").mockImplementation(() => {
+				throw new Error("exited");
+			});
+			const logged = vi.spyOn(console, "error").mockReturnValue(undefined);
+			const program = new Command();
+			registerBrowser(program);
+			isolate(program);
+			await program
+				.parseAsync(["browser", ...args], { from: "user" })
+				.catch(() => undefined);
+			expect(fetched).toHaveBeenCalled();
+			for (const spy of [fetched, exit, logged]) spy.mockRestore();
 		},
 	);
 });

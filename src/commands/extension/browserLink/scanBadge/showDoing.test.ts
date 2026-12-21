@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BROWSER_PROBE_TYPE } from "../types";
+import { BROWSER_BADGE_TYPE, BROWSER_PROBE_TYPE } from "../types";
 import { answerBrowserProbes } from "../answerBrowserProbes";
 
 type Listener = (message: unknown) => Promise<unknown>;
@@ -8,6 +8,7 @@ type Listener = (message: unknown) => Promise<unknown>;
 describe("showDoing", () => {
 	let root: ShadowRoot | undefined;
 	let probe: (doing?: string) => Promise<unknown>;
+	let badge: (doing?: string) => Promise<unknown>;
 
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -25,6 +26,8 @@ describe("showDoing", () => {
 		const listener = addListener.mock.calls[0][0] as Listener;
 		probe = (doing) =>
 			listener({ type: BROWSER_PROBE_TYPE, op: "snapshot", doing });
+		badge = (doing) =>
+			listener({ type: BROWSER_BADGE_TYPE, action: "show", doing });
 	});
 	afterEach(() => {
 		vi.runOnlyPendingTimers();
@@ -45,6 +48,11 @@ describe("showDoing", () => {
 		await probe("<b>Opening</b> order 1042");
 		expect(shown()).toEqual(["<b>Opening</b> order 1042"]);
 		expect(labels()[0].childElementCount).toBe(0);
+	});
+
+	it("shows the description a badge message carries", async () => {
+		await badge("Loading order 1042");
+		expect(shown()).toEqual(["Loading order 1042"]);
 	});
 
 	it("crossfades to a new command's description over 0.2s", async () => {

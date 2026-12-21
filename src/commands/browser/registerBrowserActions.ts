@@ -29,12 +29,14 @@ export function registerBrowserActions(command: Command): void {
 		),
 	).action(lazyAction(() => import("./browserType"), "browserType"));
 
-	withTargetOptions(
-		command
-			.command("navigate <target>")
-			.description(
-				"Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or forward, then print the tab URL once it settles",
-			),
+	withDoingOption(
+		withTargetOptions(
+			command
+				.command("navigate <target>")
+				.description(
+					"Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or forward, then print the tab URL once it settles",
+				),
+		),
 	).action(lazyAction(() => import("./browserNavigate"), "browserNavigate"));
 
 	command
