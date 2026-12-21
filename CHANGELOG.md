@@ -1,3 +1,10 @@
+## [0.1347.1](https://github.com/staff0rd/assist/compare/v0.1347.0...v0.1347.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* hide origin-less peer-only repos ([a357e4e](https://github.com/staff0rd/assist/commit/a357e4e9066b5ea7c9821e4ebd766f44b57c048b))
+
 # [0.1347.0](https://github.com/staff0rd/assist/compare/v0.1346.0...v0.1347.0) (2026-12-21)
 
 
