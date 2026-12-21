@@ -1,3 +1,10 @@
+## [0.1348.1](https://github.com/staff0rd/assist/compare/v0.1348.0...v0.1348.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* pin auto-compact window to 1M ([ba6d09d](https://github.com/staff0rd/assist/commit/ba6d09d1003237147d425c01d2a34cc94e626562))
+
 # [0.1348.0](https://github.com/staff0rd/assist/compare/v0.1347.1...v0.1348.0) (2026-12-21)
 
 
