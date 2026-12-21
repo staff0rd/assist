@@ -1,41 +1,46 @@
 import { useState } from "react";
-import type { GithubAssistMode } from "../../../shared/githubAssistModes";
 import { AssistPopover } from "./AssistPopover";
 import { AssistRepoPicker } from "./AssistRepoPicker";
+import { CopyLinkButton } from "./CopyLinkButton";
 import type { AssistSendRequest } from "./isAssistSendMessage";
-import { showAssistToast } from "./showAssistToast";
+import { sendModeRequest, sendModes } from "./sendModeRequest";
+import { type CopyLink, useCopyLink } from "./useCopyLink";
 
-const sendModes: { label: string; mode?: GithubAssistMode }[] = [
-	{ label: "Prompt" },
-	{ label: "Draft", mode: "draft" },
-	{ label: "Bug", mode: "bug" },
-];
+const copyLinkFooter = {
+	busy: "Finding the Message-ID…",
+	hint: "Ctrl+C with no instructions copies the link · Esc to close",
+};
 
 export function AssistSendModesPopover({
 	pickRepo,
 	send,
 	dismiss,
+	copyLink,
 }: {
 	pickRepo: boolean;
 	send: (request: AssistSendRequest) => void;
 	dismiss: (restoreFocus: boolean) => void;
+	copyLink?: CopyLink;
 }) {
 	const [repo, setRepo] = useState("");
+	const { copy, copying } = useCopyLink(
+		pickRepo ? copyLink : undefined,
+		dismiss,
+	);
 	return (
 		<AssistPopover
 			buttons={sendModes.map(({ label }) => label)}
+			busy={copying}
+			copyWhenEmpty={copy}
+			footerText={copy && copyLinkFooter}
+			trailingButton={
+				copy && <CopyLinkButton busy={copying} onClick={() => void copy()} />
+			}
 			onSend={(instructions, button) => {
-				if (pickRepo && !repo) {
-					showAssistToast("Pick a repo to start the assist session in", false);
-					return;
-				}
+				const request = sendModeRequest(instructions, button, pickRepo, repo);
+				if (!request) return;
 				dismiss(false);
-				const { mode } = sendModes[button];
-				send({
-					instructions: instructions || undefined,
-					...(mode && { mode }),
-					...(pickRepo && { repo }),
-				});
+				send(request);
 			}}
 			onClose={dismiss}
 		>

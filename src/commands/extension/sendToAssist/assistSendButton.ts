@@ -1,17 +1,12 @@
-import { assistPopoverContent } from "./assistPopoverContent";
 import { ensureAssistButtonStyles } from "./ensureAssistButtonStyles";
 import type { AssistSendRequest } from "./isAssistSendMessage";
-import { sendToAssist } from "./sendToAssist";
+import { sendTargetToAssist } from "./sendTargetToAssist";
 import { showAssistToast } from "./showAssistToast";
-import { toggleAssistPopover } from "./toggleAssistPopover";
+import { toggleSendPopover } from "./toggleSendPopover";
 import { assistIcon } from "./assistIcon";
-import { type AssistSendTarget, popoverKind } from "./popoverKind";
+import type { AssistSendTarget } from "./popoverKind";
 
 const LABEL = "assist";
-
-async function resolveTarget(target: AssistSendTarget): Promise<string> {
-	return typeof target === "function" ? target() : target.link();
-}
 
 export function assistSendButton(
 	target: AssistSendTarget,
@@ -34,13 +29,7 @@ export function assistSendButton(
 	const send = async (request: AssistSendRequest) => {
 		button.disabled = true;
 		label.textContent = "sending…";
-		const result = await resolveTarget(target).then(
-			(url) => sendToAssist({ url, ...request }),
-			(error: unknown) => ({
-				ok: false,
-				message: error instanceof Error ? error.message : String(error),
-			}),
-		);
+		const result = await sendTargetToAssist(target, request);
 		showAssistToast(result.message, result.ok);
 		button.disabled = false;
 		label.textContent = LABEL;
@@ -50,9 +39,7 @@ export function assistSendButton(
 	button.addEventListener("click", (event) => {
 		event.preventDefault();
 		event.stopPropagation();
-		toggleAssistPopover(button, (dismiss) =>
-			assistPopoverContent(popoverKind(placement, target), { send, dismiss }),
-		);
+		toggleSendPopover(button, placement, target, send);
 	});
 	return button;
 }

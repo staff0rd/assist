@@ -1,13 +1,16 @@
 import { Button, Stack } from "@mui/material";
+import type { ReactNode } from "react";
 
 export function AssistPopoverButtons({
 	labels,
 	disabled,
 	onClick,
+	trailing,
 }: {
 	labels: string[];
 	disabled: boolean;
 	onClick: (index: number) => void;
+	trailing?: ReactNode;
 }) {
 	return (
 		<Stack direction="row" spacing={1} sx={{ mt: 1 }}>
@@ -23,6 +26,7 @@ export function AssistPopoverButtons({
 					{label}
 				</Button>
 			))}
+			{trailing}
 		</Stack>
 	);
 }

@@ -1,5 +1,8 @@
 import { closeWhenFocusLeaves } from "./closeWhenFocusLeaves";
-import { copyWhenEmptyKeyDown } from "./copyWhenEmptyKeyDown";
+import {
+	type CopyWhenEmpty,
+	copyWhenEmptyKeyDown,
+} from "./copyWhenEmptyKeyDown";
 import { popoverKeyDown } from "./popoverKeyDown";
 
 export function usePopoverHandlers({
@@ -17,7 +20,7 @@ export function usePopoverHandlers({
 	busy: boolean;
 	keepOpen: boolean;
 	keepDraftOnBlur: boolean;
-	copyWhenEmpty?: string;
+	copyWhenEmpty?: CopyWhenEmpty;
 }) {
 	const send = (button: number) => {
 		if (!busy) onSend(instructions, button);

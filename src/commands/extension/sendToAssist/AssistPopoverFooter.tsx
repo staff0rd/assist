@@ -3,9 +3,13 @@ import { Typography } from "@mui/material";
 export function AssistPopoverFooter({
 	error,
 	busy,
+	busyText = "Sending…",
+	hint = "Shift+Enter for a new line · Esc to close",
 }: {
 	error?: string;
 	busy: boolean;
+	busyText?: string;
+	hint?: string;
 }) {
 	return (
 		<>
@@ -24,9 +28,7 @@ export function AssistPopoverFooter({
 				color="text.secondary"
 				sx={{ display: "block", mt: 0.5 }}
 			>
-				{busy
-					? "Sending…"
-					: `Enter to ${error ? "retry" : "send"} · Shift+Enter for a new line · Esc to close`}
+				{busy ? busyText : `Enter to ${error ? "retry" : "send"} · ${hint}`}
 			</Typography>
 		</>
 	);

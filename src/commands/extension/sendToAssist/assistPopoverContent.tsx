@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AssistReviewMenu } from "./AssistReviewMenu";
 import { AssistSendModesPopover } from "./AssistSendModesPopover";
+import type { CopyLink } from "./useCopyLink";
 import type { AssistSendRequest } from "./isAssistSendMessage";
 
 export type AssistPopoverKind =
@@ -14,9 +15,11 @@ export function assistPopoverContent(
 	{
 		send,
 		dismiss,
+		copyLink,
 	}: {
 		send: (request: AssistSendRequest) => void;
 		dismiss: (restoreFocus: boolean) => void;
+		copyLink?: CopyLink;
 	},
 ): ReactNode {
 	if (kind === "review" || kind === "azure-devops-review")
@@ -39,6 +42,7 @@ export function assistPopoverContent(
 			pickRepo={kind === "link"}
 			send={send}
 			dismiss={dismiss}
+			copyLink={copyLink}
 		/>
 	);
 }

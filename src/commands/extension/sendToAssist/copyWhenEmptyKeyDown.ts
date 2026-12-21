@@ -1,18 +1,21 @@
 import type { KeyboardEvent } from "react";
 
+export type CopyWhenEmpty = string | (() => void);
+
 function isCopyShortcut(event: KeyboardEvent): boolean {
 	return (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "c";
 }
 
 export function copyWhenEmptyKeyDown(
-	copyText: string | undefined,
+	copy: CopyWhenEmpty | undefined,
 	isEmpty: boolean,
 	next: (event: KeyboardEvent) => void,
 ) {
 	return (event: KeyboardEvent) => {
-		if (copyText && isEmpty && isCopyShortcut(event)) {
+		if (copy && isEmpty && isCopyShortcut(event)) {
 			event.preventDefault();
-			void navigator.clipboard?.writeText(copyText);
+			if (typeof copy === "function") copy();
+			else void navigator.clipboard?.writeText(copy);
 			return;
 		}
 		next(event);
