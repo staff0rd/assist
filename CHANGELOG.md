@@ -1,3 +1,15 @@
+# [0.1349.0](https://github.com/staff0rd/assist/compare/v0.1348.1...v0.1349.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* override parse5 for GHSA-wp8c ([8cc89b7](https://github.com/staff0rd/assist/commit/8cc89b731d787d32291a8039afbe6fc5bcdbd8f4))
+
+
+### Features
+
+* full-page browser working shade ([fd72c42](https://github.com/staff0rd/assist/commit/fd72c42da5c81d92edd8568516d369510960ea3f))
+
 ## [0.1348.1](https://github.com/staff0rd/assist/compare/v0.1348.0...v0.1348.1) (2026-12-21)
 
 
