@@ -182,6 +182,22 @@ describe("attachGmailMessageButtons", () => {
 		await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith(PERMALINK));
 	});
 
+	it("leaves Ctrl+C alone once instructions are typed", async () => {
+		const { writeText } = stubGmail(new Promise(() => {}));
+		document.body.innerHTML = THREAD;
+		attachGmailMessageButtons();
+		await act(async () => buttons()[0].click());
+		const field = popover()?.querySelector("textarea") as HTMLTextAreaElement;
+		await act(async () => {
+			fireEvent.change(field, { target: { value: "look" } });
+		});
+		const notPrevented = fireEvent.keyDown(field, { key: "c", ctrlKey: true });
+		expect(notPrevented).toBe(true);
+		expect(popoverButton("Copy link")?.disabled).toBe(false);
+		expect(fetch).not.toHaveBeenCalled();
+		expect(writeText).not.toHaveBeenCalled();
+	});
+
 	it.each([
 		["comment", "https://github.com/o/r/issues/1"],
 		["header", "https://github.com/o/r/pull/2"],
