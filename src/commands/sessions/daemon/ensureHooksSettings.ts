@@ -24,6 +24,9 @@ const NOT_ASK_USER_QUESTION = `^(?!${ASK_USER_QUESTION}$).*`;
 
 const hooksSettings = {
 	theme: "auto",
+	/* why: Claude Code otherwise compacts 1M models near 400K, and context
+	 * percentages are measured against this window. */
+	autoCompactWindow: 1_000_000,
 	hooks: {
 		UserPromptSubmit: on(running("prompt")),
 		PreToolUse: [

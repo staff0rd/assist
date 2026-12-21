@@ -39,6 +39,13 @@ describe("ensureHooksSettings", () => {
 		expect(written.theme).toBe("auto");
 	});
 
+	it("pins the auto-compact window to 1M", () => {
+		ensureHooksSettings();
+
+		const written = JSON.parse(String(writeMock.mock.calls[0][1]));
+		expect(written.autoCompactWindow).toBe(1_000_000);
+	});
+
 	it("maps prompt and tool-use events to running best-effort hints (no ack)", () => {
 		ensureHooksSettings();
 
