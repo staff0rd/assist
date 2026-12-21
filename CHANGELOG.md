@@ -1,3 +1,10 @@
+## [0.1345.1](https://github.com/staff0rd/assist/compare/v0.1345.0...v0.1345.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* refuse Slack posts with link previews ([c22ca32](https://github.com/staff0rd/assist/commit/c22ca329fe4c39fa550fd5a0599378e1781677c9))
+
 # [0.1345.0](https://github.com/staff0rd/assist/compare/v0.1344.0...v0.1345.0) (2026-12-18)
 
 
