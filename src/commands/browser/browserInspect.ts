@@ -4,7 +4,13 @@ import { requestTab } from "./requestTab";
 
 export async function browserInspect(
 	selector: string | undefined,
-	options: { text?: string; url?: string; server: string; browser?: string },
+	options: {
+		text?: string;
+		url?: string;
+		doing: string;
+		server: string;
+		browser?: string;
+	},
 ): Promise<void> {
 	if (!selector === !options.text) {
 		console.error(
@@ -18,6 +24,7 @@ export async function browserInspect(
 	const result = await requestTab(options, {
 		op: "inspect",
 		url: options.url,
+		doing: options.doing,
 		...query,
 	});
 	const label = options.text

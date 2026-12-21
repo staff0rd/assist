@@ -1,0 +1,27 @@
+import type { Command } from "commander";
+import { lazyAction } from "../../shared/lazyAction";
+import { withDoingOption } from "./withDoingOption";
+import { withTargetOptions } from "./withTargetOptions";
+
+export function registerBrowserTrees(command: Command): void {
+	withDoingOption(
+		withTargetOptions(
+			command
+				.command("read")
+				.description(
+					"Print the target tab's element tree: one line per element with its role, accessible name, ref_N id and state. On an https:// site that is not an assist host, the first request asks you to allow assist on that domain",
+				)
+				.option("--interactive", "List only controls (links, buttons, fields)"),
+		),
+	).action(lazyAction(() => import("./browserRead"), "browserRead"));
+
+	withDoingOption(
+		withTargetOptions(
+			command
+				.command("find <query>")
+				.description(
+					"Print the elements whose role, accessible name, text, placeholder or aria-label contains <query>, with the same ref_N ids as `assist browser read`",
+				),
+		),
+	).action(lazyAction(() => import("./browserFind"), "browserFind"));
+}

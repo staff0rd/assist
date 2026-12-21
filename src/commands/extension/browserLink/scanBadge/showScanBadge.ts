@@ -1,9 +1,8 @@
+import { animateScanBadge } from "./animateScanBadge";
 import { buildScanBadge } from "./buildScanBadge";
 import { createScanLinger } from "./createScanLinger";
 import { FADE_OUT_MS, fadeShade } from "./fadeShade";
-import { STILL_FRAME, scanBadgeMotion } from "./scanBadgeMotion";
-import { paintScanBadge } from "./paintScanBadge";
-import { prefersStill } from "./prefersStill";
+import { showDoing } from "./showDoing";
 
 const LINGER_MS = 4000;
 const SCOPE_KEY = "__assistScanBadge";
@@ -12,19 +11,11 @@ type Badge = ReturnType<typeof buildScanBadge>;
 
 function createScanBadge() {
 	let badge: Badge | undefined;
-	let frameId = 0;
+	let stopAnimating: (() => void) | undefined;
 	let removeTimer: ReturnType<typeof setTimeout> | undefined;
-	let startedAt = 0;
-
-	function animate(now: number): void {
-		if (!badge) return;
-		paintScanBadge(badge, scanBadgeMotion((now - startedAt) / 1000));
-		frameId = requestAnimationFrame(animate);
-	}
 
 	function stop(): void {
-		cancelAnimationFrame(frameId);
-		frameId = 0;
+		stopAnimating?.();
 		badge?.host.remove();
 		badge = undefined;
 	}
@@ -40,12 +31,7 @@ function createScanBadge() {
 		badge = buildScanBadge();
 		document.documentElement.append(badge.host);
 		fadeShade(badge.host, true);
-		if (prefersStill()) {
-			paintScanBadge(badge, STILL_FRAME);
-			return;
-		}
-		startedAt = performance.now();
-		frameId = requestAnimationFrame(animate);
+		stopAnimating = animateScanBadge(badge);
 	}
 
 	function hide(): void {
@@ -53,11 +39,18 @@ function createScanBadge() {
 		removeTimer = setTimeout(stop, FADE_OUT_MS);
 	}
 
-	return createScanLinger({ lingerMs: LINGER_MS, show, hide });
+	const linger = createScanLinger({ lingerMs: LINGER_MS, show, hide });
+	return {
+		begin(doing?: string): () => void {
+			const release = linger.begin();
+			if (badge) showDoing(badge.labels, doing);
+			return release;
+		},
+	};
 }
 
-export function showScanBadge(): () => void {
+export function showScanBadge(doing?: string): () => void {
 	const scope = globalThis as Record<string, unknown>;
 	scope[SCOPE_KEY] ??= createScanBadge();
-	return (scope[SCOPE_KEY] as ReturnType<typeof createScanBadge>).begin();
+	return (scope[SCOPE_KEY] as ReturnType<typeof createScanBadge>).begin(doing);
 }

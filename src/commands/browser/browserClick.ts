@@ -2,7 +2,12 @@ import { requestTab } from "./requestTab";
 
 export async function browserClick(
 	ref: string,
-	options: { url?: string; server: string; browser?: string },
+	options: { url?: string; doing: string; server: string; browser?: string },
 ): Promise<void> {
-	await requestTab(options, { op: "click", url: options.url, ref });
+	await requestTab(options, {
+		op: "click",
+		url: options.url,
+		doing: options.doing,
+		ref,
+	});
 }

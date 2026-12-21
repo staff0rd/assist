@@ -6,6 +6,10 @@ export const SCAN_BADGE_TAG = "assist-scan-badge";
 const { color } = slateDesign.dark;
 const ringStops = `${color.primary.main},${color.secondary.main},${color.info.main},${color.primary.main}`;
 
+export const LABEL_FADE_MS = 200;
+
+const LABEL_GAP_PX = 24;
+
 const SHADE_TINT = `${color.background}59`;
 
 const HOST_STYLE: Record<string, string> = {
@@ -31,6 +35,9 @@ const BADGE_CSS = `
 .ring { inset: -6%; border-radius: 50%; background: conic-gradient(${ringStops}); box-shadow: 0 8px 28px rgba(0,0,0,.35); }
 .puck { inset: 0; border-radius: 50%; background: ${color.raised}; box-shadow: inset 0 0 0 1px ${color.line}; }
 canvas { inset: 0; width: ${BADGE_PX}px; height: ${BADGE_PX}px; display: block; }
+.labels { position: absolute; top: calc(50% + ${BADGE_PX / 2 + LABEL_GAP_PX}px); left: 24px; right: 24px; display: grid; justify-items: center; align-items: start; }
+.doing { grid-area: 1 / 1; box-sizing: border-box; max-width: min(440px, 100%); padding: 8px 16px; border: 1px solid ${color.line}; border-radius: 8px; background: ${color.raised}; color: ${color.text.primary}; font: 500 18px/1.4 Geist, "Segoe UI", system-ui, sans-serif; text-align: center; text-wrap: balance; overflow-wrap: anywhere; box-shadow: 0 14px 34px rgba(0,0,0,.45); opacity: 0; transition: opacity ${LABEL_FADE_MS}ms ease; }
+.doing.shown { opacity: 1; }
 `;
 
 export function ringBackground(deg: number): string {
@@ -43,9 +50,10 @@ export function buildScanBadge() {
 		host.style.setProperty(name, value, "important");
 	host.setAttribute("aria-hidden", "true");
 	const shadow = host.attachShadow({ mode: "closed" });
-	shadow.innerHTML = `<style>${BADGE_CSS}</style><div class="stage"><div class="logo"><div class="halo"></div><div class="ring"></div><div class="puck"></div><canvas width="${BADGE_PX}" height="${BADGE_PX}"></canvas></div></div>`;
+	shadow.innerHTML = `<style>${BADGE_CSS}</style><div class="stage"><div class="logo"><div class="halo"></div><div class="ring"></div><div class="puck"></div><canvas width="${BADGE_PX}" height="${BADGE_PX}"></canvas></div><div class="labels"></div></div>`;
 	return {
 		host,
+		labels: shadow.querySelector(".labels") as HTMLElement,
 		halo: shadow.querySelector(".halo") as HTMLElement,
 		ring: shadow.querySelector(".ring") as HTMLElement,
 		canvas: shadow.querySelector("canvas") as HTMLCanvasElement,

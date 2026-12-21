@@ -13,7 +13,13 @@ export type ConsoleRequest = {
 
 export type ActionRequest =
 	| { op: "click"; url?: string; ref: string }
-	| { op: "type"; url?: string; ref: string; text: string; submit?: boolean };
+	| {
+			op: "type";
+			url?: string;
+			ref: string;
+			text: string;
+			submit?: boolean;
+	  };
 
 type NavigateRequest = { op: "navigate"; url?: string; to: string };
 
@@ -25,7 +31,7 @@ export type TabsAction =
 
 export type TabsRequest = { op: "tabs" } & TabsAction;
 
-export type BrowserRequest =
+type OpRequest =
 	| { op: "status"; url?: string }
 	| { op: "snapshot"; url?: string }
 	| ({ op: "inspect"; url?: string } & InspectQuery)
@@ -37,6 +43,8 @@ export type BrowserRequest =
 	| ConsoleRequest
 	| ActionRequest
 	| NavigateRequest;
+
+export type BrowserRequest = OpRequest & { doing?: string };
 
 export type BrowserOp = BrowserRequest["op"];
 

@@ -5,12 +5,14 @@ import { snapshotPath } from "./snapshotPath";
 
 export async function browserSnapshot(options: {
 	url?: string;
+	doing: string;
 	server: string;
 	browser?: string;
 }): Promise<void> {
 	const result = await requestTab(options, {
 		op: "snapshot",
 		url: options.url,
+		doing: options.doing,
 	});
 	const path = snapshotPath(result.tabUrl, new Date());
 	mkdirSync(dirname(path), { recursive: true });

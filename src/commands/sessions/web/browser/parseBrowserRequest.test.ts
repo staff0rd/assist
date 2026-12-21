@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseBrowserRequest } from "./parseBrowserRequest";
 
+const doing = "Finding the cart";
+
 describe("parseBrowserRequest console", () => {
 	it("passes every filter through", () => {
 		const request = {
@@ -36,12 +38,17 @@ describe("parseBrowserRequest console", () => {
 describe("parseBrowserRequest read", () => {
 	it("passes --interactive through", () => {
 		expect(
-			parseBrowserRequest({ op: "read", url: "amazon", interactive: true }),
-		).toEqual({ op: "read", url: "amazon", interactive: true });
+			parseBrowserRequest({
+				op: "read",
+				url: "amazon",
+				interactive: true,
+				doing,
+			}),
+		).toEqual({ op: "read", url: "amazon", interactive: true, doing });
 	});
 
 	it("rejects a non-boolean interactive", () => {
-		expect(parseBrowserRequest({ op: "read", interactive: "yes" })).toBe(
+		expect(parseBrowserRequest({ op: "read", interactive: "yes", doing })).toBe(
 			undefined,
 		);
 	});
@@ -49,10 +56,11 @@ describe("parseBrowserRequest read", () => {
 
 describe("parseBrowserRequest actions", () => {
 	it("passes a click's ref through", () => {
-		expect(parseBrowserRequest({ op: "click", ref: "ref_4" })).toEqual({
+		expect(parseBrowserRequest({ op: "click", ref: "ref_4", doing })).toEqual({
 			op: "click",
 			url: undefined,
 			ref: "ref_4",
+			doing,
 		});
 	});
 
@@ -63,6 +71,7 @@ describe("parseBrowserRequest actions", () => {
 				ref: "ref_2",
 				text: "usb",
 				submit: true,
+				doing,
 			}),
 		).toEqual({
 			op: "type",
@@ -70,6 +79,7 @@ describe("parseBrowserRequest actions", () => {
 			ref: "ref_2",
 			text: "usb",
 			submit: true,
+			doing,
 		});
 	});
 
@@ -79,7 +89,7 @@ describe("parseBrowserRequest actions", () => {
 		{ op: "type", ref: "ref_2" },
 		{ op: "type", ref: "ref_2", text: "x", submit: "yes" },
 	])("rejects %o", (fields) => {
-		expect(parseBrowserRequest(fields)).toBeUndefined();
+		expect(parseBrowserRequest({ ...fields, doing })).toBeUndefined();
 	});
 
 	it("normalises a navigate target", () => {
@@ -102,11 +112,14 @@ describe("parseBrowserRequest actions", () => {
 
 describe("parseBrowserRequest find, screenshot and tabs", () => {
 	it("needs a non-blank find query", () => {
-		expect(parseBrowserRequest({ op: "find", query: "cart" })).toEqual({
+		expect(parseBrowserRequest({ op: "find", query: "cart", doing })).toEqual({
 			op: "find",
 			query: "cart",
+			doing,
 		});
-		expect(parseBrowserRequest({ op: "find", query: "  " })).toBeUndefined();
+		expect(
+			parseBrowserRequest({ op: "find", query: "  ", doing }),
+		).toBeUndefined();
 	});
 
 	it("accepts a screenshot of the target tab", () => {
@@ -143,5 +156,35 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 		{ action: "move", tabId: 4 },
 	])("rejects tabs %j", (fields) => {
 		expect(parseBrowserRequest({ op: "tabs", ...fields })).toBeUndefined();
+	});
+});
+
+describe("parseBrowserRequest doing", () => {
+	const described = [
+		{ op: "read" },
+		{ op: "find", query: "cart" },
+		{ op: "snapshot" },
+		{ op: "inspect", selector: "h1" },
+		{ op: "click", ref: "ref_1" },
+		{ op: "type", ref: "ref_1", text: "usb" },
+		{ op: "run", code: "return 1" },
+	];
+
+	it.each(described)("passes the trimmed description on $op", (fields) => {
+		expect(
+			parseBrowserRequest({ ...fields, doing: ` ${doing} ` }),
+		).toMatchObject({ ...fields, doing });
+	});
+
+	it.each(described)("rejects $op with a missing or invalid one", (fields) => {
+		expect(parseBrowserRequest(fields)).toBeUndefined();
+		for (const invalid of ["", "  ", "x".repeat(61), 7])
+			expect(
+				parseBrowserRequest({ ...fields, doing: invalid }),
+			).toBeUndefined();
+	});
+
+	it("needs none for status", () => {
+		expect(parseBrowserRequest({ op: "status" })).toEqual({ op: "status" });
 	});
 });

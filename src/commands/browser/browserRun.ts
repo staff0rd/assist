@@ -6,6 +6,7 @@ import { requestTab } from "./requestTab";
 export async function browserRun(options: {
 	file: string;
 	url?: string;
+	doing: string;
 	server: string;
 	browser?: string;
 }): Promise<void> {
@@ -24,6 +25,7 @@ export async function browserRun(options: {
 	const result = await requestTab(options, {
 		op: "run",
 		url: options.url,
+		doing: options.doing,
 		code,
 	});
 	const { ok, message } = formatRunOutcome(result);

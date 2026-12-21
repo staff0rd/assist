@@ -19,7 +19,7 @@ export function answerBrowserProbes(): void {
 		const probe = message as ({ type?: unknown } & BrowserRequest) | undefined;
 		if (probe?.type !== BROWSER_PROBE_TYPE) return undefined;
 		if (probe.op === "status") return answerProbe(probe);
-		const release = showScanBadge();
+		const release = showScanBadge(probe.doing);
 		return answerProbe(probe).finally(release);
 	});
 }

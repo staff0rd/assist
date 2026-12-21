@@ -5,23 +5,28 @@ import {
 	SERVER_OPTION,
 	withTargetOptions,
 } from "./withTargetOptions";
+import { withDoingOption } from "./withDoingOption";
 
 export function registerBrowserActions(command: Command): void {
-	withTargetOptions(
-		command
-			.command("click <ref>")
-			.description(
-				"Click the element with this ref_N id from `assist browser read` through synthetic pointer and mouse events, then print the tab URL once the page settles",
-			),
+	withDoingOption(
+		withTargetOptions(
+			command
+				.command("click <ref>")
+				.description(
+					"Click the element with this ref_N id from `assist browser read` through synthetic pointer and mouse events, then print the tab URL once the page settles",
+				),
+		),
 	).action(lazyAction(() => import("./browserClick"), "browserClick"));
 
-	withTargetOptions(
-		command
-			.command("type <ref> <text>")
-			.description(
-				"Replace the value of the field with this ref_N id with <text>, firing input and change events, then print the tab URL once the page settles",
-			)
-			.option("--submit", "Press Enter after typing"),
+	withDoingOption(
+		withTargetOptions(
+			command
+				.command("type <ref> <text>")
+				.description(
+					"Replace the value of the field with this ref_N id with <text>, firing input and change events, then print the tab URL once the page settles",
+				)
+				.option("--submit", "Press Enter after typing"),
+		),
 	).action(lazyAction(() => import("./browserType"), "browserType"));
 
 	withTargetOptions(
