@@ -1,3 +1,10 @@
+# [0.1350.0](https://github.com/staff0rd/assist/compare/v0.1349.0...v0.1350.0) (2026-12-21)
+
+
+### Features
+
+* require --doing on browser probes ([ff632fa](https://github.com/staff0rd/assist/commit/ff632fa059aded3d6e185381893d17a2695b75e6))
+
 # [0.1349.0](https://github.com/staff0rd/assist/compare/v0.1348.1...v0.1349.0) (2026-12-21)
 
 
