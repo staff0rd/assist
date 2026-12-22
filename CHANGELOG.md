@@ -1,3 +1,10 @@
+## [0.1373.1](https://github.com/staff0rd/assist/compare/v0.1373.0...v0.1373.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* apply approval comments to handoff prompt ([473fdf2](https://github.com/staff0rd/assist/commit/473fdf2bf02fbe37098959379144afd32cff3afb))
+
 # [0.1373.0](https://github.com/staff0rd/assist/compare/v0.1372.0...v0.1373.0) (2026-12-22)
 
 
