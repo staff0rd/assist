@@ -11,7 +11,9 @@ import { PhoneSessionBody } from "./PhoneSessionBody";
 import type { usePhoneSessionIo } from "./usePhoneSessionIo";
 
 vi.mock("./PhoneSessionPin", () => ({ PhoneSessionPin: () => null }));
-vi.mock("./PhoneTerminal", () => ({ PhoneTerminal: () => null }));
+vi.mock("./PhoneTerminal", () => ({
+	PhoneTerminal: () => <div data-testid="phone-terminal" />,
+}));
 
 beforeAll(() => {
 	Element.prototype.scrollIntoView = vi.fn();
@@ -29,24 +31,32 @@ const conversation = [
 	{ role: "assistant", text: latest },
 ];
 
-function renderBody(sdk: boolean, messages = conversation) {
-	const onSend = vi.fn();
+function body(
+	session: Parameters<typeof makeSessionInfo>[0],
+	messages = conversation,
+	onSend = vi.fn(),
+) {
 	const socket = {
 		liveTranscripts: { s1: { sessionId: "s1", messages } },
 		fetchSessionTranscript: vi.fn(),
 	} as unknown as SessionSocket;
 	const io = { onSend } as unknown as ReturnType<typeof usePhoneSessionIo>;
-	render(
+	return (
 		<ThemeProvider theme={createDesignTheme("dark", "touch")}>
 			<PhoneSessionBody
-				session={makeSessionInfo({ id: "s1", sdk })}
+				session={makeSessionInfo({ id: "s1", ...session })}
 				selected={undefined}
 				socket={socket}
 				io={io}
 				keyboardOpen={false}
 			/>
-		</ThemeProvider>,
+		</ThemeProvider>
 	);
+}
+
+function renderBody(sdk: boolean, messages = conversation) {
+	const onSend = vi.fn();
+	render(body({ sdk }, messages, onSend));
 	return onSend;
 }
 
@@ -83,5 +93,47 @@ describe("PhoneSessionBody", () => {
 		renderBody(true);
 		const button = screen.getAllByRole("button", { name: LABEL })[0];
 		expect(getComputedStyle(button).width).toBe("48px");
+	});
+
+	describe.each([
+		["SDK", true],
+		["terminal", false],
+	])("in a %s session", (_, sdk) => {
+		const normalView = () =>
+			sdk ? screen.queryByText("next") : screen.queryByTestId("phone-terminal");
+
+		it("shows the install in place of the normal view until it ends", () => {
+			const { rerender } = render(
+				body({
+					sdk,
+					seeding: "Installing dependencies in the repo root…",
+					seedingInstall: {
+						startedAt: Date.now() - 65_000,
+						lines: [
+							{ stream: "stdout", text: "resolved 412" },
+							{ stream: "stderr", text: "keychain" },
+						],
+					},
+				}),
+			);
+			expect(screen.getByLabelText("Install output").textContent).toBe(
+				"resolved 412\nkeychain",
+			);
+			expect(screen.getByRole("status").textContent).toBe(
+				"Installing dependencies in the repo root…",
+			);
+			expect(screen.getByLabelText("Install time").textContent).toBe("1m 5s");
+			expect(normalView()).toBeNull();
+
+			rerender(body({ sdk }));
+			expect(screen.queryByLabelText("Install output")).toBeNull();
+			expect(normalView()).not.toBeNull();
+		});
+
+		it("keeps the normal view while seeding without install output", () => {
+			render(body({ sdk, seeding: "Waiting for api…" }));
+			expect(screen.queryByLabelText("Install output")).toBeNull();
+			expect(normalView()).not.toBeNull();
+		});
 	});
 });

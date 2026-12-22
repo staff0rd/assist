@@ -3,23 +3,15 @@ import type { SdkShellChunk } from "../../../../../../shared/SdkShellRow";
 import { useStickToBottom } from "../useStickToBottom";
 import { shellSx } from "./shellSx";
 
-export function WorkflowOutput({
-	lines,
-	label = "Workflow output",
-	maxHeight,
-}: {
-	lines: SdkShellChunk[];
-	label?: string;
-	maxHeight?: string;
-}) {
+export function WorkflowOutput({ lines }: { lines: SdkShellChunk[] }) {
 	const stick = useStickToBottom<HTMLPreElement>(lines);
 	if (!lines.length) return null;
 	return (
 		<Box
 			{...stick}
 			component="pre"
-			aria-label={label}
-			sx={[shellSx.output, { ml: 1 }, maxHeight ? { maxHeight } : {}]}
+			aria-label="Workflow output"
+			sx={[shellSx.output, { ml: 1 }]}
 		>
 			{lines.map((line, i) => (
 				<Box
