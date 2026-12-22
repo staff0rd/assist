@@ -9,7 +9,7 @@ type SlackPart = {
 	total: number;
 };
 
-type SlackTarget = {
+export type SlackTarget = {
 	channel: string;
 	thread?: SlackThreadRef;
 	part?: SlackPart;

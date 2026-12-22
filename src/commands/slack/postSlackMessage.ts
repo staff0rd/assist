@@ -31,10 +31,17 @@ export async function postSlackMessage(
 	}
 
 	const { thread } = options;
+	const alsoToChannel = options.alsoToChannel === true;
 	const target = thread ? `${channel} (thread_ts ${thread.ts})` : channel;
 
 	if (partFiles.length > 0) {
-		await previewSlackThreadParts({ channel, thread, target, partFiles });
+		await previewSlackThreadParts({
+			channel,
+			thread,
+			target,
+			partFiles,
+			alsoToChannel,
+		});
 		return;
 	}
 
@@ -48,6 +55,6 @@ export async function postSlackMessage(
 		thread,
 		target,
 		body,
-		alsoToChannel: options.alsoToChannel === true,
+		alsoToChannel,
 	});
 }

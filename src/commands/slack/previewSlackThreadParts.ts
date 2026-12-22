@@ -1,7 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { approveSlackPart } from "./approveSlackPart";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
+import { printApprovedSlackParts } from "./printApprovedSlackParts";
 import { readSlackParts } from "./readSlackParts";
-import { reviewProposedSlackMessage } from "./reviewProposedSlackMessage";
 import { slackApprovedParts } from "./slackApprovedParts";
 import { slackWorkingFile } from "./slackWorkingFile";
 
@@ -10,6 +11,7 @@ type SlackThreadParts = {
 	thread?: SlackThreadRef;
 	target: string;
 	partFiles: string[];
+	alsoToChannel: boolean;
 };
 
 export async function previewSlackThreadParts({
@@ -17,6 +19,7 @@ export async function previewSlackThreadParts({
 	thread,
 	target,
 	partFiles,
+	alsoToChannel: requested,
 }: SlackThreadParts): Promise<void> {
 	const bodies = readSlackParts(partFiles);
 	const { dir } = slackWorkingFile(channel);
@@ -28,27 +31,23 @@ export async function previewSlackThreadParts({
 	});
 
 	const approved = slackApprovedParts(channel, thread?.ts);
+	const parts: { path: string; alsoToChannel: boolean }[] = [];
 	for (const [index, body] of bodies.entries()) {
-		const position = index + 1;
-		if (approved.isApproved(position, body)) continue;
-		await reviewProposedSlackMessage(
-			{ channel, thread, part: { index: position, total: bodies.length } },
+		const path = paths[index];
+		const alsoToChannel = await approveSlackPart({
+			target: {
+				channel,
+				thread,
+				part: { index: index + 1, total: bodies.length },
+				alsoToChannel: thread ? requested : undefined,
+			},
 			body,
-			paths[index],
-		);
-		approved.approve(position, body);
+			path,
+			approved,
+		});
+		parts.push({ path, alsoToChannel });
 	}
 
-	console.log(
-		`Approved for ${target}. The ${bodies.length} bodies to post, in thread order, are at:`,
-	);
-	paths.forEach((path, index) =>
-		console.log(`${index + 1}/${paths.length} ${path}`),
-	);
-	console.log(
-		thread
-			? `Post every part as a reply with thread_ts ${thread.ts}.`
-			: `Post 1/${paths.length} to ${channel}, then the rest with the thread_ts it returns.`,
-	);
+	printApprovedSlackParts({ channel, thread, target, parts });
 	approved.clear();
 }

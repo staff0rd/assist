@@ -5,6 +5,7 @@ type ApprovedPart = {
 	thread: string | null;
 	position: number;
 	body: string;
+	alsoToChannel?: boolean;
 };
 
 type ApprovedPartsFile = { approvals?: ApprovedPart[] };
@@ -19,20 +20,20 @@ export function slackApprovedParts(channel: string, threadTs?: string) {
 	const save = (approvals: ApprovedPart[]) => saveJson(FILE, { approvals });
 
 	return {
-		isApproved: (position: number, body: string) =>
-			load().some(
+		recall: (position: number, body: string) =>
+			load().find(
 				(approval) =>
 					forTarget(approval) &&
 					approval.position === position &&
 					approval.body === body,
 			),
-		approve: (position: number, body: string) =>
+		approve: (position: number, body: string, alsoToChannel: boolean) =>
 			save([
 				...load().filter(
 					(approval) =>
 						!(forTarget(approval) && approval.position === position),
 				),
-				{ channel, thread, position, body },
+				{ channel, thread, position, body, alsoToChannel },
 			]),
 		clear: () => save(load().filter((approval) => !forTarget(approval))),
 	};

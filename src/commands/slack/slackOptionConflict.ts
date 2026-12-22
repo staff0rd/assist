@@ -13,12 +13,9 @@ export function slackOptionConflict({
 	thread,
 	alsoToChannel,
 }: PostSlackMessageOptions): string | undefined {
-	const hasParts = parts !== undefined && parts.length > 0;
-	if (body?.trim() && hasParts)
+	if (body?.trim() && parts?.length)
 		return "Error: --parts cannot be combined with --body.";
 	if (alsoToChannel && !thread)
 		return "Error: --also-to-channel needs --thread.";
-	if (alsoToChannel && hasParts)
-		return "Error: --also-to-channel cannot be combined with --parts.";
 	return undefined;
 }

@@ -94,9 +94,9 @@ describe("postSlackMessage with --parts", () => {
 		]);
 		expect(mockLog.mock.calls.map(([line]) => line)).toEqual([
 			"Approved for #eng (thread_ts 1712345678.123456). The 2 bodies to post, in thread order, are at:",
-			`1/2 ${join(slackDir(), "eng-1.md")}`,
-			`2/2 ${join(slackDir(), "eng-2.md")}`,
-			"Post every part as a reply with thread_ts 1712345678.123456.",
+			`1/2 ${join(slackDir(), "eng-1.md")} — Also send to channel: no (reply_broadcast false)`,
+			`2/2 ${join(slackDir(), "eng-2.md")} — Also send to channel: no (reply_broadcast false)`,
+			"Post every part as a reply with thread_ts 1712345678.123456, and the reply_broadcast beside its path.",
 		]);
 	});
 
@@ -215,16 +215,31 @@ describe("postSlackMessage with --also-to-channel", () => {
 		);
 	});
 
-	it("is rejected with --parts before any pane opens", async () => {
-		await expect(
-			postSlackMessage("#eng", {
-				parts: [part("a.md", "one")],
-				thread,
-				alsoToChannel: true,
-			}),
-		).rejects.toThrow("process.exit");
+	it("starts every part at the requested value and prints each part's own choice", async () => {
+		review
+			.mockResolvedValueOnce({ decision: "approve", alsoToChannel: false })
+			.mockResolvedValueOnce({ decision: "approve", alsoToChannel: true });
 
-		expect(review).not.toHaveBeenCalled();
+		await postSlackMessage("#eng", {
+			parts: [part("a.md", "one"), part("b.md", "two")],
+			thread,
+			alsoToChannel: true,
+		});
+
+		expect(review.mock.calls.map(([target]) => target.alsoToChannel)).toEqual([
+			true,
+			true,
+		]);
+		expect(mockLog.mock.calls.map(([line]) => line).slice(1, 3)).toEqual([
+			`1/2 ${join(slackDir(), "eng-1.md")} — Also send to channel: no (reply_broadcast false)`,
+			`2/2 ${join(slackDir(), "eng-2.md")} — Also send to channel: yes (reply_broadcast true)`,
+		]);
+	});
+
+	it("offers no choice on parts that start a new thread", async () => {
+		await postSlackMessage("#fresh", { parts: [part("a.md", "one")] });
+
+		expect(review.mock.calls[0][0].alsoToChannel).toBeUndefined();
 	});
 });
 
@@ -267,6 +282,39 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 			`3/3 ${join(slackDir(), "skip-3.md")}`,
 		]);
 	});
+
+	it.each([
+		[true, false, "yes (reply_broadcast true)"],
+		[false, true, "no (reply_broadcast false)"],
+	])(
+		"keeps a skipped part's choice of %s when the re-run requests %s",
+		async (chosen, requested, text) => {
+			const thread = { ts: "1712345678.123456" };
+			review
+				.mockResolvedValueOnce({ decision: "approve", alsoToChannel: chosen })
+				.mockImplementationOnce(() => {
+					throw new Error("process.exit");
+				});
+			await expect(
+				postSlackMessage("#choice", {
+					parts: [part("a.md", "one"), part("b.md", "two")],
+					thread,
+				}),
+			).rejects.toThrow("process.exit");
+			vi.clearAllMocks();
+
+			await postSlackMessage("#choice", {
+				parts: [part("a.md", "one"), part("b.md", "two v2")],
+				thread,
+				alsoToChannel: requested,
+			});
+
+			expect(previewed()).toEqual([[2, "two v2"]]);
+			expect(mockLog.mock.calls[1][0]).toBe(
+				`1/2 ${join(slackDir(), "choice-1.md")} — Also send to channel: ${text}`,
+			);
+		},
+	);
 
 	it("re-previews an approved part whose body changed", async () => {
 		rejectSecond();
