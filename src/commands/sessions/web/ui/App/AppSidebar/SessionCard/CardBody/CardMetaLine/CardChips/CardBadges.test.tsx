@@ -70,6 +70,37 @@ describe("CardBadges", () => {
 		expect(screen.queryByText("Check")).toBeNull();
 	});
 
+	it("shows a Browser badge saying what Firefox is asking for", () => {
+		renderWithTheme(
+			<CardBadges
+				session={makeSessionInfo({
+					status: "running",
+					browserPrompt: { wants: "take screenshots", since: 1 },
+				})}
+			/>,
+		);
+
+		expect(screen.getByText("Browser").title).toBe(
+			"Firefox is asking to let assist take screenshots.",
+		);
+	});
+
+	it("shows no Browser badge without a prompt or once the session ended", () => {
+		renderWithTheme(
+			<>
+				<CardBadges session={makeSessionInfo({ status: "running" })} />
+				<CardBadges
+					session={makeSessionInfo({
+						status: "done",
+						browserPrompt: { wants: "take screenshots", since: 1 },
+					})}
+				/>
+			</>,
+		);
+
+		expect(screen.queryByText("Browser")).toBeNull();
+	});
+
 	it("shows no harness chip for a codex session", () => {
 		renderWithTheme(
 			<CardBadges session={makeSessionInfo({ harness: "codex" })} />,

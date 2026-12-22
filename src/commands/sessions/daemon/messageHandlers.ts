@@ -100,7 +100,14 @@ export const messageHandlers: Record<string, Handler> = {
 		m.active.set(d.cwd as string, d.sessionId as string),
 	"set-status": handleSetStatus,
 	"verify-started": routed((client, m, d) =>
-		m.verify.start(client, d.sessionId as string),
+		m.trackers.verify.start(client, d.sessionId as string),
+	),
+	"browser-prompt": routed((client, m, d) =>
+		m.trackers.browserPrompts.open(
+			client,
+			d.sessionId as string,
+			d.wants as string,
+		),
 	),
 	"session-yolo": handleSessionYolo,
 	"session-live": handleSessionLive,

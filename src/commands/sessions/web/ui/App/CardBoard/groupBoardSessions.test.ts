@@ -77,6 +77,21 @@ describe("groupBoardSessions", () => {
 		expect(working).toEqual([]);
 	});
 
+	it("orders a session blocked on Firefox by when the prompt opened", () => {
+		const { needsYou } = groupBoardSessions([
+			makeSessionInfo({ id: "old", status: "waiting", waitingSince: 1_000 }),
+			makeSessionInfo({
+				id: "browser",
+				status: "running",
+				startedAt: 1,
+				browserPrompt: { wants: "take screenshots", since: 5_000 },
+			}),
+			makeSessionInfo({ id: "new", status: "waiting", waitingSince: 9_000 }),
+		]);
+
+		expect(ids(needsYou)).toEqual(["new", "browser", "old"]);
+	});
+
 	it("orders Needs you with the most recently awaiting first", () => {
 		const { needsYou } = groupBoardSessions([
 			makeSessionInfo({ id: "old", status: "waiting", waitingSince: 1_000 }),

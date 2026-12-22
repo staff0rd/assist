@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import { BrowserBadge } from "./CardBadges/BrowserBadge";
 import { CloneBadge } from "./CardBadges/CloneBadge";
 import { reviewPhaseBadgeSx } from "../../../../../../designSystem/reviewPhaseBadgeSx";
 import { tokenBadgeSx } from "../../../../../../designSystem/tokenBadgeSx";
@@ -32,6 +33,7 @@ export function CardBadges({ session }: { session: SessionInfo }) {
 					Check
 				</Box>
 			)}
+			<BrowserBadge session={session} />
 			<ServingChip session={session} />
 			{badgeClone && clone && <CloneBadge clone={clone} />}
 			<NodeBadge node={session.node} />

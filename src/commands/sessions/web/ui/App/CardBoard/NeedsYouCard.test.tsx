@@ -74,6 +74,35 @@ describe("NeedsYouCard", () => {
 		expect(currentSegmentColor()).toBe(cssColor(theme.palette.check.main));
 	});
 
+	it("names the Firefox prompt the session is blocked on", () => {
+		renderCard({
+			status: "running",
+			browserPrompt: { wants: "act on github.com", since: 1 },
+		});
+
+		expect(screen.getByText("Browser").title).toBe(
+			"Firefox is asking to let assist act on github.com.",
+		);
+		expect(screen.queryByText("Waiting")).toBeNull();
+	});
+
+	it("shows a pending question ahead of a Firefox prompt", () => {
+		renderCard({
+			status: "running",
+			browserPrompt: { wants: "act on github.com", since: 1 },
+			pendingPrPreview: {
+				requestId: "r",
+				title: "Which one?",
+				body: "",
+				prNumber: null,
+				kind: "question",
+			},
+		});
+
+		expect(screen.getByText("Question")).toBeTruthy();
+		expect(screen.queryByText("Browser")).toBeNull();
+	});
+
 	it("shows no footer for sessions that are not backlog runs", () => {
 		renderCard({ status: "waiting", activity: undefined });
 

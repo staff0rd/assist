@@ -9,12 +9,13 @@ import { ClientHub, persistUsagePeak } from "./ClientHub";
 import type { AssistSessionMeta } from "./createAssistSession";
 import type { Session, SessionInfo } from "./createSession";
 import { startAutoUpdate } from "./autoUpdate/startAutoUpdate";
+import { ConnectionTrackers } from "./ConnectionTrackers";
 import { closeSession } from "./closeSession";
 import { drainSessions } from "./drainSessions";
 import { flushAllPhaseActiveMs } from "./flushAllPhaseActiveMs";
 import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
 import { makeSessionSpawner } from "./makeSessionSpawner";
-import { applyUsageRecord } from "./applyUsageRecord";
+import { applyUsageRecord, type UsageRecord } from "./applyUsageRecord";
 import { makeManagerStatusHandler } from "./makeManagerStatusHandler";
 import { type HookStatusReport, setStatusFromHook } from "./setStatusFromHook";
 import { restartAndClosePreviews } from "./restartAndClosePreviews";
@@ -29,7 +30,6 @@ import { setSessionTitle } from "./setSessionTitle";
 import { shutdownSessions } from "./shutdownSessions";
 import { toSessionInfo } from "./toSessionInfo";
 import { treeSpawnContext } from "./treeSpawnContext";
-import { VerifyTracker } from "./VerifyTracker";
 import { NodeLinks } from "./links/NodeLinks";
 import { replayScrollback } from "./replayScrollback";
 import type { SpawnContext } from "./types";
@@ -53,7 +53,9 @@ export class SessionManager {
 	);
 	// why: dispatch calls active.set() on card click; broadcasts include active.toJSON()
 	readonly active = new ActiveSelection(() => this.notify());
-	readonly verify = new VerifyTracker(this.sessions, () => this.notify());
+	readonly trackers = new ConnectionTrackers(this.sessions, () =>
+		this.notify(),
+	);
 	readonly clients = new ClientHub(
 		persistUsagePeak,
 		daemonPaths.observedLimits,
@@ -81,7 +83,7 @@ export class SessionManager {
 
 	removeClient(client: SessionClient): void {
 		this.io.viewerLeft(client);
-		releaseClient(client, this.clients, this.prPreview, this.verify);
+		releaseClient(client, this.clients, this.prPreview, this.trackers);
 		this.onIdleChange?.(this.isIdle());
 	}
 
@@ -226,19 +228,9 @@ export class SessionManager {
 
 	/* why: the status line relays token totals keyed by Claude's session id; join
 	 * it to the running backlog phase so the spend accumulates against that row. */
-	recordUsage(
-		claudeSessionId: string,
-		transcriptPath: string | undefined,
-		usedPct: number | undefined,
-	): void {
-		applyUsageRecord(
-			this.sessions.values(),
-			this.clients.currentWindows(),
-			this.notify,
-			claudeSessionId,
-			transcriptPath,
-			usedPct,
-		);
+	recordUsage(...usage: UsageRecord): void {
+		const windows = this.clients.currentWindows();
+		applyUsageRecord(this.sessions.values(), windows, this.notify, ...usage);
 	}
 
 	hasSession = (id: string): boolean => this.sessions.has(id);

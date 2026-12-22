@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
 import { statusPillSx } from "../../designSystem/statusPillSx";
 import type { SessionInfo } from "../../types";
 import { CardBacklogChips } from "./CardBacklogChips";
@@ -16,15 +17,17 @@ export function NeedsYouCardHead({
 }) {
 	return (
 		<Box sx={cardTextSx.head}>
-			<Box
-				component="span"
-				sx={[
-					statusPillSx(`${chip.color}.main`),
-					{ typography: "caption", fontWeight: 600, py: 0.25 },
-				]}
-			>
-				{chip.label}
-			</Box>
+			<Tooltip title={chip.hint} describeChild>
+				<Box
+					component="span"
+					sx={[
+						statusPillSx(`${chip.color}.main`),
+						{ typography: "caption", fontWeight: 600, py: 0.25 },
+					]}
+				>
+					{chip.label}
+				</Box>
+			</Tooltip>
 			<CardBacklogChips session={session} />
 			<CardRepo session={session} />
 			<CardClose session={session} />

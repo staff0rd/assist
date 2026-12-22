@@ -4,6 +4,7 @@ import type { SessionProcess } from "../../../shared/harnessAdapters/types";
 import type { HarnessKind } from "../../../shared/harnesses";
 import type { SessionClient } from "./broadcast";
 import type {
+	BrowserPrompt,
 	CommandType,
 	WrapUpStage,
 	PrPreview,
@@ -131,6 +132,7 @@ export type Session = SdkViewState & {
 	auto?: boolean;
 	model?: string;
 	verifying?: boolean;
+	browserPrompt?: BrowserPrompt;
 	reviewStarted?: boolean;
 	usageSeeded?: boolean;
 	/** Previews open as tabs (decisions and shows), newest first. */

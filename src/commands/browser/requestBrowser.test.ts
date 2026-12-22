@@ -2,7 +2,12 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { relayResponder } from "../sessions/web/browser/relayResponder";
+import { signalBrowserPrompt } from "../sessions/signalBrowserPrompt";
 import { requestBrowser } from "./requestBrowser";
+
+vi.mock("../sessions/signalBrowserPrompt", () => ({
+	signalBrowserPrompt: vi.fn(() => () => {}),
+}));
 
 type Relay = ReturnType<typeof relayResponder>;
 
@@ -53,6 +58,27 @@ describe("requestBrowser", () => {
 			}),
 		).rejects.toThrow("no reply");
 	});
+
+	it.each([
+		{ outcome: "succeeds", status: 200 },
+		{ outcome: "fails", status: 504 },
+	])(
+		"holds the browser prompt signal until the command $outcome",
+		async ({ status }) => {
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			const release = vi.fn();
+			vi.mocked(signalBrowserPrompt).mockReturnValue(release);
+			await ask(async ({ onGrant, respond }) => {
+				onGrant({ state: "waiting", wants: "act on amazon.com" });
+				await vi.waitFor(() =>
+					expect(signalBrowserPrompt).toHaveBeenCalledWith("act on amazon.com"),
+				);
+				expect(release).not.toHaveBeenCalled();
+				respond(status, reply);
+			}).catch(() => undefined);
+			expect(release).toHaveBeenCalledOnce();
+		},
+	);
 
 	it("prints nothing when no permission is needed", async () => {
 		const print = vi.spyOn(console, "error");

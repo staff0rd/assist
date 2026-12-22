@@ -143,6 +143,53 @@ describe("displayStatus", () => {
 		).toBe("check");
 	});
 
+	describe("with a Firefox prompt open", () => {
+		const browserPrompt = { wants: "act on github.com", since: 1 };
+
+		it("reads waiting while running", () => {
+			expect(
+				displayStatus(makeSessionInfo({ status: "running", browserPrompt })),
+			).toBe("waiting");
+		});
+
+		it("lets a pending decision preview take precedence", () => {
+			for (const kind of ["question", "design", "check"] as const)
+				expect(
+					displayStatus(
+						makeSessionInfo({
+							status: "running",
+							browserPrompt,
+							pendingPrPreview: { ...preview, kind },
+						}),
+					),
+				).toBe(kind);
+		});
+
+		it("reads waiting when the turn was resumed over the preview", () => {
+			expect(
+				displayStatus(
+					makeSessionInfo({
+						status: "running",
+						browserPrompt,
+						pendingPrPreview: { ...preview, kind: "check" },
+						resumedOverPreviews: ["req-1"],
+					}),
+				),
+			).toBe("waiting");
+		});
+
+		it("leaves a finished status alone", () => {
+			for (const status of [
+				"done",
+				"error",
+				"stopped",
+			] satisfies SessionStatus[])
+				expect(displayStatus(makeSessionInfo({ status, browserPrompt }))).toBe(
+					status,
+				);
+		});
+	});
+
 	it("leaves a finished status alone", () => {
 		for (const status of ["done", "error", "stopped"] satisfies SessionStatus[])
 			expect(

@@ -70,6 +70,8 @@ export type PrPreview = {
 	locateComments?: boolean;
 };
 
+export type BrowserPrompt = { wants: string; since: number };
+
 export type SessionInfoBase = SdkViewState & {
 	id: string;
 	name: string;
@@ -114,6 +116,8 @@ export type SessionInfoBase = SdkViewState & {
 	joinable?: boolean;
 	closing?: boolean;
 	verifying?: boolean;
+	/** The newest prompt in Firefox that an `assist browser` command from this session is blocked on. */
+	browserPrompt?: BrowserPrompt;
 	seeding?: string;
 	seedingInstall?: SeedingInstall;
 	lastUserMessage?: string;

@@ -372,10 +372,10 @@ describe("verify-started handler", () => {
 	function verifyManager(routeReturns: boolean) {
 		return {
 			links: { route: vi.fn(() => routeReturns) },
-			verify: { start: vi.fn() },
+			trackers: { verify: { start: vi.fn() } },
 		} as unknown as SessionManager & {
 			links: { route: ReturnType<typeof vi.fn> };
-			verify: { start: ReturnType<typeof vi.fn> };
+			trackers: { verify: { start: ReturnType<typeof vi.fn> } };
 		};
 	}
 
@@ -385,7 +385,7 @@ describe("verify-started handler", () => {
 
 		messageHandlers["verify-started"](client as never, m, { sessionId: "42" });
 
-		expect(m.verify.start).toHaveBeenCalledWith(client, "42");
+		expect(m.trackers.verify.start).toHaveBeenCalledWith(client, "42");
 	});
 
 	it("hands a windows-origin session to the windows daemon instead", () => {
@@ -396,8 +396,31 @@ describe("verify-started handler", () => {
 		});
 
 		expect(m.links.route).toHaveBeenCalled();
-		expect(m.verify.start).not.toHaveBeenCalled();
+		expect(m.trackers.verify.start).not.toHaveBeenCalled();
 	});
+});
+
+describe("browser-prompt handler", () => {
+	it.each([
+		{ routedAway: false, calls: 1 },
+		{ routedAway: true, calls: 0 },
+	])(
+		"opens the prompt $calls times when routed away is $routedAway",
+		({ routedAway, calls }) => {
+			const browserPrompts = { open: vi.fn() };
+			const m = {
+				links: { route: () => routedAway },
+				trackers: { browserPrompts },
+			};
+
+			messageHandlers["browser-prompt"](fakeClient(), m as never, {
+				sessionId: "42",
+				wants: "take screenshots",
+			});
+
+			expect(browserPrompts.open).toHaveBeenCalledTimes(calls);
+		},
+	);
 });
 
 describe("rename handler", () => {
