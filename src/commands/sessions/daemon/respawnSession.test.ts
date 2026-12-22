@@ -3,6 +3,7 @@ import { makePty } from "../../../test/mothers/makePty";
 import { makeSession } from "../../../test/mothers/makeSession";
 import type { Session, SessionStatus } from "./createSession";
 import { respawnSession } from "./respawnSession";
+import { createSdkSessionProcess } from "./sdk/createSdkSessionProcess";
 import { MissingCwdError } from "./spawnPty";
 
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
@@ -56,6 +57,22 @@ describe("respawnSession", () => {
 		expect(session.status).toBe<SessionStatus>("waiting");
 		expect(session.error).toBeUndefined();
 		expect(session.pty).toBe(pty);
+	});
+
+	it("broadcasts the respawned agent's SDK events", () => {
+		const session = makeSession({ pty: null });
+		const control = createSdkSessionProcess("1", new AbortController());
+		const notify = vi.fn();
+		respawnSession(
+			session,
+			() => control.process,
+			"running",
+			new Set(),
+			vi.fn(),
+			notify,
+		);
+		control.emit({ kind: "workflow", workflow: null });
+		expect(notify).toHaveBeenCalled();
 	});
 
 	it("clears the scrollback on respawn", () => {

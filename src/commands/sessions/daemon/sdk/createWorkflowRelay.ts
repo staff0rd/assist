@@ -14,5 +14,13 @@ export function createWorkflowRelay(
 		() => output.end(),
 	);
 	const output = publishWorkflowOutput(command, relay.emit);
-	return { relay, output };
+	const handle: typeof relay.handle = {
+		...relay.handle,
+		// why: publishing on subscribe puts the workflow in the first broadcast after an install, so the UI never sees a gap between the two
+		onEvent: (listener) => {
+			relay.handle.onEvent(listener);
+			output.start();
+		},
+	};
+	return { relay: { ...relay, handle }, output };
 }

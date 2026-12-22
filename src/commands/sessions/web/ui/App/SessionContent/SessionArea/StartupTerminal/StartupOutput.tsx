@@ -24,14 +24,14 @@ const outputSx = {
 	},
 } as const;
 
-export function InstallOutput({ lines }: { lines: SdkShellChunk[] }) {
+export function StartupOutput({ lines }: { lines: SdkShellChunk[] }) {
 	const stick = useStickToBottom<HTMLPreElement>(lines);
 	return (
 		<Box
 			{...stick}
 			component="pre"
 			tabIndex={0}
-			aria-label="Install output"
+			aria-label="Startup output"
 			sx={outputSx}
 		>
 			{lines.map((line, i) => (

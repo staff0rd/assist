@@ -11,11 +11,12 @@ export function retrySession(
 	session: Session,
 	clients: Set<SessionClient>,
 	onStatusChange: OnStatusChange,
+	notify?: () => void,
 ): boolean {
 	const spawn = respawnThunk(session);
 	if (!spawn) return false;
 	const respawn = () => {
-		respawnSession(session, spawn, "running", clients, onStatusChange);
+		respawnSession(session, spawn, "running", clients, onStatusChange, notify);
 		daemonLog(`session ${session.id} retried: ${session.name}`);
 	};
 

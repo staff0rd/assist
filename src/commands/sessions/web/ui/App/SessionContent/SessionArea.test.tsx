@@ -122,7 +122,7 @@ describe("SessionArea loading state", () => {
 			screen.getByText("Installing dependencies in member-app…"),
 		).toBeTruthy();
 		expect(screen.getByRole("progressbar")).toBeTruthy();
-		expect(screen.queryByLabelText("Install output")).toBeNull();
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
 	});
 
 	it("shows the running install's output and time over a held terminal", () => {
@@ -139,9 +139,9 @@ describe("SessionArea loading state", () => {
 		expect(
 			screen.getByText("Installing dependencies in the repo root…"),
 		).toBeTruthy();
-		expect(screen.getByLabelText("Install time").textContent).toBe("5s");
+		expect(screen.getByLabelText("Startup time").textContent).toBe("5s");
 		expect(screen.queryByRole("progressbar")).toBeNull();
-		expect(screen.getByLabelText("Install output").textContent).toBe(
+		expect(screen.getByLabelText("Startup output").textContent).toBe(
 			"WARN deprecated",
 		);
 	});
@@ -154,9 +154,9 @@ describe("SessionArea loading state", () => {
 				seedingInstall: { startedAt: Date.now(), lines: [] },
 			}),
 		]);
-		expect(screen.getByLabelText("Install output")).toBeTruthy();
+		expect(screen.getByLabelText("Startup output")).toBeTruthy();
 		rerender(area("3", new Set(["3"]), [makeSessionInfo({ id: "3" })]));
-		expect(screen.queryByLabelText("Install output")).toBeNull();
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
 		expect(screen.getByTestId("pane-3")).toBeTruthy();
 	});
 });

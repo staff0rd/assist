@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
-import { InstallTerminal } from "../../App/SessionContent/SessionArea/InstallTerminal";
+import { StartupTerminal } from "../../App/SessionContent/SessionArea/StartupTerminal";
 import { LiveTranscriptArea } from "../../App/SessionContent/SessionArea/LiveTranscriptArea";
+import { startupTerminalView } from "../../App/SessionContent/SessionArea/startupTerminalView";
 import { tooVerboseMessage } from "../../App/SessionContent/SessionArea/tooVerboseMessage";
 import type { SessionInfo } from "../../types";
 import type { SessionSocket } from "../../useSessionSocket";
@@ -18,14 +19,8 @@ export function PhoneSessionView({
 	socket: SessionSocket;
 	io: ReturnType<typeof usePhoneSessionIo>;
 }) {
-	if (session.seeding && session.seedingInstall)
-		return (
-			<InstallTerminal
-				key={session.id}
-				label={session.seeding}
-				install={session.seedingInstall}
-			/>
-		);
+	const startup = startupTerminalView(session);
+	if (startup) return <StartupTerminal key={session.id} {...startup} />;
 	if (session.sdk)
 		return (
 			<Box sx={sdkBodySx}>

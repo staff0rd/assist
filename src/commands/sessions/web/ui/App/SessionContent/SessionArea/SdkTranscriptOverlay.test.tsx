@@ -127,8 +127,8 @@ describe("SdkTranscriptOverlay", () => {
 		expect(screen.getByRole("status").textContent).toBe(
 			"Installing dependencies in the repo root…",
 		);
-		expect(screen.getByLabelText("Install time").textContent).toBe("1m 5s");
-		expect(screen.getByLabelText("Install output").textContent).toBe(
+		expect(screen.getByLabelText("Startup time").textContent).toBe("1m 5s");
+		expect(screen.getByLabelText("Startup output").textContent).toBe(
 			"Progress: resolved 412",
 		);
 		expect(screen.queryByText("a long reply")).toBeNull();
@@ -144,7 +144,7 @@ describe("SdkTranscriptOverlay", () => {
 		expect(screen.getByRole("status").textContent).toContain(
 			"Waiting for api to finish installing dependencies…",
 		);
-		expect(screen.queryByLabelText("Install output")).toBeNull();
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
 	});
 
 	it("shows the transcript and keeps the draft once the install ends", () => {
@@ -153,14 +153,75 @@ describe("SdkTranscriptOverlay", () => {
 			seeding: "Installing dependencies…",
 			seedingInstall: { startedAt: Date.now(), lines: [] },
 		});
-		expect(screen.getByLabelText("Install output")).toBeTruthy();
+		expect(screen.getByLabelText("Startup output")).toBeTruthy();
 		fireEvent.change(composer, { target: { value: "my draft" } });
 		rerender(overlay({ status: "running" }));
 		expect(
 			(screen.getByLabelText("Message Claude") as HTMLTextAreaElement).value,
 		).toBe("my draft");
 		expect(screen.getByText("a long reply")).toBeTruthy();
-		expect(screen.queryByLabelText("Install output")).toBeNull();
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
+	});
+
+	const startup = (
+		lines: NonNullable<SessionInfo["sdkWorkflow"]>["lines"] = [],
+	): Partial<SessionInfo> => ({
+		status: "running",
+		sdkWorkflow: {
+			command: "assist backlog run a1",
+			startedAt: Date.now() - 65_000,
+			lines,
+		},
+	});
+
+	it("fills the transcript area with a command's startup output, keeping the composer usable", () => {
+		const { composer } = renderOverlay(
+			startup([
+				{ stream: "stdout", text: "Running plan" },
+				{ stream: "stderr", text: "keychain 2.8.5" },
+			]),
+		);
+		expect(screen.getByRole("status").textContent).toBe(
+			"Working · assist backlog run a1",
+		);
+		expect(screen.getByLabelText("Startup time").textContent).toBe("1m 5s");
+		expect(screen.getByLabelText("Startup output").textContent).toBe(
+			"Running plan\nkeychain 2.8.5",
+		);
+		expect(screen.queryByText("a long reply")).toBeNull();
+		expect((composer as HTMLTextAreaElement).disabled).toBe(false);
+	});
+
+	it("keeps the same terminal from install to startup, before any output", () => {
+		const { rerender } = renderOverlay({
+			status: "running",
+			seeding: "Installing dependencies…",
+			seedingInstall: { startedAt: Date.now(), lines: [] },
+		});
+		const output = screen.getByLabelText("Startup output");
+		rerender(overlay(startup()));
+		expect(screen.getByLabelText("Startup output")).toBe(output);
+		expect(screen.getByRole("status").textContent).toBe(
+			"Working · assist backlog run a1",
+		);
+	});
+
+	it("shows the transcript once the agent attaches", () => {
+		const { rerender } = renderOverlay(startup());
+		rerender(overlay({ status: "running" }));
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
+		expect(screen.getByText("a long reply")).toBeTruthy();
+	});
+
+	it("shows the transcript when the session stops during startup", () => {
+		renderOverlay({ ...startup(), status: "done" });
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
+		expect(screen.getByText("a long reply")).toBeTruthy();
+	});
+
+	it("says the turn is stopping when interrupted during startup", () => {
+		renderOverlay({ ...startup(), sdkInterrupting: true });
+		expect(screen.getByRole("status").textContent).toBe("Stopping turn…");
 	});
 
 	it("focuses the composer on an empty-space click", () => {

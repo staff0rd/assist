@@ -249,8 +249,8 @@ export class SessionManager {
 		// During shutdown pty exits must not rewrite sessions.json, or the
 		// done statuses would erase the metadata that resume needs on restart
 		if (this.shuttingDown) return;
-		const { sessions, clients, onStatusChange, links, active } = this;
-		notifySessions(sessions, clients, onStatusChange, links, active);
+		const { sessions, clients, onStatusChange, links, active, notify } = this;
+		notifySessions(sessions, clients, onStatusChange, links, active, notify);
 		this.onIdleChange?.(this.isIdle());
 	};
 }

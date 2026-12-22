@@ -12,7 +12,8 @@ export function notifySessions(
 	onStatusChange: OnStatusChange,
 	links: { sessions: () => SessionInfo[] },
 	active: ActiveSelection,
+	notify: () => void,
 ): void {
-	wakeParkedRuns(sessions, clients, onStatusChange);
+	wakeParkedRuns(sessions, clients, onStatusChange, notify);
 	broadcastSessions(sessions, clients, links.sessions(), active);
 }

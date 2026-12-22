@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { SdkShellChunk } from "../../../../../shared/SdkShellRow";
 import { createDesignTheme } from "../../../designSystem/createDesignTheme";
-import { InstallTerminal } from "./InstallTerminal";
+import { StartupTerminal } from "./StartupTerminal";
 
 afterEach(cleanup);
 
@@ -16,20 +16,21 @@ const line = (
 function terminal(lines: SdkShellChunk[], mode: "dark" | "light" = "dark") {
 	return (
 		<ThemeProvider theme={createDesignTheme(mode)}>
-			<InstallTerminal
+			<StartupTerminal
 				label="Installing dependencies…"
-				install={{ startedAt: Date.now(), lines }}
+				startedAt={Date.now()}
+				lines={lines}
 			/>
 		</ThemeProvider>
 	);
 }
 
-describe("InstallTerminal", () => {
+describe("StartupTerminal", () => {
 	it.each(["dark", "light"] as const)(
 		"uses the %s terminal theme with one colour for both streams",
 		(mode) => {
 			render(terminal([line("resolved"), line("keychain", "stderr")], mode));
-			const output = screen.getByLabelText("Install output");
+			const output = screen.getByLabelText("Startup output");
 			const { tokens } = createDesignTheme(mode);
 			const expected = document.createElement("span");
 			expected.style.color = tokens.terminal.foreground ?? "";
@@ -43,7 +44,7 @@ describe("InstallTerminal", () => {
 
 	it("follows new lines until scrolled up, and again once back at the bottom", () => {
 		const { rerender } = render(terminal([line("one")]));
-		const output = screen.getByLabelText("Install output");
+		const output = screen.getByLabelText("Startup output");
 		Object.defineProperty(output, "scrollHeight", { value: 500 });
 		Object.defineProperty(output, "clientHeight", { value: 100 });
 		rerender(terminal([line("one"), line("two")]));

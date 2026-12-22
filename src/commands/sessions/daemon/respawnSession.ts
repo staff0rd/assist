@@ -11,6 +11,7 @@ export function respawnSession(
 	status: Session["status"],
 	clients: Set<SessionClient>,
 	onStatusChange: OnStatusChange,
+	notify?: () => void,
 ): void {
 	session.gitWatcher?.close();
 	session.gitWatcher = undefined;
@@ -38,5 +39,5 @@ export function respawnSession(
 			session.pty?.resize(session.cols, session.rows);
 		} catch {}
 	broadcast(clients, { type: "clear", sessionId: session.id });
-	wirePtyEvents(session, clients, onStatusChange);
+	wirePtyEvents(session, clients, onStatusChange, notify);
 }

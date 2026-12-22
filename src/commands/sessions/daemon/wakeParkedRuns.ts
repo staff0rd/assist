@@ -29,12 +29,13 @@ export function wakeParkedRuns(
 	sessions: Map<string, Session>,
 	clients: Set<SessionClient>,
 	onStatusChange: OnStatusChange,
+	notify?: () => void,
 ): void {
 	if (wakesHeld(sessions)) return;
 	for (const run of sessions.values()) {
 		if (run.status !== "parked" || !run.assistArgs) continue;
 		if (livePhases(sessions, run).length > 0) continue;
-		wakeRun(run, run.assistArgs, clients, onStatusChange);
+		wakeRun(run, run.assistArgs, clients, onStatusChange, notify);
 	}
 }
 
@@ -43,6 +44,7 @@ function wakeRun(
 	assistArgs: string[],
 	clients: Set<SessionClient>,
 	onStatusChange: OnStatusChange,
+	notify?: () => void,
 ): void {
 	daemonLog(
 		`session ${run.id} ("${run.name}") waking: none of its phase sessions are alive`,
@@ -62,5 +64,5 @@ function wakeRun(
 		try {
 			run.pty?.resize(run.cols, run.rows);
 		} catch {}
-	wirePtyEvents(run, clients, onStatusChange);
+	wirePtyEvents(run, clients, onStatusChange, notify);
 }

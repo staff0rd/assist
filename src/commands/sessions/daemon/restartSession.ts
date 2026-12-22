@@ -1,4 +1,3 @@
-import { announceFreshRestart } from "./announceFreshRestart";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
@@ -7,6 +6,7 @@ import { respawnPlan } from "./respawnPlan";
 import type { OnStatusChange } from "./types";
 import { killPtyTree } from "./killPtyTree";
 import { rebindAfterRespawn } from "./rebindAfterRespawn";
+import { reportRestart } from "./reportRestart";
 
 export function restartSession(
 	session: Session,
@@ -20,16 +20,16 @@ export function restartSession(
 	const plan = respawnPlan(session, fresh);
 	if (!plan) return false;
 	const respawn = () => {
-		respawnSession(session, plan.spawn, plan.status, clients, onStatusChange);
-		if (notify) rebindAfterRespawn(session, notify, onStatusChange);
-		const resume: { id?: string; reason?: string } = plan.resumeOutcome?.() ?? {
-			id: session.claudeSessionId,
-		};
-		if (resume.reason && session.pty)
-			announceFreshRestart(session, clients, resume.reason);
-		daemonLog(
-			`session ${session.id} restarted (${resume.id ? `resume ${resume.id}` : `fresh${resume.reason ? `: ${resume.reason}` : ""}`}): ${session.name}`,
+		respawnSession(
+			session,
+			plan.spawn,
+			plan.status,
+			clients,
+			onStatusChange,
+			notify,
 		);
+		if (notify) rebindAfterRespawn(session, notify, onStatusChange);
+		reportRestart(session, clients, plan.resumeOutcome?.());
 	};
 
 	const pty = session.pty;

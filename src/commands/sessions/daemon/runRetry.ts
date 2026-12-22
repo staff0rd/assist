@@ -55,6 +55,7 @@ export function runRetry(
 		const conflict = findRetryConflict(sessions, s, replace, deps.dismiss);
 		if (conflict) return conflict;
 	}
-	if (retrySession(s, deps.clients, deps.onStatusChange)) deps.notify();
+	if (retrySession(s, deps.clients, deps.onStatusChange, deps.notify))
+		deps.notify();
 	return null;
 }

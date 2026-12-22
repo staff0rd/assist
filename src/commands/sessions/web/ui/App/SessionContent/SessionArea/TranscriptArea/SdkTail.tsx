@@ -4,7 +4,6 @@ import { SdkPendingRows } from "./SdkPendingRows";
 import { SdkTailRow } from "./SdkTailRow";
 import { TranscriptDivider } from "./TranscriptPane/TranscriptRow/TranscriptDivider";
 import { useActivityRow } from "./useActivityRow";
-import { WorkflowOutput } from "./WorkflowOutput";
 import { processLine } from "./processLine";
 import { SdkQueuedRows } from "./SdkQueuedRows";
 import { SdkShellRows } from "./SdkShellRows";
@@ -43,9 +42,6 @@ export function SdkTail({
 					suffix={row.suffix}
 					process={processLine(session)}
 				/>
-			)}
-			{row && session.sdkWorkflow && (
-				<WorkflowOutput lines={session.sdkWorkflow.lines} />
 			)}
 			{session.sdkBackgroundTasks?.map((task, i) => (
 				<SdkTailRow key={`${i}:${task}`} text={`Background · ${task}`} />

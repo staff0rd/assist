@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 import Typography from "@mui/material/Typography";
 import type { SeedingInstall } from "../../../../../../../shared/SeedingInstall";
-import { InstallTerminal } from "../../InstallTerminal";
+import { StartupTerminal } from "../../StartupTerminal";
 
 const overlaySx = {
 	position: "absolute",
@@ -21,7 +21,7 @@ export function SessionLoadingOverlay({
 	if (install)
 		return (
 			<Box sx={overlaySx}>
-				<InstallTerminal label={label} install={install} />
+				<StartupTerminal label={label} {...install} />
 			</Box>
 		);
 	return (

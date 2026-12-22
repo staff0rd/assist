@@ -33,8 +33,15 @@ function phase(id: string, overrides: Partial<Session>): Session {
 	});
 }
 
+const notify = vi.fn();
+
 function wake(...list: Session[]): void {
-	wakeParkedRuns(new Map(list.map((s) => [s.id, s])), new Set(), vi.fn());
+	wakeParkedRuns(
+		new Map(list.map((s) => [s.id, s])),
+		new Set(),
+		vi.fn(),
+		notify,
+	);
 }
 
 describe("wakeParkedRuns", () => {
@@ -66,6 +73,7 @@ describe("wakeParkedRuns", () => {
 			run,
 			expect.any(Set),
 			expect.any(Function),
+			notify,
 		);
 	});
 

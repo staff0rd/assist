@@ -95,6 +95,42 @@ describe("PhoneSessionBody", () => {
 		expect(getComputedStyle(button).width).toBe("48px");
 	});
 
+	it("shows command startup in the same terminal as the install until the agent attaches", () => {
+		const startup = {
+			sdk: true,
+			sdkWorkflow: {
+				command: "assist backlog run a1",
+				startedAt: Date.now() - 65_000,
+				lines: [{ stream: "stderr" as const, text: "keychain" }],
+			},
+		};
+		const { rerender } = render(
+			body({
+				sdk: true,
+				status: "running",
+				seeding: "Installing dependencies…",
+				seedingInstall: { startedAt: Date.now(), lines: [] },
+			}),
+		);
+		const output = screen.getByLabelText("Startup output");
+
+		rerender(body({ ...startup, status: "running" }));
+		expect(screen.getByLabelText("Startup output")).toBe(output);
+		expect(output.textContent).toBe("keychain");
+		expect(screen.getByRole("status").textContent).toBe(
+			"Working · assist backlog run a1",
+		);
+		expect(screen.getByLabelText("Startup time").textContent).toBe("1m 5s");
+		expect(screen.queryByText("next")).toBeNull();
+
+		rerender(body({ sdk: true, status: "running" }));
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
+		expect(screen.getByText("next")).toBeTruthy();
+
+		rerender(body({ ...startup, status: "done" }));
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
+	});
+
 	describe.each([
 		["SDK", true],
 		["terminal", false],
@@ -116,23 +152,23 @@ describe("PhoneSessionBody", () => {
 					},
 				}),
 			);
-			expect(screen.getByLabelText("Install output").textContent).toBe(
+			expect(screen.getByLabelText("Startup output").textContent).toBe(
 				"resolved 412\nkeychain",
 			);
 			expect(screen.getByRole("status").textContent).toBe(
 				"Installing dependencies in the repo root…",
 			);
-			expect(screen.getByLabelText("Install time").textContent).toBe("1m 5s");
+			expect(screen.getByLabelText("Startup time").textContent).toBe("1m 5s");
 			expect(normalView()).toBeNull();
 
 			rerender(body({ sdk }));
-			expect(screen.queryByLabelText("Install output")).toBeNull();
+			expect(screen.queryByLabelText("Startup output")).toBeNull();
 			expect(normalView()).not.toBeNull();
 		});
 
 		it("keeps the normal view while seeding without install output", () => {
 			render(body({ sdk, seeding: "Waiting for api…" }));
-			expect(screen.queryByLabelText("Install output")).toBeNull();
+			expect(screen.queryByLabelText("Startup output")).toBeNull();
 			expect(normalView()).not.toBeNull();
 		});
 	});

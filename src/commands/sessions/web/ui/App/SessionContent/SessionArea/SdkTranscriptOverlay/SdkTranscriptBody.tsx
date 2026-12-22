@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 import { pasteAndSubmit } from "../../../../../../shared/pasteAndSubmit";
-import { InstallTerminal } from "../InstallTerminal";
+import { StartupTerminal } from "../StartupTerminal";
 import { LiveTranscriptArea } from "../LiveTranscriptArea";
+import { startupTerminalView } from "../startupTerminalView";
 import { TranscriptCommentLayer } from "../TranscriptCommentLayer";
 import { tooVerboseMessage } from "../tooVerboseMessage";
 
@@ -15,14 +16,8 @@ export function SdkTranscriptBody({
 	...transcript
 }: SdkTranscriptBodyProps) {
 	const { session } = transcript;
-	if (session.seeding && session.seedingInstall)
-		return (
-			<InstallTerminal
-				key={session.id}
-				label={session.seeding}
-				install={session.seedingInstall}
-			/>
-		);
+	const startup = startupTerminalView(session);
+	if (startup) return <StartupTerminal key={session.id} {...startup} />;
 	return (
 		<LiveTranscriptArea
 			{...transcript}
