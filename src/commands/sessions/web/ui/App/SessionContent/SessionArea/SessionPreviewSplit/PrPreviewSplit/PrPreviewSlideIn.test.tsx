@@ -29,8 +29,6 @@ describe("PrPreviewSlideIn show tab", () => {
 					status: "running",
 				})}
 				sendInput={sendInput}
-				open
-				onExited={vi.fn()}
 				onDecision={onDecision}
 			/>,
 		);

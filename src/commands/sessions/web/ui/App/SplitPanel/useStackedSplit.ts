@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { useElementWidth } from "../../../../useElementWidth";
+import { useElementWidth } from "../useElementWidth";
 
 const STACKED_BELOW_PX = 1000;
 

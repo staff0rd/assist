@@ -3,6 +3,7 @@ import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import type { SessionSocket } from "../../useSessionSocket";
 import { useApiNode } from "../../useApiNode";
 import { useHarnessCapabilities } from "../../useHarnessCapabilities";
+import { halveRulesPanel } from "../useRulesPanel";
 import { harnessChoices } from "../AppShell/AppOverlays/NewSessionLayer/NewSessionDialog/harnessChoices";
 import { formatShorteningRequest } from "./formatShorteningRequest";
 
@@ -19,7 +20,8 @@ export function useShorteningLauncher(
 	const harness = harnesses.includes(capabilities.runHarness)
 		? capabilities.runHarness
 		: harnesses[0];
-	return (payload) =>
+	return (payload) => {
+		halveRulesPanel();
 		createHarnessSession(
 			harness,
 			formatShorteningRequest(payload, { harness, path: cwd }),
@@ -27,4 +29,5 @@ export function useShorteningLauncher(
 			node,
 			true,
 		);
+	};
 }

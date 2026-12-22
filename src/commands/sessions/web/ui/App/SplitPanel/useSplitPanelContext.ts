@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { DiffPanelMode } from "../toggleDiffPanel";
 
-type PreviewWidth = {
+type SplitPanelWidth = {
 	mode: DiffPanelMode;
 	full: boolean;
 	stacked?: boolean;
@@ -9,11 +9,11 @@ type PreviewWidth = {
 	onToggleMode?: () => void;
 };
 
-export const PreviewWidthContext = createContext<PreviewWidth>({
+export const SplitPanelContext = createContext<SplitPanelWidth>({
 	mode: "half",
 	full: false,
 });
 
-export function usePreviewWidthContext(): PreviewWidth {
-	return useContext(PreviewWidthContext);
+export function useSplitPanelContext(): SplitPanelWidth {
+	return useContext(SplitPanelContext);
 }

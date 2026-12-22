@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { PrDecisionDetails } from "../../../PrDecisionDetails";
 import { useReopeningHighLevelReview } from "../../useReopeningHighLevelReview";
+import { useRulesPanelSource } from "../../useRulesPanelSource";
 import { PrPreviewSplit } from "./SessionPreviewSplit/PrPreviewSplit";
 import { useSessionPreviewTabs } from "./SessionPreviewSplit/PreviewTabs/useSessionPreviewTabs";
 import { ReopeningPlaceholder } from "./SessionPreviewSplit/ReopeningPlaceholder";
@@ -26,8 +27,10 @@ export function SessionPreviewSplit({
 }) {
 	const reopeningPr = useReopeningHighLevelReview(session?.id);
 	const tabbed = useSessionPreviewTabs(session);
+	const rules = useRulesPanelSource(session?.id ?? null);
 	return (
 		<PrPreviewSplit
+			fallback={rules}
 			placeholder={
 				reopeningPr !== undefined && !session?.pendingPrPreview ? (
 					<ReopeningPlaceholder prNumber={reopeningPr} />

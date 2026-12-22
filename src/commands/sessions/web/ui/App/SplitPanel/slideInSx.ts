@@ -1,4 +1,4 @@
-import { slateDesign } from "../../../../../designSystem/slateDesign";
+import { slateDesign } from "../../designSystem/slateDesign";
 
 export const SPLIT_MS = slateDesign.motion.split.duration;
 export const SPLIT_EASE = slateDesign.motion.split.easing;

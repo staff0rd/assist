@@ -30,7 +30,6 @@ export function AdvicePayloadView({ createHarnessSession }: Props) {
 		<PageShell
 			header={
 				<PayloadHeader
-					cwd={selectedCwd}
 					markdown={payload.markdown}
 					budget={payloadBudget(payload)}
 					shortening={shorteningAction(launch, payload)}

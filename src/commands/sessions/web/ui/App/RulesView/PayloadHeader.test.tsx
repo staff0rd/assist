@@ -10,7 +10,6 @@ it("offers shortening when all the instructions load", () => {
 	render(
 		<MemoryRouter>
 			<PayloadHeader
-				cwd="/repo"
 				markdown="advice"
 				budget={{
 					chars: 6,

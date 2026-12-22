@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import { noHarnessCapabilities } from "../../parseHarnessCapabilities";
+import {
+	closeRulesPanel,
+	openRulesPanel,
+	toggleRulesPanelMode,
+	useRulesPanel,
+} from "../useRulesPanel";
 import { useShorteningLauncher } from "./useShorteningLauncher";
 
 vi.mock("../../useHarnessCapabilities", () => ({
@@ -39,6 +45,23 @@ describe("useShorteningLauncher", () => {
 			undefined,
 			true,
 		);
+	});
+
+	it("returns a full-window Rules panel to half so the new session shows", () => {
+		closeRulesPanel();
+		openRulesPanel();
+		toggleRulesPanelMode();
+		const { result } = renderHook(() => ({
+			launch: useShorteningLauncher("/repo", vi.fn()),
+			panel: useRulesPanel(),
+		}));
+		expect(result.current.panel.mode).toBe("full");
+		act(() => result.current.launch?.(payload));
+		expect(result.current.panel).toEqual({
+			open: true,
+			view: "rules",
+			mode: "half",
+		});
 	});
 
 	it("is unavailable without a repo", () => {

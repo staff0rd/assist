@@ -47,7 +47,7 @@ function Page({ cwd }: { cwd: string }) {
 	const ruleFilter = useRuleFilter(scopes, cwd);
 	return (
 		<ThemeProvider theme={createDesignTheme("dark")}>
-			<RulesHeader cwd={cwd} ruleFilter={ruleFilter} />
+			<RulesHeader ruleFilter={ruleFilter} />
 			<RuleGroups
 				ruleFilter={ruleFilter}
 				actions={{

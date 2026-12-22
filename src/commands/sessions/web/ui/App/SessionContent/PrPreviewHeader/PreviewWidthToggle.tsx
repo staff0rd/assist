@@ -1,8 +1,8 @@
 import { DiffModeToggle } from "../../DiffModeToggle";
-import { usePreviewWidthContext } from "../usePreviewWidthContext";
+import { useSplitPanelContext } from "../../SplitPanel/useSplitPanelContext";
 
 export function PreviewWidthToggle() {
-	const { mode, stacked, onToggleMode } = usePreviewWidthContext();
+	const { mode, stacked, onToggleMode } = useSplitPanelContext();
 	if (!onToggleMode) return null;
 	return (
 		<DiffModeToggle

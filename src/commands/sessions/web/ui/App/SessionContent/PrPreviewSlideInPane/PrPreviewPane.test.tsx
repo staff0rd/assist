@@ -10,7 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PrPreview } from "../../../../../shared/SessionInfoBase";
 import { makeSessionInfo } from "../../../../../../../test/mothers/makeSessionInfo";
-import { PreviewWidthContext } from "../usePreviewWidthContext";
+import { SplitPanelContext } from "../../SplitPanel/useSplitPanelContext";
 import { PrPreviewPane } from "./PrPreviewPane";
 
 if (!Range.prototype.getBoundingClientRect) {
@@ -1887,14 +1887,14 @@ describe("PrPreviewPane send to agent", () => {
 describe("PrPreviewPane width toggle", () => {
 	it("shows the expanded toggle on an ask preview", () => {
 		render(
-			<PreviewWidthContext.Provider
+			<SplitPanelContext.Provider
 				value={{ mode: "full", full: true, onToggleMode: vi.fn() }}
 			>
 				<PrPreviewPane
 					preview={{ ...preview, kind: "ask" }}
 					onDecision={vi.fn()}
 				/>
-			</PreviewWidthContext.Provider>,
+			</SplitPanelContext.Provider>,
 		);
 
 		expect(

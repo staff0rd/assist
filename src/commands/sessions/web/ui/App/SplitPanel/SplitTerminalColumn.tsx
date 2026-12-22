@@ -7,7 +7,7 @@ function terminalSize(open: boolean, full: boolean) {
 	return full ? "0%" : "50%";
 }
 
-export function PrPreviewTerminalColumn({
+export function SplitTerminalColumn({
 	open,
 	full,
 	stacked,

@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import type { HighLevelCheckResult } from "../../../../../../../../../review/highLevel/types";
-import { usePreviewWidthContext } from "../../../../usePreviewWidthContext";
+import { useSplitPanelContext } from "../../../../../SplitPanel/useSplitPanelContext";
 import { JUMP_STRIP_HEIGHT } from "../../../highLevelCheckDomId";
 import { HighLevelJump } from "./HighLevelJumpStrip/HighLevelJump";
 import { jumpToHighLevelCheck } from "./HighLevelJumpStrip/jumpToHighLevelCheck";
@@ -33,7 +33,7 @@ export function HighLevelJumpStrip({
 	counts: Record<string, string>;
 	activeId: string | undefined;
 }) {
-	const { full } = usePreviewWidthContext();
+	const { full } = useSplitPanelContext();
 	if (checks.length === 0) return null;
 	return (
 		<Box component="nav" aria-label="Judge" sx={stripSx}>

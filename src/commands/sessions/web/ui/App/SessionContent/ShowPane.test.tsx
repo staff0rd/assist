@@ -19,7 +19,7 @@ vi.mock(
 		},
 	}),
 );
-import { PreviewWidthContext } from "./usePreviewWidthContext";
+import { SplitPanelContext } from "../SplitPanel/useSplitPanelContext";
 
 const preview = {
 	requestId: "req-1",
@@ -109,11 +109,11 @@ describe("ShowPane width toggle", () => {
 	it("asks the split to fill the window", () => {
 		const onToggleMode = vi.fn();
 		render(
-			<PreviewWidthContext.Provider
+			<SplitPanelContext.Provider
 				value={{ mode: "half", full: false, onToggleMode }}
 			>
 				<ShowPane preview={preview} onClose={vi.fn()} />
-			</PreviewWidthContext.Provider>,
+			</SplitPanelContext.Provider>,
 		);
 
 		fireEvent.click(screen.getByLabelText("Fill the window with preview"));

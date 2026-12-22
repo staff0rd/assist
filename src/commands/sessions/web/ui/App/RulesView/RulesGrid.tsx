@@ -10,21 +10,29 @@ type Props = {
 	ruleFilter: RuleFilter;
 	actions: RuleActions;
 	onDecide: (id: string, decision: RuleChangeDecision) => Promise<unknown>;
+	changesBeside: boolean;
 };
 
-export function RulesGrid({ ruleFilter, actions, onDecide }: Props) {
+export function RulesGrid({
+	ruleFilter,
+	actions,
+	onDecide,
+	changesBeside,
+}: Props) {
 	const { scopes, changes } = actions;
 	const reviewing = changes.length > 0;
+	const review = reviewing && (
+		<RuleChangeReviewPane
+			changes={changes}
+			scopes={scopes}
+			onDecide={onDecide}
+		/>
+	);
 	return (
-		<Box sx={rulesGridSx(reviewing)}>
+		<Box sx={rulesGridSx(reviewing && changesBeside)}>
+			{!changesBeside && review}
 			<RuleGroups ruleFilter={ruleFilter} actions={actions} />
-			{reviewing && (
-				<RuleChangeReviewPane
-					changes={changes}
-					scopes={scopes}
-					onDecide={onDecide}
-				/>
-			)}
+			{changesBeside && review}
 		</Box>
 	);
 }

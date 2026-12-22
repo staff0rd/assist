@@ -1,51 +1,16 @@
-import Box from "@mui/material/Box";
-import { PreviewWidthContext } from "../../usePreviewWidthContext";
+import { SplitPanel } from "../../../SplitPanel";
+import type { SplitPanelSource } from "../../../SplitPanel/SplitPanelSource";
+import { useActivePanel } from "../../../SplitPanel/useActivePanel";
 import type { PrPreviewSplitProps } from "./PrPreviewSplit/PrPreviewSplitProps";
-import { PrPreviewSlideIn } from "./PrPreviewSplit/PrPreviewSlideIn";
-import { PrPreviewTerminalColumn } from "./PrPreviewSplit/PrPreviewTerminalColumn";
-import { useRetainedPreview } from "./PrPreviewSplit/useRetainedPreview";
-import { splitContainerSx } from "./PrPreviewSplit/splitContainerSx";
-import { usePreviewLayout } from "./PrPreviewSplit/usePreviewLayout";
+import { usePreviewPanel } from "./PrPreviewSplit/usePreviewPanel";
 
+/** Previews take the shared panel over `fallback` (Rules), which returns when they close. */
 export function PrPreviewSplit({
-	preview,
-	tabs,
-	session,
-	sessionId,
-	cwd,
-	sendInput,
-	onDecision,
-	placeholder,
 	children,
-}: PrPreviewSplitProps) {
-	const { rendered, onExited } = useRetainedPreview(preview);
-	const { containerRef, width } = usePreviewLayout(sessionId ?? "", rendered);
-	const open = preview !== null || placeholder !== undefined;
-
-	return (
-		<Box ref={containerRef} sx={splitContainerSx(width.stacked)}>
-			<PrPreviewTerminalColumn
-				open={open}
-				full={width.full}
-				stacked={width.stacked}
-				flipping={width.flipping}
-			>
-				{children}
-			</PrPreviewTerminalColumn>
-			<PreviewWidthContext.Provider value={width}>
-				<PrPreviewSlideIn
-					rendered={rendered}
-					placeholder={placeholder}
-					tabs={preview ? tabs : undefined}
-					session={session}
-					sessionId={sessionId}
-					cwd={cwd}
-					sendInput={sendInput}
-					open={open}
-					onExited={onExited}
-					onDecision={onDecision}
-				/>
-			</PreviewWidthContext.Provider>
-		</Box>
-	);
+	fallback,
+	...props
+}: PrPreviewSplitProps & { fallback?: SplitPanelSource }) {
+	const preview = usePreviewPanel(props);
+	const panel = useActivePanel(fallback ? [preview, fallback] : [preview]);
+	return <SplitPanel {...panel}>{children}</SplitPanel>;
 }

@@ -1,5 +1,4 @@
 import { Route } from "react-router";
-import { AdvicePayloadRoute } from "./AdvicePayloadRoute";
 import { AutopilotView } from "./AutopilotView";
 import { BackupsView } from "./BackupsView";
 import { ConfigView } from "../../ConfigView";
@@ -11,7 +10,7 @@ import { NewsView } from "./NewsView";
 import { NextView } from "./NextView";
 import { nodesRoutes } from "./nodesRoutes";
 import { ReleasesView } from "../../ReleasesView";
-import { RulesRoute } from "./RulesRoute";
+import { RulesRedirect } from "./RulesRedirect";
 import { UsageHistoryView } from "../../UsageHistoryView";
 import type { SessionSocket } from "../../../useSessionSocket";
 import { BacklogContent } from "./BacklogContent";
@@ -37,11 +36,8 @@ export function scaledPageRoutes(socket: SessionSocket) {
 				element={<AutopilotView selectSession={socket.selectSession} />}
 			/>
 			<Route path="releases" element={<ReleasesView />} />
-			<Route path="rules" element={<RulesRoute socket={socket} />} />
-			<Route
-				path="rules/payload"
-				element={<AdvicePayloadRoute socket={socket} />}
-			/>
+			<Route path="rules" element={<RulesRedirect view="rules" />} />
+			<Route path="rules/payload" element={<RulesRedirect view="payload" />} />
 			<Route path="usage" element={<UsageHistoryView />} />
 			<Route path="backups" element={<BackupsView />} />
 			<Route path="config" element={<ConfigView />} />

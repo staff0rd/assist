@@ -14,9 +14,9 @@ import { useRepoSelectionContext } from "../useRepoSelectionContext";
 import { RulesHeader } from "./RulesView/RulesHeader";
 import { useRuleFilter } from "./RulesView/useRuleFilter";
 
-type Props = { socket: RulesSocket; cardId: string | null };
+type Props = { socket: RulesSocket; cardId: string | null; wide: boolean };
 
-export function RulesView({ socket, cardId }: Props) {
+export function RulesView({ socket, cardId, wide }: Props) {
 	const { selectedCwd } = useRepoSelectionContext();
 	const { scopes, loading, error, reload } = useRuleScopes(selectedCwd);
 	const { changes, propose, decide } = useRuleChanges(selectedCwd, reload);
@@ -33,11 +33,11 @@ export function RulesView({ socket, cardId }: Props) {
 	return (
 		<PageShell
 			loading={loading}
-			header={<RulesHeader cwd={selectedCwd} ruleFilter={ruleFilter} />}
+			header={<RulesHeader ruleFilter={ruleFilter} />}
 			isEmpty={scopes.length === 0}
 			emptyMessage={error ?? "No rule scopes found."}
-			maxWidth={reviewing ? "xl" : "lg"}
-			sx={{ maxWidth: { lg: reviewing ? 1480 : 1120 } }}
+			maxWidth={reviewing && wide ? "xl" : "lg"}
+			sx={{ maxWidth: { lg: reviewing && wide ? 1480 : 1120 } }}
 		>
 			<RulesNotices
 				failure={failure}
@@ -50,6 +50,7 @@ export function RulesView({ socket, cardId }: Props) {
 				ruleFilter={ruleFilter}
 				actions={{ scopes, changes, onPropose: propose, comments }}
 				onDecide={onDecide}
+				changesBeside={wide}
 			/>
 		</PageShell>
 	);

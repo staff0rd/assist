@@ -132,6 +132,10 @@ describe("SessionPreviewSplit", () => {
 		expect(screen.getByText(placeholderText)).toBeTruthy();
 
 		act(() => clearReopeningHighLevelReview("7"));
+		fireEvent.transitionEnd(
+			document.querySelector('[aria-hidden="true"]') as HTMLElement,
+			{ propertyName: "transform" },
+		);
 		expect(screen.queryByText(placeholderText)).toBeNull();
 	});
 

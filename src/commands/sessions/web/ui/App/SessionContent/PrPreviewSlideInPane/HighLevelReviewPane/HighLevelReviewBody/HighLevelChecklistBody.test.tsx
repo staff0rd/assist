@@ -11,7 +11,7 @@ import type { HighLevelCheckResult } from "../../../../../../../../review/highLe
 import { HighLevelChecklistBody } from "./HighLevelChecklistBody";
 import { highLevelCheckDomId } from "../../highLevelCheckDomId";
 import { useHighLevelChecklist } from "../useHighLevelChecklist";
-import { PreviewWidthContext } from "../../../usePreviewWidthContext";
+import { SplitPanelContext } from "../../../../SplitPanel/useSplitPanelContext";
 
 const deterministic: HighLevelCheckResult = {
 	id: "description-what-why",
@@ -59,16 +59,14 @@ function Body({
 }) {
 	const checklist = useHighLevelChecklist(checks);
 	return (
-		<PreviewWidthContext.Provider
-			value={{ mode: full ? "full" : "half", full }}
-		>
+		<SplitPanelContext.Provider value={{ mode: full ? "full" : "half", full }}>
 			<HighLevelChecklistBody
 				checks={checks}
 				checklist={checklist}
 				details={{}}
 				counts={counts}
 			/>
-		</PreviewWidthContext.Provider>
+		</SplitPanelContext.Provider>
 	);
 }
 

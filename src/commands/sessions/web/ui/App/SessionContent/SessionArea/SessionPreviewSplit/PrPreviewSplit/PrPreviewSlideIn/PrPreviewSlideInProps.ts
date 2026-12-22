@@ -6,6 +6,4 @@ export type PrPreviewSlideInProps = Omit<
 	"preview" | "children"
 > & {
 	rendered: PrPreview | null;
-	open: boolean;
-	onExited: () => void;
 };

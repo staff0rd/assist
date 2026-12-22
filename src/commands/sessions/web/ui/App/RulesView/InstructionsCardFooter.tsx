@@ -1,6 +1,6 @@
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { Link as RouterLink } from "react-router";
+import { openRulesPanel } from "../useRulesPanel";
 import { InstructionsLegend } from "./InstructionsLegend";
 import type { PayloadBudget } from "./payloadBudget";
 import {
@@ -27,8 +27,7 @@ export function InstructionsCardFooter({ budget, shortening }: Props) {
 				sx={{ flexWrap: "wrap", alignItems: "center", gap: 1 }}
 			>
 				<Button
-					component={RouterLink}
-					to="/rules/payload"
+					onClick={() => openRulesPanel("payload")}
 					variant="outlined"
 					size="small"
 				>
