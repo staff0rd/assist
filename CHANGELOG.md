@@ -1,3 +1,10 @@
+## [0.1363.1](https://github.com/staff0rd/assist/compare/v0.1363.0...v0.1363.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* mention uploads in site access text ([c777aad](https://github.com/staff0rd/assist/commit/c777aada7ba2ef917406b9dff1ba6b14d609381f))
+
 # [0.1363.0](https://github.com/staff0rd/assist/compare/v0.1362.0...v0.1363.0) (2026-12-22)
 
 
