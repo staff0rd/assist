@@ -6,6 +6,7 @@ import { autopilotHandlers } from "./autopilot/autopilotHandlers";
 import { sendTo } from "./broadcast";
 import { handleHelloRequest } from "./handleHelloRequest";
 import { handleDequeue } from "./handleDequeue";
+import { handleReadContext } from "./handleReadContext";
 import { handleRewind } from "./handleRewind";
 import { handleInterrupt } from "./handleInterrupt";
 import { handleSdkLaunch } from "./sdk/handleSdkLaunch";
@@ -92,6 +93,7 @@ export const messageHandlers: Record<string, Handler> = {
 	interrupt: handleInterrupt,
 	dequeue: handleDequeue,
 	rewind: handleRewind,
+	"read-context": handleReadContext,
 	...transferHandlers,
 	...sessionSettingHandlers,
 	"set-active": (_client, m, d) =>

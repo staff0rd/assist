@@ -124,6 +124,7 @@ type DensityTokens = {
 		markerOverhang: number;
 		sectionBar: number;
 	};
+	contextPopover: { width: number; listMaxHeight: number };
 	tabBar: {
 		height: number;
 		icon: number;

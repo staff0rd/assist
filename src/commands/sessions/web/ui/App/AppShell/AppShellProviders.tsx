@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ApiNodeContext } from "../../useApiNode";
 import { NodeSelectionContext } from "../../useNodeSelectionContext";
+import { ReadContextContext } from "../../useReadContext";
 import { RepoSelectionContext } from "../../useRepoSelectionContext";
 import { SessionLaunchContext } from "../../useSessionLaunchContext";
 import { CardModeProvider } from "./AppShellProviders/CardModeProvider";
@@ -36,7 +37,9 @@ export function AppShellProviders({
 									<CardModeProvider localCwd={socket.currentCwd}>
 										<TextSizeProvider localCwd={socket.currentCwd}>
 											<HistorySearchQueryProvider>
-												{children}
+												<ReadContextContext.Provider value={socket.readContext}>
+													{children}
+												</ReadContextContext.Provider>
 											</HistorySearchQueryProvider>
 										</TextSizeProvider>
 									</CardModeProvider>

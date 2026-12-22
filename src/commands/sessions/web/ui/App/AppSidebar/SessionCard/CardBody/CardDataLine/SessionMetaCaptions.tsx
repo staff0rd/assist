@@ -1,17 +1,19 @@
 import Typography from "@mui/material/Typography";
 import type { HarnessKind } from "../../../../../../../../../shared/harnesses";
-import { contextColor } from "../../../../statusColors";
-import { sessionTextSize } from "../../../../sessionTextSize";
 import { sessionTypeSize } from "../../../../sessionTypeSize";
+import { ContextUsageButton } from "./SessionMetaCaptions/ContextUsageButton";
+import { contextPercentSx } from "./SessionMetaCaptions/contextPercentSx";
 
 const captionSize = sessionTypeSize("caption");
 
 export function SessionMetaCaptions({
+	sessionId,
 	restored,
 	usedPct,
 	harness,
 	undurable,
 }: {
+	sessionId: string;
 	restored?: boolean;
 	usedPct?: number;
 	harness?: HarnessKind;
@@ -38,18 +40,14 @@ export function SessionMetaCaptions({
 					{restored ? "restored" : "not restored"}
 				</Typography>
 			)}
-			{usedPct !== undefined && (
-				<Typography
-					variant="caption"
-					sx={{
-						color: contextColor(usedPct, harness),
-						opacity: 0.6,
-						fontSize: sessionTextSize("0.8rem"),
-					}}
-				>
-					{Math.round(usedPct)}%
-				</Typography>
-			)}
+			{usedPct !== undefined &&
+				(harness === "claude-sdk" ? (
+					<ContextUsageButton sessionId={sessionId} usedPct={usedPct} />
+				) : (
+					<Typography variant="caption" sx={contextPercentSx(usedPct, harness)}>
+						{Math.round(usedPct)}%
+					</Typography>
+				))}
 		</>
 	);
 }

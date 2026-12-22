@@ -7,6 +7,7 @@ import { claudeTurnEvents } from "./claudeTurnEvents";
 import { claudeUserMessages } from "./claudeUserMessages";
 import { resumedIdleState } from "./resumedIdleState";
 import { sdkQueryOptions } from "./sdkQueryOptions";
+import { toContextBreakdown } from "./toContextBreakdown";
 
 export const claudeSdkDriver: DrivenSessionDriver = {
 	harness: "claude-sdk",
@@ -27,6 +28,8 @@ export const claudeSdkDriver: DrivenSessionDriver = {
 				await messages.interrupt();
 			},
 			stopTask: (taskId) => messages.stopTask(taskId),
+			readContext: async () =>
+				toContextBreakdown(await messages.getContextUsage({ detail: "full" })),
 			...(opts.resumeId &&
 				!opts.prompt && {
 					resumedIdle: resumedIdleState(label, messages, opts.resumeId),

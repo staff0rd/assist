@@ -1,3 +1,4 @@
+import type { ContextBreakdown } from "../../../../shared/ContextBreakdown";
 import type { HarnessKind } from "../../../../shared/harnesses";
 import type { DrivenSessionOpts } from "../../../../shared/harnessAdapters/types";
 import type { SdkSessionControl } from "./createSdkSessionProcess";
@@ -8,6 +9,7 @@ type DrivenQuery = {
 	events: AsyncIterable<DrivenTurnEvent>;
 	interrupt: () => Promise<void>;
 	stopTask?: (taskId: string) => Promise<void>;
+	readContext?: () => Promise<ContextBreakdown>;
 	resumedIdle?: Promise<ResumedIdle | undefined>;
 };
 

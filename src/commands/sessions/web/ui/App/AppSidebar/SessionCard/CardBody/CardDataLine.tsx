@@ -18,6 +18,7 @@ export function CardDataLine({ session }: { session: SessionInfo }) {
 	return (
 		<Box sx={dataSx}>
 			<SessionMetaCaptions
+				sessionId={session.id}
 				usedPct={session.usedPct}
 				harness={session.harness}
 				undurable={session.undurable}

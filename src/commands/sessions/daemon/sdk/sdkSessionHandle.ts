@@ -1,3 +1,4 @@
+import type { ContextBreakdown } from "../../../../shared/ContextBreakdown";
 import type { SessionProcess } from "../../../../shared/harnessAdapters/types";
 import { daemonLog } from "../daemonLog";
 import { sdkEventListeners } from "./sdkEventListeners";
@@ -7,6 +8,7 @@ export type SdkTurnControls = {
 	interrupt: () => void;
 	dequeue: (index: number, text: string) => boolean;
 	stopTask?: (taskId: string) => Promise<void>;
+	readContext?: () => Promise<ContextBreakdown>;
 };
 
 export function sdkSessionHandle(label: string, backgroundTasks: boolean) {
@@ -30,6 +32,7 @@ export function sdkSessionHandle(label: string, backgroundTasks: boolean) {
 					? turn.stopTask(taskId)
 					: Promise.reject(new Error("query not started")),
 		}),
+		readContext: async () => turn?.readContext?.(),
 		setPrefix: (provider) => {
 			prefixer = provider;
 		},

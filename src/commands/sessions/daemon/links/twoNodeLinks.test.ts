@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { makeContextBreakdown } from "../../../../test/mothers/makeContextBreakdown";
 import { makePty } from "../../../../test/mothers/makePty";
 import { makeSession } from "../../../../test/mothers/makeSession";
 import { broadcast, type SessionClient } from "../broadcast";
@@ -143,6 +144,41 @@ describe("two linked nodes", () => {
 			viewerId: "tab-1",
 			viewerNode: "pc-wsl",
 		});
+	});
+
+	it("returns a peer session's context breakdown to the requester", async () => {
+		const wsl = node("pc-wsl", [WINDOWS]);
+		const windows = node("pc-windows");
+		addSession(windows, "3");
+		const breakdown = makeContextBreakdown();
+		const session = windows.session("3");
+		if (session?.pty)
+			session.pty.sdk = {
+				onEvent: vi.fn(),
+				send: vi.fn(),
+				interrupt: vi.fn(),
+				dequeue: vi.fn(() => false),
+				readContext: async () => breakdown,
+			};
+		const view = viewer();
+		wsl.addClient(view.client);
+		wsl.links.reload();
+		await vi.waitFor(() => expect(view.lastSessions()).toHaveLength(1));
+
+		dispatchMessage(view.client, wsl, {
+			type: "read-context",
+			sessionId: "pc-windows:3",
+			requestId: "r1",
+		});
+
+		await vi.waitFor(() =>
+			expect(view.received).toContainEqual({
+				type: "context-breakdown",
+				requestId: "r1",
+				ok: true,
+				breakdown,
+			}),
+		);
 	});
 
 	it("names the viewer's node and releases it when the viewer disconnects", async () => {

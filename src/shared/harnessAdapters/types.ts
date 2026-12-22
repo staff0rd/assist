@@ -1,5 +1,6 @@
 import type { TransferredConversation } from "./TransferredConversation";
 import type { IPty } from "node-pty";
+import type { ContextBreakdown } from "../ContextBreakdown";
 import type { HarnessKind } from "../harnesses";
 import type { SpinnerHandle } from "../../commands/review/MultiSpinner";
 import type { ReviewerResult } from "../../commands/review/runStreamingChild";
@@ -33,6 +34,8 @@ type SdkSessionHandle = {
 	interrupt: () => void;
 	dequeue: (index: number, text: string) => boolean;
 	stopTask?: (taskId: string) => Promise<void>;
+	/** Resolves undefined when no query is running. */
+	readContext?: () => Promise<ContextBreakdown | undefined>;
 	setPrefix?: (provider: () => string) => void;
 	attach?: (query: SessionProcess, idle: boolean) => void;
 };

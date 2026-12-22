@@ -7,7 +7,10 @@ export function relaySdkActions(
 	label: string,
 	current: () => SessionProcess | undefined,
 	backgroundTasks: boolean,
-): Pick<SdkHandle, "send" | "interrupt" | "dequeue" | "stopTask"> {
+): Pick<
+	SdkHandle,
+	"send" | "interrupt" | "dequeue" | "stopTask" | "readContext"
+> {
 	const dropped = (action: string) =>
 		daemonLog(
 			`${label} sdk ${action} dropped: no driven query is attached to this workflow`,
@@ -27,6 +30,7 @@ export function relaySdkActions(
 			dropped("dequeue");
 			return false;
 		},
+		readContext: async () => current()?.sdk?.readContext?.(),
 		...(backgroundTasks && {
 			stopTask: (taskId: string) => {
 				const stopTask = current()?.sdk?.stopTask;

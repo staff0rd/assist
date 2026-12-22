@@ -52,6 +52,7 @@ const relays: Record<string, Relay> = {
 	transcript: relayReply,
 	dequeued: relayReply,
 	rewound: relayReply,
+	"context-breakdown": relayReply,
 	"type-prompt-result": relayReply,
 	"refine-update-result": relayReply,
 	limits: (state, msg) =>
