@@ -3,6 +3,7 @@ import type { SessionClient } from "../broadcast";
 import { daemonLog } from "../daemonLog";
 import type { Msg } from "../routed";
 import type { SessionManager } from "../SessionManager";
+import { sendHeldSdkMessages } from "../sendHeldSdkMessages";
 import { runPhaseBoundaryTransfer } from "../transfer/runPhaseBoundaryTransfer";
 import { drivenLaunchTarget } from "./drivenLaunchTarget";
 import { linkWorkflowQuery } from "./linkWorkflowQuery";
@@ -39,6 +40,7 @@ export function launchSdkPhase(
 		return refuse(error instanceof Error ? error.message : String(error));
 	}
 	attach(query, !opts.prompt);
+	sendHeldSdkMessages(session);
 	linkWorkflowQuery(client, sessionId, query, () => {
 		const s = m.session(sessionId);
 		if (s) runPhaseBoundaryTransfer(m, s);

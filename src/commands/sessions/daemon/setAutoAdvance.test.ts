@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
 import { clearPause, requestPause } from "../../backlog/consumePause";
 import type { Session } from "./createSession";
-import { setAutoAdvance } from "./writeToSession";
+import { setAutoAdvance } from "./setAutoAdvance";
 
 vi.mock("../../backlog/consumePause", () => ({
 	requestPause: vi.fn(),

@@ -1,4 +1,5 @@
 import { routed } from "./routed";
+import { setAutoAdvance } from "./setAutoAdvance";
 import { setLeftovers } from "./setLeftovers";
 import { setSessionCwd } from "./setSessionCwd";
 import { setYolo } from "./setYolo";
@@ -7,11 +8,7 @@ import * as sessionIo from "./writeToSession";
 export const sessionSettingHandlers = {
 	"set-autoadvance": routed((_client, m, d) =>
 		m.update((sessions) =>
-			sessionIo.setAutoAdvance(
-				sessions,
-				d.sessionId as string,
-				d.enabled as boolean,
-			),
+			setAutoAdvance(sessions, d.sessionId as string, d.enabled as boolean),
 		),
 	),
 	"set-autoapprove": routed((_client, m, d) => {

@@ -2,6 +2,7 @@ import type { SessionClient } from "./broadcast";
 import { daemonLog } from "./daemonLog";
 import { heldStartBlocked } from "./heldStartBlocked";
 import { refuseSpawn } from "./refuseSpawn";
+import { sendHeldSdkMessages } from "./sendHeldSdkMessages";
 import type { OnStatusChange, Session } from "./types";
 import { wirePtyEvents } from "./wirePtyEvents";
 
@@ -40,6 +41,8 @@ export function startHeldSession(
 			session.pty?.resize(session.cols, session.rows);
 		} catch {}
 	wirePtyEvents(session, clients, onStatusChange, notify);
+	// why: a workflow has no query to receive messages until its first phase attaches one
+	if (!session.pty?.sdk?.attach) sendHeldSdkMessages(session);
 	daemonLog(
 		`session ${session.id} started once ${trigger ?? `worktree ${session.worktree?.path ?? session.cwd} finished seeding`}`,
 	);

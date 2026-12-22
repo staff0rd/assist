@@ -124,6 +124,20 @@ describe("handleSdkLaunch phase-boundary transfer", () => {
 		expect(drivenSession).toHaveBeenCalledTimes(2);
 	});
 
+	it("sends messages held during the install once the first query attaches", () => {
+		const calls: string[] = [];
+		const s = sessions.get("14") as Session;
+		s.pendingPrompts = ["one"];
+		s.pty = {
+			sdk: {
+				attach: () => calls.push("attach"),
+				send: (text: string) => calls.push(text),
+			},
+		} as unknown as Session["pty"];
+		launchPhase();
+		expect(calls).toEqual(["attach", "one"]);
+	});
+
 	it("launches the next phase at once when no transfer is queued", () => {
 		const s = sessions.get("14");
 		if (s) s.transfer = undefined;
