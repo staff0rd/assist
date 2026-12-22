@@ -1,3 +1,10 @@
+# [0.1368.0](https://github.com/staff0rd/assist/compare/v0.1367.0...v0.1368.0) (2026-12-22)
+
+
+### Features
+
+* raise the page behind the prompt ([231e400](https://github.com/staff0rd/assist/commit/231e40087f7bd78ed3094f79f8e38ad9075532d8))
+
 # [0.1367.0](https://github.com/staff0rd/assist/compare/v0.1366.0...v0.1367.0) (2026-12-22)
 
 
