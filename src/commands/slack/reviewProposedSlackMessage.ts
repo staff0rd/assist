@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { previewTitleLink } from "../prs/previewTitleLink";
+import type { PreviewDecision } from "../sessions/shared/PreviewDecision";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
 
@@ -12,6 +13,7 @@ type SlackTarget = {
 	channel: string;
 	thread?: SlackThreadRef;
 	part?: SlackPart;
+	alsoToChannel?: boolean;
 };
 
 function slackDestination(channel: string, thread?: SlackThreadRef): string {
@@ -24,13 +26,13 @@ export async function reviewProposedSlackMessage(
 	target: SlackTarget,
 	body: string,
 	workingPath: string,
-): Promise<void> {
+): Promise<PreviewDecision | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
-	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return;
+	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return undefined;
 
-	const { channel, thread, part } = target;
+	const { channel, thread, part, alsoToChannel } = target;
 	const destination = slackDestination(channel, thread);
-	await awaitPreviewApproval(
+	return awaitPreviewApproval(
 		part
 			? `Slack message ${part.index} of ${part.total}`
 			: "Slack message preview",
@@ -44,6 +46,7 @@ export async function reviewProposedSlackMessage(
 			body,
 			prNumber: null,
 			kind: "slack-post",
+			alsoToChannel,
 		},
 		{
 			rejectionAdvice: part

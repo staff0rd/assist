@@ -42,6 +42,7 @@ export type PreviewDecisionFields = {
 	announceAfter?: boolean;
 	draft?: boolean;
 	autoMerge?: boolean;
+	alsoToChannel?: boolean;
 	autostart?: boolean;
 	startOn?: PreviewStartTarget;
 	startYolo?: boolean;

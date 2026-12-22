@@ -101,11 +101,9 @@ describe("postSlackMessage with --parts", () => {
 	});
 
 	it("prints no approved path when a part is rejected", async () => {
-		review
-			.mockImplementationOnce(async () => {})
-			.mockImplementationOnce(() => {
-				throw new Error("process.exit");
-			});
+		review.mockResolvedValueOnce(undefined).mockImplementationOnce(() => {
+			throw new Error("process.exit");
+		});
 
 		await expect(
 			postSlackMessage("#eng", {
@@ -159,13 +157,82 @@ describe("postSlackMessage with --body", () => {
 	});
 });
 
+describe("postSlackMessage with --also-to-channel", () => {
+	const thread = { ts: "1712345678.123456" };
+	const YES = "Also send to channel: yes (reply_broadcast true).";
+	const NO = "Also send to channel: no (reply_broadcast false).";
+
+	it.each([
+		[undefined, false],
+		[true, true],
+	])(
+		"requests %s as %s on a thread reply's preview",
+		async (alsoToChannel, requested) => {
+			await postSlackMessage("#eng", { body: "hi", thread, alsoToChannel });
+
+			expect(review.mock.calls[0][0].alsoToChannel).toBe(requested);
+		},
+	);
+
+	it.each([
+		[true, false, NO],
+		[false, true, YES],
+		[true, undefined, YES],
+		[false, undefined, NO],
+	])(
+		"requested %s, decided %s: prints %s",
+		async (requested, decided, line) => {
+			review.mockResolvedValue({ decision: "approve", alsoToChannel: decided });
+
+			await postSlackMessage("#eng", {
+				body: "hi",
+				thread,
+				alsoToChannel: requested,
+			});
+
+			expect(mockLog.mock.calls.map(([logged]) => logged)).toEqual([
+				line,
+				"Approved for #eng (thread_ts 1712345678.123456). The body to post is at:",
+				join(slackDir(), "eng.md"),
+			]);
+		},
+	);
+
+	it("takes the requested value when there is no preview", async () => {
+		await postSlackMessage("#eng", { body: "hi", thread, alsoToChannel: true });
+
+		expect(mockLog.mock.calls[0][0]).toBe(YES);
+	});
+
+	it("is rejected without --thread before any pane opens", async () => {
+		await expect(
+			postSlackMessage("#eng", { body: "hi", alsoToChannel: true }),
+		).rejects.toThrow("process.exit");
+
+		expect(review).not.toHaveBeenCalled();
+		expect(mockError).toHaveBeenCalledWith(
+			"Error: --also-to-channel needs --thread.",
+		);
+	});
+
+	it("is rejected with --parts before any pane opens", async () => {
+		await expect(
+			postSlackMessage("#eng", {
+				parts: [part("a.md", "one")],
+				thread,
+				alsoToChannel: true,
+			}),
+		).rejects.toThrow("process.exit");
+
+		expect(review).not.toHaveBeenCalled();
+	});
+});
+
 describe("postSlackMessage --parts re-run after a rejection", () => {
 	const rejectSecond = () =>
-		review
-			.mockImplementationOnce(async () => {})
-			.mockImplementationOnce(() => {
-				throw new Error("process.exit");
-			});
+		review.mockResolvedValueOnce(undefined).mockImplementationOnce(() => {
+			throw new Error("process.exit");
+		});
 	const previewed = () =>
 		review.mock.calls.map(([target, body]) => [target.part?.index, body]);
 

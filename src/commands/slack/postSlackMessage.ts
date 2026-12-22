@@ -1,18 +1,13 @@
-import { mkdirSync, writeFileSync } from "node:fs";
 import { loadConfig } from "../../shared/loadConfig";
-import type { SlackThreadRef } from "./parseSlackThreadRef";
+import { previewSlackMessage } from "./previewSlackMessage";
 import { previewSlackThreadParts } from "./previewSlackThreadParts";
-import { reviewProposedSlackMessage } from "./reviewProposedSlackMessage";
-import { slackWorkingFile } from "./slackWorkingFile";
-
-type PostSlackMessageOptions = {
-	body?: string;
-	parts?: string[];
-	thread?: SlackThreadRef;
-};
+import {
+	type PostSlackMessageOptions,
+	slackOptionConflict,
+} from "./slackOptionConflict";
 
 const USAGE =
-	"Usage: assist slack post [channel] --body <body|-> | --parts <file>...";
+	"Usage: assist slack post [channel] [--thread <ts-or-permalink> [--also-to-channel]] --body <body|-> | --parts <file>...";
 
 export async function postSlackMessage(
 	channelArg: string | undefined,
@@ -28,8 +23,9 @@ export async function postSlackMessage(
 		console.error(USAGE);
 		process.exit(1);
 	}
-	if (body && partFiles.length > 0) {
-		console.error("Error: --parts cannot be combined with --body.");
+	const conflict = slackOptionConflict(options);
+	if (conflict) {
+		console.error(conflict);
 		console.error(USAGE);
 		process.exit(1);
 	}
@@ -47,12 +43,11 @@ export async function postSlackMessage(
 		process.exit(1);
 	}
 
-	const { dir, bodyPath } = slackWorkingFile(channel);
-	mkdirSync(dir, { recursive: true });
-	writeFileSync(bodyPath, `${body}\n`);
-
-	await reviewProposedSlackMessage({ channel, thread }, body, bodyPath);
-
-	console.log(`Approved for ${target}. The body to post is at:`);
-	console.log(bodyPath);
+	await previewSlackMessage({
+		channel,
+		thread,
+		target,
+		body,
+		alsoToChannel: options.alsoToChannel === true,
+	});
 }

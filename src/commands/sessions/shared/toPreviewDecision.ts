@@ -6,6 +6,7 @@ import type {
 import { toAnswers } from "./toAnswers";
 import { toAttachments } from "./toAttachments";
 import { toChecklist } from "./toChecklist";
+import { toPreviewToggles } from "./toPreviewToggles";
 import { toReviewComments } from "./toReviewComments";
 import { toStartTarget } from "./toStartTarget";
 import { toSelection } from "./toSelection";
@@ -33,10 +34,7 @@ export function toPreviewDecision(
 		comments: Array.isArray(msg.comments) ? msg.comments : undefined,
 		screenshots: toAttachments(msg.screenshots),
 		body: typeof msg.body === "string" ? msg.body : undefined,
-		reviewAfter: msg.reviewAfter === true,
-		announceAfter: msg.announceAfter === true,
-		draft: typeof msg.draft === "boolean" ? msg.draft : undefined,
-		autoMerge: msg.autoMerge === true,
+		...toPreviewToggles(msg),
 		autostart: msg.autostart === true,
 		startOn: msg.autostart === true ? toStartTarget(msg.startOn) : undefined,
 		startYolo: msg.autostart === true && msg.startYolo === true,

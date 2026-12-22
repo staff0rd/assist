@@ -142,6 +142,26 @@ describe("PhoneSessionPreview", () => {
 		);
 	});
 
+	it("sends a Slack thread reply's also-to-channel choice from the sheet", () => {
+		const onDecision = renderPreview({
+			...backlogItem,
+			kind: "slack-post",
+			alsoToChannel: true,
+		});
+		fireEvent.click(card().getByRole("button", { name: "Review" }));
+		const toggle = sheet().getByLabelText<HTMLInputElement>(
+			"Also send to channel",
+		);
+		expect(toggle.checked).toBe(true);
+
+		fireEvent.click(toggle);
+		fireEvent.click(sheet().getByRole("button", { name: "Approve" }));
+		expect(onDecision).toHaveBeenCalledWith(
+			"approve",
+			expect.objectContaining({ alsoToChannel: false }),
+		);
+	});
+
 	it("approves and starts from the sheet", () => {
 		const onDecision = renderPreview(backlogItem);
 		fireEvent.click(card().getByRole("button", { name: "Review full item" }));

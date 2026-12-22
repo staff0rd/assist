@@ -7,6 +7,7 @@ const FORWARDED = [
 	"announceAfter",
 	"draft",
 	"autoMerge",
+	"alsoToChannel",
 	"autostart",
 	"startOn",
 	"startYolo",

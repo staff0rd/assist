@@ -1,28 +1,25 @@
 import { Button, Stack } from "@mui/material";
 import type { PreviewStartTarget } from "../../../../../../../shared/PreviewDecision";
-import type { PrPreviewChain } from "../../../../../PrPreviewChain";
 import { PrPreviewApproveButtons } from "./PrPreviewActions/PrPreviewApproveButtons";
-import { PrPreviewChainToggles } from "./PrPreviewActions/PrPreviewChainToggles";
+import {
+	PreviewToggles,
+	type PreviewTogglesProps,
+} from "./PrPreviewActions/PreviewToggles";
 
 export function PrPreviewActions({
 	commentCount,
-	chain,
-	newPr,
 	canStart,
 	startOrigin,
-	onChainChange,
 	onApprove,
 	cwd,
 	onApproveAndStart,
 	onReject,
 	onRequestChanges,
-}: {
+	...toggles
+}: PreviewTogglesProps & {
 	commentCount: number;
-	chain?: PrPreviewChain;
-	newPr: boolean;
 	canStart: boolean;
 	startOrigin?: string | undefined;
-	onChainChange: (chain: PrPreviewChain) => void;
 	onApprove: () => void;
 	cwd?: string | undefined;
 	onApproveAndStart: (startOn?: PreviewStartTarget, yolo?: boolean) => void;
@@ -40,13 +37,7 @@ export function PrPreviewActions({
 				justifyContent: "flex-end",
 			}}
 		>
-			{chain && (
-				<PrPreviewChainToggles
-					chain={chain}
-					newPr={newPr}
-					onChange={onChainChange}
-				/>
-			)}
+			<PreviewToggles {...toggles} />
 			<Button color="error" variant="outlined" onClick={onReject}>
 				Reject
 			</Button>

@@ -16,6 +16,7 @@ export type PrPaneOptions = {
 	screenshotScope: string | undefined;
 	seededScreenshots: PreviewAttachment[];
 	chainDefaults: PrChainDefaults;
+	alsoToChannel: boolean | undefined;
 	initialBody: string;
 	editable: boolean;
 	locateComments: boolean;

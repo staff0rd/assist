@@ -1,12 +1,13 @@
 import { criteriaPaneActions } from "./usePrPane/criteriaPaneActions";
 import type { PrPaneOptions } from "./PrPaneOptions";
+import { useAlsoToChannel } from "./usePrPane/useAlsoToChannel";
 import { usePaneComments } from "./usePrPane/usePaneComments";
 import { usePaneScreenshots } from "./usePrPane/usePaneScreenshots";
 import { usePrDecision } from "./usePrPane/usePrDecision";
 import { useEditableBody } from "./usePrPane/useEditableBody";
 
 export function usePrPane(options: PrPaneOptions) {
-	const { requestId, sessionId, onDecision, isPr, chainDefaults } = options;
+	const { requestId, sessionId, isPr, chainDefaults } = options;
 	const edit = useEditableBody(options.initialBody, options.editable);
 	const comments = usePaneComments(
 		requestId,
@@ -15,10 +16,11 @@ export function usePrPane(options: PrPaneOptions) {
 		options.locateComments,
 	);
 	const { decision: shotsForDecision, ...shots } = usePaneScreenshots(options);
+	const { decideWithChannel, ...channel } = useAlsoToChannel(options);
 	const decision = usePrDecision(
 		requestId,
 		sessionId,
-		onDecision,
+		decideWithChannel,
 		isPr,
 		chainDefaults,
 		shotsForDecision,
@@ -32,6 +34,7 @@ export function usePrPane(options: PrPaneOptions) {
 		onDecide: decision.onDecide,
 		chain: decision.chain,
 		setChain: decision.setChain,
+		...channel,
 		...shots,
 	};
 }

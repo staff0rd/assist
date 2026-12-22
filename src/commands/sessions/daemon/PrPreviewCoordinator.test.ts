@@ -126,6 +126,28 @@ describe("PrPreviewCoordinator", () => {
 		});
 	});
 
+	it("carries the also-to-channel request to the pane and the choice back", () => {
+		const sessions = makeSessions("1");
+		const coord = new PrPreviewCoordinator(sessions, vi.fn());
+		const client = makeClient();
+		coord.set(client, {
+			...previewMsg("1", "r1"),
+			kind: "slack-post",
+			alsoToChannel: false,
+		});
+		expect(pendingOf(sessions, "1")?.alsoToChannel).toBe(false);
+
+		coord.decide({
+			type: "pr-decision",
+			sessionId: "1",
+			requestId: "r1",
+			decision: "approve",
+			alsoToChannel: true,
+		});
+
+		expect(client.sent.at(-1)).toMatchObject({ alsoToChannel: true });
+	});
+
 	it("keeps the canStart marker only on a backlog-item preview", () => {
 		const sessions = makeSessions("1", "2");
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());

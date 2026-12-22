@@ -26,6 +26,7 @@ export function previewPaneOptions(
 			draft: preview.draft === true,
 			reviewAfter: preview.reviewAfter ?? true,
 		},
+		alsoToChannel: preview.alsoToChannel,
 		initialBody: preview.body,
 		locateComments: preview.locateComments === true,
 	};

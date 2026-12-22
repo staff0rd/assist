@@ -11,6 +11,8 @@ export function PrPreviewFooterActions({
 	canStart,
 	startOrigin,
 	onChainChange,
+	alsoToChannel,
+	onAlsoToChannelChange,
 }: Pick<
 	PrPreviewFooterProps,
 	| "comments"
@@ -21,6 +23,8 @@ export function PrPreviewFooterActions({
 	| "canStart"
 	| "startOrigin"
 	| "onChainChange"
+	| "alsoToChannel"
+	| "onAlsoToChannelChange"
 >) {
 	const sent = () => comments.map(sentComment);
 	return (
@@ -31,6 +35,8 @@ export function PrPreviewFooterActions({
 			canStart={canStart}
 			startOrigin={startOrigin}
 			onChainChange={onChainChange}
+			alsoToChannel={alsoToChannel}
+			onAlsoToChannelChange={onAlsoToChannelChange}
 			onApprove={() => onDecision("approve", sent())}
 			cwd={cwd}
 			onApproveAndStart={(startOn, yolo) =>

@@ -8,6 +8,7 @@ export type PrDecisionDetails = PrPreviewChain &
 		PreviewDecisionFields,
 		| "reason"
 		| "body"
+		| "alsoToChannel"
 		| "autostart"
 		| "startOn"
 		| "startYolo"

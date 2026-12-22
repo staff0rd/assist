@@ -62,6 +62,8 @@ export type PrPreview = {
 	startOrigin?: string;
 	draft?: boolean;
 	reviewAfter?: boolean;
+	/** Set only on a Slack thread reply; its presence shows the checkbox. */
+	alsoToChannel?: boolean;
 	metadata?: PreviewMetadata[];
 	screenshots?: PreviewAttachment[];
 	refineUpdates?: RefineCriterionUpdate[];

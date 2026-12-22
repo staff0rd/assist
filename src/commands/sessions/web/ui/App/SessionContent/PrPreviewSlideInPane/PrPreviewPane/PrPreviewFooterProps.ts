@@ -25,6 +25,8 @@ export type PrPreviewFooterProps = {
 		startYolo?: boolean,
 	) => void;
 	chain?: PrPreviewChain | undefined;
+	alsoToChannel?: boolean | undefined;
+	onAlsoToChannelChange: (alsoToChannel: boolean) => void;
 	editable: boolean;
 	newPr: boolean;
 	canStart: boolean;

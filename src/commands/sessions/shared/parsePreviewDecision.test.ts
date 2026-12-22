@@ -61,6 +61,12 @@ describe("parsePreviewDecision", () => {
 		});
 	});
 
+	it("reads the also-to-channel choice, leaving it unset when none was sent", () => {
+		expect(parsed({ alsoToChannel: true }).alsoToChannel).toBe(true);
+		expect(parsed({ alsoToChannel: false }).alsoToChannel).toBe(false);
+		expect(parsed().alsoToChannel).toBeUndefined();
+	});
+
 	it("reads autostart only when it is exactly true", () => {
 		expect(parsed({ autostart: true }).autostart).toBe(true);
 		expect(parsed({ autostart: "yes" }).autostart).toBe(false);

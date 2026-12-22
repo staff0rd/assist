@@ -32,6 +32,10 @@ export function buildPrPreview(
 			kind === "pr" && typeof d.reviewAfter === "boolean"
 				? d.reviewAfter
 				: undefined,
+		alsoToChannel:
+			kind === "slack-post" && typeof d.alsoToChannel === "boolean"
+				? d.alsoToChannel
+				: undefined,
 		metadata: parsePreviewMetadata(d.metadata),
 		screenshots: toAttachments(d.screenshots),
 		locateComments: d.locateComments === true ? true : undefined,

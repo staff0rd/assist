@@ -38,6 +38,8 @@ export function previewFooterProps({
 		onCollapse: pane.onCollapse,
 		onDecision: pane.onDecide,
 		chain: isPr ? pane.chain : undefined,
+		alsoToChannel: pane.alsoToChannel,
+		onAlsoToChannelChange: pane.setAlsoToChannel,
 		editable,
 		newPr: isPr && preview.prNumber === null,
 		canStart: preview.kind === "backlog-item" && preview.canStart === true,

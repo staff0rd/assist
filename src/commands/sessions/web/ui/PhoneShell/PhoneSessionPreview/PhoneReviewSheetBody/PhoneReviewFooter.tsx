@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import { useState } from "react";
 import type { PrPreview } from "../../../../../shared/SessionInfoBase";
-import { PrPreviewChainToggles } from "../../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/PrPreviewFooter/PrPreviewActions/PrPreviewChainToggles";
+import { PreviewToggles } from "../../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/PrPreviewFooter/PrPreviewActions/PreviewToggles";
 import { PhonePreviewDecisions } from "../../PhonePreviewDecisions";
 import { PhoneRejectReason } from "../PhoneRejectReason";
 import { PhoneReviewCommentList } from "../PhoneReviewCommentList";
@@ -32,13 +32,13 @@ export function PhoneReviewFooter({
 	return (
 		<>
 			<Box sx={footerSx}>
-				{options.isPr && (
-					<PrPreviewChainToggles
-						chain={pane.chain}
-						newPr={preview.prNumber === null}
-						onChange={pane.setChain}
-					/>
-				)}
+				<PreviewToggles
+					chain={options.isPr ? pane.chain : undefined}
+					newPr={preview.prNumber === null}
+					onChainChange={pane.setChain}
+					alsoToChannel={pane.alsoToChannel}
+					onAlsoToChannelChange={pane.setAlsoToChannel}
+				/>
 				<PhoneRejectReason
 					value={review.reason}
 					onChange={review.setReason}

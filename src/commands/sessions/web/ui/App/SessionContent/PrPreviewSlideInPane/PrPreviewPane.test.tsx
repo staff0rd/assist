@@ -1280,6 +1280,48 @@ describe("PrPreviewPane inline comments", () => {
 		});
 	});
 
+	describe("Slack thread reply previews", () => {
+		const reply: PrPreview = {
+			...preview,
+			kind: "slack-post",
+			alsoToChannel: false,
+		};
+		const toggle = () =>
+			screen.queryByLabelText<HTMLInputElement>("Also send to channel");
+
+		it.each([true, false])(
+			"starts the checkbox at %s and approves with the changed value",
+			(requested) => {
+				const onDecision = vi.fn();
+				render(
+					<PrPreviewPane
+						preview={{ ...reply, alsoToChannel: requested }}
+						onDecision={onDecision}
+					/>,
+				);
+				expect(toggle()?.checked).toBe(requested);
+
+				fireEvent.click(toggle() as HTMLInputElement);
+				fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+
+				expect(onDecision).toHaveBeenCalledWith(
+					"approve",
+					expect.objectContaining({ alsoToChannel: !requested }),
+				);
+			},
+		);
+
+		it("shows no checkbox when the message is not a thread reply", () => {
+			render(
+				<PrPreviewPane
+					preview={{ ...reply, alsoToChannel: undefined }}
+					onDecision={vi.fn()}
+				/>,
+			);
+			expect(toggle()).toBeNull();
+		});
+	});
+
 	describe("github issue edit previews", () => {
 		const issueEdit: PrPreview = {
 			requestId: "e1",
