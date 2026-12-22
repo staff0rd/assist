@@ -12,13 +12,15 @@ function load(search: string) {
 	globalThis.history.replaceState(null, "", `/grant.html${search}`);
 	const request = vi.fn().mockResolvedValue(false);
 	const sendMessage = vi.fn().mockResolvedValue(undefined);
+	const set = vi.fn().mockResolvedValue(undefined);
 	vi.stubGlobal("browser", {
 		permissions: { request },
 		runtime: { sendMessage },
+		storage: { local: { get: async () => ({}), set } },
 	});
 	vi.spyOn(globalThis, "close").mockImplementation(() => undefined);
 	grantPage(document);
-	return { request, sendMessage };
+	return { request, sendMessage, set };
 }
 
 const visibleText = () =>
@@ -59,5 +61,24 @@ describe("grantPage", () => {
 		expect(visibleText()).not.toContain("Allow amazon.com.au");
 		document.querySelector<HTMLButtonElement>("[data-allow]")?.click();
 		expect(request).toHaveBeenCalledWith({ origins: ["<all_urls>"] });
+	});
+
+	it.each([
+		["site", [[{ siteGrants: { "amazon.com.au": expect.any(Number) } }]]],
+		["screenshots", []],
+	])("records the site only when allowing it (%s)", async (subject, saved) => {
+		const { request, sendMessage, set } = load(
+			`?domain=amazon.com.au&id=1&for=${subject}`,
+		);
+		request.mockResolvedValue(true);
+		document.querySelector<HTMLButtonElement>("[data-allow]")?.click();
+		await vi.waitFor(() =>
+			expect(sendMessage).toHaveBeenCalledWith({
+				type: "assist-site-grant",
+				id: "1",
+				allowed: true,
+			}),
+		);
+		expect(set.mock.calls).toEqual(saved);
 	});
 });
