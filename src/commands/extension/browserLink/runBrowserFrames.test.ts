@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as answerBrowserProbesModule from "./answerBrowserProbes";
 import { MAX_FIND_MATCHES } from "./findElements";
+import { listenForSiteGrants } from "../siteGrant/listenForSiteGrants";
 import { MAX_TREE_LINES } from "./pushTreeLine";
 import { runBrowserRequest } from "./runBrowserRequest";
 import { SCAN_BADGE_TAG } from "./scanBadge/buildScanBadge";
@@ -19,7 +20,7 @@ const mainDocument = document;
 let frames: Map<number, Frame>;
 let origins: string[];
 let firefoxAllows: (url: string) => boolean;
-const create = vi.fn();
+const create = vi.fn(async (_window: { url: string }) => ({ id: 99 }));
 
 function getFrameId(target: unknown): number {
 	const inner =
@@ -119,6 +120,23 @@ function embedAd(parent = document) {
 	Object.defineProperty(iframe, "src", { value: "https://ads.test/frame" });
 }
 
+const readFrameAt = (ref: string) => run({ op: "read", frame: ref });
+
+function answerGrant(allowed: boolean, meanwhile = () => {}) {
+	listenForSiteGrants(undefined);
+	const settle = addListener.mock.lastCall?.[0] as Listener;
+	create.mockImplementationOnce(async ({ url }) => {
+		if (allowed) origins.push("https://*.ads.test/*");
+		meanwhile();
+		const id = new URL(url).searchParams.get("id");
+		settle({ type: "assist-site-grant", id, allowed });
+		return { id: 99 };
+	});
+}
+
+const askedFor = () =>
+	create.mock.calls.map(([{ url }]) => new URL(url).searchParams.get("domain"));
+
 const refIn = (lines: string[], name: string) =>
 	/\[(ref_\w+)\]/.exec(
 		lines.find((line) => line.includes(`"${name}"`)) ?? "",
@@ -160,6 +178,7 @@ describe("runBrowserRequest in embedded pages", () => {
 			runtime: {
 				getManifest: () => ({ version: "1.0.0" }),
 				getFrameId,
+				getURL: (path: string) => `https://extension.test/${path}`,
 				onMessage: { addListener },
 			},
 			tabs: {
@@ -167,7 +186,11 @@ describe("runBrowserRequest in embedded pages", () => {
 				sendMessage,
 				get: async () => ({ status: "complete", url: TAB.url }),
 			},
-			windows: { getLastFocused: async () => ({ id: 1 }), create },
+			windows: {
+				getLastFocused: async () => ({ id: 1 }),
+				create,
+				remove: async () => {},
+			},
 			permissions: { getAll: async () => ({ origins }) },
 			scripting: { executeScript },
 		});
@@ -290,6 +313,97 @@ describe("runBrowserRequest in embedded pages", () => {
 		const lines = anonymous(await findLines("item"));
 		expect(lines).toHaveLength(MAX_FIND_MATCHES + 2);
 		expect(lines.slice(-2)).toEqual([AD, "… 4 more; narrow the query"]);
+	});
+
+	it("asks for the embedded site with --frame, then prints only that page", async () => {
+		embedAd();
+		const ref = refIn(await readLines(), "https://ads.test/");
+		answerGrant(true);
+		const lines = await treeLines({ op: "read", frame: ref });
+		expect(anonymous(lines)).toEqual(['button "Ad" [ref]']);
+		expect(askedFor()).toEqual(["ads.test"]);
+		const clicked = vi.fn();
+		frames.get(ADS)?.document.addEventListener("click", clicked);
+		await run({ op: "click", ref: refIn(lines, "Ad") });
+		expect(clicked).toHaveBeenCalledOnce();
+		expect(anonymous(await readLines())).toContain('  button "Ad" [ref]');
+		expect(create).toHaveBeenCalledOnce();
+	});
+
+	it("reads an allowed page with --frame without asking, with the pages nested in it", async () => {
+		const ref = refIn(await readLines(), "https://shop.test/");
+		expect(anonymous(await treeLines({ op: "read", frame: ref }))).toEqual([
+			'button "Buy" [ref]',
+			'textbox "Qty" [ref]',
+			'iframe "https://pay.test/" [ref]',
+			'  button "Pay" [ref]',
+		]);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it("asks for a site embedded in an embedded page", async () => {
+		embedAd(shop.document);
+		const ref = refIn(await readLines(), "https://ads.test/");
+		answerGrant(true);
+		expect(anonymous(await treeLines({ op: "read", frame: ref }))).toEqual([
+			'button "Ad" [ref]',
+		]);
+		expect(askedFor()).toEqual(["ads.test"]);
+	});
+
+	it("names the embedded site when it is denied, and still reads the outer page", async () => {
+		embedAd();
+		const ref = refIn(await readLines(), "https://ads.test/");
+		answerGrant(false);
+		await expect(readFrameAt(ref)).resolves.toEqual({
+			ok: false,
+			tabUrl: TAB.url,
+			error: "assist was not allowed to act on ads.test",
+		});
+		expect(anonymous(await readLines())).toContain(AD);
+		await expect(
+			run({ op: "click", ref: refIn(await readLines(), "Save") }),
+		).resolves.toMatchObject({ ok: true });
+	});
+
+	it("names the embedded site when nobody answers", async () => {
+		embedAd();
+		const ref = refIn(await readLines(), "https://ads.test/");
+		await expect(readFrameAt(ref)).resolves.toMatchObject({
+			ok: false,
+			error: "nobody answered the request to let assist act on ads.test",
+		});
+	});
+
+	it("does not read a page that moved to another site while the user was asked", async () => {
+		embedAd();
+		firefoxAllows = () => true;
+		const ref = refIn(await readLines(), "https://ads.test/");
+		answerGrant(true, () => {
+			(frames.get(ADS) as Frame).url = "https://other.test/";
+		});
+		await expect(readFrameAt(ref)).resolves.toMatchObject({
+			ok: false,
+			error: `could not read the embedded page at ${ref}: domain="other.test" not allowed`,
+		});
+		expect(askedFor()).toEqual(["ads.test"]);
+	});
+
+	it("fails --frame on a ref that is not an iframe, or is gone, without asking", async () => {
+		const lines = await readLines();
+		for (const name of ["Save", "Buy"]) {
+			const ref = refIn(lines, name);
+			await expect(readFrameAt(ref)).resolves.toMatchObject({
+				ok: false,
+				error: `${ref} is not an iframe; --frame takes the ref of an iframe`,
+			});
+		}
+		for (const ref of ["ref_999", "ref_gone1_2"])
+			await expect(readFrameAt(ref)).resolves.toMatchObject({
+				ok: false,
+				error: expect.stringContaining("re-run `assist browser read`"),
+			});
+		expect(create).not.toHaveBeenCalled();
 	});
 
 	it("skips a hidden iframe", async () => {

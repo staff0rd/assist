@@ -1,6 +1,6 @@
 import type { browserApi } from "../browserLink/browserApi";
 import { isAssistHost } from "../browserLink/isAssistHost";
-import { requestSiteGrant } from "./requestSiteGrant";
+import { requestSiteAccess } from "./requestSiteAccess";
 import { injectBrowseScript } from "./injectBrowseScript";
 import { tabGrantDecision } from "./tabGrantDecision";
 
@@ -20,11 +20,8 @@ export async function siteAccessError(
 	if (decision.kind === "unsupported")
 		return `the target tab is not on an assist host (${ASSIST_HOSTS}) or an https:// site`;
 	if (decision.kind === "ask") {
-		const outcome = await requestSiteGrant(api, decision.domain);
-		if (outcome === "denied")
-			return `assist was not allowed to act on ${decision.domain}`;
-		if (outcome === "timeout")
-			return `nobody answered the request to let assist act on ${decision.domain}`;
+		const refused = await requestSiteAccess(api, decision.domain);
+		if (refused) return refused;
 	}
 	return injectBrowseScript(api, tabId);
 }

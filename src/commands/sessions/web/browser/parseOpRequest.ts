@@ -2,12 +2,13 @@ import type { BrowserRequest } from "../../../extension/browserLink/types";
 import { parseActionRequest } from "./parseActionRequest";
 import { parseConsoleRequest } from "./parseConsoleRequest";
 import { parseNavigateRequest } from "./parseNavigateRequest";
+import { parseReadRequest } from "./parseReadRequest";
 import { parseTabsRequest } from "./parseTabsRequest";
 
 export function parseOpRequest(
 	fields: Record<string, unknown>,
 ): BrowserRequest | undefined {
-	const { op, url, selector, text, code, interactive } = fields;
+	const { op, url, selector, text, code } = fields;
 	if (!optionalString(url)) return undefined;
 	if (op === "status" || op === "snapshot" || op === "screenshot")
 		return { op, url };
@@ -19,10 +20,7 @@ export function parseOpRequest(
 	if (op === "console") return parseConsoleRequest(url, fields);
 	if (op === "click" || op === "type") return parseActionRequest(url, fields);
 	if (op === "navigate") return parseNavigateRequest(url, fields.to);
-	if (op === "read")
-		return interactive === undefined || typeof interactive === "boolean"
-			? { op, url, interactive }
-			: undefined;
+	if (op === "read") return parseReadRequest(url, fields);
 	if (op === "run")
 		return typeof code === "string" && code.trim()
 			? { op, url, code }

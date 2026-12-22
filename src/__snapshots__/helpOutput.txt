@@ -3382,6 +3382,8 @@ assist on that domain
 
 Options:
   --interactive      List only controls (links, buttons, fields)
+  --frame <ref>      Print only the page embedded in the iframe with this ref, asking you to allow
+                     assist on its site if it is listed as not allowed
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser

@@ -50,6 +50,16 @@ describe("parseBrowserRequest read", () => {
 		).toEqual({ op: "read", url: "amazon", interactive: true, doing });
 	});
 
+	it("passes the ref of an embedded page through", () => {
+		expect(
+			parseBrowserRequest({ op: "read", frame: "ref_k3fab_4", doing }),
+		).toMatchObject({ op: "read", frame: "ref_k3fab_4" });
+	});
+
+	it.each(["", "iframe", 4])("rejects %j as a frame", (frame) => {
+		expect(parseBrowserRequest({ op: "read", frame, doing })).toBeUndefined();
+	});
+
 	it("rejects a non-boolean interactive", () => {
 		expect(parseBrowserRequest({ op: "read", interactive: "yes", doing })).toBe(
 			undefined,

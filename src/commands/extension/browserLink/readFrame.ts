@@ -19,6 +19,8 @@ export async function readFrame(
 	if (domain) return { note: `domain=${JSON.stringify(domain)} not allowed` };
 	if (!allowed) return UNREADABLE;
 	if (await injectBrowseScript(api, tabId, frameId)) return UNREADABLE;
-	const answer = await probeTab(api, tabId, request, frameId);
+	const wholePage =
+		request.op === "read" ? { ...request, frame: undefined } : request;
+	const answer = await probeTab(api, tabId, wholePage, frameId);
 	return answer?.result ? { page: answer.result as PageRead } : UNREADABLE;
 }

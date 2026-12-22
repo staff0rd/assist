@@ -21,6 +21,13 @@ export type ActionRequest =
 			submit?: boolean;
 	  };
 
+export type ReadRequest = {
+	op: "read";
+	url?: string;
+	interactive?: boolean;
+	frame?: string;
+};
+
 type NavigateRequest = { op: "navigate"; url?: string; to: string };
 
 export type TabsAction =
@@ -36,7 +43,7 @@ type OpRequest =
 	| { op: "snapshot"; url?: string }
 	| ({ op: "inspect"; url?: string } & InspectQuery)
 	| { op: "run"; url?: string; code: string }
-	| { op: "read"; url?: string; interactive?: boolean }
+	| ReadRequest
 	| { op: "find"; url?: string; query: string }
 	| { op: "screenshot"; url?: string }
 	| TabsRequest

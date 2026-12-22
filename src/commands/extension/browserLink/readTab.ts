@@ -5,6 +5,7 @@ import { formatFindMatches } from "./formatFindMatches";
 import { probeReply } from "./probeReply";
 import { probeTab } from "./probeTab";
 import { readFrame } from "./readFrame";
+import { readFrameAtRef } from "./readFrameAtRef";
 import type { BrowserReply, BrowserRequest, PageRead } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -17,7 +18,9 @@ export async function readTab(
 	const reply = probeReply(
 		request.op,
 		tab.url,
-		await probeTab(api, tab.id, request),
+		request.op === "read" && request.frame
+			? await readFrameAtRef(api, tab.id, request, request.frame)
+			: await probeTab(api, tab.id, request),
 	);
 	if (!reply.ok) return reply;
 	const merged: MergedPage = {
