@@ -1,3 +1,11 @@
+# [0.1361.0](https://github.com/staff0rd/assist/compare/v0.1360.0...v0.1361.0) (2026-12-22)
+
+
+### Features
+
+* add assist browser upload ([201c15a](https://github.com/staff0rd/assist/commit/201c15a9dc911e1cb4fc7fa478875058cb76fde9))
+* also send slack reply to channel ([c2be346](https://github.com/staff0rd/assist/commit/c2be3463487727377c32a8e4efd9160bbb7b2aa6))
+
 # [0.1360.0](https://github.com/staff0rd/assist/compare/v0.1359.4...v0.1360.0) (2026-12-22)
 
 
