@@ -1,3 +1,10 @@
+# [0.1382.0](https://github.com/staff0rd/assist/compare/v0.1381.0...v0.1382.0) (2026-12-22)
+
+
+### Features
+
+* one side panel at a time ([ce058c3](https://github.com/staff0rd/assist/commit/ce058c3ce7ecc7e6c657aace1c199541dfdd1e58))
+
 # [0.1381.0](https://github.com/staff0rd/assist/compare/v0.1380.0...v0.1381.0) (2026-12-22)
 
 
