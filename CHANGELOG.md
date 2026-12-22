@@ -1,3 +1,10 @@
+# [0.1360.0](https://github.com/staff0rd/assist/compare/v0.1359.4...v0.1360.0) (2026-12-22)
+
+
+### Features
+
+* link thread in slack preview title ([3e9369e](https://github.com/staff0rd/assist/commit/3e9369e3157182a761cda78755d942e0eba42870))
+
 ## [0.1359.4](https://github.com/staff0rd/assist/compare/v0.1359.3...v0.1359.4) (2026-12-22)
 
 
