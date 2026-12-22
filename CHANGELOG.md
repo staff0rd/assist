@@ -1,3 +1,10 @@
+# [0.1372.0](https://github.com/staff0rd/assist/compare/v0.1371.0...v0.1372.0) (2026-12-22)
+
+
+### Features
+
+* full-page install terminal on phone ([bfcdd8c](https://github.com/staff0rd/assist/commit/bfcdd8c7724a9306a6306b11d15b6cd5a204dae6))
+
 # [0.1371.0](https://github.com/staff0rd/assist/compare/v0.1370.0...v0.1371.0) (2026-12-22)
 
 
