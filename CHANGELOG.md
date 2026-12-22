@@ -1,3 +1,10 @@
+# [0.1379.0](https://github.com/staff0rd/assist/compare/v0.1378.0...v0.1379.0) (2026-12-22)
+
+
+### Features
+
+* collapsible groups on Rules page ([dbdd71d](https://github.com/staff0rd/assist/commit/dbdd71dc054f9d284ea3bdaae2197d6c8cbd6a6e))
+
 # [0.1378.0](https://github.com/staff0rd/assist/compare/v0.1377.0...v0.1378.0) (2026-12-22)
 
 
