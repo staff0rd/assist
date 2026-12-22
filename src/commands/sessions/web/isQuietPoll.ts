@@ -6,6 +6,7 @@ const POLLED_PATHS = new Set([
 	"/api/autopilot/configured",
 	"/api/autopilot/repos",
 	"/api/releases/configured",
+	"/api/rules/changes",
 ]);
 
 export function isQuietPoll(pathname: string, status: number): boolean {

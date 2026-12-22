@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { PendingRuleChange, RuleChange } from "../../../../../rules/types";
 import { useApiNode } from "../../useApiNode";
 import { useLoadRuleChanges } from "./useLoadRuleChanges";
@@ -8,9 +8,10 @@ export type RuleChangeDecision = "approve" | "reject";
 
 export function useRuleChanges(cwd: string, onApplied: () => void) {
 	const [changes, setChanges] = useState<PendingRuleChange[]>([]);
+	const revision = useRef(0);
 	const node = useApiNode();
 
-	useLoadRuleChanges(cwd, node, setChanges);
+	useLoadRuleChanges(cwd, node, revision, setChanges);
 
 	const propose = useCallback(
 		async (change: RuleChange): Promise<string | undefined> => {
@@ -22,7 +23,11 @@ export function useRuleChanges(cwd: string, onApplied: () => void) {
 			);
 			if (!result.ok) return result.error;
 			const pending = result.body.change as PendingRuleChange;
-			setChanges((current) => [...current, pending]);
+			revision.current += 1;
+			setChanges((current) => [
+				...current.filter((change) => change.id !== pending.id),
+				pending,
+			]);
 			return undefined;
 		},
 		[cwd, node],
@@ -36,6 +41,7 @@ export function useRuleChanges(cwd: string, onApplied: () => void) {
 				{ id, decision },
 				"Failed to apply the change",
 			);
+			revision.current += 1;
 			setChanges((current) => current.filter((change) => change.id !== id));
 			if (decision === "approve") onApplied();
 			return result.ok ? undefined : result.error;
