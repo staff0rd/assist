@@ -1,9 +1,7 @@
 import Box from "@mui/material/Box";
-import { useLayoutEffect, useRef } from "react";
 import type { SdkShellChunk } from "../../../../../../shared/SdkShellRow";
+import { useStickToBottom } from "../useStickToBottom";
 import { shellSx } from "./shellSx";
-
-const STICK_THRESHOLD_PX = 8;
 
 export function WorkflowOutput({
 	lines,
@@ -14,24 +12,14 @@ export function WorkflowOutput({
 	label?: string;
 	maxHeight?: string;
 }) {
-	const ref = useRef<HTMLPreElement>(null);
-	const stuck = useRef(true);
-	useLayoutEffect(() => {
-		const el = ref.current;
-		if (el && stuck.current) el.scrollTop = el.scrollHeight;
-	}, [lines]);
+	const stick = useStickToBottom<HTMLPreElement>(lines);
 	if (!lines.length) return null;
 	return (
 		<Box
-			ref={ref}
+			{...stick}
 			component="pre"
 			aria-label={label}
 			sx={[shellSx.output, { ml: 1 }, maxHeight ? { maxHeight } : {}]}
-			onScroll={(e) => {
-				const el = e.currentTarget;
-				stuck.current =
-					el.scrollHeight - el.scrollTop - el.clientHeight < STICK_THRESHOLD_PX;
-			}}
 		>
 			{lines.map((line, i) => (
 				<Box

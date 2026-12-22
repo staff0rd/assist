@@ -25,8 +25,8 @@ afterEach(() => {
 	globalThis.getSelection()?.removeAllRanges();
 });
 
-function renderOverlay(overrides: Partial<SessionInfo> = {}) {
-	render(
+function overlay(overrides: Partial<SessionInfo> = {}) {
+	return (
 		<ThemeProvider theme={createDesignTheme("dark")}>
 			<HistorySearchQueryProvider>
 				<SdkTranscriptOverlay
@@ -44,13 +44,17 @@ function renderOverlay(overrides: Partial<SessionInfo> = {}) {
 					interruptSession={vi.fn()}
 				/>
 			</HistorySearchQueryProvider>
-		</ThemeProvider>,
+		</ThemeProvider>
 	);
+}
+
+function renderOverlay(overrides: Partial<SessionInfo> = {}) {
+	const { rerender } = render(overlay(overrides));
 	const composer = screen.getByLabelText("Message Claude");
 	const outside = document.createElement("button");
 	document.body.append(outside);
 	outside.focus();
-	return { composer, outside };
+	return { composer, outside, rerender };
 }
 
 const composerBar = (composer: HTMLElement) =>
@@ -109,6 +113,54 @@ describe("SdkTranscriptOverlay", () => {
 				`> an earlier long reply\n>\n> second\n>\n> third\n\n${tooVerbosePrompt}`,
 			),
 		);
+	});
+
+	it("fills the transcript area with the install output, keeping the composer usable", () => {
+		const { composer } = renderOverlay({
+			status: "running",
+			seeding: "Installing dependencies in the repo root…",
+			seedingInstall: {
+				startedAt: Date.now() - 65_000,
+				lines: [{ stream: "stdout", text: "Progress: resolved 412" }],
+			},
+		});
+		expect(screen.getByRole("status").textContent).toBe(
+			"Installing dependencies in the repo root…",
+		);
+		expect(screen.getByLabelText("Install time").textContent).toBe("1m 5s");
+		expect(screen.getByLabelText("Install output").textContent).toBe(
+			"Progress: resolved 412",
+		);
+		expect(screen.queryByText("a long reply")).toBeNull();
+		expect((composer as HTMLTextAreaElement).disabled).toBe(false);
+	});
+
+	it("keeps the transcript for a seeding step with no install output", () => {
+		renderOverlay({
+			status: "running",
+			seeding: "Waiting for api to finish installing dependencies…",
+		});
+		expect(screen.getByText("a long reply")).toBeTruthy();
+		expect(screen.getByRole("status").textContent).toContain(
+			"Waiting for api to finish installing dependencies…",
+		);
+		expect(screen.queryByLabelText("Install output")).toBeNull();
+	});
+
+	it("shows the transcript and keeps the draft once the install ends", () => {
+		const { composer, rerender } = renderOverlay({
+			status: "running",
+			seeding: "Installing dependencies…",
+			seedingInstall: { startedAt: Date.now(), lines: [] },
+		});
+		expect(screen.getByLabelText("Install output")).toBeTruthy();
+		fireEvent.change(composer, { target: { value: "my draft" } });
+		rerender(overlay({ status: "running" }));
+		expect(
+			(screen.getByLabelText("Message Claude") as HTMLTextAreaElement).value,
+		).toBe("my draft");
+		expect(screen.getByText("a long reply")).toBeTruthy();
+		expect(screen.queryByLabelText("Install output")).toBeNull();
 	});
 
 	it("focuses the composer on an empty-space click", () => {

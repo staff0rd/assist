@@ -1,16 +1,12 @@
 import Box from "@mui/material/Box";
 import { useRef } from "react";
-import type { LiveTranscripts, SessionInfo } from "../../../types";
-import {
-	type FetchSessionTranscript,
-	type InterruptSession,
-	LiveTranscriptArea,
-} from "./LiveTranscriptArea";
+import type { InterruptSession } from "./LiveTranscriptArea";
 import { SdkComposer } from "./SdkComposer";
+import {
+	SdkTranscriptBody,
+	type SdkTranscriptBodyProps,
+} from "./SdkTranscriptOverlay/SdkTranscriptBody";
 import { useFocusOnEmptyClick } from "./SdkTranscriptOverlay/useFocusOnEmptyClick";
-import { TranscriptCommentLayer } from "./TranscriptCommentLayer";
-import { tooVerboseMessage } from "./tooVerboseMessage";
-import { pasteAndSubmit } from "../../../../../shared/pasteAndSubmit";
 
 const overlaySx = {
 	position: "absolute",
@@ -24,44 +20,20 @@ const overlaySx = {
 const transcriptSx = { flex: 1, minHeight: 0, display: "flex" } as const;
 
 export function SdkTranscriptOverlay({
-	sendInput,
 	interruptSession,
-	...transcript
-}: {
-	session: SessionInfo;
-	liveTranscripts: LiveTranscripts;
-	fetchSessionTranscript: FetchSessionTranscript;
-	sendInput: (sessionId: string, data: string) => void;
-	interruptSession: InterruptSession;
-}) {
+	...body
+}: SdkTranscriptBodyProps & { interruptSession: InterruptSession }) {
 	const composerRef = useRef<HTMLTextAreaElement | null>(null);
 	const focusOnEmpty = useFocusOnEmptyClick(composerRef);
 	return (
 		<Box sx={overlaySx} {...focusOnEmpty}>
 			<Box sx={transcriptSx}>
-				<LiveTranscriptArea
-					{...transcript}
-					onTooVerbose={(text, isLast) =>
-						pasteAndSubmit(
-							sendInput,
-							transcript.session.id,
-							tooVerboseMessage(text, isLast),
-						)
-					}
-					commentLayer={(content) => (
-						<TranscriptCommentLayer
-							session={transcript.session}
-							sendInput={sendInput}
-						>
-							{content}
-						</TranscriptCommentLayer>
-					)}
-				/>
+				<SdkTranscriptBody {...body} />
 			</Box>
 			<SdkComposer
-				key={transcript.session.id}
-				session={transcript.session}
-				sendInput={sendInput}
+				key={body.session.id}
+				session={body.session}
+				sendInput={body.sendInput}
 				interruptSession={interruptSession}
 				inputRef={composerRef}
 			/>

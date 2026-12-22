@@ -53,6 +53,7 @@ export function TerminalPanes({
 				))}
 				{loadingLabel && (
 					<SessionLoadingOverlay
+						key={activeId}
 						label={loadingLabel}
 						install={loadingInstall}
 					/>

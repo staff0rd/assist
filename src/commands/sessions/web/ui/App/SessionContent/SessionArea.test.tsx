@@ -45,12 +45,12 @@ const sessions = [
 	makeSessionInfo({ id: "2", status: "running" }),
 ];
 
-function renderArea(
+function area(
 	activeId: string | null,
 	initialized: Set<string>,
 	list: SessionInfo[] = sessions,
 ) {
-	render(
+	return (
 		<StarredSessionsProvider sessions={[]} setSessionStarred={() => {}}>
 			<DiffPanelsProvider sessionIds={[]} onActivateSession={() => {}}>
 				<SessionArea
@@ -76,8 +76,12 @@ function renderArea(
 					interruptSession={() => {}}
 				/>
 			</DiffPanelsProvider>
-		</StarredSessionsProvider>,
+		</StarredSessionsProvider>
 	);
+}
+
+function renderArea(...args: Parameters<typeof area>) {
+	return render(area(...args));
 }
 
 describe("SessionArea loading state", () => {
@@ -117,6 +121,8 @@ describe("SessionArea loading state", () => {
 		expect(
 			screen.getByText("Installing dependencies in member-app…"),
 		).toBeTruthy();
+		expect(screen.getByRole("progressbar")).toBeTruthy();
+		expect(screen.queryByLabelText("Install output")).toBeNull();
 	});
 
 	it("shows the running install's output and time over a held terminal", () => {
@@ -131,11 +137,27 @@ describe("SessionArea loading state", () => {
 			}),
 		]);
 		expect(
-			screen.getByText(/Installing dependencies in the repo root… · 5s/),
+			screen.getByText("Installing dependencies in the repo root…"),
 		).toBeTruthy();
+		expect(screen.getByLabelText("Install time").textContent).toBe("5s");
+		expect(screen.queryByRole("progressbar")).toBeNull();
 		expect(screen.getByLabelText("Install output").textContent).toBe(
 			"WARN deprecated",
 		);
+	});
+
+	it("reveals the terminal once the install ends and the agent starts", () => {
+		const { rerender } = renderArea("3", new Set(), [
+			makeSessionInfo({
+				id: "3",
+				seeding: "Installing dependencies…",
+				seedingInstall: { startedAt: Date.now(), lines: [] },
+			}),
+		]);
+		expect(screen.getByLabelText("Install output")).toBeTruthy();
+		rerender(area("3", new Set(["3"]), [makeSessionInfo({ id: "3" })]));
+		expect(screen.queryByLabelText("Install output")).toBeNull();
+		expect(screen.getByTestId("pane-3")).toBeTruthy();
 	});
 });
 
