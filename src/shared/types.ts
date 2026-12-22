@@ -525,9 +525,19 @@ export const repoConfigSchema = z.strictObject(assistConfigShape).partial();
 export const assistConfigSchema = z.strictObject({
 	...assistConfigShape,
 	repos: z.record(z.string(), repoConfigSchema).optional(),
+	sharedRules: z
+		.array(
+			z.strictObject({
+				title: z.string(),
+				text: z.string(),
+				repos: z.array(z.string()),
+			}),
+		)
+		.optional(),
 });
 
 export type AssistConfig = z.infer<typeof assistConfigSchema>;
+export type SharedRule = NonNullable<AssistConfig["sharedRules"]>[number];
 export type ForbiddenStringsRule = NonNullable<
 	AssistConfig["forbiddenStrings"]
 >[number];

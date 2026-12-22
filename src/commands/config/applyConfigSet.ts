@@ -7,6 +7,7 @@ import {
 import { isGlobalOnlyConfigKey } from "./isGlobalOnlyConfigKey";
 import { notPerRepoKeyMessage } from "./notPerRepoKeyMessage";
 import { setNestedValue } from "./setNestedValue";
+import { userDbOnlyKeyError } from "./userDbOnlyKeyError";
 import { validateConfig } from "./validateConfig";
 
 export type ConfigScalar = string | number | boolean;
@@ -33,6 +34,8 @@ export function applyConfigSet(
 			errors: [notPerRepoKeyMessage(key, "Set")],
 		};
 	}
+	const userDbOnly = userDbOnlyKeyError(key);
+	if (userDbOnly) return userDbOnly;
 	const raw = global
 		? loadGlobalConfigRaw(globalConfigPath)
 		: loadProjectConfig(cwd);

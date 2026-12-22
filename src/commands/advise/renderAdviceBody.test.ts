@@ -8,6 +8,7 @@ function contextWith(raw: Record<string, unknown>): AdviceContext {
 	return {
 		config: assistConfigSchema.parse(raw),
 		rootDir: "/repo",
+		sharedRules: [],
 		assistSession: false,
 		previewAnswerWait: true,
 		deferredPreview: false,

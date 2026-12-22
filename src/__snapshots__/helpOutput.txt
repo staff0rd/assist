@@ -571,10 +571,11 @@ Options:
   -h, --help  display help for command
 
 Config:
-  assist config set advice.sections.verify false         # force a section on (true) or off (false) whatever its condition says; 'assist advise --explain' lists every name
-  assist config set advice.extra "Deploy from main only" # free text appended as a "Repo notes" section
-  assist config set advice.verify "Run make check"       # replaces the verify fragment's text and forces it in
-  assist rules add '<text>' --title '<title>' --user     # listed under "Your rules"; user (db), user (node), repo (db) and repo (git) entries are concatenated in that order. --node writes ~/.assist.yml instead; 'assist config import-user' moves those into user (db)
+  assist config set advice.sections.verify false                     # force a section on (true) or off (false) whatever its condition says; 'assist advise --explain' lists every name
+  assist config set advice.extra "Deploy from main only"             # free text appended as a "Repo notes" section
+  assist config set advice.verify "Run make check"                   # replaces the verify fragment's text and forces it in
+  assist rules add '<text>' --title '<title>' --user                 # listed under "Your rules"; user (db), user (node), repo (db) and repo (git) entries are concatenated in that order. --node writes ~/.assist.yml instead; 'assist config import-user' moves those into user (db)
+  assist rules shared add '<title>' --text '<text>' --repo <repo...> # rules for chosen repos, matched by git origin; each gets its own section in those repos only. Held in user (db) alone; 'assist rules shared list' shows them
 
 === assist backup --help
 Usage: assist backup [options] [command]
@@ -2824,6 +2825,8 @@ Commands:
                          comments
   propose                Propose a change to an existing rule for approval on the Rules page;
                          nothing is written until it is approved there
+  shared                 Read and write shared rules: guidance held once in user (db) that reaches
+                         only the repos it lists, matched by git origin
   index                  Record the directories that carry their own `## Rules` in the repo root's
                          CLAUDE.md, so scoped rules are discoverable from the root. Always
                          repo-wide, resolved from the cwd
@@ -2908,6 +2911,73 @@ Options:
   --path <path>   Repo path the proposal belongs to, exactly as the Rules page has it (default: cwd)
   --server <url>  assist web server to file the proposal with (default: "http://localhost:3100")
   -h, --help      display help for command
+
+=== assist rules shared --help
+Usage: assist rules shared [options] [command]
+
+Read and write shared rules: guidance held once in user (db) that reaches only the repos it lists,
+matched by git origin
+
+Options:
+  -h, --help              display help for command
+
+Commands:
+  list [options]          List every shared rule with the repos it applies to
+  add [options] <title>   Add a shared rule. Opens the full text and resulting repos for approval
+                          first, and writes nothing if rejected
+  edit [options] <title>  Change a shared rule's title, text or repos as one change. Opens the full
+                          text and resulting repos for approval first, and writes nothing if
+                          rejected
+  delete <title>          Delete a shared rule from every repo. Opens the full text and resulting
+                          repos for approval first, and writes nothing if rejected
+  help [command]          display help for command
+
+Config:
+  assist rules shared add '<title>' --text '<text>' --repo <repo...> # rules for chosen repos, matched by git origin; each gets its own section in those repos only. Held in user (db) alone; 'assist rules shared list' shows them
+
+=== assist rules shared list --help
+Usage: assist rules shared list [options]
+
+List every shared rule with the repos it applies to
+
+Options:
+  --full      Show each rule's full text as well
+  -h, --help  display help for command
+
+=== assist rules shared add --help
+Usage: assist rules shared add [options] <title>
+
+Add a shared rule. Opens the full text and resulting repos for approval first, and writes nothing if
+rejected
+
+Options:
+  --text <text>     The rule's markdown, or - for stdin
+  --repo <repo...>  Repos the rule applies to, as a full origin, org/repo or bare name of a known
+                    repo, or . for this one
+  -h, --help        display help for command
+
+=== assist rules shared edit --help
+Usage: assist rules shared edit [options] <title>
+
+Change a shared rule's title, text or repos as one change. Opens the full text and resulting repos
+for approval first, and writes nothing if rejected
+
+Options:
+  --title <title>          New title
+  --text <text>            Replacement markdown, or - for stdin
+  --add-repo <repo...>     Repos to add, as a full origin, org/repo or bare name of a known repo, or
+                           . for this one
+  --remove-repo <repo...>  Repos to remove, in the same forms
+  -h, --help               display help for command
+
+=== assist rules shared delete --help
+Usage: assist rules shared delete [options] <title>
+
+Delete a shared rule from every repo. Opens the full text and resulting repos for approval first,
+and writes nothing if rejected
+
+Options:
+  -h, --help  display help for command
 
 === assist rules index --help
 Usage: assist rules index [options]

@@ -73,6 +73,7 @@ assist roam show-activity
 assist roam show-claude-code-icon
 assist roam stop-activity
 assist rules list
+assist rules shared list
 assist run
 assist screenshot
 assist seq auth list

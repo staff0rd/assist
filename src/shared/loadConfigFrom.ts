@@ -72,5 +72,7 @@ export function loadMergedRawConfig(
 		mergeRawConfigs(globalWithRepo, layers.project),
 	);
 	delete merged.repos;
+	delete merged.sharedRules;
+	if (layers.user.sharedRules) merged.sharedRules = layers.user.sharedRules;
 	return merged;
 }

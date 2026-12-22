@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { configHelp } from "../shared/configHelp";
 import { adviceConfigHelp } from "./advise/adviceConfigHelp";
+import { sharedRulesConfigHelp } from "./rules/shared/sharedRulesConfigHelp";
 import { parseAdvicePart } from "./advise/parseAdvicePart";
 
 export function registerAdvise(program: Command): void {
@@ -37,5 +38,5 @@ export function registerAdvise(program: Command): void {
 			},
 		);
 
-	configHelp(adviseCommand, adviceConfigHelp);
+	configHelp(adviseCommand, [...adviceConfigHelp, ...sharedRulesConfigHelp]);
 }

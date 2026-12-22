@@ -29,6 +29,7 @@ import { releasesConfigHelp } from "./releases/releasesConfigHelp";
 import { reviewConfigHelp } from "./review/reviewConfigHelp";
 import { roamConfigHelp } from "./roam/roamConfigHelp";
 import { rootConfigHelp } from "./rootConfigHelp";
+import { sharedRulesConfigHelp } from "./rules/shared/sharedRulesConfigHelp";
 import { runConfigHelp } from "./run/runConfigHelp";
 import { seqConfigHelp } from "./seq/seqConfigHelp";
 import { nodesConfigHelp } from "./sessions/nodes/nodesConfigHelp";
@@ -73,6 +74,7 @@ export const configHelpEntries: ConfigHelpEntry[] = [
 	...roamConfigHelp,
 	...runConfigHelp,
 	...seqConfigHelp,
+	...sharedRulesConfigHelp,
 	...sessionsConfigHelp,
 	...nodesConfigHelp,
 	...webConfigHelp,

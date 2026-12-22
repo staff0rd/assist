@@ -20,6 +20,7 @@ function contextWith(
 	return {
 		config: assistConfigSchema.parse(raw),
 		rootDir: "/repo",
+		sharedRules: [],
 		assistSession,
 		previewAnswerWait,
 		deferredPreview: false,
@@ -182,6 +183,7 @@ describe("composeAdvice", () => {
 		const equipped = includedNames({
 			config: assistConfigSchema.parse({}),
 			rootDir: dir,
+			sharedRules: [],
 			assistSession: false,
 			previewAnswerWait: true,
 			deferredPreview: false,

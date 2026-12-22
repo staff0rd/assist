@@ -4,6 +4,7 @@ import { internalCommand } from "../shared/internalCommand";
 import { adviceConfigHelp } from "./advise/adviceConfigHelp";
 import { registerRulesAdd } from "./rules/registerRulesAdd";
 import { registerRulesPropose } from "./rules/registerRulesPropose";
+import { registerRulesShared } from "./rules/shared/registerRulesShared";
 import { lazyAction } from "../shared/lazyAction";
 
 export function registerRules(program: Command): void {
@@ -37,6 +38,7 @@ export function registerRules(program: Command): void {
 
 	registerRulesAdd(rulesCommand);
 	registerRulesPropose(rulesCommand);
+	registerRulesShared(rulesCommand);
 
 	internalCommand(
 		rulesCommand

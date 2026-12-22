@@ -6,6 +6,7 @@ import { selectAdvice } from "./selectAdvice";
 const context = {
 	config: assistConfigSchema.parse({}),
 	rootDir: "/repo",
+	sharedRules: [],
 	assistSession: false,
 	previewAnswerWait: true,
 	deferredPreview: false,

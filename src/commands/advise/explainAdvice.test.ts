@@ -9,6 +9,7 @@ const lines = explainAdvice(
 	{
 		config: assistConfigSchema.parse({}),
 		rootDir: "/repo",
+		sharedRules: [],
 		assistSession: false,
 		previewAnswerWait: true,
 		deferredPreview: false,
