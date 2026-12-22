@@ -6,7 +6,7 @@ import {
 	type SuggestShortening,
 } from "./SuggestShorteningButton";
 
-type Props = { markdown: string; shortening: SuggestShortening | undefined };
+type Props = { markdown: string; shortening: SuggestShortening };
 
 export function PayloadHeaderActions({ markdown, shortening }: Props) {
 	const { copied, copy } = useCopyFeedback(markdown);
@@ -22,7 +22,7 @@ export function PayloadHeaderActions({ markdown, shortening }: Props) {
 			<Button variant="outlined" size="small" onClick={copy}>
 				{copied ? "Copied" : "Copy"}
 			</Button>
-			{shortening && <SuggestShorteningButton {...shortening} />}
+			<SuggestShorteningButton {...shortening} />
 		</Box>
 	);
 }

@@ -30,13 +30,16 @@ function renderCard(overrides: Partial<PayloadBudget> = {}) {
 }
 
 describe("SessionInstructionsCard", () => {
-	it("shows the total loaded with no limit or shortening", () => {
+	it("shows the total loaded with no limit, and offers shortening", () => {
 		const text = renderCard();
 		expect(text).toContain("45,000 chars loaded");
 		expect(text).toContain("Your rules · 30,000");
 		expect(text).toContain("Shared rules · 6,000");
-		expect(text).not.toMatch(/limit|10,000|preview|shorten/i);
+		expect(text).not.toMatch(/limit|10,000|preview/i);
 		expect(screen.queryByRole("alert")).toBeNull();
+		expect(
+			screen.getByRole("button", { name: "Suggest shortening" }),
+		).toBeTruthy();
 	});
 
 	it("reports what does not load and offers shortening", () => {
