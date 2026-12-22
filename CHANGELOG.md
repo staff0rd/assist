@@ -1,3 +1,10 @@
+# [0.1356.0](https://github.com/staff0rd/assist/compare/v0.1355.0...v0.1356.0) (2026-12-22)
+
+
+### Features
+
+* raise the window an agent uses ([d34ebe1](https://github.com/staff0rd/assist/commit/d34ebe14c93dc584c5a01a009478929f3d002424))
+
 # [0.1355.0](https://github.com/staff0rd/assist/compare/v0.1354.0...v0.1355.0) (2026-12-22)
 
 
