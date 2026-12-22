@@ -3,13 +3,17 @@ import { homedir, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ baseDir: "", stdin: "" }));
+const state = vi.hoisted(() => ({ baseDir: "", stdin: "", store: {} }));
 
 vi.mock("../shared/loadConfig", () => ({
 	loadConfig: () => ({ clone: { baseDir: state.baseDir } }),
 }));
 vi.mock("./backlog/import/readStdinBuffer", () => ({
 	readStdinBuffer: async () => Buffer.from(state.stdin),
+}));
+vi.mock("../shared/loadJson", () => ({
+	loadJson: () => state.store,
+	saveJson: (_file: string, data: object) => void (state.store = data),
 }));
 vi.mock("./sessions/shared/awaitPreviewApproval", () => ({
 	awaitPreviewApproval: vi.fn(),
@@ -38,6 +42,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.baseDir = mkdtempSync(join(tmpdir(), "launch-in-repo-"));
 	state.stdin = "";
+	state.store = {};
 	clone = join(state.baseDir, "target");
 	mkdirSync(join(clone, ".git"), { recursive: true });
 	mkdirSync(join(state.baseDir, "not-a-clone"));
@@ -194,25 +199,63 @@ describe("launchInRepo", () => {
 			);
 		});
 
-		it("starts on approval with comments, passing them to the new session", async () => {
-			preview.mockResolvedValue({
-				decision: "approve",
-				comments: [{ quote: "a thing", note: "say why" }],
+		describe("approved with comments", () => {
+			const revised = {
+				repo: "target",
+				description: "a thing, because",
+				confirmed: true,
+			};
+
+			beforeEach(async () => {
+				preview.mockResolvedValue({
+					decision: "approve",
+					comments: [{ quote: "a thing", note: "say why" }],
+				});
+				await launchInRepo("draft", handoff);
 			});
 
-			await launchInRepo("draft", handoff);
+			it("returns the comments to the agent, then sends only the revised prompt without a second preview", async () => {
+				expect(request).not.toHaveBeenCalled();
+				expect(printed.join("\n")).toContain("say why");
+				expect(process.exitCode).toBeUndefined();
 
-			expect(preview).toHaveBeenCalledOnce();
-			const sent = request.mock.calls[0][0].at(-1);
-			expect(sent).toMatch(/^a thing\n/);
-			expect(sent).toContain("say why");
-			expect(printed).toContain(sent);
+				await launchInRepo("draft", revised);
+
+				expect(preview).toHaveBeenCalledOnce();
+				expect(request).toHaveBeenCalledExactlyOnceWith(
+					["draft", "--once", "a thing, because"],
+					clone,
+				);
+			});
+
+			it("covers one start only", async () => {
+				await launchInRepo("draft", revised);
+				request.mockClear();
+
+				await launchInRepo("draft", revised);
+
+				expectRefused("only follows an approval with comments");
+			});
+
+			it("does not cover a different session type", async () => {
+				await launchInRepo("bug", revised);
+
+				expectRefused("only follows an approval with comments");
+			});
+
+			it("expires", async () => {
+				vi.spyOn(Date, "now").mockReturnValue(Date.now() + 2 * 60 * 60 * 1000);
+
+				await launchInRepo("draft", revised);
+
+				expectRefused("only follows an approval with comments");
+			});
 		});
 
-		it("refuses --confirmed, which would skip the preview", async () => {
+		it("refuses --confirmed when nothing was approved", async () => {
 			await launchInRepo("draft", { ...handoff, confirmed: true });
 
-			expectRefused("--confirmed cannot be used in a web session");
+			expectRefused("only follows an approval with comments");
 			expect(preview).not.toHaveBeenCalled();
 		});
 

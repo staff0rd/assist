@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
-import { isAgentHarness } from "../../lib/isAgentHarness";
 import type { GithubAssistMode } from "../../shared/githubAssistModes";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
-import { formatPreviewComments } from "../sessions/shared/formatPreviewComments";
+import { printApprovedComments } from "../sessions/shared/printApprovedComments";
 import { appendPreviewTarget } from "../sessions/shared/previewCommandKey";
+import { confirmHandoffInChat } from "./confirmHandoffInChat";
+import { handoffApprovals } from "./handoffApprovals";
 
 type HandoffPrompt = {
 	mode: GithubAssistMode;
@@ -13,7 +14,7 @@ type HandoffPrompt = {
 	confirmed?: boolean;
 };
 
-/** The approved prompt to send, with any comments left on approval appended; undefined when it still needs confirming in chat. */
+/** The approved prompt to send; undefined when the agent must first confirm it in chat or apply the comments left on approval. */
 export async function reviewHandoffPrompt({
 	mode,
 	cwd,
@@ -21,21 +22,20 @@ export async function reviewHandoffPrompt({
 	confirmed,
 }: HandoffPrompt): Promise<string | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
-	if (process.env.ASSIST_SESSION !== "1" || !sessionId) {
-		if (confirmed || !isAgentHarness()) return prompt;
-		console.log(prompt);
-		console.log(
-			`\nDraft only: no ${mode} session was started. Show this prompt in the chat, apply any changes the user asks for, then re-run with --confirmed to start the session.`,
-		);
-		return undefined;
-	}
-	if (confirmed)
+	if (process.env.ASSIST_SESSION !== "1" || !sessionId)
+		return confirmHandoffInChat(mode, prompt, confirmed);
+
+	const target = { sessionId, mode, cwd };
+	const approved = handoffApprovals.take(target);
+	if (confirmed) {
+		if (approved) return prompt;
 		throw new Error(
-			"--confirmed cannot be used in a web session; the preview pane is the gate, so re-run without it",
+			"--confirmed in a web session only follows an approval with comments; re-run without it to preview the prompt",
 		);
+	}
 
 	appendPreviewTarget(cwd);
-	const { comments = [] } = await awaitPreviewApproval(
+	const decision = await awaitPreviewApproval(
 		"Session prompt preview",
 		{
 			sessionId,
@@ -50,6 +50,11 @@ export async function reviewHandoffPrompt({
 				"No session was started. Revise the prompt to address every point above, then re-run the same command to preview the revision.",
 		},
 	);
-	if (comments.length === 0) return prompt;
-	return `${prompt.trimEnd()}\n\n## The user's comments on this prompt\n\nThese take precedence over the text above.\n\n${[...formatPreviewComments(comments)].join("\n")}\n`;
+	if (!decision.comments?.length) return prompt;
+	handoffApprovals.record(target);
+	printApprovedComments(decision);
+	console.log(
+		`No ${mode} session was started yet. Edit the prompt to apply every comment, changing nothing else, then re-run the same command with the edited prompt and --confirmed. That starts the session without another preview. Only the prompt is sent, so do not quote or mention the comments in it.`,
+	);
+	return undefined;
 }

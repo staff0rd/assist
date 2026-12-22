@@ -32,7 +32,7 @@ export function registerDescriptionLaunch(
 		)
 		.option(
 			"--confirmed",
-			"With --repo, start the session after the user confirmed the prompt in chat (agents outside a web session only)",
+			"With --repo, start the session without a preview: after the user confirmed the prompt in chat (agents outside a web session), or once the comments from a commented approval are applied to it (web session)",
 		)
 		.option("--resume-session <id>", resumeFlag)
 		.option("--harness <kind>", harnessFlag(feature))
