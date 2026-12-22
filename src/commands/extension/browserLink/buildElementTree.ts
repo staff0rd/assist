@@ -12,10 +12,10 @@ export function buildElementTree(
 		refs,
 		interactive,
 		lines: [],
-		truncated: false,
+		dropped: 0,
 		frames: [],
 	};
 	walkNode(walk, root, 0, false);
-	const { lines, truncated, frames } = walk;
-	return { lines, truncated, frames };
+	const { lines, dropped, frames } = walk;
+	return { lines, dropped, frames };
 }

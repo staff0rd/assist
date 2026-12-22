@@ -1,19 +1,24 @@
 import { injectBrowseScript } from "../siteGrant/injectBrowseScript";
+import type { FrameRead } from "./appendPage";
 import type { browserApi } from "./browserApi";
-import { isFrameAllowed } from "./isFrameAllowed";
+import { frameAccess } from "./frameAccess";
 import { probeTab } from "./probeTab";
-import type { BrowserRequest, PageRead } from "./types";
+import type { BrowserRequest, EmbeddedFrame, PageRead } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
+
+const UNREADABLE = { note: "not readable" };
 
 export async function readFrame(
 	api: Api,
 	tabId: number,
-	frameId: number,
-	request: BrowserRequest & { op: "read" },
-): Promise<PageRead | undefined> {
-	if (!(await isFrameAllowed(api, tabId, frameId))) return undefined;
-	if (await injectBrowseScript(api, tabId, frameId)) return undefined;
+	{ frameId, src }: EmbeddedFrame,
+	request: BrowserRequest & { op: "read" | "find" },
+): Promise<FrameRead> {
+	const { allowed, domain } = await frameAccess(api, tabId, frameId, src);
+	if (domain) return { note: `domain=${JSON.stringify(domain)} not allowed` };
+	if (!allowed) return UNREADABLE;
+	if (await injectBrowseScript(api, tabId, frameId)) return UNREADABLE;
 	const answer = await probeTab(api, tabId, request, frameId);
-	return answer?.result as PageRead | undefined;
+	return answer?.result ? { page: answer.result as PageRead } : UNREADABLE;
 }

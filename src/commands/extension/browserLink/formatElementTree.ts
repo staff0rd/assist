@@ -2,14 +2,14 @@ import { MAX_TREE_LINES } from "./pushTreeLine";
 import type { PageRead } from "./types";
 
 export function formatElementTree(
-	{ lines, truncated }: Pick<PageRead, "lines" | "truncated">,
+	{ lines, dropped }: Pick<PageRead, "lines" | "dropped">,
 	interactive = false,
 ): string {
 	if (lines.length === 0)
 		return interactive ? "no interactive elements" : "empty page";
 	return [
 		...lines,
-		...(truncated
+		...(dropped
 			? [`… stopped at ${MAX_TREE_LINES} lines; use --interactive to narrow it`]
 			: []),
 	].join("\n");

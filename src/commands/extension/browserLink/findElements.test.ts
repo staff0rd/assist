@@ -4,9 +4,11 @@ import { shopPageHtml } from "../fixtures/shopPageHtml";
 import { buildElementTree } from "./buildElementTree";
 import { createRefMap, type RefMap } from "./createRefMap";
 import { findElements, MAX_FIND_MATCHES } from "./findElements";
+import { formatFindMatches } from "./formatFindMatches";
 
 let refs: RefMap;
-const find = (query: string) => findElements(document.body, refs, query);
+const find = (query: string) =>
+	formatFindMatches(findElements(document.body, refs, query), query);
 
 describe("findElements", () => {
 	beforeEach(() => {

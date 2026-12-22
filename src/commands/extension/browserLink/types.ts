@@ -78,11 +78,19 @@ type ActionResult = Record<never, never>;
 
 type ReadResult = { tree: string };
 
-type EmbeddedFrame = { frameId: number; line: number; depth: number };
+export type EmbeddedFrame = {
+	frameId: number;
+	src: string;
+	iframe: string;
+	listed: boolean;
+	line: number;
+	depth: number;
+	childDepth: number;
+};
 
 export type PageRead = {
 	lines: string[];
-	truncated: boolean;
+	dropped: number;
 	frames: EmbeddedFrame[];
 };
 

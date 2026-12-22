@@ -8,12 +8,12 @@ const MAX_TEXT_LENGTH = 200;
 export type TreeWalk = PageRead & { refs: RefMap; interactive: boolean };
 
 export function pushTreeLine(
-	walk: Pick<PageRead, "lines" | "truncated">,
+	walk: Pick<PageRead, "lines" | "dropped">,
 	depth: number,
 	line: string,
 ): void {
 	if (walk.lines.length >= MAX_TREE_LINES) {
-		walk.truncated = true;
+		walk.dropped++;
 		return;
 	}
 	walk.lines.push(`${"  ".repeat(depth)}${line}`);

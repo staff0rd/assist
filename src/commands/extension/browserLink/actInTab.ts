@@ -1,5 +1,5 @@
 import type { browserApi } from "./browserApi";
-import { isFrameAllowed } from "./isFrameAllowed";
+import { frameAccess } from "./frameAccess";
 import { locateRefFrame } from "./locateRefFrame";
 import { probeReply } from "./probeReply";
 import { probeTab } from "./probeTab";
@@ -28,7 +28,7 @@ async function actInFrame(
 	if (frameId === MAIN_FRAME_ID) return probeTab(api, tabId, request);
 	const stale: ProbeAnswer = { running: true, error: staleRefError(ref) };
 	if (frameId === undefined) return stale;
-	if (!(await isFrameAllowed(api, tabId, frameId)))
+	if (!(await frameAccess(api, tabId, frameId)).allowed)
 		return {
 			running: true,
 			error: `assist is not allowed to act on the embedded page ${ref} is in`,

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as answerBrowserProbesModule from "./answerBrowserProbes";
+import { MAX_FIND_MATCHES } from "./findElements";
 import { MAX_TREE_LINES } from "./pushTreeLine";
 import { runBrowserRequest } from "./runBrowserRequest";
 import { SCAN_BADGE_TAG } from "./scanBadge/buildScanBadge";
@@ -96,10 +97,26 @@ async function run(request: BrowserRequest) {
 	return settled;
 }
 
-async function readLines(interactive = false): Promise<string[]> {
-	const reply = await run({ op: "read", interactive });
+async function treeLines(request: BrowserRequest): Promise<string[]> {
+	const reply = await run(request);
 	if (!reply.ok) throw new Error(reply.error);
 	return (reply.result as unknown as { tree: string }).tree.split("\n");
+}
+
+const readLines = (interactive = false) =>
+	treeLines({ op: "read", interactive });
+const findLines = (query: string) => treeLines({ op: "find", query });
+
+const AD = 'iframe "https://ads.test/" [ref] domain="ads.test" not allowed';
+
+function embedAd(parent = document) {
+	const { iframe } = embed(
+		ADS,
+		"https://ads.test/",
+		parent,
+		"<button>Ad</button>",
+	);
+	Object.defineProperty(iframe, "src", { value: "https://ads.test/frame" });
 }
 
 const refIn = (lines: string[], name: string) =>
@@ -215,13 +232,64 @@ describe("runBrowserRequest in embedded pages", () => {
 		["Firefox refuses", false],
 		["only screenshots let Firefox reach", true],
 	])("neither reads nor asks for a site %s", async (_which, everySite) => {
-		embed(ADS, "https://ads.test/", document, "<button>Ad</button>");
+		embedAd();
 		if (everySite) firefoxAllows = () => true;
-		const lines = await readLines();
-		expect(refIn(lines, "Ad")).toBe("");
-		expect(refIn(lines, "https://ads.test/")).not.toBe("");
-		expect(refIn(lines, "Pay")).not.toBe("");
+		for (const lines of [
+			await readLines(),
+			await readLines(true),
+			await findLines("ad"),
+		]) {
+			expect(refIn(lines, "Ad")).toBe("");
+			expect(anonymous(lines).filter((line) => line === AD)).toHaveLength(1);
+		}
 		expect(create).not.toHaveBeenCalled();
+	});
+
+	it("follows the same rules for a site embedded in an embedded page", async () => {
+		embedAd(shop.document);
+		expect(anonymous(await readLines())).toContain(`  ${AD}`);
+		expect(anonymous(await findLines("pay"))).toEqual([
+			'iframe "https://pay.test/" [ref]',
+			'button "Pay" [ref]',
+			AD,
+		]);
+	});
+
+	it("names no site when the iframe's src is allowed but Firefox refuses the page now in it", async () => {
+		Object.defineProperty(pay.iframe, "src", { value: "https://pay.test/" });
+		firefoxAllows = (url) => !url.includes("pay.test");
+		expect(anonymous(await readLines())).toContain(
+			'  iframe "https://pay.test/" [ref] not readable',
+		);
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it("finds matches in embedded pages, in page order, with refs that click", async () => {
+		const lines = await findLines("button");
+		expect(anonymous(lines)).toEqual([
+			'button "Save" [ref]',
+			'button "Buy" [ref]',
+			'button "Pay" [ref]',
+		]);
+		const clicked = vi.fn();
+		pay.document.addEventListener("click", clicked);
+		await run({ op: "click", ref: refIn(lines, "Pay") });
+		expect(clicked).toHaveBeenCalledOnce();
+	});
+
+	it("still names a page that is not allowed when find matches nothing or too much", async () => {
+		embedAd();
+		expect(anonymous(await findLines("checkout"))).toEqual([
+			'no elements match "checkout"',
+			AD,
+		]);
+		shop.document.body.innerHTML = "<button>Item</button>".repeat(
+			MAX_FIND_MATCHES + 3,
+		);
+		document.body.insertAdjacentHTML("afterbegin", "<button>Item</button>");
+		const lines = anonymous(await findLines("item"));
+		expect(lines).toHaveLength(MAX_FIND_MATCHES + 2);
+		expect(lines.slice(-2)).toEqual([AD, "… 4 more; narrow the query"]);
 	});
 
 	it("skips a hidden iframe", async () => {
