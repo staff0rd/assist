@@ -1,3 +1,10 @@
+# [0.1358.0](https://github.com/staff0rd/assist/compare/v0.1357.0...v0.1358.0) (2026-12-22)
+
+
+### Features
+
+* find inside embedded pages ([1727ec3](https://github.com/staff0rd/assist/commit/1727ec3675e7327444fc24f69274ee77a4f6c822))
+
 # [0.1357.0](https://github.com/staff0rd/assist/compare/v0.1356.0...v0.1357.0) (2026-12-22)
 
 
