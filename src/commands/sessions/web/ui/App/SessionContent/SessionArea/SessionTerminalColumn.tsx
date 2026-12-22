@@ -4,10 +4,6 @@ import type {
 	InterruptSession,
 } from "./LiveTranscriptArea";
 import { SessionBody } from "./SessionBody";
-import {
-	type SendPrDecision,
-	SessionPreviewSplit,
-} from "./SessionPreviewSplit";
 import { SessionLastMessage } from "./SessionTerminalColumn/SessionLastMessage";
 import type { TerminalAreaProps } from "./TerminalArea";
 import type { LiveTranscripts, SessionInfo } from "../../../types";
@@ -23,11 +19,9 @@ const columnSx = {
 
 export function SessionTerminalColumn({
 	activeSession,
-	sendPrDecision,
 	...body
 }: TerminalAreaProps & {
 	activeSession: SessionInfo | undefined;
-	sendPrDecision: SendPrDecision;
 	liveTranscripts: LiveTranscripts;
 	fetchSessionTranscript: FetchSessionTranscript;
 	interruptSession: InterruptSession;
@@ -36,13 +30,7 @@ export function SessionTerminalColumn({
 
 	return (
 		<Box sx={columnSx}>
-			<SessionPreviewSplit
-				session={activeSession}
-				sendPrDecision={sendPrDecision}
-				sendInput={body.sendInput}
-			>
-				<SessionBody {...body} activeSession={activeSession} />
-			</SessionPreviewSplit>
+			<SessionBody {...body} activeSession={activeSession} />
 			{activeSession !== undefined && !activeSession.sdk && (
 				<SessionLastMessage
 					message={activeSession.lastUserMessage}

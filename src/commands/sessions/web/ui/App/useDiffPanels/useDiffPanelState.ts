@@ -4,11 +4,14 @@ import {
 	type DiffPanel,
 	type DiffPanelMap,
 	type DiffPanelTarget,
+	openDiffPanel,
 	pruneDiffPanels,
 	setDiffPanelScope,
 	toggleDiffPanel,
 	toggleDiffPanelMode,
 } from "../toggleDiffPanel";
+import { panelKey } from "../SplitPanel/panelKey";
+import { isPanelBuried, raisePanel } from "../SplitPanel/raisePanel";
 
 export type DiffPanels = {
 	panelFor: (sessionId: string | null) => DiffPanel | undefined;
@@ -33,6 +36,13 @@ export function useDiffPanelState(
 	const togglePanel = useCallback(
 		(sessionId: string, target: DiffPanelTarget) => {
 			onActivateSession(sessionId);
+			const key = panelKey("diff", sessionId);
+			// why: a diff hidden under another panel comes back instead of closing unseen
+			if (isPanelBuried(key)) {
+				raisePanel(key);
+				setPanels((current) => openDiffPanel(current, sessionId, target));
+				return;
+			}
 			setPanels((current) => toggleDiffPanel(current, sessionId, target));
 		},
 		[onActivateSession],

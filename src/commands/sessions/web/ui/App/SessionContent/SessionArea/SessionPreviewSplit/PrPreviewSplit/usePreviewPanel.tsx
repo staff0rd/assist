@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { panelKey } from "../../../../SplitPanel/panelKey";
 import type { SplitPanelSource } from "../../../../SplitPanel/SplitPanelSource";
 import {
 	togglePreviewWidthMode,
@@ -20,7 +21,10 @@ export function usePreviewPanel({
 		[sessionId],
 	);
 	const open = preview !== null || placeholder !== undefined;
+	const newest = tabs?.previews[0]?.requestId ?? preview?.requestId;
 	return {
+		key: panelKey("preview", pane.sessionId),
+		openKey: placeholder !== undefined ? "placeholder" : newest,
 		content: open ? (
 			<PrPreviewSlideIn
 				rendered={preview}

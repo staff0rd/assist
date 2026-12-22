@@ -6,18 +6,38 @@ import {
 	render,
 	screen,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeSessionInfo } from "../../../../../../../test/mothers/makeSessionInfo";
-import type { PrPreview } from "../../../../../shared/SessionInfoBase";
-import { fetchEntries } from "../../ConfigView/useConfigEntries/fetchEntries";
-import type { SessionInfo } from "../../../types";
+import { makeSessionInfo } from "../../../../../../../../test/mothers/makeSessionInfo";
+import type { PrPreview } from "../../../../../../shared/SessionInfoBase";
+import { fetchEntries } from "../../../ConfigView/useConfigEntries/fetchEntries";
+import type { SessionInfo } from "../../../../types";
 import {
 	clearReopeningHighLevelReview,
 	markReopeningHighLevelReview,
-} from "../../useReopeningHighLevelReview";
-import { SessionPreviewSplit } from "./SessionPreviewSplit";
+} from "../../../useReopeningHighLevelReview";
+import { SplitPanel } from "../../../SplitPanel";
+import {
+	type SendPrDecision,
+	useSessionPreviewSource,
+} from "./useSessionPreviewSource";
 
-vi.mock("../../ConfigView/useConfigEntries/fetchEntries", () => ({
+function SessionPreviewSplit({
+	session,
+	sendPrDecision,
+	sendInput,
+	children,
+}: {
+	session: SessionInfo;
+	sendPrDecision: SendPrDecision;
+	sendInput: (sessionId: string, data: string) => void;
+	children: ReactNode;
+}) {
+	const preview = useSessionPreviewSource(session, sendPrDecision, sendInput);
+	return <SplitPanel sources={[preview]}>{children}</SplitPanel>;
+}
+
+vi.mock("../../../ConfigView/useConfigEntries/fetchEntries", () => ({
 	fetchEntries: vi.fn(),
 }));
 
@@ -121,7 +141,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe("SessionPreviewSplit", () => {
+describe("useSessionPreviewSource", () => {
 	it("shows a reopening placeholder while a reopen is in flight", () => {
 		renderSplit(makeSessionInfo({ id: "7" }));
 		expect(screen.queryByText(placeholderText)).toBeNull();
@@ -154,7 +174,7 @@ describe("SessionPreviewSplit", () => {
 	});
 });
 
-describe("SessionPreviewSplit question auto submit", () => {
+describe("useSessionPreviewSource question auto submit", () => {
 	it("delivers a pick made over a superseded review before the flag loads", async () => {
 		const loadAutoSubmit = autoSubmitLoad();
 		const sendPrDecision = vi.fn(() => true);

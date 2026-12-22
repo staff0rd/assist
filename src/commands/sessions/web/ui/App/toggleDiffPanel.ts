@@ -24,6 +24,18 @@ export function toggleDiffPanel(
 	return { ...panels, [sessionId]: { ...target, mode: open?.mode ?? "half" } };
 }
 
+/** Shows `target` without closing it when it is already the open diff. */
+export function openDiffPanel(
+	panels: DiffPanelMap,
+	sessionId: string,
+	target: DiffPanelTarget,
+): DiffPanelMap {
+	const open = panels[sessionId];
+	if (open && open.cwd === target.cwd && open.scope === target.scope)
+		return panels;
+	return toggleDiffPanel(panels, sessionId, target);
+}
+
 export function closeDiffPanel(
 	panels: DiffPanelMap,
 	sessionId: string,

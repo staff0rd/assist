@@ -8,7 +8,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrPreview } from "../../../shared/SessionInfoBase";
-import { PrPreviewSplit } from "./SessionContent/SessionArea/SessionPreviewSplit/PrPreviewSplit";
+import { usePreviewPanel } from "./SessionContent/SessionArea/SessionPreviewSplit/PrPreviewSplit/usePreviewPanel";
+import { SplitPanel } from "./SplitPanel";
+import { panelKey } from "./SplitPanel/panelKey";
 import { SplitPanelBar } from "./SplitPanel/SplitPanelBar";
 import type { SplitPanelSource } from "./SplitPanel/SplitPanelSource";
 import {
@@ -17,6 +19,7 @@ import {
 	toggleRulesPanelMode,
 	useRulesPanel,
 } from "./useRulesPanel";
+import { raisePanel } from "./SplitPanel/raisePanel";
 import { setPreviewWidthMode } from "./usePreviewWidthMode";
 
 const show: PrPreview = {
@@ -30,6 +33,7 @@ const show: PrPreview = {
 function useRulesSource(): SplitPanelSource {
 	const { open, mode } = useRulesPanel();
 	return {
+		key: panelKey("rules"),
 		content: open ? (
 			<SplitPanelBar
 				title="Rules"
@@ -43,17 +47,37 @@ function useRulesSource(): SplitPanelSource {
 	};
 }
 
-function Split({ preview }: { preview: PrPreview | null }) {
+function Split({
+	preview,
+	diff = false,
+}: {
+	preview: PrPreview | null;
+	diff?: boolean;
+}) {
+	const previewSource = usePreviewPanel({
+		sessionId: "s1",
+		preview,
+		onDecision: vi.fn(),
+	});
+	const diffSource: SplitPanelSource = {
+		key: panelKey("diff", "s1"),
+		content: diff ? (
+			<div data-testid="diff" style={{ overflow: "auto" }}>
+				Diff body
+			</div>
+		) : null,
+		mode: "full",
+		onToggleMode: () => {},
+	};
 	return (
-		<PrPreviewSplit
-			sessionId="s1"
-			preview={preview}
-			onDecision={vi.fn()}
-			fallback={useRulesSource()}
-		>
+		<SplitPanel sources={[diffSource, previewSource, useRulesSource()]}>
 			<div data-testid="terminal" />
-		</PrPreviewSplit>
+		</SplitPanel>
 	);
+}
+
+function shownText(text: string) {
+	return screen.getByText(text).closest("[inert]") === null;
 }
 
 function terminalWidth() {
@@ -92,11 +116,46 @@ describe("SplitPanel with Rules", () => {
 		expect(screen.getByText("Rules")).toBeTruthy();
 
 		rerender(<Split preview={show} />);
-		expect(screen.queryByText("Rules")).toBeNull();
-		expect(screen.getByText("Shown body")).toBeTruthy();
+		expect(shownText("Rules")).toBe(false);
+		expect(shownText("Shown body")).toBe(true);
 
 		rerender(<Split preview={null} />);
-		expect(screen.getByText("Rules")).toBeTruthy();
+		expect(shownText("Rules")).toBe(true);
 		expect(terminalWidth()).toBe("50%");
+	});
+
+	it("shows only the newest panel and brings the one underneath back with its width", () => {
+		act(() => openRulesPanel());
+		const { rerender } = render(<Split preview={null} />);
+
+		rerender(<Split preview={null} diff />);
+		expect(shownText("Diff body")).toBe(true);
+		expect(shownText("Rules")).toBe(false);
+		expect(terminalWidth()).toBe("0%");
+
+		rerender(<Split preview={show} diff />);
+		expect(shownText("Shown body")).toBe(true);
+		expect(shownText("Diff body")).toBe(false);
+		expect(terminalWidth()).toBe("50%");
+
+		const diff = screen.getByTestId("diff");
+		rerender(<Split preview={null} diff />);
+		expect(shownText("Diff body")).toBe(true);
+		expect(screen.getByTestId("diff")).toBe(diff);
+		expect(terminalWidth()).toBe("0%");
+
+		rerender(<Split preview={null} />);
+		expect(shownText("Rules")).toBe(true);
+		expect(terminalWidth()).toBe("50%");
+	});
+
+	it("puts Rules back on top when it is opened again over a diff", () => {
+		act(() => openRulesPanel());
+		const { rerender } = render(<Split preview={null} />);
+		rerender(<Split preview={null} diff />);
+		expect(shownText("Rules")).toBe(false);
+
+		act(() => raisePanel(panelKey("rules")));
+		expect(shownText("Rules")).toBe(true);
 	});
 });

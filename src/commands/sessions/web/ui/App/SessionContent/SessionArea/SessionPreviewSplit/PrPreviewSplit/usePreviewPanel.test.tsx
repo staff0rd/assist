@@ -7,13 +7,19 @@ import {
 	screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PrPreview } from "../../../../../../shared/SessionInfoBase";
+import type { PrPreview } from "../../../../../../../shared/SessionInfoBase";
 import {
 	setPreviewWidthMode,
 	togglePreviewWidthMode,
 	usePreviewWidthMode,
-} from "../../../usePreviewWidthMode";
-import { PrPreviewSplit } from "./PrPreviewSplit";
+} from "../../../../usePreviewWidthMode";
+import { SplitPanel } from "../../../../SplitPanel";
+import type { PrPreviewSplitProps } from "./PrPreviewSplitProps";
+import { usePreviewPanel } from "./usePreviewPanel";
+
+function PrPreviewSplit({ children, ...props }: PrPreviewSplitProps) {
+	return <SplitPanel sources={[usePreviewPanel(props)]}>{children}</SplitPanel>;
+}
 
 function preview(overrides: Partial<PrPreview> = {}): PrPreview {
 	return {
@@ -82,7 +88,7 @@ function renderSplit(value: PrPreview) {
 	return () => getComputedStyle(terminal).width;
 }
 
-describe("PrPreviewSplit", () => {
+describe("usePreviewPanel", () => {
 	it.each([
 		["high-level-review", preview()],
 		["show", preview({ kind: "show", body: "hi" })],

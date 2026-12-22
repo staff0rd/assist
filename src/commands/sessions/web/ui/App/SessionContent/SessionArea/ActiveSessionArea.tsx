@@ -8,9 +8,8 @@ import type {
 	InterruptSession,
 } from "./LiveTranscriptArea";
 import { SessionAreaTopBar } from "./SessionAreaTopBar";
-import { SessionDiffSplit } from "./SessionDiffSplit";
-import type { SendPrDecision } from "./SessionPreviewSplit";
-import { SessionTerminalColumn } from "./SessionTerminalColumn";
+import type { SendPrDecision } from "./SessionPreviewSplit/useSessionPreviewSource";
+import { SplitSessionColumn } from "./SplitSessionColumn";
 import { TransferPanel } from "./TransferPanel";
 import { transferStatus } from "../../../transfer/transferStatus";
 import type { TerminalAreaProps } from "./TerminalArea";
@@ -32,6 +31,7 @@ export type ActiveSessionAreaProps = TerminalAreaProps & {
 
 export function ActiveSessionArea({
 	lifecycle,
+	sendPrDecision,
 	...column
 }: ActiveSessionAreaProps) {
 	const activeSession = column.sessions.find((s) => s.id === column.activeId);
@@ -51,16 +51,11 @@ export function ActiveSessionArea({
 					{transferring ? (
 						<TransferPanel session={activeSession} />
 					) : (
-						<SessionDiffSplit
-							sessionId={column.activeId}
-							sessions={column.sessions}
-							sendInput={column.sendInput}
-						>
-							<SessionTerminalColumn
-								{...column}
-								activeSession={activeSession}
-							/>
-						</SessionDiffSplit>
+						<SplitSessionColumn
+							{...column}
+							activeSession={activeSession}
+							sendPrDecision={sendPrDecision}
+						/>
 					)}
 				</Box>
 			</SessionSlashProviders>

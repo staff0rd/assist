@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { panelKey } from "../../../SplitPanel/panelKey";
 import type { SplitPanelSource } from "../../../SplitPanel/SplitPanelSource";
 import type { DiffPanelMode } from "../../../toggleDiffPanel";
 import type { SessionInfo } from "../../../../types";
@@ -19,6 +20,7 @@ export function useDiffPanelSource(
 		if (sessionId !== null) togglePanelMode(sessionId);
 	}, [sessionId, togglePanelMode]);
 	return {
+		key: panelKey("diff", sessionId),
 		content:
 			panel && sessionId !== null ? (
 				<DiffPanelColumn

@@ -9,11 +9,8 @@ import {
 } from "./ActiveSessionArea";
 
 vi.mock("./SessionAreaTopBar", () => ({ SessionAreaTopBar: () => null }));
-vi.mock("./SessionDiffSplit", () => ({
-	SessionDiffSplit: ({ children }: { children: unknown }) => children,
-}));
-vi.mock("./SessionTerminalColumn", () => ({
-	SessionTerminalColumn: () => <div data-testid="terminal-column" />,
+vi.mock("./SplitSessionColumn", () => ({
+	SplitSessionColumn: () => <div data-testid="terminal-column" />,
 }));
 
 afterEach(cleanup);

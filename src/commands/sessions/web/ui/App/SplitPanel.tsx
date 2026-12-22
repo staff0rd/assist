@@ -1,26 +1,32 @@
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 import { exitOnSlideOut } from "./SplitPanel/exitOnSlideOut";
+import { PanelLayers } from "./SplitPanel/PanelLayers";
 import { slideInSx } from "./SplitPanel/slideInSx";
 import type { SplitPanelSource } from "./SplitPanel/SplitPanelSource";
 import { splitContainerSx } from "./SplitPanel/splitContainerSx";
 import { SplitTerminalColumn } from "./SplitPanel/SplitTerminalColumn";
 import { SplitPanelContext } from "./SplitPanel/useSplitPanelContext";
+import { usePanelStack } from "./SplitPanel/usePanelStack";
 import { useRetainedContent } from "./SplitPanel/useRetainedContent";
 import { useSplitLayout } from "./SplitPanel/useSplitLayout";
 
-/** The one half/full side panel beside (or, in narrow windows, under) the terminal. */
+/** The one half/full side panel beside (or, in narrow windows, under) the
+ * terminal, showing the newest of `sources` with the rest kept underneath. */
 export function SplitPanel({
-	content,
-	mode,
-	onToggleMode,
-	regionProps,
+	sources,
 	children,
-}: SplitPanelSource & { children: ReactNode }) {
-	const { open, rendered, onExited } = useRetainedContent(content);
+}: {
+	sources: [SplitPanelSource, ...SplitPanelSource[]];
+	children: ReactNode;
+}) {
+	const { active, open: layers, top } = usePanelStack(sources);
+	const { open, rendered, onExited } = useRetainedContent(
+		top ? <PanelLayers layers={layers} topKey={top.key} /> : null,
+	);
 	const { containerRef, width } = useSplitLayout(
-		mode,
-		onToggleMode,
+		active.mode,
+		active.onToggleMode,
 		rendered !== null,
 	);
 
@@ -37,10 +43,13 @@ export function SplitPanel({
 			<SplitPanelContext.Provider value={width}>
 				<Box
 					aria-hidden={!open}
-					{...(open ? regionProps : undefined)}
+					{...(open ? active.regionProps : undefined)}
 					tabIndex={open ? -1 : undefined}
 					onTransitionEnd={exitOnSlideOut(open, onExited)}
-					sx={slideInSx(open, width.full, width.stacked, width.flipping)}
+					sx={{
+						...slideInSx(open, width.full, width.stacked, width.flipping),
+						overflow: "hidden",
+					}}
 				>
 					{rendered}
 				</Box>

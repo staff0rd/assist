@@ -15,5 +15,5 @@ export function SessionDiffSplit({
 	children: ReactNode;
 }) {
 	const diff = useDiffPanelSource(sessionId, sessions, sendInput);
-	return <SplitPanel {...diff}>{children}</SplitPanel>;
+	return <SplitPanel sources={[diff]}>{children}</SplitPanel>;
 }

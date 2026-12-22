@@ -7,6 +7,8 @@ import { useDiffPanels } from "../../useDiffPanels";
 import { focusRegion } from "../../focusRegion";
 import { isRegionFocused } from "./useToggleDiffHotkey/isRegionFocused";
 import { sessionRegion } from "../../sessionRegion";
+import { panelKey } from "../../SplitPanel/panelKey";
+import { raisePanel } from "../../SplitPanel/raisePanel";
 import { togglePreviewFocus } from "./useToggleDiffHotkey/togglePreviewFocus";
 
 export function useToggleDiffHotkey({
@@ -43,6 +45,7 @@ export function useToggleDiffHotkey({
 					scope: "all",
 					node: session.node,
 				});
+			else raisePanel(panelKey("diff", id));
 			focusRegion(sessionRegion("diff", id), ringColor);
 		}, [session, showSessions, panelFor, togglePanel, closePanel, ringColor]),
 	);

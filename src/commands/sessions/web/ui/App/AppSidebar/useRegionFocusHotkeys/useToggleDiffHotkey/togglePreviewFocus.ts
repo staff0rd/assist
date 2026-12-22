@@ -1,5 +1,7 @@
 import { focusRegion } from "../../../focusRegion";
 import { sessionRegion } from "../../../sessionRegion";
+import { panelKey } from "../../../SplitPanel/panelKey";
+import { raisePanel } from "../../../SplitPanel/raisePanel";
 import { isRegionFocused } from "./isRegionFocused";
 
 export function togglePreviewFocus(
@@ -12,5 +14,6 @@ export function togglePreviewFocus(
 		return;
 	}
 	showSessions();
+	raisePanel(panelKey("preview", id));
 	focusRegion(sessionRegion("preview", id), ringColor);
 }
