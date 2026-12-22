@@ -1,3 +1,10 @@
+## [0.1359.4](https://github.com/staff0rd/assist/compare/v0.1359.3...v0.1359.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* show overlay for tabs focus and open ([d4814d9](https://github.com/staff0rd/assist/commit/d4814d9de6e1a3bbe7e11d9cc441f309c502da9f))
+
 ## [0.1359.3](https://github.com/staff0rd/assist/compare/v0.1359.2...v0.1359.3) (2026-12-22)
 
 
