@@ -179,7 +179,7 @@ describe("answerRelayRequest window raising", () => {
 		[
 			"focus",
 			{ op: "tabs", action: "focus", tabId: 7 },
-			["switch:7", ...raised(2)],
+			["badge", "switch:7", ...raised(2)],
 		],
 	] as [string, BrowserRequest, string[]][])(
 		"raises the window for tabs --%s without focusing it",

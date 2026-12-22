@@ -39,18 +39,20 @@ export function registerBrowserActions(command: Command): void {
 		),
 	).action(lazyAction(() => import("./browserNavigate"), "browserNavigate"));
 
-	command
-		.command("tabs")
-		.description(
-			"List every open tab (id, window, URL and title; * marks each window's active tab), or open, close or focus one",
-		)
-		.option("--open <url>", "Open an http(s) URL in a new tab")
-		.option("--close <id>", "Close the tab with this id")
-		.option(
-			"--focus <id>",
-			"Make the tab with this id active and bring its window forward, without taking keyboard focus",
-		)
-		.option(...BROWSER_OPTION)
-		.option(...SERVER_OPTION)
-		.action(lazyAction(() => import("./browserTabs"), "browserTabs"));
+	withDoingOption(
+		command
+			.command("tabs")
+			.description(
+				"List every open tab (id, window, URL and title; * marks each window's active tab), or open, close or focus one",
+			)
+			.option("--open <url>", "Open an http(s) URL in a new tab")
+			.option("--close <id>", "Close the tab with this id")
+			.option(
+				"--focus <id>",
+				"Make the tab with this id active and bring its window forward, without taking keyboard focus",
+			)
+			.option(...BROWSER_OPTION)
+			.option(...SERVER_OPTION),
+		{ with: ["open", "focus"] },
+	).action(lazyAction(() => import("./browserTabs"), "browserTabs"));
 }

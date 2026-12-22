@@ -34,6 +34,6 @@ export function registerBrowserConsole(browser: Command): void {
 					CONSOLE_DEFAULT_LIMIT,
 				),
 		),
-		"all",
+		{ unless: "all" },
 	).action(lazyAction(() => import("./browserConsole"), "browserConsole"));
 }

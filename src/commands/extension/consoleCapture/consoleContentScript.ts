@@ -1,3 +1,4 @@
+import { answerBadgeMessage } from "../browserLink/answerBadgeMessage";
 import { extensionRuntime } from "../sendToAssist/extensionRuntime";
 import { toCapturedEntry } from "./toCapturedEntry";
 import {
@@ -21,6 +22,10 @@ function parseDetail(detail: unknown): CapturedConsoleEntry | undefined {
 }
 
 export function consoleContentScript(): void {
+	// why: this script runs as the page starts to load, long before content.js and docs.js can answer
+	extensionRuntime()?.onMessage.addListener((message) =>
+		answerBadgeMessage(message),
+	);
 	let recording: boolean | undefined;
 	let pending: CapturedConsoleEntry[] = [];
 	let timer: ReturnType<typeof setTimeout> | undefined;

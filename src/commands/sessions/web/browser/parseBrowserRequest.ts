@@ -1,15 +1,12 @@
 import { parseDoing } from "../../../extension/browserLink/parseDoing";
-import type {
-	BrowserOp,
-	BrowserRequest,
-} from "../../../extension/browserLink/types";
+import type { BrowserRequest } from "../../../extension/browserLink/types";
 import { parseOpRequest } from "./parseOpRequest";
 
-const UNDESCRIBED_OPS: BrowserOp[] = ["status", "tabs"];
-
 function showsNoShade(request: BrowserRequest): boolean {
+	if (request.op === "tabs")
+		return request.action === "list" || request.action === "close";
 	return (
-		UNDESCRIBED_OPS.includes(request.op) ||
+		request.op === "status" ||
 		(request.op === "console" && request.all === true)
 	);
 }

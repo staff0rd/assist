@@ -169,7 +169,9 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 			{ op: "tabs", action: "close", tabId: 4 },
 		],
 	])("parses tabs %j", (fields, expected) => {
-		expect(parseBrowserRequest({ op: "tabs", ...fields })).toEqual(expected);
+		expect(parseBrowserRequest({ op: "tabs", ...fields, doing })).toMatchObject(
+			expected,
+		);
 	});
 
 	it.each([
@@ -180,7 +182,9 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 		{ action: "focus", tabId: "4" },
 		{ action: "move", tabId: 4 },
 	])("rejects tabs %j", (fields) => {
-		expect(parseBrowserRequest({ op: "tabs", ...fields })).toBeUndefined();
+		expect(
+			parseBrowserRequest({ op: "tabs", ...fields, doing }),
+		).toBeUndefined();
 	});
 });
 
@@ -197,6 +201,8 @@ describe("parseBrowserRequest doing", () => {
 		{ op: "screenshot" },
 		{ op: "console" },
 		{ op: "console", all: false },
+		{ op: "tabs", action: "open", to: "https://example.com/" },
+		{ op: "tabs", action: "focus", tabId: 4 },
 	];
 
 	it.each(described)("passes the trimmed description on $op", (fields) => {
@@ -216,6 +222,7 @@ describe("parseBrowserRequest doing", () => {
 	it.each([
 		{ op: "status" },
 		{ op: "tabs", action: "list" },
+		{ op: "tabs", action: "close", tabId: 4 },
 		{ op: "console", all: true },
 	])("needs none for %o", (fields) => {
 		expect(parseBrowserRequest(fields)).toEqual(fields);

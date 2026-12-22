@@ -24,7 +24,12 @@ function stub(tabs: Record<string, unknown> = {}) {
 	});
 	vi.stubGlobal("browser", {
 		runtime: { getManifest: () => ({ version: "1.0.0" }) },
-		tabs: { query: async () => [github], sendMessage, ...tabs },
+		tabs: {
+			query: async () => [github],
+			sendMessage,
+			remove: async () => undefined,
+			...tabs,
+		},
 		windows: { getLastFocused: async () => ({ id: 1 }) },
 		permissions: {
 			contains: async () => true,
@@ -48,6 +53,7 @@ describe("runBrowserRequest scan badge", () => {
 	it.each<BrowserRequest>([
 		{ op: "status" },
 		{ op: "tabs", action: "list" },
+		{ op: "tabs", action: "close", tabId: 7 },
 		{ op: "console", all: true },
 	])("sends no badge message for $op", async (request) => {
 		const calls = stub();

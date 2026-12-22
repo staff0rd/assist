@@ -3472,6 +3472,8 @@ Options:
   --browser <id>  Send the command to this connected browser (its id or name, as `assist browser
                   status` prints them) instead of the one used most recently
   --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
+  --doing <text>  Required with --open or --focus. Say what you are doing in plain words, such as
+                  "Opening order 1042"; the user sees it on the page (1 to 60 characters)
   -h, --help      display help for command
 
 === assist browser run --help

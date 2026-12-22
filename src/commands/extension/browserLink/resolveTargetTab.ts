@@ -5,6 +5,7 @@ import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import { activateTab } from "./activateTab";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
+import { openedTabOverlay } from "./openedTabOverlay";
 import type { RequestHooks } from "./RequestHooks";
 import { showBadgeBriefly } from "./showBadgeBriefly";
 import type { BrowserReply } from "./types";
@@ -18,6 +19,7 @@ export async function resolveTargetTab(
 ): Promise<{ id: number; url: string } | (BrowserReply & { ok: false })> {
 	const tab = await findTargetTab(api, url);
 	if ("ok" in tab) return tab;
+	openedTabOverlay.cancel(tab.id);
 	const decision = await tabGrantDecision(api, tab.url);
 	const asks = decision.kind === "ask";
 	if (!asks && decision.kind !== "unsupported")

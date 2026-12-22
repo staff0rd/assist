@@ -1,5 +1,6 @@
 import { actOnTabId } from "./actOnTabId";
 import type { browserApi } from "./browserApi";
+import { openedTabOverlay } from "./openedTabOverlay";
 import { openTab } from "./openTab";
 import { tabSummaries } from "./tabSummaries";
 import type { BrowserReply, TabsAction } from "./types";
@@ -9,7 +10,7 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 async function act(
 	api: Api,
-	action: TabsAction,
+	action: TabsAction & { doing?: string },
 	raiseWindow?: RaiseWindow,
 ): Promise<BrowserReply> {
 	if (action.action === "list") {
@@ -18,6 +19,7 @@ async function act(
 	}
 	if (action.action !== "open") return actOnTabId(api, action, raiseWindow);
 	const tab = await openTab(api, action.to);
+	if (tab.id !== undefined) openedTabOverlay.start(api, tab.id, action.doing);
 	await raiseWindow?.({ windowId: tab.windowId, switched: true });
 	return {
 		ok: true,
@@ -27,7 +29,7 @@ async function act(
 
 export async function manageTabs(
 	api: Api,
-	action: TabsAction,
+	action: TabsAction & { doing?: string },
 	raiseWindow?: RaiseWindow,
 ): Promise<BrowserReply> {
 	try {

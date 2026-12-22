@@ -55,6 +55,8 @@ describe("withDoingOption", () => {
 		["navigate", "example.com"],
 		["screenshot"],
 		["console"],
+		["tabs", "--open", "example.com"],
+		["tabs", "--focus", "4"],
 	])(
 		"is required by browser %s, without contacting the server",
 		async (...args) => {
@@ -70,24 +72,52 @@ describe("withDoingOption", () => {
 		},
 	);
 
-	it.each([["status"], ["tabs"], ["console", "--all"]])(
-		"is not needed by browser %s %s",
-		async (...args) => {
-			const fetched = vi
-				.spyOn(globalThis, "fetch")
-				.mockRejectedValue(new Error("server down"));
-			const exit = vi.spyOn(process, "exit").mockImplementation(() => {
-				throw new Error("exited");
-			});
-			const logged = vi.spyOn(console, "error").mockReturnValue(undefined);
-			const program = new Command();
-			registerBrowser(program);
-			isolate(program);
-			await program
-				.parseAsync(["browser", ...args], { from: "user" })
-				.catch(() => undefined);
-			expect(fetched).toHaveBeenCalled();
-			for (const spy of [fetched, exit, logged]) spy.mockRestore();
-		},
-	);
+	it.each([
+		["status"],
+		["tabs"],
+		["tabs", "--close", "4"],
+		["console", "--all"],
+	])("is not needed by browser %s %s", async (...args) => {
+		const fetched = vi
+			.spyOn(globalThis, "fetch")
+			.mockRejectedValue(new Error("server down"));
+		const exit = vi.spyOn(process, "exit").mockImplementation(() => {
+			throw new Error("exited");
+		});
+		const logged = vi.spyOn(console, "error").mockReturnValue(undefined);
+		const program = new Command();
+		registerBrowser(program);
+		isolate(program);
+		await program
+			.parseAsync(["browser", ...args], { from: "user" })
+			.catch(() => undefined);
+		expect(fetched).toHaveBeenCalled();
+		for (const spy of [fetched, exit, logged]) spy.mockRestore();
+	});
+
+	it.each([
+		[["--open", "example.com"], { action: "open", to: "https://example.com/" }],
+		[["--focus", "4"], { action: "focus", tabId: 4 }],
+	])("sends the description with tabs %j", async (args, action) => {
+		const fetched = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(
+				Response.json({ ok: true, version: "1", result: { tabs: [] } }),
+			);
+		const logged = vi.spyOn(console, "log").mockReturnValue(undefined);
+		const program = new Command();
+		registerBrowser(program);
+		await program.parseAsync(
+			["browser", "tabs", ...args, "--doing", "Testing"],
+			{
+				from: "user",
+			},
+		);
+		expect(JSON.parse(String(fetched.mock.calls[0][1]?.body))).toEqual({
+			op: "tabs",
+			...action,
+			doing: "Testing",
+		});
+		for (const spy of [fetched, logged]) spy.mockRestore();
+	});
 });
