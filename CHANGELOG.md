@@ -1,3 +1,10 @@
+# [0.1357.0](https://github.com/staff0rd/assist/compare/v0.1356.0...v0.1357.0) (2026-12-22)
+
+
+### Features
+
+* act inside allowed embedded pages ([ffa08bf](https://github.com/staff0rd/assist/commit/ffa08bf5e74e9cd6efac1cfb0a4429cf40b26aff))
+
 # [0.1356.0](https://github.com/staff0rd/assist/compare/v0.1355.0...v0.1356.0) (2026-12-22)
 
 
