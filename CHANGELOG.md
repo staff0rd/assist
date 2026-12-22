@@ -1,3 +1,10 @@
+# [0.1362.0](https://github.com/staff0rd/assist/compare/v0.1361.0...v0.1362.0) (2026-12-22)
+
+
+### Features
+
+* allow browser scripts for 1 hour ([3ef0293](https://github.com/staff0rd/assist/commit/3ef0293b3660c46e45660067c78be1be028d3337))
+
 # [0.1361.0](https://github.com/staff0rd/assist/compare/v0.1360.0...v0.1361.0) (2026-12-22)
 
 
