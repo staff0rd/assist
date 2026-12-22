@@ -445,7 +445,7 @@ describe("SessionArea last message beside the diff panel", () => {
 		expect(column.contains(screen.getByTestId("session-last-message"))).toBe(
 			true,
 		);
-		expect(getComputedStyle(column).display).toBe("none");
+		expect(getComputedStyle(column).width).toBe("0%");
 	});
 
 	it("hugs the left edge of the terminal, away from every right-hand panel", () => {

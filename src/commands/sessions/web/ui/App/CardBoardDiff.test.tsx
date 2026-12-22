@@ -146,7 +146,9 @@ describe("CardBoard diff panel", () => {
 		).toBe(true);
 
 		fireEvent.click(screen.getByRole("button", { name: "diff counts" }));
-		expect(screen.queryByTestId("diff-panel")).toBeNull();
+		expect(
+			screen.getByTestId("diff-panel").closest('[aria-hidden="true"]'),
+		).not.toBeNull();
 	});
 
 	it("Alt+D opens and focuses the diff, then closes it back to the terminal", () => {
@@ -158,7 +160,9 @@ describe("CardBoard diff panel", () => {
 		expect(document.activeElement).toBe(screen.getByTestId("diff-panel"));
 
 		pressAltD();
-		expect(screen.queryByTestId("diff-panel")).toBeNull();
+		expect(
+			screen.getByTestId("diff-panel").closest('[aria-hidden="true"]'),
+		).not.toBeNull();
 		expect(document.activeElement).toBe(screen.getByLabelText("terminal"));
 	});
 

@@ -1,21 +1,23 @@
 import Box from "@mui/material/Box";
 import { DiffContent } from "../../../DiffContent";
+import { useSplitPanelContext } from "../../../SplitPanel/useSplitPanelContext";
 import type { DiffPanel } from "../../../toggleDiffPanel";
 import type { SessionInfo } from "../../../../types";
 import { useDiffPanels } from "../../../useDiffPanels";
 import { ApiNodeContext } from "../../../../useApiNode";
 
-const columnSx = {
-	minWidth: 0,
-	display: "flex",
-	flexDirection: "column",
-	overflow: "hidden",
-	bgcolor: "background.paper",
-	borderColor: "divider",
-} as const;
-
-const halfSx = { ...columnSx, width: "50%", borderLeft: 1 } as const;
-const fullSx = { ...columnSx, width: "100%" } as const;
+function columnSx(full: boolean, stacked: boolean | undefined) {
+	return {
+		flex: 1,
+		minWidth: 0,
+		display: "flex",
+		flexDirection: "column",
+		overflow: "hidden",
+		bgcolor: "background.paper",
+		borderColor: "divider",
+		...(full ? {} : stacked ? { borderTop: 1 } : { borderLeft: 1 }),
+	} as const;
+}
 
 export function DiffPanelColumn({
 	sessionId,
@@ -29,9 +31,10 @@ export function DiffPanelColumn({
 	sendInput: (sessionId: string, data: string) => void;
 }) {
 	const { closePanel, setPanelScope, togglePanelMode } = useDiffPanels();
+	const { full, stacked } = useSplitPanelContext();
 
 	return (
-		<Box sx={panel.mode === "full" ? fullSx : halfSx}>
+		<Box sx={columnSx(full, stacked)}>
 			<ApiNodeContext.Provider value={panel.node}>
 				<DiffContent
 					cwd={panel.cwd}

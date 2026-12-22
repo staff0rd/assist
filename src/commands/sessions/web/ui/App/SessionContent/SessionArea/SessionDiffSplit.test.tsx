@@ -103,14 +103,19 @@ function widthOf(el: HTMLElement): string {
 	return globalThis.getComputedStyle(el).width;
 }
 
-function displayOf(el: HTMLElement): string {
-	return globalThis.getComputedStyle(el).display;
+function slidePanel(): HTMLElement {
+	const panel = screen.getByTestId("diff").closest("[aria-hidden]");
+	if (!(panel instanceof HTMLElement)) throw new Error("diff has no panel");
+	return panel;
 }
 
-function diffColumn(): HTMLElement {
-	const column = screen.getByTestId("diff").parentElement;
-	if (column === null) throw new Error("diff has no column");
-	return column;
+function expectNoOpenDiff() {
+	const diff = screen.queryByTestId("diff");
+	if (diff) expect(diff.closest('[aria-hidden="true"]')).not.toBeNull();
+}
+
+function finishSlide(panel: HTMLElement) {
+	fireEvent.transitionEnd(panel, { propertyName: "transform" });
 }
 
 function noteInput(): HTMLInputElement {
@@ -146,8 +151,7 @@ describe("SessionDiffSplit", () => {
 		openPanel();
 
 		expect(widthOf(terminalColumn())).toBe("50%");
-		expect(displayOf(terminalColumn())).toBe("flex");
-		expect(widthOf(diffColumn())).toBe("50%");
+		expect(widthOf(slidePanel())).toBe("50%");
 	});
 
 	it("collapses the terminal and fills the area in full mode", () => {
@@ -156,8 +160,8 @@ describe("SessionDiffSplit", () => {
 
 		toggleMode();
 
-		expect(displayOf(terminalColumn())).toBe("none");
-		expect(widthOf(diffColumn())).toBe("100%");
+		expect(widthOf(terminalColumn())).toBe("0%");
+		expect(widthOf(slidePanel())).toBe("100%");
 	});
 
 	it("returns to the even split when full mode is turned off", () => {
@@ -167,18 +171,33 @@ describe("SessionDiffSplit", () => {
 		toggleMode();
 		toggleMode();
 
-		expect(displayOf(terminalColumn())).toBe("flex");
 		expect(widthOf(terminalColumn())).toBe("50%");
 	});
 
-	it("restores the terminal to full width when the panel closes", () => {
+	it("slides the panel out when it closes, restoring the terminal", () => {
 		renderSplit();
 		openPanel();
+		const panel = slidePanel();
 
 		clickButton("close diff");
 
 		expect(widthOf(terminalColumn())).toBe("100%");
+		expect(panel.getAttribute("aria-hidden")).toBe("true");
+		expect(screen.getByTestId("diff")).toBeTruthy();
+
+		finishSlide(panel);
 		expect(screen.queryByTestId("diff")).toBeNull();
+	});
+
+	it("keeps the full width while a full panel slides out", () => {
+		renderSplit();
+		openPanel();
+		toggleMode();
+		const panel = slidePanel();
+
+		clickButton("close diff");
+
+		expect(widthOf(panel)).toBe("100%");
 	});
 });
 
@@ -212,7 +231,7 @@ describe("SessionDiffSplit session switching", () => {
 		switchSession();
 
 		expect(screen.getByTestId("diff").dataset.mode).toBe("full");
-		expect(displayOf(terminalColumn())).toBe("none");
+		expect(widthOf(terminalColumn())).toBe("0%");
 	});
 
 	it("keeps a closed panel closed after switching away and back", () => {
@@ -223,7 +242,7 @@ describe("SessionDiffSplit session switching", () => {
 		switchSession();
 		switchSession();
 
-		expect(screen.queryByTestId("diff")).toBeNull();
+		expectNoOpenDiff();
 	});
 
 	it("swaps in the newly active session's diff body", () => {
@@ -245,7 +264,7 @@ describe("SessionDiffSplit session switching", () => {
 
 		rerender(harness(["card-2"]));
 
-		expect(screen.queryByTestId("diff")).toBeNull();
+		expectNoOpenDiff();
 
 		switchSession();
 
