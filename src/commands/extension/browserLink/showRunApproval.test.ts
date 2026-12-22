@@ -2,43 +2,77 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { showRunApproval } from "./showRunApproval";
 
-function panel(): ShadowRoot {
-	const host = document.querySelector("[data-assist-run-approval]");
-	if (!host?.shadowRoot) throw new Error("approval panel not shown");
-	return host.shadowRoot;
+function spyOnPanel() {
+	const attachShadow = vi.spyOn(Element.prototype, "attachShadow");
+	const listen = vi.spyOn(HTMLButtonElement.prototype, "addEventListener");
+	const panel = () => attachShadow.mock.results[0]?.value as ShadowRoot;
+	const button = (selector: string) =>
+		panel().querySelector(selector) as HTMLButtonElement;
+	return {
+		panel,
+		scriptedClick: (selector: string) => button(selector).click(),
+		// why: jsdom cannot dispatch a trusted event, so hand the listener one
+		userClick(selector: string) {
+			const call = listen.mock.contexts.indexOf(button(selector));
+			const listener = listen.mock.calls[call]?.[1] as (event: object) => void;
+			listener({ isTrusted: true });
+		},
+	};
 }
 
-function click(selector: string): void {
-	(panel().querySelector(selector) as HTMLButtonElement).click();
-}
+const shown = () => document.querySelector("[data-assist-run-approval]");
 
 describe("showRunApproval", () => {
-	beforeEach(() => vi.useFakeTimers());
+	let view: ReturnType<typeof spyOnPanel>;
+	beforeEach(() => {
+		vi.useFakeTimers();
+		view = spyOnPanel();
+	});
 	afterEach(() => {
 		vi.useRealTimers();
-		document.body.innerHTML = "";
+		vi.restoreAllMocks();
+		shown()?.remove();
 	});
 
-	it("shows the full script and resolves run when Run is clicked", async () => {
-		const decision = showRunApproval("return document.title;", 60_000);
-		expect(panel().querySelector("pre")?.textContent).toBe(
+	it("shows the full script and what allowing covers", () => {
+		void showRunApproval("return document.title;", 60_000);
+		expect(view.panel().querySelector("pre")?.textContent).toBe(
 			"return document.title;",
 		);
-		click("button.run");
-		await expect(decision).resolves.toBe("run");
-		expect(document.querySelector("[data-assist-run-approval]")).toBeNull();
+		expect(view.panel().querySelector("p")?.textContent).toBe(
+			`Allowing for 1 hour runs later scripts on ${location.host} without showing them to you.`,
+		);
 	});
 
-	it("resolves declined when Dismiss is clicked", async () => {
+	it.each([
+		["button.run", "run"],
+		["button.allow", "allow"],
+		["button.dismiss", "declined"],
+	])("resolves when the user clicks %s", async (selector, expected) => {
 		const decision = showRunApproval("return 1;", 60_000);
-		click("button.dismiss");
-		await expect(decision).resolves.toBe("declined");
+		view.userClick(selector);
+		await expect(decision).resolves.toBe(expected);
+		expect(shown()).toBeNull();
+	});
+
+	it("ignores scripted clicks on every button", async () => {
+		const decision = showRunApproval("return 1;", 3_000);
+		for (const selector of ["button.run", "button.allow", "button.dismiss"])
+			view.scriptedClick(selector);
+		expect(shown()).not.toBeNull();
+		await vi.advanceTimersByTimeAsync(3_000);
+		await expect(decision).resolves.toBe("timeout");
+	});
+
+	it("keeps its buttons out of the page's reach", () => {
+		void showRunApproval("return 1;", 60_000);
+		expect(shown()?.shadowRoot).toBeNull();
 	});
 
 	it("resolves timeout and removes the panel when nobody decides", async () => {
 		const decision = showRunApproval("return 1;", 3_000);
 		await vi.advanceTimersByTimeAsync(3_000);
 		await expect(decision).resolves.toBe("timeout");
-		expect(document.querySelector("[data-assist-run-approval]")).toBeNull();
+		expect(shown()).toBeNull();
 	});
 });

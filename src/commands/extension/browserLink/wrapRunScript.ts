@@ -1,5 +1,6 @@
-export function wrapRunScript(code: string): string {
+export function wrapRunScript(code: string, host: string): string {
 	return `(async () => {
+	if (location.host !== ${JSON.stringify(host)}) return { moved: true };
 	const describe = (value) => {
 		if (value === undefined) return "undefined";
 		if (typeof value === "string") return value;

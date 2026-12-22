@@ -17,7 +17,7 @@ export function showRunApproval(
 	code: string,
 	timeoutMs: number,
 ): Promise<RunDecision> {
-	const panel = buildRunApprovalPanel(code);
+	const panel = buildRunApprovalPanel(code, location.host);
 	// why: a page whose body is its own stacking context would trap the panel under the shade
 	document.documentElement.append(panel.host);
 	const deadline = Date.now() + timeoutMs;
@@ -35,8 +35,17 @@ export function showRunApproval(
 			panel.host.remove();
 			resolve(decision);
 		}
-		panel.run.addEventListener("click", () => finish("run"));
-		panel.dismiss.addEventListener("click", () => finish("declined"));
+		function decideOnUserClick(
+			button: HTMLButtonElement,
+			decision: RunDecision,
+		): void {
+			button.addEventListener("click", (event) => {
+				if (event.isTrusted) finish(decision);
+			});
+		}
+		decideOnUserClick(panel.run, "run");
+		decideOnUserClick(panel.allow, "allow");
+		decideOnUserClick(panel.dismiss, "declined");
 		tick();
 	});
 }

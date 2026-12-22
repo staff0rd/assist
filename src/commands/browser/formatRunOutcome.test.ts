@@ -16,6 +16,17 @@ describe("formatRunOutcome", () => {
 		});
 	});
 
+	it("says the script did not run when the tab left the host", () => {
+		expect(
+			formatRunOutcome({ outcome: "moved", host: "uat.example.com" }),
+		).toMatchObject({
+			ok: false,
+			message: expect.stringMatching(
+				/^not run: the tab left uat\.example\.com/,
+			),
+		});
+	});
+
 	it("says declined for a dismissal and for a timeout", () => {
 		expect(formatRunOutcome({ outcome: "declined" }).message).toMatch(
 			/^declined: the user dismissed/,

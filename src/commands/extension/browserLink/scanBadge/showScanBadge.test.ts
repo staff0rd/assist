@@ -40,9 +40,13 @@ describe("showScanBadge", () => {
 
 	it("stacks below the run approval panel, outside the page body", () => {
 		showScanBadge()();
+		const attachShadow = vi.spyOn(Element.prototype, "attachShadow");
 		void showRunApproval("return 1;", 1_000);
+		const [{ value: root }] = attachShadow.mock.results as {
+			value: ShadowRoot;
+		}[];
 		const panel = document.querySelector("[data-assist-run-approval]");
-		const css = panel?.shadowRoot?.querySelector("style")?.textContent ?? "";
+		const css = root.querySelector("style")?.textContent ?? "";
 		const panelZ = Number(/z-index: (\d+)/.exec(css)?.[1]);
 		expect(Number(shade().style.zIndex)).toBeLessThan(panelZ);
 		expect(panel?.parentElement).toBe(document.documentElement);

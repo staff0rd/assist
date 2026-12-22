@@ -1,11 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { wrapRunScript } from "./wrapRunScript";
 
 function evaluate(code: string): Promise<unknown> {
-	return (0, eval)(wrapRunScript(code));
+	return (0, eval)(wrapRunScript(code, "uat.example.com"));
 }
 
 describe("wrapRunScript", () => {
+	beforeEach(() => vi.stubGlobal("location", { host: "uat.example.com" }));
+	afterEach(() => vi.unstubAllGlobals());
+
+	it("does not run the script on another host", async () => {
+		vi.stubGlobal("location", { host: "example.com" });
+		await expect(evaluate('throw new Error("ran");')).resolves.toEqual({
+			moved: true,
+		});
+	});
+
 	it("returns the awaited return value serialised as JSON", async () => {
 		await expect(
 			evaluate("return await Promise.resolve({ a: 1 });"),

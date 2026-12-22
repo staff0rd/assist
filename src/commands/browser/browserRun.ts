@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import chalk from "chalk";
+import { formatRunAllowance } from "./formatRunAllowance";
 import { formatRunOutcome } from "./formatRunOutcome";
 import { requestTab } from "./requestTab";
 
@@ -21,13 +22,15 @@ export async function browserRun(options: {
 		);
 		process.exit(1);
 	}
-	console.log("waiting for approval in the browser…");
+	console.log("waiting for the browser; the script may need approval there…");
 	const result = await requestTab(options, {
 		op: "run",
 		url: options.url,
 		doing: options.doing,
 		code,
 	});
+	if ("allowance" in result && result.allowance)
+		console.log(formatRunAllowance(result.allowance));
 	const { ok, message } = formatRunOutcome(result);
 	if (ok) {
 		console.log(message);

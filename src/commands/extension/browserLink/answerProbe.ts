@@ -38,6 +38,7 @@ export async function answerProbe(
 						request.code,
 						RUN_APPROVAL_TIMEOUT_MS,
 					),
+					host: location.host,
 				},
 			};
 		return { running: true };

@@ -7,6 +7,11 @@ export function formatRunOutcome(run: RunOutcome): {
 	if (run.outcome === "ran") return { ok: true, message: run.value };
 	if (run.outcome === "error")
 		return { ok: false, message: `script threw: ${run.error}` };
+	if (run.outcome === "moved")
+		return {
+			ok: false,
+			message: `not run: the tab left ${run.host} before the script started; run it again`,
+		};
 	if (run.outcome === "declined")
 		return { ok: false, message: "declined: the user dismissed the script" };
 	return {

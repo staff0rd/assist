@@ -2,17 +2,18 @@ import type { UserScriptsApi } from "./browserApi";
 import type { RunOutcome } from "./types";
 import { wrapRunScript } from "./wrapRunScript";
 
-type Wrapped = { value?: unknown; error?: unknown };
+type Wrapped = { moved?: unknown; value?: unknown; error?: unknown };
 
 export async function executeApprovedScript(
 	userScripts: Required<UserScriptsApi>,
 	tabId: number,
 	code: string,
+	host: string,
 ): Promise<RunOutcome> {
 	let injections: Awaited<ReturnType<Required<UserScriptsApi>["execute"]>>;
 	try {
 		injections = await userScripts.execute({
-			js: [{ code: wrapRunScript(code) }],
+			js: [{ code: wrapRunScript(code, host) }],
 			target: { tabId },
 			injectImmediately: true,
 		});
@@ -25,6 +26,7 @@ export async function executeApprovedScript(
 	const [injection] = injections;
 	if (injection?.error) return { outcome: "error", error: injection.error };
 	const wrapped = (injection?.result ?? {}) as Wrapped;
+	if (wrapped.moved === true) return { outcome: "moved", host };
 	if (typeof wrapped.error === "string")
 		return { outcome: "error", error: wrapped.error };
 	if (typeof wrapped.value === "string")

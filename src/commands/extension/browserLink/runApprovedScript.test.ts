@@ -12,9 +12,10 @@ function stubBrowser({
 	decision,
 	granted = true,
 	execute = vi.fn(),
-	sendMessage = vi
-		.fn()
-		.mockResolvedValue({ running: true, result: { decision } }),
+	sendMessage = vi.fn().mockResolvedValue({
+		running: true,
+		result: { decision, host: "github.com" },
+	}),
 }: {
 	decision?: string;
 	granted?: boolean;
@@ -77,7 +78,7 @@ describe("runBrowserRequest run", () => {
 		});
 	});
 
-	it.each(["declined", "timeout"])(
+	it.each(["declined", "timeout", undefined])(
 		"does not execute when the decision is %s",
 		async (decision) => {
 			const { execute } = stubBrowser({ decision });

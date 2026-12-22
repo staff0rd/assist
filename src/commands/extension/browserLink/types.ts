@@ -127,12 +127,17 @@ type TabsResult = { tabs: TabSummary[] };
 export type ConsoleResult = { recording: boolean; entries: ConsoleEntry[] };
 
 export type RunOutcome =
-	| { outcome: "ran"; value: string }
-	| { outcome: "error"; error: string }
+	| { outcome: "ran"; value: string; allowance?: RunAllowance }
+	| { outcome: "error"; error: string; allowance?: RunAllowance }
+	| { outcome: "moved"; host: string }
 	| { outcome: "declined" }
 	| { outcome: "timeout" };
 
-export type RunDecision = "run" | "declined" | "timeout";
+export type RunAllowance = { host: string; endsAt: number };
+
+export type RunDecision = "run" | "allow" | "declined" | "timeout";
+
+export type RunApproval = { decision: RunDecision; host: string };
 
 export type BrowserReply<O extends BrowserOp = BrowserOp> =
 	| { ok: true; result: { tabUrl: string } & ProbeResults[O] }
@@ -147,7 +152,7 @@ export type ProbeAnswer = {
 		| ReadResult
 		| PageRead
 		| ActionResult
-		| { decision: RunDecision };
+		| RunApproval;
 };
 
 export type RaiseOffer = { marker: string; shownWindowId?: number };
@@ -196,6 +201,10 @@ export const BROWSER_KEEPALIVE_TYPE = "assist-browser-keepalive";
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 export const RUN_APPROVAL_TIMEOUT_MS = 120_000;
+
+export const RUN_ALLOWANCE_MS = 60 * 60 * 1000;
+
+export const RUN_ALLOWANCES_KEY = "browserRunAllowances";
 
 export const SITE_GRANT_TIMEOUT_MS = 120_000;
 

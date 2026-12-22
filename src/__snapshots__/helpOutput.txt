@@ -3309,10 +3309,11 @@ Commands:
   tabs [options]                 List every open tab (id, window, URL and title; * marks each
                                  window's active tab), or open, close or focus one
   run [options]                  Show a script in an approval panel on the target tab and, once the
-                                 user clicks Run, print its return value or error. The script is the
-                                 body of an async function: `return` the value to print. To attach a
-                                 file to a file input, use `assist browser upload` instead: it needs
-                                 no approval
+                                 user clicks Run, print its return value or error. The user can also
+                                 allow every script on that exact host for 1 hour, which skips the
+                                 panel until then. The script is the body of an async function:
+                                 `return` the value to print. To attach a file to a file input, use
+                                 `assist browser upload` instead: it needs no approval
   console [options]              Print the target tab's recorded console warnings and errors,
                                  uncaught errors and unhandled rejections, oldest first. Recording
                                  is opt-in on the extension's options page
@@ -3503,8 +3504,9 @@ Options:
 Usage: assist browser run [options]
 
 Show a script in an approval panel on the target tab and, once the user clicks Run, print its return
-value or error. The script is the body of an async function: `return` the value to print. To attach
-a file to a file input, use `assist browser upload` instead: it needs no approval
+value or error. The user can also allow every script on that exact host for 1 hour, which skips the
+panel until then. The script is the body of an async function: `return` the value to print. To
+attach a file to a file input, use `assist browser upload` instead: it needs no approval
 
 Options:
   --file <script>    JavaScript file to run
