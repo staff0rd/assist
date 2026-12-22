@@ -11,7 +11,13 @@ const amazon = {
 
 type Listener = (message: unknown) => unknown;
 
-function stubBrowser(origins: string[]) {
+function stubBrowser(
+	origins: string[],
+	siteGrants: Record<string, number> = {},
+	url = amazon.url,
+) {
+	const stored: Record<string, unknown> = { siteGrants };
+	const revoked: ((change: { origins: string[] }) => void)[] = [];
 	const listeners: Listener[] = [];
 	const removed: ((id: number) => void)[] = [];
 	const executeScript = vi.fn().mockResolvedValue([]);
@@ -24,7 +30,7 @@ function stubBrowser(origins: string[]) {
 			onMessage: { addListener: (l: Listener) => listeners.push(l) },
 		},
 		tabs: {
-			query: async () => [amazon],
+			query: async () => [{ ...amazon, url }],
 			sendMessage: vi
 				.fn()
 				.mockResolvedValue({ running: true, result: { tree: "t" } }),
@@ -38,6 +44,17 @@ function stubBrowser(origins: string[]) {
 		permissions: {
 			contains: async () => false,
 			getAll: async () => ({ origins }),
+			onRemoved: {
+				addListener: (l: (change: { origins: string[] }) => void) =>
+					revoked.push(l),
+			},
+		},
+		storage: {
+			local: {
+				get: async (key: string) => ({ [key]: stored[key] }),
+				set: async (items: Record<string, unknown>) =>
+					Object.assign(stored, items),
+			},
 		},
 		scripting: { executeScript },
 	};
@@ -56,6 +73,9 @@ function stubBrowser(origins: string[]) {
 		create,
 		remove,
 		answer,
+		stored,
+		revoke: (origin: string) =>
+			revoked.forEach((l) => l({ origins: [origin] })),
 		closeWindow: () => removed.forEach((l) => l(99)),
 	};
 }
@@ -118,5 +138,57 @@ describe("site grants", () => {
 		await expect(again).resolves.toMatchObject({
 			error: "assist was not allowed to act on amazon.com",
 		});
+	});
+
+	it.each([
+		["before screenshots", ["https://*.amazon.com/*", "<all_urls>"]],
+		["after screenshots", ["<all_urls>"]],
+	])("remembers a site allowed %s", async (_when, origins) => {
+		const { create } = stubBrowser(origins, { "amazon.com": 1 });
+		await expect(read()).resolves.toMatchObject({ ok: true });
+		await expect(runBrowserRequest({ op: "status" })).resolves.toMatchObject({
+			result: { siteAccess: "granted", contentScript: true },
+		});
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it("covers subdomains of a site allowed after screenshots", async () => {
+		const { create } = stubBrowser(
+			["<all_urls>"],
+			{ "amazon.com": 1 },
+			"https://smile.amazon.com/",
+		);
+		await expect(read()).resolves.toMatchObject({ ok: true });
+		expect(create).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["never allowed while screenshots are", ["<all_urls>"], { "ebay.com": 1 }],
+		["recorded but no longer held by Firefox", [], { "amazon.com": 1 }],
+	])("asks for a site %s", async (_which, origins, grants) => {
+		const { create, answer } = stubBrowser(origins, grants);
+		await expect(runBrowserRequest({ op: "status" })).resolves.toMatchObject({
+			result: { siteAccess: "not granted" },
+		});
+		expect(create).not.toHaveBeenCalled();
+		const reply = read();
+		await untilWindowOpens(create);
+		answer(false);
+		await expect(reply).resolves.toMatchObject({ ok: false });
+	});
+
+	it("asks again once the site is revoked in Firefox, even with screenshots allowed", async () => {
+		const { create, answer, revoke, stored } = stubBrowser(["<all_urls>"], {
+			"amazon.com": 1,
+			"ebay.com": 2,
+		});
+		revoke("https://*.amazon.com/*");
+		await vi.waitFor(() =>
+			expect(stored.siteGrants).toEqual({ "ebay.com": 2 }),
+		);
+		const reply = read();
+		await untilWindowOpens(create);
+		answer(false);
+		await expect(reply).resolves.toMatchObject({ ok: false });
 	});
 });

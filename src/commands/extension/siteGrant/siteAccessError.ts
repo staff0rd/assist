@@ -1,8 +1,8 @@
 import type { browserApi } from "../browserLink/browserApi";
 import { isAssistHost } from "../browserLink/isAssistHost";
-import { grantDecision } from "./grantDecision";
 import { requestSiteGrant } from "./requestSiteGrant";
 import { injectBrowseScript } from "./injectBrowseScript";
+import { tabGrantDecision } from "./tabGrantDecision";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
@@ -15,8 +15,7 @@ export async function siteAccessError(
 	url: string | undefined,
 ): Promise<string | undefined> {
 	if (isAssistHost(url)) return undefined;
-	const all = await api.permissions?.getAll().catch(() => undefined);
-	const decision = grantDecision(url, all?.origins ?? []);
+	const decision = await tabGrantDecision(api, url);
 	if (decision.kind === "assist") return undefined;
 	if (decision.kind === "unsupported")
 		return `the target tab is not on an assist host (${ASSIST_HOSTS}) or an https:// site`;

@@ -1,5 +1,6 @@
-import { grantDecision } from "../siteGrant/grantDecision";
+import type { grantDecision } from "../siteGrant/grantDecision";
 import { siteAccessError } from "../siteGrant/siteAccessError";
+import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
 import { probeTab } from "./probeTab";
@@ -20,8 +21,7 @@ export async function answerStatus(
 ): Promise<BrowserReply> {
 	const tab = await findTargetTab(api, request.url);
 	if ("ok" in tab) return tab;
-	const all = await api.permissions?.getAll().catch(() => undefined);
-	const siteAccess = ACCESS[grantDecision(tab.url, all?.origins ?? []).kind];
+	const siteAccess = ACCESS[(await tabGrantDecision(api, tab.url)).kind];
 	const reachable =
 		siteAccess === "granted" &&
 		(await siteAccessError(api, tab.id, tab.url)) === undefined;

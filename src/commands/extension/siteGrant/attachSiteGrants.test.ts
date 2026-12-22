@@ -7,7 +7,8 @@ function stubBrowser(origins: string[]) {
 		siteGrants: { "amazon.com": new Date(2026, 11, 1).getTime() },
 	};
 	const remove = vi.fn(async ({ origins: removed }: { origins: string[] }) => {
-		origins.splice(origins.indexOf(removed[0]), 1);
+		const index = origins.indexOf(removed[0]);
+		if (index !== -1) origins.splice(index, 1);
 		return true;
 	});
 	vi.stubGlobal("browser", {
@@ -81,6 +82,28 @@ describe("attachSiteGrants", () => {
 		expect(
 			document.querySelector<HTMLElement>("[data-sites-empty]")?.hidden,
 		).toBe(false);
+	});
+
+	it("lists a site Firefox only covers with <all_urls> and forgets it on Remove", async () => {
+		const { stored } = stubBrowser(["<all_urls>"]);
+		await attachSiteGrants();
+		expect(rows()).toEqual([
+			expect.stringMatching(/^amazon\.comAllowed /),
+			"screenshots on any granted siteRemove",
+		]);
+		document
+			.querySelector<HTMLButtonElement>('[aria-label="Remove amazon.com"]')
+			?.click();
+		await vi.waitFor(() =>
+			expect(rows()).toEqual(["screenshots on any granted siteRemove"]),
+		);
+		expect(stored.siteGrants).toEqual({});
+	});
+
+	it("leaves out a recorded site Firefox no longer has access to", async () => {
+		stubBrowser([]);
+		await attachSiteGrants();
+		expect(rows()).toEqual([]);
 	});
 
 	it("lists the screenshots permission and revokes it on Remove", async () => {

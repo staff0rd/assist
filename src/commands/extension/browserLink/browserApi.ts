@@ -62,6 +62,7 @@ type BrowserApi = {
 			origins?: string[];
 		}) => Promise<boolean>;
 		getAll: () => Promise<{ origins?: string[] }>;
+		onRemoved?: Listener<{ origins?: string[] }>;
 	};
 	scripting?: {
 		executeScript: (injection: {

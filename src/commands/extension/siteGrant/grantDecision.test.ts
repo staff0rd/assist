@@ -12,29 +12,24 @@ describe("grantDecision", () => {
 	});
 
 	it("asks for the site's domain without www when it is not granted", () => {
-		expect(
-			grantDecision("https://www.amazon.com/dp/1", ["https://*.ebay.com/*"]),
-		).toEqual({ kind: "ask", domain: "amazon.com" });
+		expect(grantDecision("https://www.amazon.com/dp/1", ["ebay.com"])).toEqual({
+			kind: "ask",
+			domain: "amazon.com",
+		});
 	});
 
 	it("accepts the domain and its subdomains once granted", () => {
-		const origins = ["http://*/*", "https://*.amazon.com/*"];
-		expect(grantDecision("https://www.amazon.com/", origins)).toEqual({
+		const allowed = ["amazon.com"];
+		expect(grantDecision("https://www.amazon.com/", allowed)).toEqual({
 			kind: "granted",
 			domain: "amazon.com",
 		});
-		expect(grantDecision("https://smile.amazon.com/", origins)).toMatchObject({
+		expect(grantDecision("https://smile.amazon.com/", allowed)).toMatchObject({
 			kind: "granted",
 		});
-		expect(grantDecision("https://notamazon.com/", origins)).toMatchObject({
+		expect(grantDecision("https://notamazon.com/", allowed)).toMatchObject({
 			kind: "ask",
 		});
-	});
-
-	it("still asks per site when only the screenshots or all-sites permission is held", () => {
-		expect(
-			grantDecision("https://www.amazon.com/", ["<all_urls>", "https://*/*"]),
-		).toEqual({ kind: "ask", domain: "amazon.com" });
 	});
 
 	it("refuses pages that are not http or https", () => {

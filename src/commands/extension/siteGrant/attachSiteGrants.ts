@@ -1,4 +1,4 @@
-import { grantedDomains } from "./grantedDomains";
+import { allowedDomains } from "./allowedDomains";
 import { manifestOrigins } from "./manifestOrigins";
 import { setSiteGrantDate, siteGrantDates } from "./siteGrantDates";
 import { siteOrigin } from "./siteOrigin";
@@ -21,12 +21,12 @@ async function renderSites(
 	const origins = [...new Set(all.origins)].filter(
 		(origin) => !declared.has(origin),
 	);
-	const domains = grantedDomains(origins).sort();
+	const domains = allowedDomains(origins, Object.keys(dates)).sort();
 	const rerender = () => renderSites(permissions, list, empty);
 	const items = domains.map((domain) =>
 		siteItem(domain, dates[domain], async () => {
-			await permissions.remove({ origins: [siteOrigin(domain)] });
 			await setSiteGrantDate(domain, undefined);
+			await permissions.remove({ origins: [siteOrigin(domain)] });
 			await rerender();
 		}),
 	);

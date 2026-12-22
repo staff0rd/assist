@@ -1,5 +1,4 @@
 import { isAssistHost } from "../browserLink/isAssistHost";
-import { grantedDomains } from "./grantedDomains";
 import { siteDomain } from "./siteDomain";
 
 type GrantDecision =
@@ -19,12 +18,12 @@ function httpsHost(url: string): string | undefined {
 
 export function grantDecision(
 	url: string | undefined,
-	grantedOrigins: string[],
+	allowed: string[],
 ): GrantDecision {
 	if (isAssistHost(url)) return { kind: "assist" };
 	const host = url ? httpsHost(url) : undefined;
 	if (!host) return { kind: "unsupported" };
-	const granted = grantedDomains(grantedOrigins).some(
+	const granted = allowed.some(
 		(domain) => host === domain || host.endsWith(`.${domain}`),
 	);
 	return { kind: granted ? "granted" : "ask", domain: siteDomain(host) };

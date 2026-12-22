@@ -1,5 +1,5 @@
-import { grantDecision } from "../siteGrant/grantDecision";
 import { injectBrowseScript } from "../siteGrant/injectBrowseScript";
+import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import type { browserApi } from "./browserApi";
 import { sendBadge } from "./sendBadge";
 
@@ -11,8 +11,7 @@ export async function showBadgeOnLandedPage(
 	doing?: string,
 ): Promise<void> {
 	if (await sendBadge(api, tab.id, "show", doing)) return;
-	const all = await api.permissions?.getAll().catch(() => undefined);
-	if (grantDecision(tab.url, all?.origins ?? []).kind !== "granted") return;
+	if ((await tabGrantDecision(api, tab.url)).kind !== "granted") return;
 	if (await injectBrowseScript(api, tab.id)) return;
 	await sendBadge(api, tab.id, "show", doing);
 }
