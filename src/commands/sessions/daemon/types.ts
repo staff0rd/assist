@@ -14,6 +14,7 @@ import type { SdkViewState } from "../shared/SdkViewState";
 import type { SeedingInstall } from "../shared/SeedingInstall";
 import type { ScreenMirror } from "./createScreenMirror";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
+import type { TitleScan } from "./TitleScan";
 import type { SessionInterruption } from "./SessionInterruption";
 import type { StateWatcher } from "./worktree/watchGitState";
 
@@ -60,6 +61,7 @@ export type Session = SdkViewState & {
 	title?: string;
 	generatedTitle?: string;
 	titleGenerationStarted?: boolean;
+	titleScan?: TitleScan;
 	subtitle?: string;
 	commandType: CommandType;
 	harness?: HarnessKind;

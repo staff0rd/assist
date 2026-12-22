@@ -11,6 +11,8 @@ import { claudeRewindPoints } from "./claudeRewindPoints";
 import { claudeUnrecognisedShapes } from "./claudeUnrecognisedShapes";
 import type { ConversationReader } from "./types";
 
+const EVENT_RECORD = /"type":"(?:user|assistant|queued_command)"/;
+
 export const claudeConversationReader: ConversationReader = {
 	headBytes: 65_536,
 	locate: ({ cwd, claudeSessionId }) =>
@@ -21,6 +23,7 @@ export const claudeConversationReader: ConversationReader = {
 		cwd && claudeSessionId
 			? { dir: projectDirForCwd(cwd), file: `${claudeSessionId}.jsonl` }
 			: null,
+	mayHoldEvents: (line) => EVENT_RECORD.test(line),
 	events: (entries) => {
 		const resultUrls = claudeArtifactResultUrls(entries);
 		const withRewindPoint = claudeRewindPoints(entries);

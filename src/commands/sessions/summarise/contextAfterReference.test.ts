@@ -9,12 +9,17 @@ vi.mock("node:fs", async () =>
 );
 
 import { claudeConversationReader } from "../../../shared/harnessAdapters/claudeConversationReader";
-import { readConversationHead } from "../shared/readConversationHead";
+import { makeSession } from "../../../test/mothers/makeSession";
+import { scanTranscriptForTitle } from "../daemon/scanTranscriptForTitle";
 import { contextAfterReference } from "./contextAfterReference";
 
 function extractContextAfterReference(filePath: string): string | undefined {
-	const events = readConversationHead(claudeConversationReader, filePath);
-	return events && contextAfterReference(events);
+	return scanTranscriptForTitle(
+		makeSession(),
+		claudeConversationReader,
+		filePath,
+		contextAfterReference,
+	);
 }
 
 const mockOpenSync = vi.mocked(openSync);
@@ -74,11 +79,20 @@ function toolUseLine(): string {
 
 function mockFileContent(lines: string[]) {
 	mockOpenSync.mockReturnValue(42);
-	mockReadSync.mockImplementation((_fd, buf) => {
-		const bytes = Buffer.from(lines.join("\n"), "utf8");
-		bytes.copy(buf as Buffer);
-		return bytes.length;
-	});
+	const file = Buffer.from(lines.map((line) => `${line}\n`).join(""), "utf8");
+	mockReadSync.mockImplementation(((
+		_fd: number,
+		buf: Buffer,
+		offset: number,
+		length: number,
+		position: number,
+	) =>
+		file.copy(
+			buf,
+			offset,
+			position,
+			position + length,
+		)) as unknown as typeof readSync);
 }
 
 describe("extractContextAfterReference", () => {

@@ -194,6 +194,8 @@ export type ConversationReader = {
 	headBytes: number;
 	locate: (ref: ConversationRef) => string | null;
 	watchTarget: (ref: ConversationRef) => { dir: string; file: string } | null;
+	/** Cheap test on a raw line, so records that yield no events are skipped unparsed. */
+	mayHoldEvents?: (line: string) => boolean;
 	events: (entries: TranscriptEntry[]) => ConversationEvent[];
 	lifecycle: (
 		entries: TranscriptEntry[],

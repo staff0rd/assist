@@ -7,7 +7,7 @@ import {
 	readTranscriptTail,
 	readTranscriptTailSync,
 } from "../shared/readTranscriptTail";
-import { readTranscriptHead } from "../summarise/readTranscriptHead";
+import { readTranscriptChunk } from "../summarise/readTranscriptChunk";
 import { bindConversation } from "./bindConversation";
 import { deriveRestoreStatus } from "./deriveRestoreStatus";
 import { generateSessionTitle } from "./generateSessionTitle";
@@ -29,8 +29,8 @@ vi.mock("../shared/readTranscriptTail", () => ({
 	readTranscriptTail: vi.fn(),
 	readTranscriptTailSync: vi.fn(),
 }));
-vi.mock("../summarise/readTranscriptHead", () => ({
-	readTranscriptHead: vi.fn(),
+vi.mock("../summarise/readTranscriptChunk", () => ({
+	readTranscriptChunk: vi.fn(),
 }));
 vi.mock("./generateSessionTitle", () => ({
 	generateSessionTitle: vi.fn(async () => "Fake title"),
@@ -40,7 +40,7 @@ vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
 
 const tail = vi.mocked(readTranscriptTail);
 const tailSync = vi.mocked(readTranscriptTailSync);
-const head = vi.mocked(readTranscriptHead);
+const chunk = vi.mocked(readTranscriptChunk);
 
 type Line = Record<string, unknown>;
 const lines: Line[] = [];
@@ -54,7 +54,12 @@ function append(...added: Line[]) {
 		lines.push({ ...line, seq: String(lines.length + 1) });
 	tail.mockResolvedValue([...lines]);
 	tailSync.mockReturnValue([...lines]);
-	head.mockReturnValue(lines.map((line) => JSON.stringify(line)).join("\n"));
+	const file = Buffer.from(
+		lines.map((line) => `${JSON.stringify(line)}\n`).join(""),
+	);
+	chunk.mockImplementation((_path, offset, maxBytes) =>
+		file.subarray(offset, offset + maxBytes),
+	);
 }
 
 function fakeSession(overrides: Partial<Session> = {}): Session {

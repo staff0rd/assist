@@ -1,12 +1,12 @@
 import { conversationOf } from "../shared/conversationOf";
 import { isReferenceOnlyPrompt } from "../shared/isReferenceOnlyPrompt";
-import { readConversationHead } from "../shared/readConversationHead";
 import { sessionTitlePrompt } from "../shared/sessionTitlePrompt";
 import { contextAfterReference } from "../summarise/contextAfterReference";
 import { firstUserMessage } from "../summarise/firstUserMessage";
 import { cachedTranscriptPath } from "./cachedTranscriptPath";
 import { daemonLog } from "./daemonLog";
 import { runSessionTitleGeneration } from "./runSessionTitleGeneration";
+import { scanTranscriptForTitle } from "./scanTranscriptForTitle";
 import type { Session } from "./types";
 
 type TitleSource = "first-message" | "after-reference";
@@ -27,12 +27,12 @@ export function startTranscriptTitleGeneration(
 		conversation.reader.locate(conversation.ref);
 	if (!filePath) return;
 
-	const events = readConversationHead(conversation.reader, filePath);
-	if (!events) return;
-	const context =
-		source === "after-reference"
-			? contextAfterReference(events)
-			: firstUserMessage(events);
+	const context = scanTranscriptForTitle(
+		session,
+		conversation.reader,
+		filePath,
+		source === "after-reference" ? contextAfterReference : firstUserMessage,
+	);
 	if (!context) return;
 
 	daemonLog(

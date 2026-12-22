@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
 import { findTranscriptPathSync } from "../shared/findTranscriptPathSync";
-import { readConversationHead } from "../shared/readConversationHead";
 import { contextAfterReference } from "../summarise/contextAfterReference";
 import { firstUserMessage } from "../summarise/firstUserMessage";
 import { daemonLog } from "./daemonLog";
 import { generateSessionTitle } from "./generateSessionTitle";
+import { scanTranscriptForTitle } from "./scanTranscriptForTitle";
 import { startTranscriptTitleGeneration } from "./startTranscriptTitleGeneration";
 import type { Session } from "./types";
 
@@ -22,8 +22,10 @@ vi.mock("../summarise/contextAfterReference", () => ({
 		() => "saving a client record twice drops the contact email",
 	),
 }));
-vi.mock("../shared/readConversationHead", () => ({
-	readConversationHead: vi.fn(() => []),
+vi.mock("./scanTranscriptForTitle", () => ({
+	scanTranscriptForTitle: vi.fn((_session, _reader, _filePath, find) =>
+		find([]),
+	),
 }));
 vi.mock("../shared/findTranscriptPathSync", () => ({
 	findTranscriptPathSync: vi.fn(() => "/projects/repo/abc.jsonl"),
@@ -38,7 +40,7 @@ const mockGenerate = generateSessionTitle as unknown as ReturnType<
 const mockLog = daemonLog as unknown as ReturnType<typeof vi.fn>;
 const mockExtract = vi.mocked(firstUserMessage);
 const mockExtractContext = vi.mocked(contextAfterReference);
-const mockReadHead = vi.mocked(readConversationHead);
+const mockScan = vi.mocked(scanTranscriptForTitle);
 const mockFindPath = findTranscriptPathSync as unknown as ReturnType<
 	typeof vi.fn
 >;
@@ -145,9 +147,11 @@ describe("startTranscriptTitleGeneration", () => {
 			startTranscriptTitleGeneration(session, notify);
 			await flush();
 
-			expect(mockReadHead).toHaveBeenCalledWith(
+			expect(mockScan).toHaveBeenCalledWith(
+				session,
 				expect.anything(),
 				"/projects/repo/abc.jsonl",
+				expect.any(Function),
 			);
 			expect(mockExtractContext).toHaveBeenCalled();
 			expect(mockExtract).not.toHaveBeenCalled();
@@ -196,9 +200,11 @@ describe("startTranscriptTitleGeneration", () => {
 		await flush();
 
 		expect(mockFindPath).toHaveBeenCalledWith("/home/me/repo", "abc");
-		expect(mockReadHead).toHaveBeenCalledWith(
+		expect(mockScan).toHaveBeenCalledWith(
+			expect.anything(),
 			expect.anything(),
 			"/projects/repo/abc.jsonl",
+			expect.any(Function),
 		);
 		expect(mockExtract).toHaveBeenCalled();
 	});
@@ -243,9 +249,11 @@ describe("startTranscriptTitleGeneration", () => {
 		startTranscriptTitleGeneration(session, vi.fn());
 		await flush();
 
-		expect(mockReadHead).toHaveBeenCalledWith(
+		expect(mockScan).toHaveBeenCalledWith(
+			session,
 			expect.objectContaining({ headBytes: expect.any(Number) }),
 			"/codex/rollout-x-conv-1.jsonl",
+			expect.any(Function),
 		);
 		expect(mockFindPath).not.toHaveBeenCalled();
 		expect(mockGenerate).toHaveBeenCalledWith(
@@ -261,7 +269,7 @@ describe("startTranscriptTitleGeneration", () => {
 			vi.fn(),
 		);
 
-		expect(mockReadHead).not.toHaveBeenCalled();
+		expect(mockScan).not.toHaveBeenCalled();
 	});
 
 	it("reads no transcript for a harness without transcript.read", () => {
@@ -275,7 +283,7 @@ describe("startTranscriptTitleGeneration", () => {
 			vi.fn(),
 		);
 
-		expect(mockReadHead).not.toHaveBeenCalled();
+		expect(mockScan).not.toHaveBeenCalled();
 		expect(mockGenerate).not.toHaveBeenCalled();
 	});
 
