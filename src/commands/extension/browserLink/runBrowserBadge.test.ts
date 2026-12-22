@@ -67,6 +67,7 @@ describe("runBrowserRequest scan badge", () => {
 		});
 		expect(calls).toEqual([
 			"badge:show",
+			"badge:show",
 			"badge:conceal",
 			"capture",
 			"badge:reveal",
@@ -101,6 +102,7 @@ describe("runBrowserRequest scan badge", () => {
 		});
 		await run({ op: "navigate", to: "https://github.com/", doing });
 		expect(calls).toEqual([
+			`badge:show:${doing}`,
 			`badge:show:${doing}`,
 			"navigate",
 			`badge:show:${doing}`,

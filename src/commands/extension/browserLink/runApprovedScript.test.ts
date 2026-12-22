@@ -96,7 +96,11 @@ describe("runBrowserRequest run", () => {
 			error: expect.stringContaining("userScripts permission"),
 		});
 		expect(openOptionsPage).toHaveBeenCalled();
-		expect(sendMessage).not.toHaveBeenCalled();
+		expect(sendMessage).not.toHaveBeenCalledWith(
+			7,
+			expect.objectContaining({ type: "assist-browser-probe" }),
+			expect.anything(),
+		);
 	});
 
 	it("refuses when Firefox lacks userScripts.execute", async () => {

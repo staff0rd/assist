@@ -1,28 +1,43 @@
+import { injectBrowseScript } from "../siteGrant/injectBrowseScript";
+import { requestSiteAccess } from "../siteGrant/requestSiteAccess";
 import { siteAccessError } from "../siteGrant/siteAccessError";
+import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import { activateTab } from "./activateTab";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
 import type { RequestHooks } from "./RequestHooks";
+import { showBadgeBriefly } from "./showBadgeBriefly";
 import type { BrowserReply } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function resolveTargetTab(
 	api: Api,
-	url: string | undefined,
+	{ url, doing }: { url?: string; doing?: string },
 	hooks: RequestHooks,
 ): Promise<{ id: number; url: string } | (BrowserReply & { ok: false })> {
 	const tab = await findTargetTab(api, url);
 	if ("ok" in tab) return tab;
+	const decision = await tabGrantDecision(api, tab.url);
+	const asks = decision.kind === "ask";
+	if (!asks && decision.kind !== "unsupported")
+		await showBadgeBriefly(api, tab, doing);
 	await activateTab(api, tab);
-	const error = await siteAccessError(api, tab.id, tab.url, hooks);
+	if (asks) {
+		const refused = await requestSiteAccess(api, decision.domain, hooks);
+		if (refused) return { ok: false, tabUrl: tab.url, error: refused };
+		await showBadgeBriefly(api, tab, doing);
+	}
+	// why: after the permission prompt, which a raise would delay or cover, and before loading the script, which waits for the page to load
+	await hooks.raiseWindow?.({ windowId: tab.windowId, switched: !tab.active });
+	const error = asks
+		? await injectBrowseScript(api, tab.id)
+		: await siteAccessError(api, tab.id, tab.url);
 	if (error || !tab.url)
 		return {
 			ok: false,
 			tabUrl: tab.url,
 			error: error ?? "the target tab has no URL",
 		};
-	// why: after the permission prompt, which a raise would delay or cover
-	await hooks.raiseWindow?.({ windowId: tab.windowId, switched: !tab.active });
 	return { id: tab.id, url: tab.url };
 }

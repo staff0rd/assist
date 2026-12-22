@@ -90,12 +90,12 @@ describe("runBrowserRequest tab switching", () => {
 	});
 
 	it.each(pageCommands)(
-		"switches to a background tab before $op acts",
+		"shows the overlay, then switches to a background tab, before $op acts",
 		async (request) => {
 			const calls = stub();
 			await run(request);
-			expect(calls[0]).toBe(SWITCH);
-			expect(calls.length).toBeGreaterThan(1);
+			expect(calls.slice(0, 2)).toEqual(["badge", SWITCH]);
+			expect(calls.length).toBeGreaterThan(2);
 			expect(calls.filter((call) => call === SWITCH)).toHaveLength(1);
 		},
 	);
@@ -123,7 +123,7 @@ describe("runBrowserRequest tab switching", () => {
 		await expect(run({ op: "read", url: "behind" })).resolves.toMatchObject({
 			ok: true,
 		});
-		expect(calls).toEqual([SWITCH, "probe"]);
+		expect(calls).toEqual(["badge", SWITCH, "probe"]);
 	});
 
 	it.each<BrowserRequest>([

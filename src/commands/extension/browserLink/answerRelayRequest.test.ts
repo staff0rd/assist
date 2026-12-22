@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerRelayRequest } from "./answerRelayRequest";
-import type { BrowserRequest } from "./types";
+import { BROWSER_BADGE_TYPE, type BrowserRequest } from "./types";
 
 const front = {
 	id: 1,
@@ -45,8 +45,8 @@ function setup({
 		},
 		tabs: {
 			query: async () => [front, behind],
-			sendMessage: async () => {
-				calls.push("probe");
+			sendMessage: async (_tabId: number, message: { type: string }) => {
+				calls.push(message.type === BROWSER_BADGE_TYPE ? "badge" : "probe");
 				return {
 					running: true,
 					result: { lines: [], truncated: false, frames: [] },
@@ -106,19 +106,25 @@ describe("answerRelayRequest window raising", () => {
 				{ op: "read", url: "behind" },
 				{ marker: MARKER, shownWindowId: 2 },
 			),
-		).resolves.toEqual(["switch:7", ...raised(2), "probe", "response:true"]);
+		).resolves.toEqual([
+			"badge",
+			"switch:7",
+			...raised(2),
+			"probe",
+			"response:true",
+		]);
 	});
 
 	it("raises an active tab's window when the previous command used another", async () => {
 		await expect(
 			setup().ask({ op: "read" }, { marker: MARKER, shownWindowId: 2 }),
-		).resolves.toEqual([...raised(1), "probe", "response:true"]);
+		).resolves.toEqual(["badge", ...raised(1), "probe", "response:true"]);
 	});
 
 	it("does not raise again for the same tab", async () => {
 		await expect(
 			setup().ask({ op: "read" }, { marker: MARKER, shownWindowId: 1 }),
-		).resolves.toEqual(["probe", "response:true"]);
+		).resolves.toEqual(["badge", "probe", "response:true"]);
 	});
 
 	it("asks for site access before raising the prompt, then the tab", async () => {

@@ -17,6 +17,6 @@ export async function runBrowserRequest(
 		return answerConsoleRequest(request);
 	if (request.op === "tabs") return manageTabs(api, request, hooks.raiseWindow);
 	if (request.op === "status") return answerStatus(api, request);
-	const tab = await resolveTargetTab(api, request.url, hooks);
+	const tab = await resolveTargetTab(api, request, hooks);
 	return "ok" in tab ? tab : runPageCommand(api, tab, request, hooks);
 }

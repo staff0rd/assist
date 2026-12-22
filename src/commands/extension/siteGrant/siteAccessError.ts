@@ -1,5 +1,4 @@
 import type { browserApi } from "../browserLink/browserApi";
-import { isAssistHost } from "../browserLink/isAssistHost";
 import type { RequestHooks } from "../browserLink/RequestHooks";
 import { requestSiteAccess } from "./requestSiteAccess";
 import { injectBrowseScript } from "./injectBrowseScript";
@@ -16,7 +15,6 @@ export async function siteAccessError(
 	url: string | undefined,
 	hooks: RequestHooks = {},
 ): Promise<string | undefined> {
-	if (isAssistHost(url)) return undefined;
 	const decision = await tabGrantDecision(api, url);
 	if (decision.kind === "assist") return undefined;
 	if (decision.kind === "unsupported")

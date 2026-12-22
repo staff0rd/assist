@@ -61,6 +61,23 @@ describe("showScanBadge", () => {
 		expect(document.querySelector(SCAN_BADGE_TAG)).toBeNull();
 	});
 
+	it("skips the fade-in in a background tab but still fades out", () => {
+		const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+		showScanBadge()();
+		expect(shade().style.opacity).toBe("1");
+		expect(shade().style.transition).toBe("none");
+		hidden.mockReturnValue(false);
+		vi.advanceTimersByTime(4_000);
+		expect(shade().style.opacity).toBe("0");
+		expect(shade().style.transition).toContain("600ms");
+	});
+
+	it("draws the logo without waiting for an animation frame", () => {
+		vi.spyOn(globalThis, "requestAnimationFrame").mockReturnValue(1);
+		showScanBadge()();
+		expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalled();
+	});
+
 	it("hides the whole shade while concealed", () => {
 		showScanBadge()();
 		concealScanBadge(true);

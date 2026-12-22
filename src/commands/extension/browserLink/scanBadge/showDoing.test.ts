@@ -64,6 +64,17 @@ describe("showDoing", () => {
 		expect(labels()).toHaveLength(1);
 	});
 
+	it("swaps the description at once in a background tab", async () => {
+		vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+		const add = vi.spyOn(Element.prototype, "append");
+		await badge("Reading the orders list");
+		const label = add.mock.calls.flat().at(-1) as Element;
+		expect(label.className).toBe("doing shown");
+		await badge("Opening order 1042");
+		expect(labels()).toHaveLength(1);
+		expect(shown()).toEqual(["Opening order 1042"]);
+	});
+
 	it("keeps the same label when the description repeats", async () => {
 		await probe("Reading the orders list");
 		const [label] = labels();
