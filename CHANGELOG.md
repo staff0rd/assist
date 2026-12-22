@@ -1,3 +1,10 @@
+# [0.1378.0](https://github.com/staff0rd/assist/compare/v0.1377.0...v0.1378.0) (2026-12-22)
+
+
+### Features
+
+* audit rules before shortening ([698be83](https://github.com/staff0rd/assist/commit/698be83272015da0e143fcbb9637c957b2d4f138))
+
 # [0.1377.0](https://github.com/staff0rd/assist/compare/v0.1376.0...v0.1377.0) (2026-12-22)
 
 
