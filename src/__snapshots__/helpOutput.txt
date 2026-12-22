@@ -2822,6 +2822,8 @@ Commands:
                          session the rule opens in the preview pane first and is written only on
                          approval; rejecting writes nothing and exits non-zero with the reason and
                          comments
+  propose                Propose a change to an existing rule for approval on the Rules page;
+                         nothing is written until it is approved there
   index                  Record the directories that carry their own `## Rules` in the repo root's
                          CLAUDE.md, so scoped rules are discoverable from the root. Always
                          repo-wide, resolved from the cwd
@@ -2835,7 +2837,12 @@ root (default: cwd)
 
 Options:
   --full      Show each rule's full description as well as its title
+  --scopes    List the advice.rules entries in config instead, each with its title and text, grouped
+              under the scope id 'assist rules propose' takes
   -h, --help  display help for command
+
+Config:
+  assist rules add '<text>' --title '<title>' --user # listed under "Your rules"; user (db), user (node), repo (db) and repo (git) entries are concatenated in that order. --node writes ~/.assist.yml instead; 'assist config import-user' moves those into user (db)
 
 === assist rules add --help
 Usage: assist rules add [options] <text>
@@ -2857,6 +2864,50 @@ Options:
   --repo [name]    As --user, but append to advice.rules in repo (db), the shared per-repo override
                    every node sees, for the current repo or the named one
   -h, --help       display help for command
+
+=== assist rules propose --help
+Usage: assist rules propose [options] [command]
+
+Propose a change to an existing rule for approval on the Rules page; nothing is written until it is
+approved there
+
+Options:
+  -h, --help               display help for command
+
+Commands:
+  edit [options] <rule>    Propose new text or a new title for the rule with this exact title or
+                           code
+  delete [options] <rule>  Propose deleting the rule with this exact title or code
+  help [command]           display help for command
+
+=== assist rules propose edit --help
+Usage: assist rules propose edit [options] <rule>
+
+Propose new text or a new title for the rule with this exact title or code
+
+Options:
+  --text <text>    New rule text (default: unchanged)
+  --title <title>  New rule title (default: unchanged)
+  --scope <id>     Scope id holding the rule: user-db, user-node or repo-db (see 'assist rules list
+                   --scopes'), or claude-md:<dir>/ for a CLAUDE.md, with a bare claude-md: for the
+                   repo root's
+  --path <path>    Repo path the proposal belongs to, exactly as the Rules page has it (default:
+                   cwd)
+  --server <url>   assist web server to file the proposal with (default: "http://localhost:3100")
+  -h, --help       display help for command
+
+=== assist rules propose delete --help
+Usage: assist rules propose delete [options] <rule>
+
+Propose deleting the rule with this exact title or code
+
+Options:
+  --scope <id>    Scope id holding the rule: user-db, user-node or repo-db (see 'assist rules list
+                  --scopes'), or claude-md:<dir>/ for a CLAUDE.md, with a bare claude-md: for the
+                  repo root's
+  --path <path>   Repo path the proposal belongs to, exactly as the Rules page has it (default: cwd)
+  --server <url>  assist web server to file the proposal with (default: "http://localhost:3100")
+  -h, --help      display help for command
 
 === assist rules index --help
 Usage: assist rules index [options]
