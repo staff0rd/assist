@@ -1,3 +1,10 @@
+# [0.1364.0](https://github.com/staff0rd/assist/compare/v0.1363.1...v0.1364.0) (2026-12-22)
+
+
+### Features
+
+* per-part slack channel choice ([04c017a](https://github.com/staff0rd/assist/commit/04c017a43c2230c1822687c641fbfc097bd8eb22))
+
 ## [0.1363.1](https://github.com/staff0rd/assist/compare/v0.1363.0...v0.1363.1) (2026-12-22)
 
 
