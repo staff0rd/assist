@@ -1,3 +1,10 @@
+# [0.1376.0](https://github.com/staff0rd/assist/compare/v0.1375.0...v0.1376.0) (2026-12-22)
+
+
+### Features
+
+* show new rule proposals live ([3bf97af](https://github.com/staff0rd/assist/commit/3bf97af2a94fb35dbfffa7bd4b65f69e8c606cd1))
+
 # [0.1375.0](https://github.com/staff0rd/assist/compare/v0.1374.0...v0.1375.0) (2026-12-22)
 
 
