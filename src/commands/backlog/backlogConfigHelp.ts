@@ -1,4 +1,5 @@
 import type { ConfigHelpEntry } from "../../shared/configHelp";
+import { cloneConfigHelp } from "./cloneConfigHelp";
 
 export const backlogConfigHelp: ConfigHelpEntry[] = [
 	{
@@ -22,11 +23,7 @@ export const backlogConfigHelp: ConfigHelpEntry[] = [
 			"assist config set backlog.requirePrediction.registry docs/predictions.json",
 		note: 'path (from the repo root) to a JSON array of { id } predictions; when set, \'backlog propose\' refuses a story unless it names a registry id in "prediction" or gives a one-line "noPrediction" reason (default: unset, no check)',
 	},
-	{
-		key: "clone.baseDir",
-		setter: "assist config set clone.baseDir ~/git",
-		note: "base directory 'backlog clone' clones repos into (default: ~/git)",
-	},
+	...cloneConfigHelp,
 	{
 		key: "docs.refreshAfter",
 		setter: "assist config set docs.refreshAfter 5",

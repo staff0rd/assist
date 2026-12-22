@@ -14,6 +14,9 @@ vi.mock("./backlog/resolveModel", () => ({
 	resolveModel: vi.fn((value?: string | false) => value || undefined),
 }));
 
+vi.mock("./launchInRepo", () => ({ launchInRepo: vi.fn() }));
+
+import { launchInRepo } from "./launchInRepo";
 import { launchMode } from "./backlog/launchMode";
 import { resolveModel } from "./backlog/resolveModel";
 import { resolveHarness } from "./backlog/resolveHarness";
@@ -40,6 +43,32 @@ describe("registerDescriptionLaunch", () => {
 			);
 		},
 	);
+
+	it.each(["draft", "bug"] as const)(
+		"launches %s here, not through the daemon, without --repo",
+		async (name) => {
+			await parse(name, ["-"]);
+
+			expect(launchInRepo).not.toHaveBeenCalled();
+			expect(launchMode).toHaveBeenCalledWith(
+				name,
+				expect.objectContaining({ description: "-" }),
+			);
+		},
+	);
+
+	it("hands off with only the flags given when --repo is passed", async () => {
+		await parse("bug", ["--repo", "assist", "a thing"]);
+
+		expect(launchMode).not.toHaveBeenCalled();
+		expect(resolveHarness).not.toHaveBeenCalled();
+		expect(launchInRepo).toHaveBeenCalledWith("bug", {
+			repo: "assist",
+			description: "a thing",
+			harness: undefined,
+			model: undefined,
+		});
+	});
 
 	it("passes an explicit --harness through", async () => {
 		await parse("draft", ["--harness", "pi"]);

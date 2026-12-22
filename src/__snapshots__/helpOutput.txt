@@ -1917,7 +1917,7 @@ Config:
   assist config set backlog.parallelPhases true                              # experimental: let 'backlog run' start independent phases at once, each in its own worktree session (default: off; off runs phases one at a time and hides parallel run state)
   assist config set backlog.maxParallelPhases 3                              # with backlog.parallelPhases on, how many independent phases 'backlog run' runs at once, each in its own worktree (default: 3; 1 runs phases one at a time)
   assist config set backlog.requirePrediction.registry docs/predictions.json # path (from the repo root) to a JSON array of { id } predictions; when set, 'backlog propose' refuses a story unless it names a registry id in "prediction" or gives a one-line "noPrediction" reason (default: unset, no check)
-  assist config set clone.baseDir ~/git                                      # base directory 'backlog clone' clones repos into (default: ~/git)
+  assist config set clone.baseDir ~/git                                      # base directory 'backlog clone' clones repos into, and where 'draft --repo' and 'bug --repo' look up a clone by folder name (default: ~/git)
   assist config set docs.refreshAfter 5                                      # queue a 'Refresh docs' item once this many done stories are unswept (unset: Refresh docs is off — no button, no refresh-docs, no docs locking)
 
 === assist backlog list --help
@@ -4545,10 +4545,14 @@ Usage: assist draft|feat [options] [description]
 Launch a coding harness in /draft mode, chain into next on /next signal
 
 Arguments:
-  description            Text to forward to the /draft slash command
+  description            Text to forward to the /draft slash command; with --repo, - reads it from
+                         stdin
 
 Options:
   --once                 Exit when the initial task completes
+  --repo <repo>          Start a draft session in another repo through the sessions daemon instead
+                         of launching here; a path, or the folder name of a clone under
+                         clone.baseDir. Needs a description
   --resume-session <id>  Resume an interrupted harness session by its conversation id (used by the
                          sessions daemon on restart)
   --harness <kind>       Coding harness to launch (claude|codex|pi); defaults to the configured
@@ -4560,6 +4564,7 @@ Options:
   -h, --help             display help for command
 
 Config:
+  assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo' and 'bug --repo' look up a clone by folder name (default: ~/git)
   assist config set harness.engine <claude|claude-sdk|codex|codex-sdk|pi> # default coding harness launched by refine and other flows; claude-sdk (Claude (SDK)) drives your logged-in claude through the Agent SDK, and signed in with a Claude plan its usage draws from the same plan usage limits as Claude Code (Anthropic's monthly API credits cover the Agent SDK only with an API key); codex-sdk (Codex (SDK)) drives your logged-in codex through the Codex SDK
   assist config set harness.exposeCodexActions <true|false>               # force the web UI 'with Codex' actions off even when codex is on PATH
   assist config set harness.exposePiActions <true|false>                  # force the web UI 'with pi' actions off even when pi is on PATH
@@ -4582,10 +4587,14 @@ Usage: assist bug [options] [description]
 Launch a coding harness in /bug mode, chain into next on /next signal
 
 Arguments:
-  description            Text to forward to the /bug slash command
+  description            Text to forward to the /bug slash command; with --repo, - reads it from
+                         stdin
 
 Options:
   --once                 Exit when the initial task completes
+  --repo <repo>          Start a bug session in another repo through the sessions daemon instead of
+                         launching here; a path, or the folder name of a clone under clone.baseDir.
+                         Needs a description
   --resume-session <id>  Resume an interrupted harness session by its conversation id (used by the
                          sessions daemon on restart)
   --harness <kind>       Coding harness to launch (claude|codex|pi); defaults to the configured
@@ -4597,6 +4606,7 @@ Options:
   -h, --help             display help for command
 
 Config:
+  assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo' and 'bug --repo' look up a clone by folder name (default: ~/git)
   assist config set harness.engine <claude|claude-sdk|codex|codex-sdk|pi> # default coding harness launched by refine and other flows; claude-sdk (Claude (SDK)) drives your logged-in claude through the Agent SDK, and signed in with a Claude plan its usage draws from the same plan usage limits as Claude Code (Anthropic's monthly API credits cover the Agent SDK only with an API key); codex-sdk (Codex (SDK)) drives your logged-in codex through the Codex SDK
   assist config set harness.exposeCodexActions <true|false>               # force the web UI 'with Codex' actions off even when codex is on PATH
   assist config set harness.exposePiActions <true|false>                  # force the web UI 'with pi' actions off even when pi is on PATH

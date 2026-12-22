@@ -14,6 +14,7 @@ const SESSION_LAUNCH_ARGS: string[][] = [
 	["draft", "--once"],
 	["feat", "--once"],
 	["bug", "--once"],
+	["bug", "--once", "--", "- first\n- second"],
 	["refine", "--once"],
 	["refine", "--once", "--harness", "codex", "a279"],
 	["next"],
@@ -52,6 +53,23 @@ describe("assistResumeArgs", () => {
 		expect(
 			assistResumeArgs({ assistArgs: ["draft"], resumeSessionId: "conv-1" }),
 		).toEqual(["assist", "draft", "--resume-session", "conv-1"]);
+	});
+
+	it("puts the resume flag before the -- that shields a dash-led prompt", () => {
+		expect(
+			assistResumeArgs({
+				assistArgs: ["draft", "--once", "--", "- a list"],
+				resumeSessionId: "conv-1",
+			}),
+		).toEqual([
+			"assist",
+			"draft",
+			"--once",
+			"--resume-session",
+			"conv-1",
+			"--",
+			"- a list",
+		]);
 	});
 
 	it("omits the resume flag for a command that does not declare it", () => {

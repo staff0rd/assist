@@ -1,17 +1,13 @@
 import type { Command } from "commander";
 import type { HarnessFeature } from "../shared/harnessAdapters/types";
 import { configHelp } from "../shared/configHelp";
+import { cloneConfigHelp } from "./backlog/cloneConfigHelp";
 import { harnessConfigHelp } from "./backlog/harnessConfigHelp";
 import { harnessDefaultsConfigHelp } from "./backlog/harnessDefaultsConfigHelp";
+import type { LaunchDescriptionOptions } from "./launchDescription";
+
 const harnessFlag = (feature: HarnessFeature) =>
 	`Coding harness to launch (claude|codex|pi); defaults to the configured harness.defaults.<command>.harness, then harness.engine. Exits with the reasons, without launching, when ${feature.label} is unavailable on it`;
-
-type LaunchOpts = {
-	once?: boolean;
-	resumeSession?: string;
-	harness?: string;
-	model?: string | false;
-};
 
 export function registerDescriptionLaunch(
 	program: Command,
@@ -26,10 +22,14 @@ export function registerDescriptionLaunch(
 		.command(name)
 		.argument(
 			"[description]",
-			`Text to forward to the /${slashCommand} slash command`,
+			`Text to forward to the /${slashCommand} slash command; with --repo, - reads it from stdin`,
 		)
 		.description(description)
 		.option("--once", "Exit when the initial task completes")
+		.option(
+			"--repo <repo>",
+			`Start a ${name} session in another repo through the sessions daemon instead of launching here; a path, or the folder name of a clone under clone.baseDir. Needs a description`,
+		)
 		.option("--resume-session <id>", resumeFlag)
 		.option("--harness <kind>", harnessFlag(feature))
 		.option(
@@ -37,20 +37,19 @@ export function registerDescriptionLaunch(
 			`Model to launch the harness with; defaults to harness.defaults.${name}.model while the ${name} type's harness is used`,
 		)
 		.option("--no-model", "Launch with the harness's own default model")
-		.action(async (text: string | undefined, opts: LaunchOpts) => {
-			const { launchMode } = await import("./backlog/launchMode");
-			const { resolveHarness } = await import("./backlog/resolveHarness");
-			const { resolveModel } = await import("./backlog/resolveModel");
-			const harness = resolveHarness(opts.harness, name);
-			return launchMode(slashCommand, {
-				once: opts.once,
-				description: text,
-				resumeSessionId: opts.resumeSession,
-				harness,
-				model: resolveModel(opts.model, name, harness),
+		.action(async (text: string | undefined, opts: LaunchDescriptionOptions) =>
+			(await import("./launchDescription")).launchDescription(
+				name,
+				slashCommand,
 				feature,
-			});
-		});
-	configHelp(command, [...harnessConfigHelp, ...harnessDefaultsConfigHelp]);
+				text,
+				opts,
+			),
+		);
+	configHelp(command, [
+		...cloneConfigHelp,
+		...harnessConfigHelp,
+		...harnessDefaultsConfigHelp,
+	]);
 	if (alias) command.alias(alias);
 }

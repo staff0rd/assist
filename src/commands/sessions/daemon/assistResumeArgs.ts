@@ -5,7 +5,14 @@ export function assistResumeArgs(session: {
 	resumeSessionId?: string;
 }): string[] {
 	const args = ["assist", ...session.assistArgs];
-	return session.resumeSessionId && acceptsResumeSession(session.assistArgs)
-		? [...args, "--resume-session", session.resumeSessionId]
-		: args;
+	if (!session.resumeSessionId || !acceptsResumeSession(session.assistArgs))
+		return args;
+	const separator = args.indexOf("--");
+	const optionsEnd = separator === -1 ? args.length : separator;
+	return [
+		...args.slice(0, optionsEnd),
+		"--resume-session",
+		session.resumeSessionId,
+		...args.slice(optionsEnd),
+	];
 }
