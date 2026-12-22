@@ -1,3 +1,10 @@
+# [0.1374.0](https://github.com/staff0rd/assist/compare/v0.1373.1...v0.1374.0) (2026-12-22)
+
+
+### Features
+
+* load long instructions in full ([6fb87e0](https://github.com/staff0rd/assist/commit/6fb87e07cf21a7ea69e68bf2af471301a7bbb631))
+
 ## [0.1373.1](https://github.com/staff0rd/assist/compare/v0.1373.0...v0.1373.1) (2026-12-22)
 
 
