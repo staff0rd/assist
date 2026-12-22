@@ -18,13 +18,7 @@
 	"web_accessible_resources": [
 		{
 			"resources": ["icons/assist-32.png"],
-			"matches": [
-				"https://github.com/*",
-				"https://dev.azure.com/*",
-				"https://*.visualstudio.com/*",
-				"https://mail.google.com/*",
-				"http://*/*"
-			]
+			"matches": ["https://*/*", "http://*/*"]
 		}
 	],
 	"content_security_policy": {

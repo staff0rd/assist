@@ -9,6 +9,7 @@ const manifest = JSON.parse(
 	host_permissions: string[];
 	optional_host_permissions?: string[];
 	permissions: string[];
+	web_accessible_resources: { resources: string[]; matches: string[] }[];
 	content_security_policy?: { extension_pages?: string };
 	action?: { default_icon?: unknown; default_popup?: string };
 	options_ui?: { open_in_tab?: boolean };
@@ -44,6 +45,15 @@ describe("extension manifest", () => {
 		expect(manifest.optional_host_permissions).toContain("https://*/*");
 		expect(manifest.permissions).toEqual(
 			expect.arrayContaining(["tabs", "scripting"]),
+		);
+	});
+
+	it("makes the assist icon loadable on every host it can inject into, including granted https sites", () => {
+		const iconMatches = manifest.web_accessible_resources
+			.filter((r) => r.resources.includes("icons/assist-32.png"))
+			.flatMap((r) => r.matches);
+		expect(iconMatches).toEqual(
+			expect.arrayContaining([...manifest.host_permissions, "https://*/*"]),
 		);
 	});
 
