@@ -1,5 +1,6 @@
 import { actOnTabId } from "./actOnTabId";
 import type { browserApi } from "./browserApi";
+import { openTab } from "./openTab";
 import { tabSummaries } from "./tabSummaries";
 import type { BrowserReply, TabsAction } from "./types";
 
@@ -11,8 +12,7 @@ async function act(api: Api, action: TabsAction): Promise<BrowserReply> {
 		return { ok: true, result: { tabUrl: "", tabs } };
 	}
 	if (action.action !== "open") return actOnTabId(api, action);
-	if (!api.tabs.create) throw new Error("this Firefox cannot open tabs");
-	const tab = await api.tabs.create({ url: action.to });
+	const tab = await openTab(api, action.to);
 	return {
 		ok: true,
 		result: { tabUrl: tab.url ?? action.to, tabs: tabSummaries(tab) },

@@ -3,8 +3,12 @@ type StorageArea = {
 	set: (items: Record<string, unknown>) => Promise<void>;
 };
 
-type ExtensionGlobal = { browser?: { storage?: { local?: StorageArea } } };
+type ExtensionGlobal = {
+	browser?: { storage?: { local?: StorageArea; session?: StorageArea } };
+};
 
-export function extensionStorage(): StorageArea | undefined {
-	return (globalThis as ExtensionGlobal).browser?.storage?.local;
+export function extensionStorage(
+	area: "local" | "session" = "local",
+): StorageArea | undefined {
+	return (globalThis as ExtensionGlobal).browser?.storage?.[area];
 }
