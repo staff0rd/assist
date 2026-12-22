@@ -1,3 +1,10 @@
+## [0.1353.1](https://github.com/staff0rd/assist/compare/v0.1353.0...v0.1353.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* match context percentage font ([65c8562](https://github.com/staff0rd/assist/commit/65c85628718c9a6b6b9dbc23fbcae39ef53a8913))
+
 # [0.1353.0](https://github.com/staff0rd/assist/compare/v0.1352.0...v0.1353.0) (2026-12-22)
 
 
