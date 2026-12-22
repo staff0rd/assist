@@ -108,6 +108,88 @@ describe("ContextUsageButton", () => {
 		expect(screen.getByText("71,620")).toBeTruthy();
 	});
 
+	describe("drill-down", () => {
+		const skills = Array.from({ length: 10 }, (_, i) => ({
+			name: `skill-${i}`,
+			tokens: 100 - i,
+			source: "user",
+		}));
+		const detailed = () =>
+			ready({
+				categories: [
+					{
+						id: "messages",
+						name: "Messages",
+						tokens: 900,
+						groups: [
+							{
+								title: "By type",
+								items: [{ name: "Tool results", tokens: 7 }],
+							},
+							{ title: "By tool", items: [{ name: "Bash", tokens: 6 }] },
+						],
+					},
+					{
+						id: "skills",
+						name: "Skills",
+						tokens: 800,
+						groups: [{ items: skills }],
+					},
+					{ id: "system_tools", name: "System tools", tokens: 50 },
+				],
+			});
+		const toggle = (name: RegExp) => screen.findByRole("button", { name });
+		const rowsIn = (name: string) =>
+			within(screen.getByRole("list", { name }))
+				.getAllByRole("listitem")
+				.map((row) => row.textContent);
+
+		it("shows the top eight items and sums the rest", async () => {
+			const { onClick } = renderCard(async () => detailed());
+			fireEvent.click(trigger());
+			fireEvent.click(await toggle(/^Skills/));
+
+			const rows = rowsIn("Skills");
+			expect(rows).toHaveLength(9);
+			expect(rows[0]).toBe("skill-0user100");
+			expect(rows[8]).toBe("2 more183");
+			expect(onClick).not.toHaveBeenCalled();
+
+			fireEvent.click(await toggle(/^Skills/));
+			expect(screen.queryByRole("list", { name: "Skills" })).toBeNull();
+		});
+
+		it("splits messages into titled groups", async () => {
+			renderCard(async () => detailed());
+			fireEvent.click(trigger());
+			fireEvent.click(await toggle(/^Messages/));
+
+			expect(rowsIn("By type")).toEqual(["Tool results7"]);
+			expect(rowsIn("By tool")).toEqual(["Bash6"]);
+		});
+
+		it("does not expand a category without items", async () => {
+			renderCard(async () => detailed());
+			fireEvent.click(trigger());
+
+			expect(await screen.findByText("System tools")).toBeTruthy();
+			expect(
+				screen.queryByRole("button", { name: /^System tools/ }),
+			).toBeNull();
+		});
+
+		it("keeps categories expanded across Refresh", async () => {
+			renderCard(async () => detailed());
+			fireEvent.click(trigger());
+			fireEvent.click(await toggle(/^Skills/));
+			fireEvent.click(screen.getByLabelText("Refresh"));
+
+			expect((await toggle(/^Skills/)).getAttribute("aria-expanded")).toBe(
+				"true",
+			);
+		});
+	});
+
 	it("shows loading, then reads again on Refresh", async () => {
 		const settle: ((reply: ContextBreakdownReply) => void)[] = [];
 		renderCard(

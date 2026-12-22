@@ -1,5 +1,6 @@
 import type { SDKControlGetContextUsageResponse } from "@anthropic-ai/claude-agent-sdk";
 import type { ContextBreakdown } from "../../../../../shared/ContextBreakdown";
+import { contextItemGroups } from "./toContextBreakdown/contextItemGroups";
 
 export function toContextBreakdown(
 	usage: SDKControlGetContextUsageResponse,
@@ -16,7 +17,10 @@ export function toContextBreakdown(
 				compactsAt: usage.autoCompactThreshold,
 			}),
 		categories: ofKind("used")
-			.map(({ id, name, tokens }) => ({ id, name, tokens }))
+			.map(({ id, name, tokens }) => {
+				const groups = contextItemGroups(usage, id);
+				return { id, name, tokens, ...(groups.length > 0 && { groups }) };
+			})
 			.sort((a, b) => b.tokens - a.tokens),
 		deferredTokens: ofKind("deferred").reduce((sum, c) => sum + c.tokens, 0),
 	};

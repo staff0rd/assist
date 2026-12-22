@@ -1,4 +1,19 @@
-export type ContextCategory = { id?: string; name: string; tokens: number };
+export type ContextItem = {
+	name: string;
+	tokens: number;
+	source?: string;
+	path?: string;
+};
+
+export type ContextItemGroup = { title?: string; items: ContextItem[] };
+
+export type ContextCategory = {
+	id?: string;
+	name: string;
+	tokens: number;
+	/** Absent when the harness reports no detail for the category. */
+	groups?: ContextItemGroup[];
+};
 
 export type ContextBreakdown = {
 	totalTokens: number;
