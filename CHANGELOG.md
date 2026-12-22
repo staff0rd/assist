@@ -1,3 +1,10 @@
+## [0.1359.2](https://github.com/staff0rd/assist/compare/v0.1359.1...v0.1359.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* show browser permission prompt first ([0a89743](https://github.com/staff0rd/assist/commit/0a89743395722edf3ca0cbcc58c543d9f360053b))
+
 ## [0.1359.1](https://github.com/staff0rd/assist/compare/v0.1359.0...v0.1359.1) (2026-12-22)
 
 
