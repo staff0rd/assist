@@ -1,3 +1,10 @@
+## [0.1379.2](https://github.com/staff0rd/assist/compare/v0.1379.1...v0.1379.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* render markdown on Rules page ([340fd37](https://github.com/staff0rd/assist/commit/340fd37db316c9cb35a4b233aa2f85f7a5b14973))
+
 ## [0.1379.1](https://github.com/staff0rd/assist/compare/v0.1379.0...v0.1379.1) (2026-12-22)
 
 
