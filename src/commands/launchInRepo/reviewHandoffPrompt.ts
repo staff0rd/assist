@@ -13,24 +13,21 @@ type HandoffPrompt = {
 	confirmed?: boolean;
 };
 
-const reviseAdvice =
-	"Revise the prompt to address every point above, then re-run the same command to preview the revision.";
-
-/** Whether the prompt may be sent now; throws when the reviewer wants it changed first. */
+/** The approved prompt to send, with any comments left on approval appended; undefined when it still needs confirming in chat. */
 export async function reviewHandoffPrompt({
 	mode,
 	cwd,
 	prompt,
 	confirmed,
-}: HandoffPrompt): Promise<boolean> {
+}: HandoffPrompt): Promise<string | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId) {
-		if (confirmed || !isAgentHarness()) return true;
+		if (confirmed || !isAgentHarness()) return prompt;
 		console.log(prompt);
 		console.log(
 			`\nDraft only: no ${mode} session was started. Show this prompt in the chat, apply any changes the user asks for, then re-run with --confirmed to start the session.`,
 		);
-		return false;
+		return undefined;
 	}
 	if (confirmed)
 		throw new Error(
@@ -48,10 +45,11 @@ export async function reviewHandoffPrompt({
 			prNumber: null,
 			kind: "ask",
 		},
-		{ rejectionAdvice: `No session was started. ${reviseAdvice}` },
+		{
+			rejectionAdvice:
+				"No session was started. Revise the prompt to address every point above, then re-run the same command to preview the revision.",
+		},
 	);
-	if (comments.length === 0) return true;
-	throw new Error(
-		`the prompt was approved with comments, which it does not reflect yet:\n\n${[...formatPreviewComments(comments)].join("\n")}\n\n${reviseAdvice}`,
-	);
+	if (comments.length === 0) return prompt;
+	return `${prompt.trimEnd()}\n\n## The user's comments on this prompt\n\nThese take precedence over the text above.\n\n${[...formatPreviewComments(comments)].join("\n")}\n`;
 }

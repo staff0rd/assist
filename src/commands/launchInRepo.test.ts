@@ -194,7 +194,7 @@ describe("launchInRepo", () => {
 			);
 		});
 
-		it("starts nothing when the prompt is approved with comments", async () => {
+		it("starts on approval with comments, passing them to the new session", async () => {
 			preview.mockResolvedValue({
 				decision: "approve",
 				comments: [{ quote: "a thing", note: "say why" }],
@@ -202,7 +202,11 @@ describe("launchInRepo", () => {
 
 			await launchInRepo("draft", handoff);
 
-			expectRefused("say why");
+			expect(preview).toHaveBeenCalledOnce();
+			const sent = request.mock.calls[0][0].at(-1);
+			expect(sent).toMatch(/^a thing\n/);
+			expect(sent).toContain("say why");
+			expect(printed).toContain(sent);
 		});
 
 		it("refuses --confirmed, which would skip the preview", async () => {

@@ -5,11 +5,11 @@ import {
 	githubAssistModes,
 } from "../shared/githubAssistModes";
 import { loadConfig } from "../shared/loadConfig";
-import { readStdinBuffer } from "./backlog/import/readStdinBuffer";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
 import { reviewHandoffPrompt } from "./launchInRepo/reviewHandoffPrompt";
 import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
 import { requestAssistSession } from "./sessions/shared/requestAssistSession";
+import { readDescription } from "./launchInRepo/readDescription";
 
 type LaunchInRepoOptions = {
 	repo: string;
@@ -18,17 +18,6 @@ type LaunchInRepoOptions = {
 	model?: string | false;
 	confirmed?: boolean;
 };
-
-async function readDescription(value: string | undefined): Promise<string> {
-	const text =
-		value === "-" ? (await readStdinBuffer()).toString("utf8") : value;
-	if (text?.trim()) return text;
-	throw new Error(
-		value === "-"
-			? "No description was provided on stdin"
-			: "--repo needs a description: pass it as an argument, or - to read it from stdin",
-	);
-}
 
 function modelArgs(model: string | false | undefined): string[] {
 	if (model === false) return ["--no-model"];
@@ -40,10 +29,16 @@ async function startInRepo(
 	{ repo, description, harness, model, confirmed }: LaunchInRepoOptions,
 ): Promise<void> {
 	const cwd = resolveTargetRepo(repo, expandTilde(loadConfig().clone.baseDir));
-	const prompt = await readDescription(description);
+	const draft = await readDescription(description);
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
-	if (!(await reviewHandoffPrompt({ mode, cwd, prompt, confirmed }))) return;
+	const prompt = await reviewHandoffPrompt({
+		mode,
+		cwd,
+		prompt: draft,
+		confirmed,
+	});
+	if (prompt === undefined) return;
 	const sessionId = await requestAssistSession(
 		[
 			...githubAssistModes[mode],

@@ -31,7 +31,7 @@ If it is for a different repo, hand it off to a new session there. Do not `cd` i
    PROMPT
    ```
 
-   In a web session this previews the prompt and starts nothing until the user approves it. It returns at once, so end your turn; the result arrives as your next message. If it is rejected or comes back with comments, revise the prompt and re-run. If it prints "Draft only", show the prompt in chat and re-run with `--confirmed` once the user agrees. If it fails for another reason, report that; do not fall back to creating the item here.
+   In a web session this previews the prompt and starts nothing until the user approves it. It returns at once, so end your turn; the result arrives as your next message. Approval starts the session, and any comments the user left go to it with the prompt. If it is rejected, revise the prompt and re-run. If it prints "Draft only", show the prompt in chat and re-run with `--confirmed` once the user agrees. If it fails for another reason, report that; do not fall back to creating the item here.
 
 3. Tell the user the new session's id, and skip every remaining step for this item.
 4. Return to the work you were doing before the request. If there was none and nothing else is left to file, run `assist signal done [a<id> ...] 2>&1` with the ids of any items you created in this session, or with no ids.
