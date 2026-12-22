@@ -1,3 +1,10 @@
+# [0.1359.0](https://github.com/staff0rd/assist/compare/v0.1358.0...v0.1359.0) (2026-12-22)
+
+
+### Features
+
+* read embedded pages with --frame ([f1a5dec](https://github.com/staff0rd/assist/commit/f1a5dec4f9607bac72cd7ab122230792adaf566c))
+
 # [0.1358.0](https://github.com/staff0rd/assist/compare/v0.1357.0...v0.1358.0) (2026-12-22)
 
 
