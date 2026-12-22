@@ -67,6 +67,7 @@ describe("registerDescriptionLaunch", () => {
 			description: "a thing",
 			harness: undefined,
 			model: undefined,
+			confirmed: undefined,
 		});
 	});
 

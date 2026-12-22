@@ -7,6 +7,7 @@ import { launchInRepo } from "./launchInRepo";
 export type LaunchDescriptionOptions = {
 	once?: boolean;
 	repo?: string;
+	confirmed?: boolean;
 	resumeSession?: string;
 	harness?: string;
 	model?: string | false;
@@ -26,6 +27,7 @@ export async function launchDescription(
 			description,
 			harness: opts.harness,
 			model,
+			confirmed: opts.confirmed,
 		});
 	}
 	const harness = resolveHarness(opts.harness, name);

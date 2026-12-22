@@ -28,7 +28,11 @@ export function registerDescriptionLaunch(
 		.option("--once", "Exit when the initial task completes")
 		.option(
 			"--repo <repo>",
-			`Start a ${name} session in another repo through the sessions daemon instead of launching here; a path, or the folder name of a clone under clone.baseDir. Needs a description`,
+			`Start a ${name} session in another repo through the sessions daemon instead of launching here; a path, or the folder name of a clone under clone.baseDir. Needs a description. In a web session the prompt is previewed first and the session starts on approval`,
+		)
+		.option(
+			"--confirmed",
+			"With --repo, start the session after the user confirmed the prompt in chat (agents outside a web session only)",
 		)
 		.option("--resume-session <id>", resumeFlag)
 		.option("--harness <kind>", harnessFlag(feature))

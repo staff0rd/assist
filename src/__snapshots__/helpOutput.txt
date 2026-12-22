@@ -4552,7 +4552,10 @@ Options:
   --once                 Exit when the initial task completes
   --repo <repo>          Start a draft session in another repo through the sessions daemon instead
                          of launching here; a path, or the folder name of a clone under
-                         clone.baseDir. Needs a description
+                         clone.baseDir. Needs a description. In a web session the prompt is
+                         previewed first and the session starts on approval
+  --confirmed            With --repo, start the session after the user confirmed the prompt in chat
+                         (agents outside a web session only)
   --resume-session <id>  Resume an interrupted harness session by its conversation id (used by the
                          sessions daemon on restart)
   --harness <kind>       Coding harness to launch (claude|codex|pi); defaults to the configured
@@ -4594,7 +4597,10 @@ Options:
   --once                 Exit when the initial task completes
   --repo <repo>          Start a bug session in another repo through the sessions daemon instead of
                          launching here; a path, or the folder name of a clone under clone.baseDir.
-                         Needs a description
+                         Needs a description. In a web session the prompt is previewed first and the
+                         session starts on approval
+  --confirmed            With --repo, start the session after the user confirmed the prompt in chat
+                         (agents outside a web session only)
   --resume-session <id>  Resume an interrupted harness session by its conversation id (used by the
                          sessions daemon on restart)
   --harness <kind>       Coding harness to launch (claude|codex|pi); defaults to the configured

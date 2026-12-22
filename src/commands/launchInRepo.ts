@@ -7,6 +7,7 @@ import {
 import { loadConfig } from "../shared/loadConfig";
 import { readStdinBuffer } from "./backlog/import/readStdinBuffer";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
+import { reviewHandoffPrompt } from "./launchInRepo/reviewHandoffPrompt";
 import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
 import { requestAssistSession } from "./sessions/shared/requestAssistSession";
 
@@ -15,6 +16,7 @@ type LaunchInRepoOptions = {
 	description?: string;
 	harness?: string;
 	model?: string | false;
+	confirmed?: boolean;
 };
 
 async function readDescription(value: string | undefined): Promise<string> {
@@ -35,12 +37,13 @@ function modelArgs(model: string | false | undefined): string[] {
 
 async function startInRepo(
 	mode: GithubAssistMode,
-	{ repo, description, harness, model }: LaunchInRepoOptions,
+	{ repo, description, harness, model, confirmed }: LaunchInRepoOptions,
 ): Promise<void> {
 	const cwd = resolveTargetRepo(repo, expandTilde(loadConfig().clone.baseDir));
 	const prompt = await readDescription(description);
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
+	if (!(await reviewHandoffPrompt({ mode, cwd, prompt, confirmed }))) return;
 	const sessionId = await requestAssistSession(
 		[
 			...githubAssistModes[mode],

@@ -1,5 +1,5 @@
 ---
-description: Draft a new backlog item with LLM-assisted questioning
+description: Draft a new backlog item with LLM-assisted questioning. Also use whenever the user mentions a /draft for another repo, in any phrasing or as a question, before reading anything in that repo
 allowed_args: "[rough description of what you want to build]"
 ---
 
@@ -7,9 +7,42 @@ You are helping the user create a well-structured backlog item with a phased imp
 
 ## Step 1: Understand the idea
 
+### Check which repo it is for
+
+Do this before any investigation. Work out from the meaning of the request, in $ARGUMENTS or the user's messages, whether it is for a different repo. There is no fixed format; these are examples, not patterns to match:
+
+- `/draft in ~/git/other`
+- "it sounds like we need some /draft in ~/git/other for this new problem"
+- "should this be a ~/git/other /draft ?"
+
+A worktree or another clone of this repo is this repo, not a different one. If you can't tell, compare `git remote get-url origin` in both. If it is for this repo, or names no repo, skip to the next heading.
+
+If it is for a different repo, hand it off to a new session there. Do not `cd` into that repo, read its source, or propose the item yourself:
+
+1. Write a prompt for an agent that knows nothing of this conversation. Say what the user wants or what went wrong, why it matters, and the example from this session that prompted it, in the user's terms and at the level of the product. Include any issue, Jira or Slack links.
+   - Keep a question a question ("Is this a bug? ..."), so the new session answers it.
+   - Leave out how to build it: source paths, functions, design options, constraints, approaches "ruled out" and related items you came up with. You have not read that repo, so they mislead the agent that will. Include a technical detail only if the user stated it or it is observed evidence, such as an error message or the command that failed.
+   - Do not present your own guesses as facts or as the user's decisions.
+2. Pipe it to assist in the foreground. `<repo>` is the path, or the folder name of a clone:
+
+   ```
+   cat <<'PROMPT' | assist draft --repo <repo> - 2>&1
+   The prompt, as markdown
+   PROMPT
+   ```
+
+   In a web session this previews the prompt and starts nothing until the user approves it. It returns at once, so end your turn; the result arrives as your next message. If it is rejected or comes back with comments, revise the prompt and re-run. If it prints "Draft only", show the prompt in chat and re-run with `--confirmed` once the user agrees. If it fails for another reason, report that; do not fall back to creating the item here.
+
+3. Tell the user the new session's id, and skip every remaining step for this item.
+4. Return to the work you were doing before the request. If there was none and nothing else is left to draft, run `assist signal done [a<id> ...] 2>&1` with the ids of any items you created in this session, or with no ids.
+
+### Understand the request
+
 If the user provided a description via $ARGUMENTS, use that as a starting point. Otherwise, ask the user what they want to build — do NOT read any codebase files yet. Wait for their response before doing anything else.
 
 Once you have a description (either from $ARGUMENTS or the user's reply), read relevant parts of the codebase to understand the current architecture and patterns as they relate to what's being drafted. Do this investigation yourself — do not delegate it to a sub-agent. You need the context in your own working memory to ask good clarifying questions and design the phases.
+
+If the user asked whether an item is needed and the investigation shows it is not, create nothing: give the answer with its evidence and end your turn. Once the user has nothing further, run `assist signal done 2>&1`.
 
 ## Step 2: Ask clarifying questions
 
@@ -173,7 +206,7 @@ If Step 3 published a design artifact, attach it to the created item as `/design
 
 Then show the user the item was created. If `propose` printed `Started a backlog run session for a<id>.`, the user chose **Approve & start** and implementation is already running — say so, and do not suggest running it. Otherwise suggest they can run `assist backlog run a<id>` to start implementation.
 
-If the conversation established that more items still need to be drafted (e.g. a follow-up item, or one in another repo), do not signal yet — draft each remaining item now, repeating Steps 3 to 5 for it.
+If the conversation established that more items still need to be drafted, do not signal yet. Draft each remaining item for this repo now, repeating Steps 3 to 5 for it, and hand off each one for another repo as Step 1 describes.
 
 Finally, once the last item is created, signal that the drafting task is complete, passing every item id created in this session (a-prefixed, e.g. `a555 a556`):
 

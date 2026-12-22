@@ -1,11 +1,42 @@
 ---
-description: File a bug with reproduction steps, expected and actual behavior
+description: File a bug with reproduction steps, expected and actual behavior. Also use whenever the user mentions a /bug for another repo, in any phrasing or as a question, before reading anything in that repo
 allowed_args: "[short description of the bug]"
 ---
 
 You are helping the user file a bug report as a backlog item. Your goal is to extract the minimum information needed: what happens, what should happen, and how to reproduce it.
 
 ## Step 1: Understand the bug
+
+### Check which repo it is for
+
+Do this before any investigation. Work out from the meaning of the request, in $ARGUMENTS or the user's messages, whether it is for a different repo. There is no fixed format; these are examples, not patterns to match:
+
+- `/bug in ~/git/other`
+- "we should raise a /bug in ~/git/other for this"
+- "is this a ~/git/other /bug ?"
+
+A worktree or another clone of this repo is this repo, not a different one. If you can't tell, compare `git remote get-url origin` in both. If it is for this repo, or names no repo, skip to the next heading.
+
+If it is for a different repo, hand it off to a new session there. Do not `cd` into that repo, read its source, or propose the item yourself:
+
+1. Write a prompt for an agent that knows nothing of this conversation. Say what the user wants or what went wrong, why it matters, and the example from this session that prompted it, in the user's terms and at the level of the product. Include any issue, Jira or Slack links.
+   - Keep a question a question ("Is this a bug? ..."), so the new session answers it.
+   - Leave out how to build it: source paths, functions, design options, constraints, approaches "ruled out" and related items you came up with. You have not read that repo, so they mislead the agent that will. Include a technical detail only if the user stated it or it is observed evidence, such as an error message or the command that failed.
+   - Do not present your own guesses as facts or as the user's decisions.
+2. Pipe it to assist in the foreground. `<repo>` is the path, or the folder name of a clone:
+
+   ```
+   cat <<'PROMPT' | assist bug --repo <repo> - 2>&1
+   The prompt, as markdown
+   PROMPT
+   ```
+
+   In a web session this previews the prompt and starts nothing until the user approves it. It returns at once, so end your turn; the result arrives as your next message. If it is rejected or comes back with comments, revise the prompt and re-run. If it prints "Draft only", show the prompt in chat and re-run with `--confirmed` once the user agrees. If it fails for another reason, report that; do not fall back to creating the item here.
+
+3. Tell the user the new session's id, and skip every remaining step for this item.
+4. Return to the work you were doing before the request. If there was none and nothing else is left to file, run `assist signal done [a<id> ...] 2>&1` with the ids of any items you created in this session, or with no ids.
+
+### Understand the report
 
 If the user provided a description via $ARGUMENTS, use that as a starting point. Otherwise, ask what's going wrong.
 
@@ -20,6 +51,10 @@ Ask short, targeted questions one at a time to fill in any gaps. You need three 
 Before asking the user about existing functionality — how a feature currently works, what a command does, where something lives — investigate the codebase first and answer it yourself. Do this investigation yourself — do not delegate it to a sub-agent; you need the context in your own working memory to write an accurate bug report. Only ask the user about things the code can't tell you (their intent, what they observed, how to reproduce it).
 
 Skip questions the user has already answered. Stop asking as soon as you have enough to write a clear bug report — don't over-interrogate.
+
+### If it is not a bug
+
+If the investigation shows there is no bug, file nothing: give the answer with its evidence and end your turn. Once the user has nothing further, run `assist signal done 2>&1`.
 
 ### Restore service first
 
@@ -140,7 +175,7 @@ If Step 3 published a design artifact, attach it to the created item as `/design
 
 Then show the user the item was created. If `propose` printed `Started a backlog run session for a<id>.`, the user chose **Approve & start** and implementation is already running — say so, and do not suggest running it. Otherwise suggest they can run `assist backlog run a<id>` to start implementation.
 
-If the conversation established that more items still need to be filed (e.g. a follow-up item, or one in another repo), do not signal yet — create each remaining item now, repeating Steps 3 to 5 for it.
+If the conversation established that more items still need to be filed, do not signal yet. Create each remaining item for this repo now, repeating Steps 3 to 5 for it, and hand off each one for another repo as Step 1 describes.
 
 Finally, once the last item is created, signal that the bug-filing task is complete, passing every item id created in this session (a-prefixed, e.g. `a555 a556`):
 

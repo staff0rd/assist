@@ -11,6 +11,10 @@ vi.mock("../shared/loadConfig", () => ({
 vi.mock("./backlog/import/readStdinBuffer", () => ({
 	readStdinBuffer: async () => Buffer.from(state.stdin),
 }));
+vi.mock("./sessions/shared/awaitPreviewApproval", () => ({
+	awaitPreviewApproval: vi.fn(),
+}));
+vi.mock("../lib/isAgentHarness", () => ({ isAgentHarness: vi.fn() }));
 vi.mock("./sessions/daemon/connectToDaemon", () => ({
 	isDaemonRunning: vi.fn(),
 }));
@@ -18,11 +22,14 @@ vi.mock("./sessions/shared/requestAssistSession", () => ({
 	requestAssistSession: vi.fn(),
 }));
 
+import { isAgentHarness } from "../lib/isAgentHarness";
 import { launchInRepo } from "./launchInRepo";
 import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
+import { awaitPreviewApproval } from "./sessions/shared/awaitPreviewApproval";
 import { requestAssistSession } from "./sessions/shared/requestAssistSession";
 
 const request = vi.mocked(requestAssistSession);
+const preview = vi.mocked(awaitPreviewApproval);
 let clone: string;
 let printed: string[];
 let errors: string[];
@@ -35,6 +42,9 @@ beforeEach(() => {
 	mkdirSync(join(clone, ".git"), { recursive: true });
 	mkdirSync(join(state.baseDir, "not-a-clone"));
 	vi.mocked(isDaemonRunning).mockResolvedValue(true);
+	vi.mocked(isAgentHarness).mockReturnValue(false);
+	vi.stubEnv("ASSIST_SESSION", "");
+	vi.stubEnv("ASSIST_SESSION_ID", "");
 	request.mockResolvedValue("42");
 	printed = [];
 	errors = [];
@@ -46,6 +56,7 @@ beforeEach(() => {
 afterEach(() => {
 	rmSync(state.baseDir, { recursive: true, force: true });
 	vi.restoreAllMocks();
+	vi.unstubAllEnvs();
 	process.exitCode = undefined;
 });
 
@@ -150,5 +161,77 @@ describe("launchInRepo", () => {
 		expect(errors.join("\n")).toContain("draining");
 		expect(process.exitCode).toBe(1);
 		expect(printed).toEqual([]);
+	});
+
+	describe("in a web session", () => {
+		const handoff = { repo: "target", description: "a thing" };
+
+		beforeEach(() => {
+			vi.stubEnv("ASSIST_SESSION", "1");
+			vi.stubEnv("ASSIST_SESSION_ID", "s1");
+		});
+
+		it("previews the exact prompt and starts only once it is approved", async () => {
+			preview.mockImplementation(async () => {
+				expect(request).not.toHaveBeenCalled();
+				return { decision: "approve" };
+			});
+
+			await launchInRepo("draft", handoff);
+
+			expect(preview).toHaveBeenCalledWith(
+				expect.any(String),
+				expect.objectContaining({
+					sessionId: "s1",
+					title: "Start a draft session in target",
+					body: "a thing",
+				}),
+				expect.anything(),
+			);
+			expect(request).toHaveBeenCalledWith(
+				["draft", "--once", "a thing"],
+				clone,
+			);
+		});
+
+		it("starts nothing when the prompt is approved with comments", async () => {
+			preview.mockResolvedValue({
+				decision: "approve",
+				comments: [{ quote: "a thing", note: "say why" }],
+			});
+
+			await launchInRepo("draft", handoff);
+
+			expectRefused("say why");
+		});
+
+		it("refuses --confirmed, which would skip the preview", async () => {
+			await launchInRepo("draft", { ...handoff, confirmed: true });
+
+			expectRefused("--confirmed cannot be used in a web session");
+			expect(preview).not.toHaveBeenCalled();
+		});
+
+		it.each([{ repo: "missing", description: "a thing" }, { repo: "target" }])(
+			"opens no preview for %j",
+			async (options) => {
+				await launchInRepo("draft", options);
+
+				expect(preview).not.toHaveBeenCalled();
+				expect(process.exitCode).toBe(1);
+			},
+		);
+	});
+
+	it("has an agent outside a web session confirm the prompt in chat first", async () => {
+		vi.mocked(isAgentHarness).mockReturnValue(true);
+		const handoff = { repo: "target", description: "a thing" };
+
+		await launchInRepo("bug", handoff);
+		expect(request).not.toHaveBeenCalled();
+		expect(printed.join("\n")).toContain("re-run with --confirmed");
+
+		await launchInRepo("bug", { ...handoff, confirmed: true });
+		expect(request).toHaveBeenCalledOnce();
 	});
 });
