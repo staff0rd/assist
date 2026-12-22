@@ -6,6 +6,7 @@ import { explainAdvice } from "./explainAdvice";
 
 type AdviseOptions = {
 	hook?: boolean;
+	part?: number;
 	explain?: boolean;
 	stdin?: () => Promise<string>;
 	cwdFallback?: string;
@@ -34,7 +35,7 @@ export async function advise(options: AdviseOptions = {}): Promise<string> {
 	}
 
 	if (options.hook) {
-		const payload = adviceHookPayload(cwd);
+		const payload = adviceHookPayload(cwd, options.part);
 		if (!payload) return "";
 		const output = JSON.stringify(payload);
 		console.log(output);

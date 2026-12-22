@@ -5,12 +5,15 @@ type Settings = Record<string, unknown>;
 
 type HookEntry = { hooks?: { command?: unknown }[] };
 
+const partFlag = / --part \d+$/;
+
 function entryCommands(entry: unknown): string[] {
 	const hooks = (entry as HookEntry | null)?.hooks;
 	if (!Array.isArray(hooks)) return [];
 	return hooks
 		.map((hook) => hook?.command)
-		.filter((command): command is string => typeof command === "string");
+		.filter((command): command is string => typeof command === "string")
+		.map((command) => command.replace(partFlag, ""));
 }
 
 function isStale(

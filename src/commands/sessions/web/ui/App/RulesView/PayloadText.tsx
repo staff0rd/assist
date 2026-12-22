@@ -7,9 +7,9 @@ import { PayloadMarker } from "./PayloadMarker";
 import { payloadSectionAnchor } from "./payloadSectionRows";
 import { type PayloadSegment, payloadSegments } from "./payloadSegments";
 
-const zoneSx = (zone: PayloadSegment["zone"]) => (t: Theme) => ({
-	color: zone === "preview" ? "text.primary" : "text.secondary",
-	bgcolor: zone === "overflow" ? alpha(t.palette.error.main, 0.09) : undefined,
+const segmentSx = (loaded: boolean) => (t: Theme) => ({
+	color: loaded ? "text.primary" : "text.secondary",
+	bgcolor: loaded ? undefined : alpha(t.palette.error.main, 0.09),
 	scrollMarginTop: t.spacing(2),
 });
 
@@ -36,13 +36,11 @@ export function PayloadText({ payload }: { payload: AdvicePayload }) {
 		>
 			{payloadSegments(payload).map((segment, index) => (
 				<Fragment key={index}>
-					{segment.marker && (
-						<PayloadMarker kind={segment.marker} limit={payload.limit} />
-					)}
+					{segment.cut && <PayloadMarker omitted={payload.omitted ?? 0} />}
 					<Box
 						component="span"
 						id={anchorFor(segment)}
-						sx={zoneSx(segment.zone)}
+						sx={segmentSx(segment.loaded)}
 					>
 						{segment.text}
 					</Box>

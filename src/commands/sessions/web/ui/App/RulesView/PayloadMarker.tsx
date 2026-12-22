@@ -1,19 +1,8 @@
 import Box from "@mui/material/Box";
 
-type Props = { kind: "preview" | "limit"; limit: number };
-
-export function PayloadMarker({ kind, limit }: Props) {
-	const color = kind === "preview" ? "warning.main" : "error.main";
-	const label =
-		kind === "preview"
-			? "Claude Code preview ends here (~2 KB) — below is only in the saved file"
-			: `${limit.toLocaleString()}-char limit — below is past the hook limit`;
-	const line = {
-		flex: 1,
-		borderTop: 1,
-		borderTopStyle: kind === "preview" ? "dashed" : "solid",
-		borderColor: color,
-	} as const;
+export function PayloadMarker({ omitted }: { omitted: number }) {
+	const label = `Not loaded — the ${omitted.toLocaleString()} chars below do not fit in the session-start hooks`;
+	const line = { flex: 1, borderTop: 1, borderColor: "error.main" } as const;
 	return (
 		<Box
 			role="separator"
@@ -23,7 +12,7 @@ export function PayloadMarker({ kind, limit }: Props) {
 				alignItems: "center",
 				gap: 1,
 				my: 1,
-				color,
+				color: "error.main",
 				typography: "caption",
 				fontWeight: 600,
 				whiteSpace: "normal",

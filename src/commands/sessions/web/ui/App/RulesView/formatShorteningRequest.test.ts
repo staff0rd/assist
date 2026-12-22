@@ -5,9 +5,8 @@ import { formatShorteningRequest } from "./formatShorteningRequest";
 function payload(overrides: Partial<AdvicePayload> = {}): AdvicePayload {
 	return {
 		markdown: "",
-		chars: 10_271,
-		limit: 10_000,
-		previewChars: 2048,
+		chars: 90_271,
+		omitted: 1_271,
 		sections: [
 			{
 				title: "Asking questions",
@@ -41,21 +40,15 @@ function payload(overrides: Partial<AdvicePayload> = {}): AdvicePayload {
 }
 
 describe("formatShorteningRequest", () => {
-	it("states the size against the limit and the overflow", () => {
+	it("states the size and how much is not loaded", () => {
 		expect(formatShorteningRequest(payload())).toContain(
-			"are 10,271 / 10,000 chars — over by 271.",
-		);
-	});
-
-	it("omits the overflow when under the limit", () => {
-		expect(formatShorteningRequest(payload({ chars: 9000 }))).not.toContain(
-			"over by",
+			"are 90,271 chars, and the last 1,271 do not fit",
 		);
 	});
 
 	it("splits shipped and your rules", () => {
 		expect(formatShorteningRequest(payload())).toContain(
-			"- Shipped by assist: 8,169\n- Your rules: 2,102",
+			"- Shipped by assist: 88,169\n- Your rules: 2,102",
 		);
 	});
 

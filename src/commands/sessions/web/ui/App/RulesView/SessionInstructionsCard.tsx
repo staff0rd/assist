@@ -8,11 +8,9 @@ import { InstructionsTotal } from "./InstructionsTotal";
 import type { PayloadBudget } from "./payloadBudget";
 import type { SuggestShortening } from "./SuggestShorteningButton";
 
-function overLimitWarning({ lastPreviewed }: PayloadBudget): string {
-	const unread = lastPreviewed
-		? ` Everything after ${lastPreviewed} is likely unread.`
-		: "";
-	return `Over the limit, Claude Code saves the instructions to a file and shows sessions only a ~2 KB preview.${unread}`;
+function omittedWarning({ omitted, cutSection }: PayloadBudget): string {
+	const from = cutSection ? `, from ${cutSection} on,` : "";
+	return `The last ${omitted.toLocaleString()} chars${from} do not fit in the session-start hooks and are not loaded. Sessions are told what is missing.`;
 }
 
 type Props = { budget: PayloadBudget; shortening: SuggestShortening };
@@ -46,8 +44,8 @@ export function SessionInstructionsCard({ budget, shortening }: Props) {
 				</Stack>
 				<InstructionsMeter budget={budget} />
 				<InstructionsCardFooter budget={budget} shortening={shortening} />
-				{budget.over > 0 && (
-					<Alert severity="error">{overLimitWarning(budget)}</Alert>
+				{budget.omitted > 0 && (
+					<Alert severity="error">{omittedWarning(budget)}</Alert>
 				)}
 			</Stack>
 		</Paper>

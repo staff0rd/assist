@@ -25,7 +25,8 @@ vi.mock("../../lib/readStdin", () => ({
 }));
 
 vi.mock("../advise/adviceHookPayload", () => ({
-	adviceHookPayload: (cwd: string) => mockAdviceHookPayload(cwd),
+	adviceHookPayload: (cwd: string, part?: number) =>
+		mockAdviceHookPayload(cwd, part),
 }));
 
 const mockLogDenied = vi.fn();
@@ -96,8 +97,20 @@ describe("codexHook SessionStart", () => {
 
 		await codexHook();
 
-		expect(mockAdviceHookPayload).toHaveBeenCalledWith("/repo");
+		expect(mockAdviceHookPayload).toHaveBeenCalledWith("/repo", undefined);
 		expect(spy).toHaveBeenCalledWith(JSON.stringify(payload));
+		spy.mockRestore();
+	});
+
+	it("asks for only the part its handler was registered with", async () => {
+		const spy = captureOutput();
+		mockReadStdin.mockResolvedValue(
+			JSON.stringify({ hook_event_name: "SessionStart", cwd: "/repo" }),
+		);
+
+		await codexHook({ part: 3 });
+
+		expect(mockAdviceHookPayload).toHaveBeenCalledWith("/repo", 3);
 		spy.mockRestore();
 	});
 
@@ -110,7 +123,10 @@ describe("codexHook SessionStart", () => {
 
 		await codexHook();
 
-		expect(mockAdviceHookPayload).toHaveBeenCalledWith(process.cwd());
+		expect(mockAdviceHookPayload).toHaveBeenCalledWith(
+			process.cwd(),
+			undefined,
+		);
 		spy.mockRestore();
 	});
 

@@ -34,7 +34,7 @@ export function InstructionsCardFooter({ budget, shortening }: Props) {
 				>
 					View full payload
 				</Button>
-				<SuggestShorteningButton {...shortening} />
+				{budget.omitted > 0 && <SuggestShorteningButton {...shortening} />}
 			</Stack>
 		</Stack>
 	);

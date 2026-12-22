@@ -6,9 +6,8 @@ const sourceLabel = { shipped: "shipped by assist", rules: "your rules" };
 const count = (chars: number) => chars.toLocaleString("en-US");
 
 function sizeLine(payload: AdvicePayload): string {
-	const { chars, limit, over } = payloadBudget(payload);
-	const status = over > 0 ? ` — over by ${count(over)}` : "";
-	return `The SessionStart instructions \`assist advise\` composes for this repo are ${count(chars)} / ${count(limit)} chars${status}. Over the limit, Claude Code shows sessions only a ~2 KB preview.`;
+	const { chars, omitted } = payloadBudget(payload);
+	return `The session-start instructions \`assist advise\` composes for this repo are ${count(chars)} chars, and the last ${count(omitted)} do not fit in the session-start hooks, so sessions never load them.`;
 }
 
 function largestSections({ sections }: AdvicePayload): string[] {

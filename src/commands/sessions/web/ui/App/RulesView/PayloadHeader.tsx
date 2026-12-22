@@ -56,7 +56,10 @@ export function PayloadHeader({ cwd, markdown, budget, shortening }: Props) {
 				</Box>
 				<InstructionsTotal budget={budget} />
 			</Box>
-			<PayloadHeaderActions markdown={markdown} shortening={shortening} />
+			<PayloadHeaderActions
+				markdown={markdown}
+				shortening={budget.omitted > 0 ? shortening : undefined}
+			/>
 		</Box>
 	);
 }

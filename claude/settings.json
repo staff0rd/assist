@@ -45,7 +45,16 @@
 		"SessionStart": [
 			{
 				"matcher": "",
-				"hooks": [{ "type": "command", "command": "assist advise --hook" }]
+				"hooks": [
+					{ "type": "command", "command": "assist advise --hook --part 1" },
+					{ "type": "command", "command": "assist advise --hook --part 2" },
+					{ "type": "command", "command": "assist advise --hook --part 3" },
+					{ "type": "command", "command": "assist advise --hook --part 4" },
+					{ "type": "command", "command": "assist advise --hook --part 5" },
+					{ "type": "command", "command": "assist advise --hook --part 6" },
+					{ "type": "command", "command": "assist advise --hook --part 7" },
+					{ "type": "command", "command": "assist advise --hook --part 8" }
+				]
 			}
 		]
 	},

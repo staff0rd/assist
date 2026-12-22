@@ -56,7 +56,7 @@ Commands:
   cli-hook                               PreToolUse hook for auto-approving read-only CLI commands
   code-comment                           Escape hatch for the rare code comment that genuinely
                                          belongs
-  codex-hook                             Codex hook: auto-approves read-only CLI commands
+  codex-hook [options]                   Codex hook: auto-approves read-only CLI commands
                                          (PreToolUse/PermissionRequest) and reports session status
                                          (running/waiting) to the sessions daemon
   codex-hook-trust                       Record Codex trust for exactly Assist's installed
@@ -565,6 +565,8 @@ Print the advice fragments that apply to this repo, composed from config and rep
 
 Options:
   --hook      emit the advice as SessionStart hook JSON (additionalContext)
+  --part <n>  with --hook, emit only this numbered part (from 1) of advice split to fit the per-hook
+              size limit, or nothing when there is no such part
   --explain   list every shipped fragment with whether it was included and why
   -h, --help  display help for command
 
@@ -843,6 +845,7 @@ Codex hook: auto-approves read-only CLI commands (PreToolUse/PermissionRequest) 
 status (running/waiting) to the sessions daemon
 
 Options:
+  --part <n>  on SessionStart, emit only this numbered part (from 1) of the repo's advice
   -h, --help  display help for command
 
 === assist codex-hook-trust --help

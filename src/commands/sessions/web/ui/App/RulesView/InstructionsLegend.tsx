@@ -37,10 +37,12 @@ export function InstructionsLegend({ budget }: { budget: PayloadBudget }) {
 				color="warning.main"
 				label={`Your rules · ${budget.rules.toLocaleString()}`}
 			/>
-			<LegendItem
-				color="text.primary"
-				label={`Hook limit · ${budget.limit.toLocaleString()}`}
-			/>
+			{budget.omitted > 0 && (
+				<LegendItem
+					color="text.primary"
+					label={`Loaded up to · ${budget.loaded.toLocaleString()}`}
+				/>
+			)}
 		</Typography>
 	);
 }

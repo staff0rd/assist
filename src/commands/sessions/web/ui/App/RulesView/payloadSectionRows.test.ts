@@ -7,8 +7,6 @@ describe("payloadSectionRows", () => {
 		const payload: AdvicePayload = {
 			markdown: "",
 			chars: 0,
-			limit: 10_000,
-			previewChars: 2048,
 			sections: [
 				{ title: "A", source: "shipped", scope: "a", start: 0, chars: 50 },
 				{

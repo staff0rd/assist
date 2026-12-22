@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { adviceHookLimits } from "../advise/adviceHookLimits";
 import { assistCodexHookKeys } from "./assistCodexHookKeys";
 import { upsertManagedBlock } from "./upsertManagedBlock";
 
@@ -12,15 +13,12 @@ describe("codex/config.toml", () => {
 		"utf8",
 	);
 
-	it("registers the hook for SessionStart so Codex receives the composed advice", () => {
-		expect(shipped).toContain(
-			'[[hooks.SessionStart]]\n[[hooks.SessionStart.hooks]]\ntype = "command"\ncommand = "assist codex-hook"',
-		);
-	});
-
-	it("gives each of the six shipped events exactly one handler key to trust", () => {
+	it("gives every shipped handler a key to trust, one per advice part on SessionStart", () => {
 		expect([...assistCodexHookKeys("", shipped)]).toEqual([
-			["session_start:0:0", "assist codex-hook"],
+			...Array.from({ length: adviceHookLimits.parts }, (_, index) => [
+				`session_start:0:${index}`,
+				`assist codex-hook --part ${index + 1}`,
+			]),
 			["user_prompt_submit:0:0", "assist codex-hook"],
 			["pre_tool_use:0:0", "assist codex-hook"],
 			["post_tool_use:0:0", "assist codex-hook"],

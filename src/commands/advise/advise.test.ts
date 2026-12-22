@@ -49,6 +49,21 @@ describe("advise", () => {
 		);
 	});
 
+	it("emits only the numbered part, and nothing past the last one", async () => {
+		const extra = Array.from(
+			{ length: 300 },
+			(_, i) => `    line ${i} ${"x".repeat(40)}`,
+		);
+		const dir = makeRepo(`advice:\n  extra: |\n${extra.join("\n")}\n`);
+		const emit = (part: number) =>
+			advise({ hook: true, part, stdin: stdinReturning({ cwd: dir }) });
+
+		expect(
+			JSON.parse(await emit(2)).hookSpecificOutput.additionalContext,
+		).toContain("(composed by assist), part 2 of ");
+		expect(await emit(8)).toBe("");
+	});
+
 	it("falls back to the given cwd when the hook payload is unusable", async () => {
 		const output = await advise({
 			hook: true,

@@ -1,14 +1,13 @@
 import type { AdviceContext } from "./AdviceContext";
 import type { AdviceSection } from "./AdviceSection";
+import { adviceHeading } from "./adviceHeading";
 import { adviceRuleBullet } from "./adviceRuleBullet";
 import { loadAdviceFragments } from "./loadAdviceFragments";
 import type { AdviceFragment } from "./parseAdviceFragment";
 import { renderAdviceBody } from "./renderAdviceBody";
 import { selectAdvice } from "./selectAdvice";
 
-const heading = "# Instructions for this repo (composed by assist)";
-
-type ComposedAdvice = { markdown: string; sections: AdviceSection[] };
+export type ComposedAdvice = { markdown: string; sections: AdviceSection[] };
 
 function section(
 	title: string,
@@ -50,6 +49,8 @@ export function composeAdviceSections(
 		);
 
 	if (sections.length === 0) return { markdown: "", sections };
-	const markdown = [heading, ...sections.map(({ text }) => text)].join("\n\n");
+	const markdown = [adviceHeading, ...sections.map(({ text }) => text)].join(
+		"\n\n",
+	);
 	return { markdown, sections };
 }

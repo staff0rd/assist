@@ -21,8 +21,6 @@ vi.mock("../../useHarnessCapabilities", () => ({
 const payload: AdvicePayload = {
 	markdown: "",
 	chars: 10_271,
-	limit: 10_000,
-	previewChars: 2048,
 	sections: [],
 	scopes: [],
 };

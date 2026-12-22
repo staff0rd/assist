@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import { payloadBudget } from "./payloadBudget";
 
-function payload(chars: number): AdvicePayload {
+function payload(chars: number, omitted?: number): AdvicePayload {
 	return {
 		markdown: "",
 		chars,
-		limit: 10_000,
-		previewChars: 2_048,
+		omitted,
 		sections: [
 			{ title: "Intro", source: "shipped", scope: "a", start: 50, chars: 1500 },
 			{
@@ -34,15 +33,21 @@ describe("payloadBudget", () => {
 		expect(payloadBudget(payload(9654))).toMatchObject({
 			shipped: 7554,
 			rules: 2100,
-			over: 0,
+			loaded: 9654,
+			omitted: 0,
+			cutSection: undefined,
 		});
 	});
 
-	it("reports how far the payload is over the limit", () => {
-		expect(payloadBudget(payload(10_271)).over).toBe(271);
+	it("names the section where loading stops", () => {
+		expect(payloadBudget(payload(9654, 3000))).toMatchObject({
+			loaded: 6654,
+			omitted: 3000,
+			cutSection: "Asking",
+		});
 	});
 
-	it("names the last section that starts inside the preview", () => {
-		expect(payloadBudget(payload(10_271)).lastPreviewed).toBe("Asking");
+	it("names the next section when loading stops between two", () => {
+		expect(payloadBudget(payload(9654, 2100)).cutSection).toBe("Your rules");
 	});
 });

@@ -1,5 +1,6 @@
 import { adviceContextFor } from "./adviceContextFor";
-import { composeAdvice } from "./composeAdvice";
+import { composeAdviceSections } from "./composeAdviceSections";
+import { splitAdvice } from "./splitAdvice";
 
 type AdviceHookPayload = {
 	hookSpecificOutput: {
@@ -8,8 +9,15 @@ type AdviceHookPayload = {
 	};
 };
 
-export function adviceHookPayload(cwd: string): AdviceHookPayload | undefined {
-	const markdown = composeAdvice(adviceContextFor(cwd));
+export function adviceHookPayload(
+	cwd: string,
+	part?: number,
+): AdviceHookPayload | undefined {
+	const composed = composeAdviceSections(adviceContextFor(cwd));
+	const markdown =
+		part === undefined
+			? composed.markdown
+			: splitAdvice(composed).parts[part - 1];
 	if (!markdown) return undefined;
 	return {
 		hookSpecificOutput: {

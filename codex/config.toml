@@ -1,14 +1,43 @@
 # Managed by `assist sync`: merged into ~/.codex/config.toml when the codex CLI
 # is detected. Registers the assist codex-hook, which auto-approves read-only
 # commands, injects the repo's composed advice at SessionStart, and reports
-# running/waiting status for daemon-tracked sessions.
+# running/waiting status for daemon-tracked sessions. Each SessionStart handler
+# carries one part of the advice; an empty part prints nothing.
 # `assist sync` also records Codex trust for exactly these handlers, so Codex
 # does not stop for hook review; any other hook still needs normal review.
 
 [[hooks.SessionStart]]
 [[hooks.SessionStart.hooks]]
 type = "command"
-command = "assist codex-hook"
+command = "assist codex-hook --part 1"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "assist codex-hook --part 2"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "assist codex-hook --part 3"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "assist codex-hook --part 4"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "assist codex-hook --part 5"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "assist codex-hook --part 6"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "assist codex-hook --part 7"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "assist codex-hook --part 8"
 
 [[hooks.UserPromptSubmit]]
 [[hooks.UserPromptSubmit.hooks]]

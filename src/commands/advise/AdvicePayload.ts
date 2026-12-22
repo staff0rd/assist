@@ -8,8 +8,7 @@ type AdvicePayloadSection = Omit<AdviceSection, "text"> & {
 export type AdvicePayload = {
 	markdown: string;
 	chars: number;
-	limit: number;
-	previewChars: number;
+	omitted?: number;
 	sections: AdvicePayloadSection[];
 	scopes: { id: string; chars: number }[];
 };

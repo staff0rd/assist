@@ -4,7 +4,7 @@ import { statusPillSx } from "../../designSystem/statusPillSx";
 import type { PayloadBudget } from "./payloadBudget";
 
 export function InstructionsTotal({ budget }: { budget: PayloadBudget }) {
-	const { chars, limit, over } = budget;
+	const { loaded, omitted } = budget;
 	return (
 		<Typography
 			component="div"
@@ -14,17 +14,17 @@ export function InstructionsTotal({ budget }: { budget: PayloadBudget }) {
 			<Box component="span" sx={{ fontFamily: "fontFamilyMono" }}>
 				<Box
 					component="strong"
-					sx={{ color: over > 0 ? "error.main" : "text.primary" }}
+					sx={{ color: omitted > 0 ? "error.main" : "text.primary" }}
 				>
-					{chars.toLocaleString()}
+					{loaded.toLocaleString()}
 				</Box>
 				<Box component="span" sx={{ color: "text.secondary" }}>
-					{` / ${limit.toLocaleString()} chars`}
+					{" chars loaded"}
 				</Box>
 			</Box>
-			{over > 0 && (
+			{omitted > 0 && (
 				<Box component="span" sx={statusPillSx("error.main")}>
-					Over by {over.toLocaleString()}
+					{omitted.toLocaleString()} not loaded
 				</Box>
 			)}
 		</Typography>

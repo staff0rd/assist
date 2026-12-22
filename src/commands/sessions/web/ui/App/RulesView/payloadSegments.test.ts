@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import { payloadSegments } from "./payloadSegments";
 
-function payload(markdown: string, starts: number[]): AdvicePayload {
+function payload(
+	markdown: string,
+	starts: number[],
+	omitted?: number,
+): AdvicePayload {
 	return {
 		markdown,
 		chars: markdown.length,
-		limit: 30,
-		previewChars: 10,
+		omitted,
 		sections: starts.map((start, i) => ({
 			title: `S${i}`,
 			source: "shipped",
@@ -20,30 +23,28 @@ function payload(markdown: string, starts: number[]): AdvicePayload {
 }
 
 describe("payloadSegments", () => {
-	it("cuts at section starts, the preview end and the limit", () => {
+	it("cuts at section starts and where loading stops", () => {
 		const markdown = "a".repeat(40);
-		const segments = payloadSegments(payload(markdown, [5, 20]));
+		const segments = payloadSegments(payload(markdown, [5, 20], 10));
 		expect(
-			segments.map(({ text, zone, marker, sectionIndex }) => [
+			segments.map(({ text, loaded, cut, sectionIndex }) => [
 				text.length,
-				zone,
-				marker,
+				loaded,
+				cut,
 				sectionIndex,
 			]),
 		).toEqual([
-			[5, "preview", undefined, undefined],
-			[5, "preview", undefined, 0],
-			[10, "saved", "preview", undefined],
-			[10, "saved", undefined, 1],
-			[10, "overflow", "limit", undefined],
+			[5, true, false, undefined],
+			[15, true, false, 0],
+			[10, true, false, 1],
+			[10, false, true, undefined],
 		]);
 		expect(segments.map(({ text }) => text).join("")).toBe(markdown);
 	});
 
-	it("leaves out markers past the end of a short payload", () => {
-		const segments = payloadSegments(payload("short", [0]));
-		expect(segments).toEqual([
-			{ text: "short", zone: "preview", marker: undefined, sectionIndex: 0 },
+	it("marks no cut when everything loads", () => {
+		expect(payloadSegments(payload("short", [0]))).toEqual([
+			{ text: "short", loaded: true, cut: false, sectionIndex: 0 },
 		]);
 	});
 });

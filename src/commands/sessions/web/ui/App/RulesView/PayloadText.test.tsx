@@ -11,8 +11,7 @@ const markdown = `${"a".repeat(30)}## Your rules\n${"b".repeat(20)}`;
 const payload: AdvicePayload = {
 	markdown,
 	chars: markdown.length,
-	limit: 50,
-	previewChars: 20,
+	omitted: 14,
 	sections: [
 		{ title: "Intro", source: "shipped", scope: "i", start: 0, chars: 30 },
 		{ title: "Your rules", source: "rules", scope: "r", start: 30, chars: 34 },
@@ -21,13 +20,12 @@ const payload: AdvicePayload = {
 };
 
 describe("PayloadText", () => {
-	it("renders the exact text with preview and limit markers", () => {
+	it("renders the exact text with a marker where loading stops", () => {
 		render(<PayloadText payload={payload} />);
 		const article = screen.getByRole("article", { name: "Composed payload" });
 		const separators = screen.getAllByRole("separator");
 		expect(separators.map((s) => s.getAttribute("aria-label"))).toEqual([
-			expect.stringContaining("preview ends here"),
-			expect.stringContaining("50-char limit"),
+			expect.stringContaining("the 14 chars below do not fit"),
 		]);
 		const text = [...article.querySelectorAll(":scope > span")]
 			.map((span) => span.textContent)

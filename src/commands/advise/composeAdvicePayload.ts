@@ -1,10 +1,10 @@
 import { readRuleScopes } from "../rules/readRuleScopes";
 import type { RuleScope } from "../rules/types";
 import { adviceContextFor } from "./adviceContextFor";
-import { adviceHookLimits } from "./adviceHookLimits";
 import type { AdvicePayload } from "./AdvicePayload";
 import { adviceRuleBullet } from "./adviceRuleBullet";
 import { composeAdviceSections } from "./composeAdviceSections";
+import { splitAdvice } from "./splitAdvice";
 
 function scopeChars(scope: RuleScope): number {
 	return scope.rules.reduce(
@@ -18,14 +18,15 @@ export async function composeAdvicePayload(
 	cwd: string,
 	env: NodeJS.ProcessEnv = process.env,
 ): Promise<AdvicePayload> {
-	const { markdown, sections } = composeAdviceSections(
+	const composed = composeAdviceSections(
 		adviceContextFor(cwd, { ...env, ASSIST_SESSION: "1" }),
 	);
+	const { markdown, sections } = composed;
 	const scopes = await readRuleScopes(cwd);
 	return {
 		markdown,
 		chars: markdown.length,
-		...adviceHookLimits,
+		omitted: splitAdvice(composed).omitted,
 		sections: sections.map(({ text, ...rest }) => ({
 			...rest,
 			start: markdown.indexOf(text),

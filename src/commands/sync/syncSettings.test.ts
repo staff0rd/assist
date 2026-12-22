@@ -242,6 +242,31 @@ describe("syncSettings", () => {
 		});
 	});
 
+	it("replaces the earlier single advice hook with the numbered ones", async () => {
+		const advise = (...suffixes: string[]) => ({
+			matcher: "",
+			hooks: suffixes.map((suffix) => ({
+				type: "command",
+				command: `assist advise --hook${suffix}`,
+			})),
+		});
+		const userOwned = {
+			matcher: "",
+			hooks: [{ type: "command", command: "my-start" }],
+		};
+		const current = advise(" --part 1", " --part 2");
+		writeSource({ hooks: { SessionStart: [current] } });
+		writeTarget({
+			hooks: {
+				SessionStart: [advise(""), advise(" --part 1", " --part 9"), userOwned],
+			},
+		});
+
+		await syncSettings(claudeDir, targetBase, { yes: true });
+
+		expect(readTarget().hooks).toEqual({ SessionStart: [userOwned, current] });
+	});
+
 	it("shows the merged result in the diff and keeps the file when declined", async () => {
 		writeSource({ permissions: { allow: ["Read"] } });
 		writeTarget({ permissions: { allow: ["Bash"] } });
