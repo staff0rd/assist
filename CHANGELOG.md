@@ -1,3 +1,10 @@
+# [0.1353.0](https://github.com/staff0rd/assist/compare/v0.1352.0...v0.1353.0) (2026-12-22)
+
+
+### Features
+
+* drill into context categories ([b15e31c](https://github.com/staff0rd/assist/commit/b15e31c138ef8e49ea707a6b830b6231886652cf))
+
 # [0.1352.0](https://github.com/staff0rd/assist/compare/v0.1351.0...v0.1352.0) (2026-12-22)
 
 
