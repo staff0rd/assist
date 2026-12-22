@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import { highlightSegments } from "./highlightSegments";
+import { markSx } from "./markSx";
 
 export function Highlighted({
 	text,
@@ -10,16 +11,7 @@ export function Highlighted({
 }) {
 	return highlightSegments(text, pattern).map((segment, index) =>
 		segment.match ? (
-			<Box
-				key={index}
-				component="mark"
-				sx={(t) => ({
-					bgcolor: t.tokens.color.mark.background,
-					color: t.tokens.color.mark.text,
-					borderRadius: `${t.tokens.radius.sm / 2}px`,
-					px: 0.125,
-				})}
-			>
+			<Box key={index} component="mark" sx={markSx}>
 				{segment.text}
 			</Box>
 		) : (
