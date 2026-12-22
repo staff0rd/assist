@@ -1,3 +1,10 @@
+# [0.1377.0](https://github.com/staff0rd/assist/compare/v0.1376.0...v0.1377.0) (2026-12-22)
+
+
+### Features
+
+* shared rules for chosen repos ([d64e63f](https://github.com/staff0rd/assist/commit/d64e63f37bb1c0fbb4c13f17c39da51b698100cf))
+
 # [0.1376.0](https://github.com/staff0rd/assist/compare/v0.1375.0...v0.1376.0) (2026-12-22)
 
 
