@@ -1,3 +1,10 @@
+# [0.1381.0](https://github.com/staff0rd/assist/compare/v0.1380.0...v0.1381.0) (2026-12-22)
+
+
+### Features
+
+* diffs use the shared side panel ([75c76d8](https://github.com/staff0rd/assist/commit/75c76d8efdead706dd7c1fb600965571e3e655a4))
+
 # [0.1380.0](https://github.com/staff0rd/assist/compare/v0.1379.2...v0.1380.0) (2026-12-22)
 
 
