@@ -1,3 +1,10 @@
+## [0.1359.1](https://github.com/staff0rd/assist/compare/v0.1359.0...v0.1359.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* title sessions started from a link ([acf0456](https://github.com/staff0rd/assist/commit/acf045633ce76dab31061dbfcae8cd3d2277ef54))
+
 # [0.1359.0](https://github.com/staff0rd/assist/compare/v0.1358.0...v0.1359.0) (2026-12-22)
 
 
