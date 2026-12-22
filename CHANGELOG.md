@@ -1,3 +1,10 @@
+# [0.1355.0](https://github.com/staff0rd/assist/compare/v0.1354.0...v0.1355.0) (2026-12-22)
+
+
+### Features
+
+* return to prior tab on close ([85ca321](https://github.com/staff0rd/assist/commit/85ca3210b2b15086dcd938d248f9c2bbebe789ff))
+
 # [0.1354.0](https://github.com/staff0rd/assist/compare/v0.1353.1...v0.1354.0) (2026-12-22)
 
 
