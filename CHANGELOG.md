@@ -1,3 +1,15 @@
+# [0.1365.0](https://github.com/staff0rd/assist/compare/v0.1364.1...v0.1365.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* report a replaced preview ([936cb41](https://github.com/staff0rd/assist/commit/936cb413532f86c445c7f1801194518bfe53cfa1))
+
+
+### Features
+
+* show browser prompts as waiting ([398639d](https://github.com/staff0rd/assist/commit/398639d8ced56b798934d0e4f3bc792ad8c75f64))
+
 ## [0.1364.1](https://github.com/staff0rd/assist/compare/v0.1364.0...v0.1364.1) (2026-12-22)
 
 
