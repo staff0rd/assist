@@ -1,3 +1,10 @@
+# [0.1375.0](https://github.com/staff0rd/assist/compare/v0.1374.0...v0.1375.0) (2026-12-22)
+
+
+### Features
+
+* propose rule changes from the CLI ([8b1664f](https://github.com/staff0rd/assist/commit/8b1664f2e7054ecc71b252fdeb53aa8e19ebab10))
+
 # [0.1374.0](https://github.com/staff0rd/assist/compare/v0.1373.1...v0.1374.0) (2026-12-22)
 
 
