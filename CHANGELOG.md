@@ -1,3 +1,10 @@
+## [0.1379.1](https://github.com/staff0rd/assist/compare/v0.1379.0...v0.1379.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* always offer Suggest shortening ([500f79a](https://github.com/staff0rd/assist/commit/500f79a97aa4fea6984c8507891d4eee3b730434))
+
 # [0.1379.0](https://github.com/staff0rd/assist/compare/v0.1378.0...v0.1379.0) (2026-12-22)
 
 
