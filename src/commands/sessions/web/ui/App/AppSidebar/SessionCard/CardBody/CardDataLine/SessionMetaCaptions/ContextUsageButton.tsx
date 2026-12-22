@@ -5,18 +5,7 @@ import { StopCardActivation } from "../../../../../../StopCardActivation";
 import { useRepositionOnContentResize } from "../../../../../SelectionCommentPopover/useRepositionOnContentResize";
 import { contextUsageKeys } from "../../../contextUsageKeys";
 import { ContextPopoverContent } from "./ContextUsageButton/ContextPopoverContent";
-import { contextPercentSx } from "./contextPercentSx";
-
-const buttonSx = {
-	px: 0.75,
-	mx: -0.75,
-	borderRadius: 1,
-	"&:hover, &.Mui-focusVisible, &[aria-expanded='true']": {
-		bgcolor: "action.selected",
-		color: "text.primary",
-		opacity: 1,
-	},
-} as const;
+import { contextTriggerSx } from "./ContextUsageButton/contextTriggerSx";
 
 export function ContextUsageButton({
 	sessionId,
@@ -39,7 +28,7 @@ export function ContextUsageButton({
 				aria-expanded={open}
 				aria-label={`Context ${percent}% used, show breakdown`}
 				onClick={(e) => setAnchorEl(e.currentTarget)}
-				sx={[contextPercentSx(usedPct, "claude-sdk"), buttonSx]}
+				sx={contextTriggerSx(usedPct)}
 			>
 				{percent}%
 			</ButtonBase>
