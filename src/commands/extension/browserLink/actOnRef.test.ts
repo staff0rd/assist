@@ -8,10 +8,12 @@ import { createRefMap, type RefMap } from "./createRefMap";
 let refs: RefMap;
 
 function refOf(name: string): string {
-	const tree = buildElementTree(document.body, refs, { interactive: true });
-	const line = tree.split("\n").find((entry) => entry.includes(`"${name}"`));
+	const { lines } = buildElementTree(document.body, refs, {
+		interactive: true,
+	});
+	const line = lines.find((entry) => entry.includes(`"${name}"`));
 	const ref = line?.match(/\[(ref_\d+)\]/)?.[1];
-	if (!ref) throw new Error(`no ref for ${name} in\n${tree}`);
+	if (!ref) throw new Error(`no ref for ${name} in\n${lines.join("\n")}`);
 	return ref;
 }
 

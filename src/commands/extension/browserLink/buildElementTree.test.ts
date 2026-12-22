@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { buildElementTree } from "./buildElementTree";
+import { formatElementTree } from "./formatElementTree";
 import { MAX_TREE_LINES } from "./pushTreeLine";
 import { createRefMap } from "./createRefMap";
 
 const tree = (interactive = false) =>
-	buildElementTree(document.body, createRefMap(), { interactive });
+	formatElementTree(
+		buildElementTree(document.body, createRefMap(), { interactive }),
+		interactive,
+	);
 
 describe("buildElementTree", () => {
 	beforeEach(() => {
@@ -60,9 +64,7 @@ describe("buildElementTree", () => {
 		const refs = createRefMap();
 		buildElementTree(document.body, refs);
 		const again = buildElementTree(document.body, refs, { interactive: true });
-		expect(again.split("\n")[0]).toBe(
-			'link "Cart 3 items" [ref_2] href="/cart"',
-		);
+		expect(again.lines[0]).toBe('link "Cart 3 items" [ref_2] href="/cart"');
 		expect(refs.element("ref_2")).toBe(document.querySelector("a"));
 		document.querySelector("a")?.remove();
 		expect(refs.element("ref_2")).toBeUndefined();

@@ -1,6 +1,6 @@
 import type { ActionRequest } from "../../../extension/browserLink/types";
 
-const REF_PATTERN = /^ref_\d+$/;
+const REF_PATTERN = /^ref_(?:[a-z0-9]+_)?\d+$/;
 
 export function parseActionRequest(
 	url: string | undefined,

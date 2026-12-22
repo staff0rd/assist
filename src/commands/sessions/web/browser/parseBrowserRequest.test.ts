@@ -86,6 +86,12 @@ describe("parseBrowserRequest actions", () => {
 		});
 	});
 
+	it("accepts a ref from an embedded page", () => {
+		expect(
+			parseBrowserRequest({ op: "click", ref: "ref_k3fab_4", doing }),
+		).toMatchObject({ ref: "ref_k3fab_4" });
+	});
+
 	it.each([
 		{ op: "click", ref: "button" },
 		{ op: "click" },

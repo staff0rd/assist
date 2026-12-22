@@ -33,7 +33,10 @@ function stub(target = behind, switchTab = async () => ({})) {
 			query: async () => [front, target],
 			sendMessage: async (_tabId: number, message: { type: string }) => {
 				calls.push(message.type === BROWSER_BADGE_TYPE ? "badge" : "probe");
-				return { running: true, result: {} };
+				return {
+					running: true,
+					result: { lines: [], truncated: false, frames: [] },
+				};
 			},
 			update: async (tabId: number, props: object) => {
 				calls.push(`update:${tabId}:${Object.keys(props).join(",")}`);

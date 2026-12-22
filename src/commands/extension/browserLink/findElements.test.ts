@@ -15,8 +15,10 @@ describe("findElements", () => {
 	});
 
 	it("matches names case-insensitively and reuses the refs read handed out", () => {
-		const tree = buildElementTree(document.body, refs);
-		const buyRef = tree.match(/button "Add to cart" \[(ref_\d+)\]/)?.[1];
+		const { lines } = buildElementTree(document.body, refs);
+		const buyRef = lines
+			.join("\n")
+			.match(/button "Add to cart" \[(ref_\d+)\]/)?.[1];
 		expect(find("ADD TO")).toBe(`button "Add to cart" [${buyRef}]`);
 	});
 

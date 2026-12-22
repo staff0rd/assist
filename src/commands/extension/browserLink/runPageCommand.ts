@@ -1,12 +1,13 @@
 import { answerConsoleRequest } from "../consoleCapture/answerConsoleRequest";
+import { actInTab } from "./actInTab";
 import type { browserApi } from "./browserApi";
 import { captureScreenshot } from "./captureScreenshot";
 import { navigateWithBadge } from "./navigateWithBadge";
 import { probeReply } from "./probeReply";
 import { probeTab } from "./probeTab";
+import { readTab } from "./readTab";
 import { runApprovedScript } from "./runApprovedScript";
 import { sendBadge } from "./sendBadge";
-import { settledTabUrl } from "./settledTabUrl";
 import type { BrowserReply, BrowserRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -23,14 +24,11 @@ export async function runPageCommand(
 			: answerConsoleRequest(request, tab);
 	}
 	if (request.op === "navigate") return navigateWithBadge(api, tab, request);
+	if (request.op === "read") return readTab(api, tab, request);
+	if (request.op === "click" || request.op === "type")
+		return actInTab(api, tab, request);
 	const askTab = () => probeTab(api, tab.id, request);
 	if (request.op === "run")
 		return runApprovedScript(api, tab.id, tab.url, askTab, request.code);
-	const reply = probeReply(request.op, tab.url, await askTab());
-	if (!reply.ok || (request.op !== "click" && request.op !== "type"))
-		return reply;
-	return {
-		ok: true,
-		result: { tabUrl: await settledTabUrl(api, tab.id, tab.url) },
-	};
+	return probeReply(request.op, tab.url, await askTab());
 }

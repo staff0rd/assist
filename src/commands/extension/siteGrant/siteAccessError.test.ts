@@ -31,9 +31,10 @@ function stubBrowser(
 		},
 		tabs: {
 			query: async () => [{ ...amazon, url }],
-			sendMessage: vi
-				.fn()
-				.mockResolvedValue({ running: true, result: { tree: "t" } }),
+			sendMessage: vi.fn().mockResolvedValue({
+				running: true,
+				result: { lines: ["t"], truncated: false, frames: [] },
+			}),
 		},
 		windows: {
 			getLastFocused: async () => ({ id: 1 }),

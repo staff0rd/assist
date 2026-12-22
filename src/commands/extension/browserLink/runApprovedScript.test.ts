@@ -44,11 +44,15 @@ describe("runBrowserRequest run", () => {
 			ok: true,
 			result: { tabUrl: github.url, outcome: "ran", value: "1" },
 		});
-		expect(sendMessage).toHaveBeenCalledWith(7, {
-			op: "run",
-			code: "return 1",
-			type: "assist-browser-probe",
-		});
+		expect(sendMessage).toHaveBeenCalledWith(
+			7,
+			{
+				op: "run",
+				code: "return 1",
+				type: "assist-browser-probe",
+			},
+			{ frameId: 0 },
+		);
 		expect(execute).toHaveBeenCalledWith(
 			expect.objectContaining({ target: { tabId: 7 } }),
 		);

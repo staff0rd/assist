@@ -5,6 +5,7 @@ const TAG_ROLES: Record<string, string> = {
 	SUMMARY: "button",
 	TEXTAREA: "textbox",
 	IMG: "img",
+	IFRAME: "iframe",
 	NAV: "navigation",
 	MAIN: "main",
 	HEADER: "banner",

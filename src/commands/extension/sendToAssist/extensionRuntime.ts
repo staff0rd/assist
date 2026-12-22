@@ -4,6 +4,7 @@ type ExtensionRuntime = {
 	sendMessage: (message: unknown) => Promise<unknown>;
 	getURL?: (path: string) => string;
 	openOptionsPage?: () => Promise<void>;
+	getFrameId?: (target: unknown) => number;
 	getManifest?: () => { version?: string };
 	onMessage: {
 		addListener: (

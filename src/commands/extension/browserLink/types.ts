@@ -78,6 +78,14 @@ type ActionResult = Record<never, never>;
 
 type ReadResult = { tree: string };
 
+type EmbeddedFrame = { frameId: number; line: number; depth: number };
+
+export type PageRead = {
+	lines: string[];
+	truncated: boolean;
+	frames: EmbeddedFrame[];
+};
+
 type ScreenshotResult = { png: string };
 
 export type TabSummary = {
@@ -111,6 +119,7 @@ export type ProbeAnswer = {
 		| ProbeResults["snapshot"]
 		| InspectResult
 		| ReadResult
+		| PageRead
 		| ActionResult
 		| { decision: RunDecision };
 };
@@ -162,5 +171,9 @@ export const BROWSER_LINK_ALARM = "assist-browser-link";
 export const BROWSER_LINK_ACTIVE_AT_KEY = "browserLinkActiveAt";
 
 export const BROWSER_BADGE_TYPE = "assist-browser-badge";
+
+export const BROWSER_LOCATE_TYPE = "assist-browser-locate";
+
+export const MAIN_FRAME_ID = 0;
 
 export type BadgeAction = "show" | "conceal" | "reveal";

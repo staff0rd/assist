@@ -84,10 +84,14 @@ describe("runBrowserRequest", () => {
 			ok: true,
 			result: { tabUrl: github.url, html: "<html>" },
 		});
-		expect(sendMessage).toHaveBeenCalledWith(7, {
-			op: "snapshot",
-			type: "assist-browser-probe",
-		});
+		expect(sendMessage).toHaveBeenCalledWith(
+			7,
+			{
+				op: "snapshot",
+				type: "assist-browser-probe",
+			},
+			{ frameId: 0 },
+		);
 	});
 
 	it("passes the content script's probe error back", async () => {

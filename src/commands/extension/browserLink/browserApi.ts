@@ -26,7 +26,11 @@ type BrowserApi = {
 	};
 	tabs: {
 		query: (filter: Record<string, unknown>) => Promise<BrowserTab[]>;
-		sendMessage: (tabId: number, message: unknown) => Promise<unknown>;
+		sendMessage: (
+			tabId: number,
+			message: unknown,
+			options?: { frameId: number },
+		) => Promise<unknown>;
 		get?: (tabId: number) => Promise<SettlingTab>;
 		update?: (
 			tabId: number,
@@ -70,9 +74,11 @@ type BrowserApi = {
 	};
 	scripting?: {
 		executeScript: (injection: {
-			target: { tabId: number };
-			files: string[];
-		}) => Promise<unknown>;
+			target: { tabId: number; frameIds?: number[] };
+			files?: string[];
+			func?: () => unknown;
+			injectImmediately?: boolean;
+		}) => Promise<{ result?: unknown }[]>;
 	};
 	userScripts?: UserScriptsApi;
 };

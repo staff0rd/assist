@@ -41,7 +41,10 @@ function setup({ os = "win", answers = true, updateFails = false } = {}) {
 			query: async () => [front, behind],
 			sendMessage: async () => {
 				calls.push("probe");
-				return { running: true, result: {} };
+				return {
+					running: true,
+					result: { lines: [], truncated: false, frames: [] },
+				};
 			},
 			update: async (tabId: number) => calls.push(`switch:${tabId}`),
 			create: async () => ({ ...front, id: 11 }),

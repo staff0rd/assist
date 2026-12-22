@@ -46,11 +46,15 @@ describe("runBrowserRequest actions", () => {
 			ok: true,
 			result: { tabUrl: "https://github.com/a/b/pulls" },
 		});
-		expect(sendMessage).toHaveBeenCalledWith(7, {
-			op: "click",
-			ref: "ref_3",
-			type: "assist-browser-probe",
-		});
+		expect(sendMessage).toHaveBeenCalledWith(
+			7,
+			{
+				op: "click",
+				ref: "ref_3",
+				type: "assist-browser-probe",
+			},
+			{ frameId: 0 },
+		);
 		expect(get).toHaveBeenCalledTimes(2);
 	});
 

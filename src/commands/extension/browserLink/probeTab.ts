@@ -2,6 +2,7 @@ import type { browserApi } from "./browserApi";
 import {
 	BROWSER_PROBE_TYPE,
 	type BrowserRequest,
+	MAIN_FRAME_ID,
 	type ProbeAnswer,
 } from "./types";
 
@@ -11,9 +12,10 @@ export function probeTab(
 	api: Api,
 	tabId: number,
 	request: BrowserRequest,
+	frameId = MAIN_FRAME_ID,
 ): Promise<ProbeAnswer | undefined> {
 	return api.tabs
-		.sendMessage(tabId, { ...request, type: BROWSER_PROBE_TYPE })
+		.sendMessage(tabId, { ...request, type: BROWSER_PROBE_TYPE }, { frameId })
 		.then((reply) => reply as ProbeAnswer | undefined)
 		.catch(() => undefined);
 }
