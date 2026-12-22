@@ -3275,42 +3275,48 @@ Usage: assist browser [options] [command]
 Probe the live browser tab through the assist extension, relayed by the assist web server
 
 Options:
-  -h, --help                    display help for command
+  -h, --help                     display help for command
 
 Commands:
-  status [options]              Print the connected extension's version, the target tab's URL and
-                                whether the assist content script runs there
-  snapshot [options]            Write the target tab's DOM to
-                                ~/.assist/browser/<host>-<timestamp>.html and print its path
-  inspect [options] [selector]  Print the ancestor chain (tag#id.class), text and size of each
-                                element matching a CSS selector or --text, capped
-  screenshot [options]          Capture the target tab's visible area to
-                                ~/.assist/browser/<host>-<timestamp>.png and print its path
-  read [options]                Print the target tab's element tree: one line per element with its
-                                role, accessible name, ref_N id and state. On an https:// site that
-                                is not an assist host, the first request asks you to allow assist on
-                                that domain
-  find [options] <query>        Print the elements whose role, accessible name, text, placeholder or
-                                aria-label contains <query>, with the same ref_N ids as `assist
-                                browser read`
-  click [options] <ref>         Click the element with this ref_N id from `assist browser read`
-                                through synthetic pointer and mouse events, then print the tab URL
-                                once the page settles
-  type [options] <ref> <text>   Replace the value of the field with this ref_N id with <text>,
-                                firing input and change events, then print the tab URL once the page
-                                settles
-  navigate [options] <target>   Load an http(s) URL in the target tab (https:// is assumed when no
-                                scheme is given), or go back or forward, then print the tab URL once
-                                it settles
-  tabs [options]                List every open tab (id, window, URL and title; * marks each
-                                window's active tab), or open, close or focus one
-  run [options]                 Show a script in an approval panel on the target tab and, once the
-                                user clicks Run, print its return value or error. The script is the
-                                body of an async function: `return` the value to print
-  console [options]             Print the target tab's recorded console warnings and errors,
-                                uncaught errors and unhandled rejections, oldest first. Recording is
-                                opt-in on the extension's options page
-  help [command]                display help for command
+  status [options]               Print the connected extension's version, the target tab's URL and
+                                 whether the assist content script runs there
+  snapshot [options]             Write the target tab's DOM to
+                                 ~/.assist/browser/<host>-<timestamp>.html and print its path
+  inspect [options] [selector]   Print the ancestor chain (tag#id.class), text and size of each
+                                 element matching a CSS selector or --text, capped
+  screenshot [options]           Capture the target tab's visible area to
+                                 ~/.assist/browser/<host>-<timestamp>.png and print its path
+  read [options]                 Print the target tab's element tree: one line per element with its
+                                 role, accessible name, ref_N id and state. On an https:// site that
+                                 is not an assist host, the first request asks you to allow assist
+                                 on that domain
+  find [options] <query>         Print the elements whose role, accessible name, text, placeholder
+                                 or aria-label contains <query>, with the same ref_N ids as `assist
+                                 browser read`
+  click [options] <ref>          Click the element with this ref_N id from `assist browser read`
+                                 through synthetic pointer and mouse events, then print the tab URL
+                                 once the page settles
+  type [options] <ref> <text>    Replace the value of the field with this ref_N id with <text>,
+                                 firing input and change events, then print the tab URL once the
+                                 page settles
+  upload [options] <file> [ref]  Attach a file from disk (up to 20 MB) to the file input with this
+                                 ref_N id, firing input and change events, then print the tab URL
+                                 once the page settles. Without a ref, uses the page's only file
+                                 input, even a hidden one that `assist browser read` does not list
+  navigate [options] <target>    Load an http(s) URL in the target tab (https:// is assumed when no
+                                 scheme is given), or go back or forward, then print the tab URL
+                                 once it settles
+  tabs [options]                 List every open tab (id, window, URL and title; * marks each
+                                 window's active tab), or open, close or focus one
+  run [options]                  Show a script in an approval panel on the target tab and, once the
+                                 user clicks Run, print its return value or error. The script is the
+                                 body of an async function: `return` the value to print. To attach a
+                                 file to a file input, use `assist browser upload` instead: it needs
+                                 no approval
+  console [options]              Print the target tab's recorded console warnings and errors,
+                                 uncaught errors and unhandled rejections, oldest first. Recording
+                                 is opt-in on the extension's options page
+  help [command]                 display help for command
 
 === assist browser status --help
 Usage: assist browser status [options]
@@ -3442,6 +3448,23 @@ Options:
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
 
+=== assist browser upload --help
+Usage: assist browser upload [options] <file> [ref]
+
+Attach a file from disk (up to 20 MB) to the file input with this ref_N id, firing input and change
+events, then print the tab URL once the page settles. Without a ref, uses the page's only file
+input, even a hidden one that `assist browser read` does not list
+
+Options:
+  --url <substring>  Target the most recently active tab whose URL contains this, instead of the
+                     focused window's active tab
+  --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
+                     status` prints them) instead of the one used most recently
+  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
+                     the user sees it on the page (1 to 60 characters)
+  -h, --help         display help for command
+
 === assist browser navigate --help
 Usage: assist browser navigate [options] <target>
 
@@ -3480,7 +3503,8 @@ Options:
 Usage: assist browser run [options]
 
 Show a script in an approval panel on the target tab and, once the user clicks Run, print its return
-value or error. The script is the body of an async function: `return` the value to print
+value or error. The script is the body of an async function: `return` the value to print. To attach
+a file to a file input, use `assist browser upload` instead: it needs no approval
 
 Options:
   --file <script>    JavaScript file to run

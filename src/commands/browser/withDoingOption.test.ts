@@ -51,6 +51,7 @@ describe("withDoingOption", () => {
 		["inspect", "h1"],
 		["click", "ref_1"],
 		["type", "ref_1", "usb"],
+		["upload", "missing.pdf"],
 		["run", "--file", "missing.js"],
 		["navigate", "example.com"],
 		["screenshot"],

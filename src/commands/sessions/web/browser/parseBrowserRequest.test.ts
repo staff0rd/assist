@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_UPLOAD_BYTES } from "../../../extension/browserLink/types";
 import { parseBrowserRequest } from "./parseBrowserRequest";
 
 const doing = "Finding the cart";
@@ -132,6 +133,28 @@ describe("parseBrowserRequest actions", () => {
 	);
 });
 
+describe("parseBrowserRequest upload", () => {
+	const file = { op: "upload", name: "a.pdf", mime: "", base64: "aGk=", doing };
+
+	it("passes the file through with or without a ref", () => {
+		expect(parseBrowserRequest(file)).toEqual(file);
+		expect(parseBrowserRequest({ ...file, ref: "ref_2" })).toEqual({
+			...file,
+			ref: "ref_2",
+		});
+	});
+
+	it.each([
+		{ ref: "input" },
+		{ name: "" },
+		{ mime: undefined },
+		{ base64: 7 },
+		{ base64: "A".repeat(Math.ceil(MAX_UPLOAD_BYTES / 3) * 4 + 4) },
+	])("rejects a bad field", (fields) => {
+		expect(parseBrowserRequest({ ...file, ...fields })).toBeUndefined();
+	});
+});
+
 describe("parseBrowserRequest find, screenshot and tabs", () => {
 	it("needs a non-blank find query", () => {
 		expect(parseBrowserRequest({ op: "find", query: "cart", doing })).toEqual({
@@ -196,6 +219,7 @@ describe("parseBrowserRequest doing", () => {
 		{ op: "inspect", selector: "h1" },
 		{ op: "click", ref: "ref_1" },
 		{ op: "type", ref: "ref_1", text: "usb" },
+		{ op: "upload", name: "a.txt", mime: "", base64: "aGk=" },
 		{ op: "run", code: "return 1" },
 		{ op: "navigate", to: "https://example.com/" },
 		{ op: "screenshot" },

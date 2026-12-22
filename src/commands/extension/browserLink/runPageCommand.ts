@@ -28,7 +28,11 @@ export async function runPageCommand(
 	if (request.op === "navigate") return navigateWithBadge(api, tab, request);
 	if (request.op === "read" || request.op === "find")
 		return readTab(api, tab, request, hooks);
-	if (request.op === "click" || request.op === "type")
+	if (
+		request.op === "click" ||
+		request.op === "type" ||
+		request.op === "upload"
+	)
 		return actInTab(api, tab, request);
 	const askTab = () => probeTab(api, tab.id, request);
 	if (request.op === "run")

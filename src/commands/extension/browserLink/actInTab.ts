@@ -1,6 +1,7 @@
 import type { browserApi } from "./browserApi";
 import { probeRefFrame } from "./probeRefFrame";
 import { probeReply } from "./probeReply";
+import { probeTab } from "./probeTab";
 import { settledTabUrl } from "./settledTabUrl";
 import type { ActionRequest, BrowserReply, BrowserRequest } from "./types";
 
@@ -14,7 +15,9 @@ export async function actInTab(
 	const reply = probeReply(
 		request.op,
 		tab.url,
-		await probeRefFrame(api, tab.id, request, request.ref),
+		request.ref === undefined
+			? await probeTab(api, tab.id, request)
+			: await probeRefFrame(api, tab.id, request, request.ref),
 	);
 	if (!reply.ok) return reply;
 	return {

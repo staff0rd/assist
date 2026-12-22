@@ -4,6 +4,7 @@ import { parseConsoleRequest } from "./parseConsoleRequest";
 import { parseNavigateRequest } from "./parseNavigateRequest";
 import { parseReadRequest } from "./parseReadRequest";
 import { parseTabsRequest } from "./parseTabsRequest";
+import { parseUploadRequest } from "./parseUploadRequest";
 
 export function parseOpRequest(
 	fields: Record<string, unknown>,
@@ -19,6 +20,7 @@ export function parseOpRequest(
 			: undefined;
 	if (op === "console") return parseConsoleRequest(url, fields);
 	if (op === "click" || op === "type") return parseActionRequest(url, fields);
+	if (op === "upload") return parseUploadRequest(url, fields);
 	if (op === "navigate") return parseNavigateRequest(url, fields.to);
 	if (op === "read") return parseReadRequest(url, fields);
 	if (op === "run")

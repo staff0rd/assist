@@ -7,6 +7,7 @@ type Listener = (message: unknown) => Promise<unknown>;
 
 describe("showDoing", () => {
 	let root: ShadowRoot | undefined;
+	let listener: Listener;
 	let probe: (doing?: string) => Promise<unknown>;
 	let badge: (doing?: string) => Promise<unknown>;
 
@@ -23,7 +24,7 @@ describe("showDoing", () => {
 		const addListener = vi.fn();
 		vi.stubGlobal("browser", { runtime: { onMessage: { addListener } } });
 		answerBrowserProbes();
-		const listener = addListener.mock.calls[0][0] as Listener;
+		listener = addListener.mock.calls[0][0] as Listener;
 		probe = (doing) =>
 			listener({ type: BROWSER_PROBE_TYPE, op: "snapshot", doing });
 		badge = (doing) =>
@@ -73,6 +74,21 @@ describe("showDoing", () => {
 		await badge("Opening order 1042");
 		expect(labels()).toHaveLength(1);
 		expect(shown()).toEqual(["Opening order 1042"]);
+	});
+
+	it("shows an uploaded file's name under the description", async () => {
+		await badge("Attaching the test PDF");
+		const [label] = labels();
+		await listener({
+			type: BROWSER_PROBE_TYPE,
+			op: "upload",
+			name: "<i>test.pdf",
+			doing: "Attaching the test PDF",
+		});
+		expect(labels()).toEqual([label]);
+		expect(label.querySelector("small")?.textContent).toBe("<i>test.pdf");
+		await badge("Attaching the test PDF");
+		expect(label.querySelector("small")).toBeNull();
 	});
 
 	it("keeps the same label when the description repeats", async () => {

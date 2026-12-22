@@ -6,8 +6,15 @@ export function answerBadgeMessage(
 	message: unknown,
 ): Promise<true> | undefined {
 	const badge = message as
-		| { type?: unknown; action?: BadgeAction; doing?: string }
+		| {
+				type?: unknown;
+				action?: BadgeAction;
+				doing?: string;
+				fileName?: string;
+		  }
 		| undefined;
 	if (badge?.type !== BROWSER_BADGE_TYPE || !badge.action) return undefined;
-	return isMainFrame() ? answerBadge(badge.action, badge.doing) : undefined;
+	return isMainFrame()
+		? answerBadge(badge.action, badge.doing, badge.fileName)
+		: undefined;
 }

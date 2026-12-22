@@ -25,7 +25,7 @@ export function registerBrowser(program: Command): void {
 			browser
 				.command("run")
 				.description(
-					"Show a script in an approval panel on the target tab and, once the user clicks Run, print its return value or error. The script is the body of an async function: `return` the value to print",
+					"Show a script in an approval panel on the target tab and, once the user clicks Run, print its return value or error. The script is the body of an async function: `return` the value to print. To attach a file to a file input, use `assist browser upload` instead: it needs no approval",
 				)
 				.requiredOption("--file <script>", "JavaScript file to run"),
 		),

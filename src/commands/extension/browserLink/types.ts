@@ -19,7 +19,17 @@ export type ActionRequest =
 			ref: string;
 			text: string;
 			submit?: boolean;
-	  };
+	  }
+	| UploadRequest;
+
+export type UploadRequest = {
+	op: "upload";
+	url?: string;
+	ref?: string;
+	name: string;
+	mime: string;
+	base64: string;
+};
 
 export type ReadRequest = {
 	op: "read";
@@ -78,6 +88,7 @@ export type ProbeResults = {
 	tabs: TabsResult;
 	click: ActionResult;
 	type: ActionResult;
+	upload: ActionResult;
 	navigate: ActionResult;
 };
 
@@ -181,6 +192,8 @@ export const NO_MATCHING_TAB = "no open tab has a URL containing";
 export const BROWSER_PROBE_TYPE = "assist-browser-probe";
 
 export const BROWSER_KEEPALIVE_TYPE = "assist-browser-keepalive";
+
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 export const RUN_APPROVAL_TIMEOUT_MS = 120_000;
 

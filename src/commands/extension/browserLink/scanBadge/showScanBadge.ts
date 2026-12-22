@@ -41,16 +41,19 @@ function createScanBadge() {
 
 	const linger = createScanLinger({ lingerMs: LINGER_MS, show, hide });
 	return {
-		begin(doing?: string): () => void {
+		begin(doing?: string, fileName?: string): () => void {
 			const release = linger.begin();
-			if (badge) showDoing(badge.labels, doing);
+			if (badge) showDoing(badge.labels, doing, fileName);
 			return release;
 		},
 	};
 }
 
-export function showScanBadge(doing?: string): () => void {
+export function showScanBadge(doing?: string, fileName?: string): () => void {
 	const scope = globalThis as Record<string, unknown>;
 	scope[SCOPE_KEY] ??= createScanBadge();
-	return (scope[SCOPE_KEY] as ReturnType<typeof createScanBadge>).begin(doing);
+	return (scope[SCOPE_KEY] as ReturnType<typeof createScanBadge>).begin(
+		doing,
+		fileName,
+	);
 }

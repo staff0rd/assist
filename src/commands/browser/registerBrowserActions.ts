@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { lazyAction } from "../../shared/lazyAction";
+import { registerBrowserUpload } from "./registerBrowserUpload";
 import {
 	BROWSER_OPTION,
 	SERVER_OPTION,
@@ -28,6 +29,8 @@ export function registerBrowserActions(command: Command): void {
 				.option("--submit", "Press Enter after typing"),
 		),
 	).action(lazyAction(() => import("./browserType"), "browserType"));
+
+	registerBrowserUpload(command);
 
 	withDoingOption(
 		withTargetOptions(

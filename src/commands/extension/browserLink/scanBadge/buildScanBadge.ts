@@ -37,6 +37,7 @@ const BADGE_CSS = `
 canvas { inset: 0; width: ${BADGE_PX}px; height: ${BADGE_PX}px; display: block; }
 .labels { position: absolute; top: calc(50% + ${BADGE_PX / 2 + LABEL_GAP_PX}px); left: 24px; right: 24px; display: grid; justify-items: center; align-items: start; }
 .doing { grid-area: 1 / 1; box-sizing: border-box; max-width: min(440px, 100%); padding: 8px 16px; border: 1px solid ${color.line}; border-radius: 8px; background: ${color.raised}; color: ${color.text.primary}; font: 500 18px/1.4 Geist, "Segoe UI", system-ui, sans-serif; text-align: center; text-wrap: balance; overflow-wrap: anywhere; box-shadow: 0 14px 34px rgba(0,0,0,.45); opacity: 0; transition: opacity ${LABEL_FADE_MS}ms ease; }
+.doing small { display: block; color: ${color.text.secondary}; font-size: 14px; font-weight: 400; }
 .doing.shown { opacity: 1; }
 `;
 

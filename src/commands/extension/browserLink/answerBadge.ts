@@ -6,8 +6,9 @@ import type { BadgeAction } from "./types";
 export async function answerBadge(
 	action: BadgeAction,
 	doing?: string,
+	fileName?: string,
 ): Promise<true> {
-	if (action === "show") showScanBadge(doing)();
+	if (action === "show") showScanBadge(doing, fileName)();
 	else concealScanBadge(action === "conceal");
 	// why: captureTab grabs the composited frame, so the hidden badge must reach the screen first
 	if (action === "conceal") await afterRepaint();

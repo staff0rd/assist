@@ -9,6 +9,7 @@ import { answerProbe } from "./answerProbe";
 import { isMainFrame } from "./isMainFrame";
 import { pageRefLabel } from "./pageRefLabel";
 import { showScanBadge } from "./scanBadge/showScanBadge";
+import { uploadedFileName } from "./uploadedFileName";
 
 export function answerBrowserProbes(): void {
 	extensionRuntime()?.onMessage.addListener((message) => {
@@ -24,7 +25,7 @@ export function answerBrowserProbes(): void {
 		const probe = message as ({ type?: unknown } & BrowserRequest) | undefined;
 		if (probe?.type !== BROWSER_PROBE_TYPE) return undefined;
 		if (probe.op === "status" || !isMainFrame()) return answerProbe(probe);
-		const release = showScanBadge(probe.doing);
+		const release = showScanBadge(probe.doing, uploadedFileName(probe));
 		return answerProbe(probe).finally(release);
 	});
 }

@@ -22,7 +22,11 @@ export async function answerProbe(
 			return { running: true, result: inspectPage(document, request) };
 		if (request.op === "read" || request.op === "find")
 			return { running: true, result: pageTree(request) };
-		if (request.op === "click" || request.op === "type") {
+		if (
+			request.op === "click" ||
+			request.op === "type" ||
+			request.op === "upload"
+		) {
 			actOnRef(pageRefs, request);
 			return { running: true, result: {} };
 		}

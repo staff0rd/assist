@@ -119,6 +119,7 @@ const pageCommands: BrowserRequest[] = [
 	{ op: "console" },
 	{ op: "click", ref: "ref_1" },
 	{ op: "type", ref: "ref_1", text: "x" },
+	{ op: "upload", name: "a.txt", mime: "text/plain", base64: "" },
 	{ op: "navigate", to: "https://github.com/next" },
 	{ op: "run", code: "1" },
 ];
