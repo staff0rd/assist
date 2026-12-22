@@ -1,13 +1,15 @@
 import type {
 	BrowserRelayReply,
-	BrowserReply,
 	BrowserRequest,
 } from "../../../extension/browserLink/types";
 import { askLink } from "./askLink";
 import { createLinkState, type LinkStateOptions } from "./createLinkState";
+import {
+	createWindowRaises,
+	type RaiseMarkedWindow,
+} from "./createWindowRaises";
 import { relayToLinks } from "./relayToLinks";
-import { logLinkHello } from "./logLinkHello";
-import { parseLinkMessage } from "./parseLinkMessage";
+import { linkMessageHandler } from "./linkMessageHandler";
 import { createPendingReplies } from "./createPendingReplies";
 
 export type LinkSocket = {
@@ -16,21 +18,14 @@ export type LinkSocket = {
 	on(event: "close", listener: () => void): unknown;
 };
 
-export function createBrowserLink(options: LinkStateOptions = {}) {
+export function createBrowserLink({
+	raiseMarked,
+	...options
+}: LinkStateOptions & { raiseMarked?: RaiseMarkedWindow } = {}) {
 	const state = createLinkState<LinkSocket>(options);
 	const replies = createPendingReplies<LinkSocket>();
-
-	function onMessage(ws: LinkSocket, raw: unknown): void {
-		const message = parseLinkMessage(raw);
-		if (message?.type === "hello") {
-			logLinkHello(message);
-			state.open(ws, message);
-		} else if (message?.type === "active") state.active(ws);
-		else if (message?.type === "response") {
-			const { type: _type, id, ...reply } = message;
-			replies.settle(id, reply as BrowserReply);
-		}
-	}
+	const raises = createWindowRaises(raiseMarked);
+	const onMessage = linkMessageHandler(state, replies, raises);
 
 	return {
 		attach(ws: LinkSocket): void {
@@ -51,7 +46,7 @@ export function createBrowserLink(options: LinkStateOptions = {}) {
 		): Promise<BrowserRelayReply> {
 			const links = await state.connected(choice);
 			const browsers = state.ranked().map((link) => link.browser);
-			const ask = askLink(replies, request, timeoutMs, browsers);
+			const ask = askLink(replies, request, timeoutMs, browsers, raises.offer);
 			return relayToLinks(links, request, ask);
 		},
 	};

@@ -3,12 +3,14 @@ import { closeTab } from "./closeTab";
 import { focusTab } from "./focusTab";
 import { tabSummaries } from "./tabSummaries";
 import type { BrowserReply, TabsAction } from "./types";
+import type { RaiseWindow } from "./windowRaiser";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function actOnTabId(
 	api: Api,
 	action: TabsAction & { action: "close" | "focus" },
+	raiseWindow?: RaiseWindow,
 ): Promise<BrowserReply> {
 	const openTabs = await api.tabs.query({});
 	const tab = openTabs.find((t) => t.id === action.tabId);
@@ -20,6 +22,7 @@ export async function actOnTabId(
 	const tabUrl = tab.url ?? "";
 	if (action.action === "focus") {
 		const focused = await focusTab(api, { ...tab, id: tab.id });
+		await raiseWindow?.({ windowId: tab.windowId, switched: !tab.active });
 		return { ok: true, result: { tabUrl, tabs: tabSummaries(focused) } };
 	}
 	await closeTab(api, { ...tab, id: tab.id }, openTabs);

@@ -21,6 +21,7 @@ type BrowserApi = {
 		openOptionsPage?: () => Promise<void>;
 		reload?: () => void;
 		onUpdateAvailable?: Listener<unknown>;
+		getPlatformInfo?: () => Promise<{ os: string }>;
 		getBrowserInfo?: () => Promise<{ name: string; version: string }>;
 	};
 	tabs: {
@@ -47,7 +48,10 @@ type BrowserApi = {
 			height: number;
 		}) => Promise<{ id?: number }>;
 		remove: (windowId: number) => Promise<void>;
-		update?: (windowId: number, props: { focused: true }) => Promise<unknown>;
+		update?: (
+			windowId: number,
+			props: { titlePreface: string },
+		) => Promise<unknown>;
 		onRemoved: Listener<number>;
 		onFocusChanged?: Listener<number>;
 	};

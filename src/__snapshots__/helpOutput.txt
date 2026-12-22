@@ -3465,7 +3465,8 @@ focus one
 Options:
   --open <url>    Open an http(s) URL in a new tab
   --close <id>    Close the tab with this id
-  --focus <id>    Make the tab with this id active and focus its window
+  --focus <id>    Make the tab with this id active and bring its window forward, without taking
+                  keyboard focus
   --browser <id>  Send the command to this connected browser (its id or name, as `assist browser
                   status` prints them) instead of the one used most recently
   --server <url>  assist web server the extension connects to (default: "http://localhost:3100")

@@ -115,10 +115,15 @@ export type ProbeAnswer = {
 		| { decision: RunDecision };
 };
 
+export type RaiseOffer = { marker: string; shownWindowId?: number };
+
 export type BrowserRelayRequest = BrowserRequest & {
 	type: "request";
 	id: string;
+	raise?: RaiseOffer;
 };
+
+export type BrowserRaisedMessage = { type: "raised"; id: string };
 
 export type BrowserIdentity = { id: string; name: string };
 
@@ -130,6 +135,7 @@ export type BrowserLinkMessage =
 			activeAgoMs?: number;
 	  }
 	| { type: "active" }
+	| { type: "raise"; id: string; windowId: number }
 	| (BrowserReply & { type: "response"; id: string });
 
 export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =

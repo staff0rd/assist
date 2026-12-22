@@ -43,6 +43,7 @@ export function createLinkState<S>({
 			if (!links.delete(ws)) return;
 			lastSeen = now();
 		},
+		browserId: (ws: S): string | undefined => links.get(ws)?.browser.id,
 		ranked: (): Link<S>[] => rankLinks([...links.values()]),
 		async connected(choice?: string): Promise<Link<S>[]> {
 			if (links.size === 0) {

@@ -8,7 +8,8 @@ export async function findTargetTab(
 	api: Api,
 	url: string | undefined,
 ): Promise<
-	{ id: number; url?: string; active: boolean } | (BrowserReply & { ok: false })
+	| { id: number; url?: string; active: boolean; windowId?: number }
+	| (BrowserReply & { ok: false })
 > {
 	const [tabs, focused] = await Promise.all([
 		api.tabs.query({}),
@@ -20,5 +21,10 @@ export async function findTargetTab(
 			ok: false,
 			error: url ? `${NO_MATCHING_TAB} "${url}"` : "no active tab found",
 		};
-	return { id: tab.id, url: tab.url, active: tab.active };
+	return {
+		id: tab.id,
+		url: tab.url,
+		active: tab.active,
+		windowId: tab.windowId,
+	};
 }

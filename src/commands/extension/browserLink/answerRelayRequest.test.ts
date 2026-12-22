@@ -1,0 +1,178 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { answerRelayRequest } from "./answerRelayRequest";
+import type { BrowserRequest } from "./types";
+
+const front = {
+	id: 1,
+	windowId: 1,
+	active: true,
+	url: "https://github.com/front",
+};
+const behind = {
+	id: 7,
+	windowId: 2,
+	active: false,
+	url: "https://github.com/behind",
+};
+const MARKER = "assist-12345678 ";
+
+function setup({ os = "win", answers = true, updateFails = false } = {}) {
+	const calls: string[] = [];
+	const ws = {
+		readyState: WebSocket.OPEN,
+		send: (data: string) => {
+			const { type, windowId, ok } = JSON.parse(data);
+			calls.push(type === "raise" ? `raise:${windowId}` : `${type}:${ok}`);
+			if (type === "raise" && answers)
+				void answerRelayRequest(
+					socket,
+					JSON.stringify({ type: "raised", id: "r1" }),
+				);
+		},
+	};
+	const socket = ws as unknown as WebSocket;
+	vi.stubGlobal("browser", {
+		runtime: {
+			getManifest: () => ({ version: "1.0.0" }),
+			getURL: (path: string) => `moz-extension://x/${path}`,
+			getPlatformInfo: async () => ({ os }),
+		},
+		tabs: {
+			query: async () => [front, behind],
+			sendMessage: async () => {
+				calls.push("probe");
+				return { running: true, result: {} };
+			},
+			update: async (tabId: number) => calls.push(`switch:${tabId}`),
+			create: async () => ({ ...front, id: 11 }),
+			remove: async () => undefined,
+		},
+		windows: {
+			getLastFocused: async () => ({ id: 1 }),
+			create: async () => {
+				calls.push("grant window");
+				throw new Error("blocked");
+			},
+			update: async (windowId: number, props: object) => {
+				calls.push(`window:${windowId}:${JSON.stringify(props)}`);
+				if (updateFails) throw new Error("no");
+			},
+		},
+		permissions: {
+			contains: async () => true,
+			getAll: async () => ({ origins: [] }),
+		},
+	});
+	const ask = async (request: BrowserRequest, raise?: object) => {
+		const answered = answerRelayRequest(
+			socket,
+			JSON.stringify({ ...request, type: "request", id: "r1", raise }),
+		);
+		await vi.runAllTimersAsync();
+		await answered;
+		return calls;
+	};
+	return { ask };
+}
+
+const raised = (windowId: number) => [
+	`window:${windowId}:{"titlePreface":"${MARKER}"}`,
+	`raise:${windowId}`,
+	`window:${windowId}:{"titlePreface":""}`,
+];
+
+describe("answerRelayRequest window raising", () => {
+	beforeEach(() => vi.useFakeTimers());
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	it("raises the marked window after switching tabs and before acting", async () => {
+		await expect(
+			setup().ask(
+				{ op: "read", url: "behind" },
+				{ marker: MARKER, shownWindowId: 2 },
+			),
+		).resolves.toEqual(["switch:7", ...raised(2), "probe", "response:true"]);
+	});
+
+	it("raises an active tab's window when the previous command used another", async () => {
+		await expect(
+			setup().ask({ op: "read" }, { marker: MARKER, shownWindowId: 2 }),
+		).resolves.toEqual([...raised(1), "probe", "response:true"]);
+	});
+
+	it("does not raise again for the same tab", async () => {
+		await expect(
+			setup().ask({ op: "read" }, { marker: MARKER, shownWindowId: 1 }),
+		).resolves.toEqual(["probe", "response:true"]);
+	});
+
+	it("raises before asking for site access", async () => {
+		const url = behind.url;
+		behind.url = "https://shop.example.com/behind";
+		const calls = await setup().ask(
+			{ op: "read", url: "behind" },
+			{ marker: MARKER },
+		);
+		behind.url = url;
+		expect(calls).toEqual([
+			"switch:7",
+			...raised(2),
+			"grant window",
+			"response:false",
+		]);
+	});
+
+	it.each([
+		[
+			"open",
+			{ op: "tabs", action: "open", to: "https://a.example/" },
+			raised(1),
+		],
+		[
+			"focus",
+			{ op: "tabs", action: "focus", tabId: 7 },
+			["switch:7", ...raised(2)],
+		],
+	] as [string, BrowserRequest, string[]][])(
+		"raises the window for tabs --%s without focusing it",
+		async (_name, request, expected) => {
+			await expect(
+				setup().ask(request, { marker: MARKER, shownWindowId: 1 }),
+			).resolves.toEqual([...expected, "response:true"]);
+		},
+	);
+
+	it.each<BrowserRequest>([
+		{ op: "status", url: "behind" },
+		{ op: "tabs", action: "list" },
+		{ op: "tabs", action: "close", tabId: 7 },
+		{ op: "console", all: true },
+	])("never raises for $op $action", async (request) => {
+		const calls = await setup().ask(request, { marker: MARKER });
+		expect(calls.filter((call) => call !== "probe")).toEqual(["response:true"]);
+	});
+
+	it.each([
+		["the server offers no raise", {}, undefined],
+		["the browser is not on Windows", { os: "mac" }, { marker: MARKER }],
+	])("only switches tabs when %s", async (_name, options, offer) => {
+		await expect(
+			setup(options).ask({ op: "read", url: "behind" }, offer),
+		).resolves.not.toContain("raise:2");
+	});
+
+	it.each([
+		["the server never answers", { answers: false }],
+		["Firefox will not mark the window", { updateFails: true }],
+	])("still runs the command when %s", async (_name, options) => {
+		const calls = await setup(options).ask(
+			{ op: "read", url: "behind" },
+			{ marker: MARKER },
+		);
+		expect(calls.slice(-2)).toEqual(["probe", "response:true"]);
+		expect(calls).toContain('window:2:{"titlePreface":""}');
+	});
+});

@@ -48,7 +48,7 @@ export function registerBrowserActions(command: Command): void {
 		.option("--close <id>", "Close the tab with this id")
 		.option(
 			"--focus <id>",
-			"Make the tab with this id active and focus its window",
+			"Make the tab with this id active and bring its window forward, without taking keyboard focus",
 		)
 		.option(...BROWSER_OPTION)
 		.option(...SERVER_OPTION)

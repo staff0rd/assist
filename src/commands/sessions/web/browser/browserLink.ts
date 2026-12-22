@@ -1,3 +1,9 @@
+import { detectPlatform } from "../../../../lib/detectPlatform";
 import { createBrowserLink } from "./createBrowserLink";
+import { raiseMarkedWindow } from "./raiseMarkedWindow";
 
-export const browserLink = createBrowserLink();
+const reachesWindows = ["wsl", "windows"].includes(detectPlatform());
+
+export const browserLink = createBrowserLink({
+	raiseMarked: reachesWindows ? raiseMarkedWindow : undefined,
+});

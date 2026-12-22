@@ -137,7 +137,7 @@ describe("runBrowserRequest tabs", () => {
 		expect(create).toHaveBeenCalledWith({ url: "https://example.com/" });
 	});
 
-	it("focuses a tab and its window", async () => {
+	it("focuses a tab without focusing its window", async () => {
 		const update = vi.fn().mockResolvedValue({});
 		const windowUpdate = vi.fn().mockResolvedValue({});
 		stub({ update }, { update: windowUpdate });
@@ -148,7 +148,7 @@ describe("runBrowserRequest tabs", () => {
 			result: { tabUrl: shop.url, tabs: [{ id: 9, active: true }] },
 		});
 		expect(update).toHaveBeenCalledWith(9, { active: true });
-		expect(windowUpdate).toHaveBeenCalledWith(2, { focused: true });
+		expect(windowUpdate).not.toHaveBeenCalled();
 	});
 
 	it("closes a tab", async () => {
