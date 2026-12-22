@@ -32,7 +32,9 @@ describe("useShorteningLauncher", () => {
 		result.current?.(payload);
 		expect(create).toHaveBeenCalledWith(
 			"codex",
-			expect.stringContaining("Suggest how to shorten"),
+			expect.stringMatching(
+				/^Suggest how to shorten(?![^]*prompt-audit)[^]*--path "\/repo"/,
+			),
 			"/repo",
 			undefined,
 			true,

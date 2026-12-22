@@ -22,7 +22,7 @@ export function useShorteningLauncher(
 	return (payload) =>
 		createHarnessSession(
 			harness,
-			formatShorteningRequest(payload),
+			formatShorteningRequest(payload, { harness, path: cwd }),
 			cwd,
 			node,
 			true,

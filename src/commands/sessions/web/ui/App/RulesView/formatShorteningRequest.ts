@@ -1,5 +1,6 @@
 import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import { payloadBudget } from "./payloadBudget";
+import { type ShorteningTarget, shorteningSteps } from "./shorteningSteps";
 
 const largestCount = 5;
 const sourceLabel = { shipped: "shipped by assist", rules: "your rules" };
@@ -7,7 +8,11 @@ const count = (chars: number) => chars.toLocaleString("en-US");
 
 function sizeLine(payload: AdvicePayload): string {
 	const { chars, omitted } = payloadBudget(payload);
-	return `The session-start instructions \`assist advise\` composes for this repo are ${count(chars)} chars, and the last ${count(omitted)} do not fit in the session-start hooks, so sessions never load them.`;
+	const loaded =
+		omitted > 0
+			? `, and the last ${count(omitted)} do not fit in the session-start hooks, so sessions never load them`
+			: "";
+	return `The session-start instructions \`assist advise\` composes for this repo are ${count(chars)} chars${loaded}.`;
 }
 
 function largestSections({ sections }: AdvicePayload): string[] {
@@ -27,7 +32,10 @@ function scopeLines({ scopes }: AdvicePayload): string[] {
 		.map(({ id, chars }) => `- ${id}: ${count(chars)}`);
 }
 
-export function formatShorteningRequest(payload: AdvicePayload): string {
+export function formatShorteningRequest(
+	payload: AdvicePayload,
+	target: ShorteningTarget,
+): string {
 	const { shipped, rules } = payloadBudget(payload);
 	const scopes = scopeLines(payload);
 	return [
@@ -38,6 +46,6 @@ export function formatShorteningRequest(payload: AdvicePayload): string {
 		...(scopes.length > 0
 			? [`advice.rules chars by scope:\n${scopes.join("\n")}`]
 			: []),
-		"Propose shorter wording for advice.rules entries, or deleting ones that are redundant, as rule edits and deletes for me to approve or reject in the Rules page's rule-change review pane. Don't edit advice.rules or any config directly, and leave the shipped sections alone.",
+		...shorteningSteps(target, payload.server),
 	].join("\n\n");
 }

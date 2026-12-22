@@ -10,5 +10,6 @@ export type AdvicePayload = {
 	chars: number;
 	omitted?: number;
 	sections: AdvicePayloadSection[];
+	server?: string;
 	scopes: { id: string; chars: number }[];
 };

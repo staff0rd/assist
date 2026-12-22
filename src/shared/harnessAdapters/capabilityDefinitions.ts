@@ -51,6 +51,8 @@ export const capabilityDefinitions = {
 		"Routes the harness's native question tool to the session's preview-pane form, so a question in a web session is answered from the preview pane rather than a terminal prompt it cannot drive. A harness with no native question tool has nothing to route.",
 	"slashCommands.suggest":
 		"Lists the harness's user and project skills and commands from its home and project dirs, so the phone reply bar can suggest them as the user types a `/` word.",
+	"prompts.audit":
+		"Audits prompt text for stale facts, dated wording and contradictions through a skill the harness bundles (Claude Code's prompt-audit), so Suggest shortening on the Rules page checks the session instructions before shortening them.",
 } as const;
 
 export type CapabilityId = keyof typeof capabilityDefinitions;

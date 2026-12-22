@@ -27,6 +27,7 @@ const claude: CapabilityDeclarations = {
 	"intercept.editDiff": supported,
 	"intercept.question": supported,
 	"slashCommands.suggest": supported,
+	"prompts.audit": supported,
 	"session.driven": unsupported(
 		"Claude runs in a terminal the daemon mirrors rather than a session the daemon drives",
 		"pick Claude (SDK) for a session driven through the Agent SDK",
@@ -100,6 +101,10 @@ const codex: CapabilityDeclarations = {
 	// codex-cli 0.167.1 reports request_user_input and selectable request_user_input_async via PreToolUse; captured in question fixtures and replayed through codexHook.
 	"intercept.question": supported,
 	"slashCommands.suggest": supported,
+	"prompts.audit": unsupported(
+		"Codex bundles no skill that audits prompts",
+		"Suggest shortening still proposes shorter rules; run it on Claude to audit them first",
+	),
 	"session.driven": unsupported(
 		"Codex runs in a terminal the daemon mirrors rather than a session the daemon drives",
 		"pick Codex (SDK) for a session driven through the Codex SDK",
@@ -217,6 +222,10 @@ export const harnessCapabilityDeclarations: Record<
 		"slashCommands.suggest": unsupported(
 			"assist reads skills and commands only from Claude's and Codex's skill dirs, not pi's prompts dir",
 			"type the pi prompt name in full in the phone reply bar",
+		),
+		"prompts.audit": unsupported(
+			"pi bundles no skill that audits prompts",
+			"Suggest shortening still proposes shorter rules; run it on Claude to audit them first",
 		),
 		"session.driven": unsupported(
 			"pi runs in a terminal the daemon mirrors rather than a session the daemon drives",

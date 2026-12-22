@@ -31,6 +31,7 @@ export const fakeHarnessCapabilities: CapabilityDeclarations = {
 	),
 	"skills.native": supported,
 	"slashCommands.suggest": supported,
+	"prompts.audit": supported,
 	"systemPrompt.append": supported,
 	"tasks.background": unsupported(
 		"the fake harness reports no background tasks",
