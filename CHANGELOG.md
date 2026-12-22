@@ -1,3 +1,10 @@
+## [0.1359.3](https://github.com/staff0rd/assist/compare/v0.1359.2...v0.1359.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* show overlay before tab switch ([614a562](https://github.com/staff0rd/assist/commit/614a5627a3b0590b410195355d6d548331228064))
+
 ## [0.1359.2](https://github.com/staff0rd/assist/compare/v0.1359.1...v0.1359.2) (2026-12-22)
 
 
