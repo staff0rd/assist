@@ -151,6 +151,12 @@ export type BrowserRaisedMessage = { type: "raised"; id: string };
 
 export type BrowserIdentity = { id: string; name: string };
 
+export type GrantProgress = {
+	state: "waiting" | "opened" | "unopened";
+	wants: string;
+	ms?: number;
+};
+
 export type BrowserLinkMessage =
 	| {
 			type: "hello";
@@ -160,6 +166,7 @@ export type BrowserLinkMessage =
 	  }
 	| { type: "active" }
 	| { type: "raise"; id: string; windowId: number }
+	| (GrantProgress & { type: "grant"; id: string })
 	| (BrowserReply & { type: "response"; id: string });
 
 export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =
@@ -178,6 +185,12 @@ export const BROWSER_KEEPALIVE_TYPE = "assist-browser-keepalive";
 export const RUN_APPROVAL_TIMEOUT_MS = 120_000;
 
 export const SITE_GRANT_TIMEOUT_MS = 120_000;
+
+export const RELAY_STREAM_TYPE = "application/x-ndjson";
+
+export type RelayLine =
+	| { waitingTo: string }
+	| { status: number; body: unknown };
 
 export const BROWSER_LINK_PATH = "/ws/browser";
 

@@ -72,7 +72,7 @@ describe("runBrowserRequest screenshot", () => {
 			runBrowserRequest({ op: "screenshot" }),
 		).resolves.toMatchObject({
 			ok: false,
-			error: "assist was not allowed to take screenshots",
+			error: expect.stringContaining("did not open the window"),
 		});
 		expect(create.mock.calls[0][0].url).toMatch(
 			/^moz-extension:\/\/x\/grant\.html\?domain=github\.com&id=.+&for=screenshots$/,

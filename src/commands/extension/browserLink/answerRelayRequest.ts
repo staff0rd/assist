@@ -17,12 +17,14 @@ export async function answerRelayRequest(
 	}
 	if (request.type === "raised") raisedReplies.settle(request.id);
 	if (request.type !== "request") return;
-	const reply = await runBrowserRequest(
-		request,
-		windowRaiser(browserApi(), ws, request),
-	).catch((error: unknown) => ({
+	const { id } = request;
+	const reply = await runBrowserRequest(request, {
+		raiseWindow: windowRaiser(browserApi(), ws, request),
+		onGrant: (progress) =>
+			sendLinkMessage(ws, { ...progress, type: "grant", id }),
+	}).catch((error: unknown) => ({
 		ok: false as const,
 		error: error instanceof Error ? error.message : String(error),
 	}));
-	sendLinkMessage(ws, { ...reply, type: "response", id: request.id });
+	sendLinkMessage(ws, { ...reply, type: "response", id });
 }

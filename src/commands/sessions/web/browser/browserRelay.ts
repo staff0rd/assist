@@ -7,6 +7,7 @@ import {
 import { readJsonBody } from "../readJsonBody";
 import { browserLink } from "./browserLink";
 import { parseBrowserRequest } from "./parseBrowserRequest";
+import { relayResponder } from "./relayResponder";
 
 const RELAY_TIMEOUT_MS = SITE_GRANT_TIMEOUT_MS + 30_000;
 const RUN_RELAY_TIMEOUT_MS = RELAY_TIMEOUT_MS + RUN_APPROVAL_TIMEOUT_MS;
@@ -26,17 +27,17 @@ export async function browserRelay(
 		respondJson(res, 400, { error: "Invalid browser request" });
 		return;
 	}
+	const { onGrant, respond } = relayResponder(req, res);
 	try {
 		const timeoutMs =
 			request.op === "run" ? RUN_RELAY_TIMEOUT_MS : RELAY_TIMEOUT_MS;
-		respondJson(
-			res,
+		respond(
 			200,
-			await browserLink.request(request, timeoutMs, choice),
+			await browserLink.request(request, timeoutMs, choice, onGrant),
 		);
 	} catch (error) {
 		const status = (error as { status?: number }).status ?? 500;
-		respondJson(res, status, {
+		respond(status, {
 			error: error instanceof Error ? error.message : String(error),
 		});
 	}

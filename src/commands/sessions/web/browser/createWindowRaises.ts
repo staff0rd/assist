@@ -22,11 +22,15 @@ export function createWindowRaises(raiseMarked?: RaiseMarkedWindow) {
 			windowId: number,
 		): Promise<void> {
 			shown = { browserId, windowId };
+			const startedAt = Date.now();
 			try {
 				await raiseMarked?.(markerFor(id));
+				console.log(
+					`browser link: brought window ${windowId} forward in ${Date.now() - startedAt}ms`,
+				);
 			} catch (error) {
 				console.log(
-					`browser link: could not bring window ${windowId} forward: ${error instanceof Error ? error.message : String(error)}`,
+					`browser link: could not bring window ${windowId} forward after ${Date.now() - startedAt}ms: ${error instanceof Error ? error.message : String(error)}`,
 				);
 			}
 		},

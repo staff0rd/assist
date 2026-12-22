@@ -192,4 +192,68 @@ describe("site grants", () => {
 		answer(false);
 		await expect(reply).resolves.toMatchObject({ ok: false });
 	});
+
+	it.each([
+		["fails to open", () => Promise.reject(new Error("blocked"))],
+		["never opens", () => new Promise(() => undefined)],
+	])(
+		"fails when the prompt %s, and asks afresh next time",
+		async (_how, open) => {
+			vi.useFakeTimers();
+			try {
+				const { create, answer } = stubBrowser([]);
+				create.mockImplementationOnce(open);
+				const reply = read();
+				await vi.advanceTimersByTimeAsync(5_000);
+				await expect(reply).resolves.toMatchObject({
+					ok: false,
+					error: expect.stringContaining("Firefox did not open the window"),
+				});
+				create.mockClear();
+				const retry = read();
+				await vi.advanceTimersByTimeAsync(0);
+				expect(create).toHaveBeenCalledTimes(1);
+				answer(true);
+				await expect(retry).resolves.toMatchObject({ ok: true });
+			} finally {
+				vi.useRealTimers();
+			}
+		},
+	);
+
+	it("closes a prompt that opens after the request gave up", async () => {
+		vi.useFakeTimers();
+		try {
+			const { create, remove } = stubBrowser([]);
+			let open = (_window: { id: number }) => {};
+			create.mockReturnValueOnce(new Promise((resolve) => (open = resolve)));
+			const reply = read();
+			await vi.advanceTimersByTimeAsync(5_000);
+			await reply;
+			open({ id: 42 });
+			await vi.advanceTimersByTimeAsync(0);
+			expect(remove).toHaveBeenCalledWith(42);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("opens the prompt while a raise hangs, telling each request it waits", async () => {
+		const { create, answer } = stubBrowser([]);
+		const raiseWindow = vi.fn(() => new Promise<void>(() => undefined));
+		const waits = [vi.fn(), vi.fn()];
+		const [first, second] = waits.map((onGrant) =>
+			runBrowserRequest({ op: "read" }, { onGrant, raiseWindow }),
+		);
+		await untilWindowOpens(create);
+		await vi.waitFor(() => expect(raiseWindow).toHaveBeenCalled());
+		expect(create).toHaveBeenCalledTimes(1);
+		for (const onGrant of waits)
+			expect(onGrant).toHaveBeenCalledWith({
+				state: "waiting",
+				wants: "act on amazon.com",
+			});
+		answer(false);
+		await Promise.all([first, second]);
+	});
 });

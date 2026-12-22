@@ -3,6 +3,7 @@ import type {
 	BrowserRequest,
 } from "../../../extension/browserLink/types";
 import { askLink } from "./askLink";
+import { createGrantListeners, type OnGrant } from "./createGrantListeners";
 import { createLinkState, type LinkStateOptions } from "./createLinkState";
 import {
 	createWindowRaises,
@@ -24,8 +25,9 @@ export function createBrowserLink({
 }: LinkStateOptions & { raiseMarked?: RaiseMarkedWindow } = {}) {
 	const state = createLinkState<LinkSocket>(options);
 	const replies = createPendingReplies<LinkSocket>();
+	const grants = createGrantListeners();
 	const raises = createWindowRaises(raiseMarked);
-	const onMessage = linkMessageHandler(state, replies, raises);
+	const onMessage = linkMessageHandler(state, replies, raises, grants);
 
 	return {
 		attach(ws: LinkSocket): void {
@@ -43,10 +45,19 @@ export function createBrowserLink({
 			request: BrowserRequest,
 			timeoutMs: number,
 			choice?: string,
+			onGrant?: OnGrant,
 		): Promise<BrowserRelayReply> {
 			const links = await state.connected(choice);
 			const browsers = state.ranked().map((link) => link.browser);
-			const ask = askLink(replies, request, timeoutMs, browsers, raises.offer);
+			const ask = askLink(
+				replies,
+				request,
+				timeoutMs,
+				browsers,
+				raises.offer,
+				grants,
+				onGrant,
+			);
 			return relayToLinks(links, request, ask);
 		},
 	};

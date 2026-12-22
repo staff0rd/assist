@@ -1,4 +1,4 @@
-export type SiteGrantOutcome = "allowed" | "denied" | "timeout";
+export type SiteGrantOutcome = "allowed" | "denied" | "timeout" | "unopened";
 
 type Waiter = {
 	windowId?: number;

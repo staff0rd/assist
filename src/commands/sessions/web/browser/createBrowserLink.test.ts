@@ -190,4 +190,25 @@ describe("createBrowserLink", () => {
 			browser: { id: "9f8e7d" },
 		});
 	});
+
+	it("logs and passes on that a request waits for permission", async () => {
+		const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+		const link = createBrowserLink();
+		const ws = connect(link);
+		const onGrant = vi.fn();
+		const reply = link.request({ op: "read" }, 1000, undefined, onGrant);
+		await vi.advanceTimersByTimeAsync(0);
+		const { id } = ws.sent[0] as { id: string };
+		const waiting = { state: "waiting", wants: "act on amazon.com" };
+		ws.receive({ type: "grant", id, ...waiting });
+		ws.receive({ type: "grant", id, ...waiting, state: "opened", ms: 210 });
+		answer(ws, { ok: false, error: "denied" });
+		await reply;
+		ws.receive({ type: "grant", id, ...waiting });
+		expect(onGrant).toHaveBeenCalledTimes(2);
+		expect(log).toHaveBeenLastCalledWith(
+			"browser link: the prompt to let assist act on amazon.com opened after 210ms",
+		);
+		log.mockRestore();
+	});
 });

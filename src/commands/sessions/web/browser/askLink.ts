@@ -4,6 +4,7 @@ import type {
 	BrowserRequest,
 	RaiseOffer,
 } from "../../../extension/browserLink/types";
+import type { createGrantListeners, OnGrant } from "./createGrantListeners";
 import type { Link } from "./createLinkState";
 import type { createPendingReplies } from "./createPendingReplies";
 
@@ -15,9 +16,14 @@ export function askLink<S extends Socket>(
 	timeoutMs: number,
 	browsers: BrowserIdentity[],
 	raiseOffer: (browserId: string, id: string) => RaiseOffer | undefined,
+	grants: ReturnType<typeof createGrantListeners>,
+	onGrant?: OnGrant,
 ) {
 	return async (link: Link<S>): Promise<BrowserRelayReply> => {
-		const reply = await replies.send(link.ws, timeoutMs, (id) =>
+		let asked = "";
+		const write = (id: string) => {
+			asked = id;
+			grants.listen(id, onGrant);
 			link.ws.send(
 				JSON.stringify({
 					...request,
@@ -25,8 +31,11 @@ export function askLink<S extends Socket>(
 					id,
 					raise: raiseOffer(link.browser.id, id),
 				}),
-			),
-		);
+			);
+		};
+		const reply = await replies
+			.send(link.ws, timeoutMs, write)
+			.finally(() => grants.forget(asked));
 		return { ...reply, version: link.version, browser: link.browser, browsers };
 	};
 }

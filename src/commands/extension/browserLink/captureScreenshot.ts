@@ -1,5 +1,6 @@
 import { screenshotGrantError } from "../siteGrant/screenshotGrantError";
 import type { browserApi } from "./browserApi";
+import type { RequestHooks } from "./RequestHooks";
 import { sendBadge } from "./sendBadge";
 import type { BrowserReply } from "./types";
 
@@ -14,8 +15,9 @@ const NEEDS_ALL_URLS =
 export async function captureScreenshot(
 	api: Api,
 	tab: { id: number; url: string },
+	hooks: RequestHooks,
 ): Promise<BrowserReply> {
-	const grantError = await screenshotGrantError(api, tab.url);
+	const grantError = await screenshotGrantError(api, tab.url, hooks);
 	if (grantError) return { ok: false, tabUrl: tab.url, error: grantError };
 	const capture = api.tabs.captureTab;
 	if (!capture)

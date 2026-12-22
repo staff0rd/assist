@@ -16,13 +16,19 @@ const behind = {
 };
 const MARKER = "assist-12345678 ";
 
-function setup({ os = "win", answers = true, updateFails = false } = {}) {
+function setup({
+	os = "win",
+	answers = true,
+	updateFails = false,
+	updateHangs = false,
+	promptOpens = false,
+} = {}) {
 	const calls: string[] = [];
 	const ws = {
 		readyState: WebSocket.OPEN,
 		send: (data: string) => {
-			const { type, windowId, ok } = JSON.parse(data);
-			calls.push(type === "raise" ? `raise:${windowId}` : `${type}:${ok}`);
+			const { type, windowId, ok, state } = JSON.parse(data);
+			calls.push(`${type}:${windowId ?? state ?? ok}`);
 			if (type === "raise" && answers)
 				void answerRelayRequest(
 					socket,
@@ -54,11 +60,14 @@ function setup({ os = "win", answers = true, updateFails = false } = {}) {
 			getLastFocused: async () => ({ id: 1 }),
 			create: async () => {
 				calls.push("grant window");
-				throw new Error("blocked");
+				if (!promptOpens) throw new Error("blocked");
+				return { id: 99 };
 			},
+			remove: async () => undefined,
 			update: async (windowId: number, props: object) => {
 				calls.push(`window:${windowId}:${JSON.stringify(props)}`);
 				if (updateFails) throw new Error("no");
+				if (updateHangs) await new Promise(() => undefined);
 			},
 		},
 		permissions: {
@@ -112,7 +121,25 @@ describe("answerRelayRequest window raising", () => {
 		).resolves.toEqual(["probe", "response:true"]);
 	});
 
-	it("raises before asking for site access", async () => {
+	it("asks for site access before raising the prompt, then the tab", async () => {
+		const url = behind.url;
+		behind.url = "https://shop.example.com/behind";
+		const calls = await setup({ promptOpens: true }).ask(
+			{ op: "read", url: "behind" },
+			{ marker: MARKER },
+		);
+		behind.url = url;
+		expect(calls).toEqual([
+			"switch:7",
+			"grant:waiting",
+			"grant window",
+			"grant:opened",
+			...raised(99),
+			"response:false",
+		]);
+	});
+
+	it("reports a prompt that cannot open and raises nothing", async () => {
 		const url = behind.url;
 		behind.url = "https://shop.example.com/behind";
 		const calls = await setup().ask(
@@ -122,10 +149,19 @@ describe("answerRelayRequest window raising", () => {
 		behind.url = url;
 		expect(calls).toEqual([
 			"switch:7",
-			...raised(2),
+			"grant:waiting",
 			"grant window",
+			"grant:unopened",
 			"response:false",
 		]);
+	});
+
+	it("still acts when Firefox never answers the raise calls", async () => {
+		const calls = await setup({ updateHangs: true }).ask(
+			{ op: "read", url: "behind" },
+			{ marker: MARKER },
+		);
+		expect(calls.slice(-2)).toEqual(["probe", "response:true"]);
 	});
 
 	it.each([

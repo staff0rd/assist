@@ -38,10 +38,12 @@ public class AssistRaise {
             if (!IsWindowVisible(hWnd)) return true;
             var text = new StringBuilder(256);
             GetClassName(hWnd, text, text.Capacity);
-            if (text.ToString() != "MozillaWindowClass") return true;
+            // the permission prompt is a popup, which Firefox gives the dialog class
+            if (text.ToString() != "MozillaWindowClass"
+                && text.ToString() != "MozillaDialogClass") return true;
             GetWindowText(hWnd, text, text.Capacity);
-            if (!text.ToString().StartsWith(marker, StringComparison.Ordinal))
-                return true;
+            // Firefox puts "Extension: (assist) - " before the marker on the permission prompt
+            if (!text.ToString().Contains(marker)) return true;
             found = hWnd;
             return false;
         }, IntPtr.Zero);
