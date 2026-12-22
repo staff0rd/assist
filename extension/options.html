@@ -124,7 +124,7 @@
 				color: var(--muted);
 				font-size: 12px;
 			}
-			[data-sites] {
+			ul {
 				margin: 0;
 				padding: 0;
 				list-style: none;
@@ -132,34 +132,40 @@
 				border-radius: 6px;
 				background: var(--surface);
 			}
-			[data-sites]:empty {
+			ul:empty {
 				display: none;
 			}
-			[data-sites] li {
+			ul li {
 				display: flex;
+				flex-wrap: wrap;
 				align-items: center;
 				gap: 12px;
 				padding: 8px 12px;
 			}
-			[data-sites] li + li {
+			ul li + li {
 				border-top: 1px solid var(--line);
 			}
-			[data-sites] code {
-				flex-grow: 1;
+			ul code {
+				flex: 1 1 160px;
+				overflow-wrap: anywhere;
 				background: none;
 				padding: 0;
 			}
-			[data-sites] span {
+			ul span {
 				color: var(--muted);
 				font-size: 12px;
 			}
-			[data-sites] button {
+			ul button {
 				color: var(--danger);
 			}
-			[data-sites-empty] {
+			.empty {
 				padding: 12px;
 				border: 1px dashed var(--line);
 				border-radius: 6px;
+			}
+			[data-allowances],
+			[data-allowances-empty] {
+				margin-top: 12px;
 			}
 		</style>
 	</head>
@@ -174,10 +180,15 @@
 			<h2>Approved scripts</h2>
 			<p>
 				<code>assist browser run</code> shows each script on the page and runs
-				it only when you click Run. Running needs the userScripts permission.
+				it only when you click Run, or without asking on a site you allowed for
+				1 hour. Running needs the userScripts permission.
 			</p>
 			<button type="button" data-grant-scripts>Allow scripts</button>
 			<span data-scripts-status role="status"></span>
+			<ul data-allowances></ul>
+			<p class="empty" data-allowances-empty hidden>
+				No site is allowed to run scripts without asking.
+			</p>
 		</section>
 		<section>
 			<h2>Console</h2>
@@ -201,7 +212,7 @@
 				entry takes back the Firefox permission; the next request asks again.
 			</p>
 			<ul data-sites></ul>
-			<p data-sites-empty hidden>
+			<p class="empty" data-sites-empty hidden>
 				No sites yet. The first time an agent targets a site, assist asks you.
 			</p>
 		</section>

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { endRunAllowance } from "./endRunAllowance";
 import { runBrowserRequest } from "./runBrowserRequest";
 import {
 	BROWSER_BADGE_TYPE,
@@ -123,6 +124,15 @@ describe("runBrowserRequest run allowance", () => {
 		await run("http://uat.example.com/", "allow");
 		await run("http://other.example.com/", "allow");
 		expect((await run("http://uat.example.com/")).asked).toBe(false);
+		expect((await run("http://other.example.com/")).asked).toBe(false);
+	});
+
+	it("asks again on a host whose allowance was ended", async () => {
+		const { run } = stubBrowser();
+		await run("http://uat.example.com/", "allow");
+		await run("http://other.example.com/", "allow");
+		await endRunAllowance("uat.example.com");
+		expect((await run("http://uat.example.com/")).asked).toBe(true);
 		expect((await run("http://other.example.com/")).asked).toBe(false);
 	});
 
