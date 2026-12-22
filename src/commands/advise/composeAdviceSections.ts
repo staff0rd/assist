@@ -49,7 +49,7 @@ export function composeAdviceSections(
 		);
 
 	for (const { title, text } of context.sharedRules)
-		sections.push(section(title, "rules", "sharedRules", text));
+		sections.push(section(title, "shared", "sharedRules", text));
 
 	if (sections.length === 0) return { markdown: "", sections };
 	const markdown = [adviceHeading, ...sections.map(({ text }) => text)].join(

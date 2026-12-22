@@ -2,7 +2,6 @@ import { PageShell } from "./PageShell";
 import { RulesGrid } from "./RulesView/RulesGrid";
 import { RulesNotices } from "./RulesView/RulesNotices";
 import { RulesInstructionsCard } from "./RulesView/RulesInstructionsCard";
-import { charsByScope } from "./RulesView/charsByScope";
 import { useRuleChangeFailure } from "./RulesView/useRuleChangeFailure";
 import { useRuleChanges } from "./RulesView/useRuleChanges";
 import { useRuleScopes } from "./RulesView/useRuleScopes";
@@ -27,7 +26,7 @@ export function RulesView({ socket, cardId }: Props) {
 		socket,
 		cardId,
 	);
-	const ruleFilter = useRuleFilter(scopes);
+	const ruleFilter = useRuleFilter(scopes, selectedCwd);
 	const payload = useAdvicePayload(selectedCwd, scopes);
 	const reviewing = changes.length > 0;
 
@@ -48,7 +47,6 @@ export function RulesView({ socket, cardId }: Props) {
 			/>
 			<RulesInstructionsCard payload={payload} launch={launch} />
 			<RulesGrid
-				scopeChars={charsByScope(payload)}
 				ruleFilter={ruleFilter}
 				actions={{ scopes, changes, onPropose: propose, comments }}
 				onDecide={onDecide}

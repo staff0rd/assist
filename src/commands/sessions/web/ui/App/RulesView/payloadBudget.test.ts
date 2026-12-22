@@ -39,6 +39,20 @@ describe("payloadBudget", () => {
 		});
 	});
 
+	it("counts shared rules apart from the user's own", () => {
+		const base = payload(10_000);
+		const shared = {
+			title: "Testing roles",
+			source: "shared" as const,
+			scope: "sharedRules",
+			start: 9656,
+			chars: 344,
+		};
+		expect(
+			payloadBudget({ ...base, sections: [...base.sections, shared] }),
+		).toMatchObject({ shipped: 7556, rules: 2100, shared: 344 });
+	});
+
 	it("names the section where loading stops", () => {
 		expect(payloadBudget(payload(9654, 3000))).toMatchObject({
 			loaded: 6654,

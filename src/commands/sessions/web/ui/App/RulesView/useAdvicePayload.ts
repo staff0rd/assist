@@ -8,25 +8,29 @@ export function useAdvicePayload(
 	cwd: string,
 	refresh: unknown,
 ): AdvicePayload | undefined {
-	const [payload, setPayload] = useState<AdvicePayload>();
+	const [loaded, setLoaded] = useState<{
+		repo: string;
+		payload: AdvicePayload;
+	}>();
 	const node = useApiNode();
+	const repo = JSON.stringify([node, cwd]);
 
 	useEffect(() => {
 		if (!cwd) return;
 		let cancelled = false;
 		fetchCwdJson<AdvicePayload>("/api/rules/payload", cwd, node)
-			.then((next) => {
-				if (!cancelled) setPayload(next);
+			.then((payload) => {
+				if (!cancelled) setLoaded({ repo, payload });
 			})
 			.catch((error: unknown) => {
 				if (cancelled) return;
-				setPayload(undefined);
+				setLoaded(undefined);
 				reportCaughtError(error, "load session instructions payload");
 			});
 		return () => {
 			cancelled = true;
 		};
-	}, [cwd, node, refresh]);
+	}, [cwd, node, repo, refresh]);
 
-	return cwd ? payload : undefined;
+	return cwd && loaded?.repo === repo ? loaded.payload : undefined;
 }

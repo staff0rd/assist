@@ -1,30 +1,9 @@
-import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 import { PayloadSectionRowButton } from "./PayloadSectionRowButton";
 import { payloadSectionRows } from "./payloadSectionRows";
-import { payloadSourceColor, payloadSourceLabel } from "./payloadSourceColor";
-
-function Swatch({ source }: { source: "shipped" | "rules" }) {
-	return (
-		<Box
-			component="span"
-			sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
-		>
-			<Box
-				component="span"
-				sx={(t) => ({
-					width: t.tokens.density.meter.swatch,
-					height: t.tokens.density.meter.swatch,
-					borderRadius: 0.5,
-					bgcolor: payloadSourceColor[source],
-				})}
-			/>
-			{payloadSourceLabel[source]}
-		</Box>
-	);
-}
+import { PayloadSwatch } from "./PayloadSwatch";
 
 export function PayloadSectionNav({ payload }: { payload: AdvicePayload }) {
 	return (
@@ -59,8 +38,9 @@ export function PayloadSectionNav({ payload }: { payload: AdvicePayload }) {
 				color="text.secondary"
 				sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, px: 1, pt: 1 }}
 			>
-				<Swatch source="shipped" />
-				<Swatch source="rules" />
+				<PayloadSwatch source="shipped" />
+				<PayloadSwatch source="rules" />
+				<PayloadSwatch source="shared" />
 			</Typography>
 		</Paper>
 	);

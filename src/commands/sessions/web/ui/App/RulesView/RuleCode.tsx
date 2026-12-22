@@ -1,23 +1,26 @@
-import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 import { Highlighted } from "./Highlighted";
 
 export function RuleCode({
 	code,
 	pattern,
 }: {
-	code: string | undefined;
+	code: string;
 	pattern: RegExp | undefined;
 }) {
 	return (
-		<Typography
-			variant="caption"
+		<Box
+			component="span"
+			data-preview-skip
 			sx={{
 				fontFamily: "fontFamilyMono",
-				color: code ? "primary.main" : "text.disabled",
-				pt: 0.25,
+				fontSize: "caption.fontSize",
+				fontWeight: 400,
+				color: "primary.main",
+				mr: 1,
 			}}
 		>
-			{code ? <Highlighted text={code} pattern={pattern} /> : "—"}
-		</Typography>
+			<Highlighted text={code} pattern={pattern} />
+		</Box>
 	);
 }

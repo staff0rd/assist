@@ -23,7 +23,7 @@ export function RuleScopeSelect({ value, scopes, onChange }: Props) {
 			}}
 		>
 			{scopes
-				.filter((option) => !option.error)
+				.filter(({ error, kind }) => !error && kind !== "shared")
 				.map((option) => (
 					<MenuItem key={option.id} value={option.id}>
 						{option.name}

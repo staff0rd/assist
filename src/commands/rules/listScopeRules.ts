@@ -26,5 +26,7 @@ export async function listScopeRules(
 ): Promise<void> {
 	const cwd = path.resolve(target ?? process.cwd());
 	const scopes = await readRuleScopes(cwd, globalConfigPath);
-	for (const scope of scopes) if (scope.kind !== "claude-md") printScope(scope);
+	for (const scope of scopes)
+		if (scope.kind !== "claude-md" && scope.kind !== "shared")
+			printScope(scope);
 }

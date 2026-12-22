@@ -106,6 +106,12 @@ describe("proposing rule changes", () => {
 		expect(readFileSync(join(root, "CLAUDE.md"), "utf8")).toBe(CLAUDE_MD);
 	});
 
+	it("points a shared rule at its own commands", async () => {
+		await propose("Links", undefined, "shared");
+
+		expectRefused("assist rules shared edit");
+	});
+
 	it("files a delete of an advice.rules entry by title", async () => {
 		await propose("Links", undefined, "user-db");
 
@@ -129,7 +135,9 @@ describe("proposing rule changes", () => {
 	it("refuses an unknown scope, naming the real ones", async () => {
 		await propose("R1", undefined, "nowhere");
 
-		expectRefused("Unknown scope nowhere; expected one of user-db");
+		expectRefused(
+			"Unknown scope nowhere; expected one of repo-db, claude-md:, user-db, user-node",
+		);
 	});
 
 	it("refuses a title shared by several rules, listing them", async () => {
@@ -171,7 +179,7 @@ describe("proposing rule changes", () => {
 
 		const output = lines.join("\n");
 		expect(output).toMatch(
-			/user-db[^]*Links[^]*Give the direct URL[^]*user-node[^]*repo-db/,
+			/repo-db[^]*user-db[^]*Links[^]*Give the direct URL[^]*user-node/,
 		);
 		expect(output).not.toContain("claude-md");
 	});

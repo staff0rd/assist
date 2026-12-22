@@ -3,7 +3,7 @@ import type { AdvicePayload } from "../../../../../advise/AdvicePayload";
 export type PayloadSectionRow = {
 	anchor: string;
 	title: string;
-	source: "shipped" | "rules";
+	source: "shipped" | "rules" | "shared";
 	chars: number;
 	share: number;
 };

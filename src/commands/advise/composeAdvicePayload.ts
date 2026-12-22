@@ -33,7 +33,7 @@ export async function composeAdvicePayload(
 			chars: text.length,
 		})),
 		scopes: scopes
-			.filter((scope) => scope.kind !== "claude-md")
+			.filter(({ kind }) => kind !== "claude-md" && kind !== "shared")
 			.map((scope) => ({ id: scope.id, chars: scopeChars(scope) })),
 	};
 }

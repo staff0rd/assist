@@ -5,7 +5,12 @@ export type ScopedRule = {
 	source: string;
 };
 
-type RuleScopeKind = "user-db" | "user-node" | "repo-db" | "claude-md";
+type RuleScopeKind =
+	| "shared"
+	| "user-db"
+	| "user-node"
+	| "repo-db"
+	| "claude-md";
 
 export type RuleScope = {
 	id: string;
@@ -14,7 +19,7 @@ export type RuleScope = {
 	label?: string;
 	dir?: string;
 	depth: number;
-	rules: { code?: string; title?: string; text: string }[];
+	rules: { code?: string; title?: string; text: string; repos?: string[] }[];
 	error?: string;
 };
 

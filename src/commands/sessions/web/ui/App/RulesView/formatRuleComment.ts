@@ -11,6 +11,8 @@ export type RuleComment = {
 function ruleHeading({ rule, scope }: RuleComment): string {
 	if (scope.kind === "claude-md")
 		return `Rule ${rule.code ?? rule.title ?? ""} in \`${scope.name}\``;
+	if (scope.kind === "shared")
+		return `Shared rule "${rule.title}" in user (db), which applies to ${(rule.repos ?? []).join(", ")}. Change it with \`assist rules shared\`.`;
 	const where = scope.label ? `${scope.name}: ${scope.label}` : scope.name;
 	return `Rule "${rule.title ?? rule.text}" in advice.rules, ${where}`;
 }

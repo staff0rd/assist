@@ -11,18 +11,18 @@ const scope = (id: string, count: number): RuleScope => ({
 });
 
 describe("ruleFilterHint", () => {
-	it("totals matches across scopes", () => {
+	it("totals matches across groups", () => {
 		expect(
 			ruleFilterHint([
 				{ scope: scope("a", 2), total: 4 },
 				{ scope: scope("b", 1), total: 1 },
 			]),
-		).toBe("3 rules in 2 scopes");
+		).toBe("3 rules in 2 groups");
 	});
 
-	it("uses the singular for one rule in one scope", () => {
+	it("uses the singular for one rule in one group", () => {
 		expect(ruleFilterHint([{ scope: scope("a", 1), total: 3 }])).toBe(
-			"1 rule in 1 scope",
+			"1 rule in 1 group",
 		);
 	});
 

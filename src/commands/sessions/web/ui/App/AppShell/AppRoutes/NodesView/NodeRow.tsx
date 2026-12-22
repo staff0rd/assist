@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import { useState } from "react";
 import { Versions } from "../nodeUpdates/Versions";
 import type { UpdateActions } from "../nodeUpdates/useUpdateActions";
-import { ExpandButton } from "./NodeRow/ExpandButton";
+import { ExpandButton } from "../../../../ExpandButton";
 import { NodeDetail } from "./NodeRow/NodeDetail";
 import { NodeWho } from "./NodeRow/NodeWho";
 import { nodeArticleSx, nodeRowSx } from "./NodeRow/nodeRowSx";

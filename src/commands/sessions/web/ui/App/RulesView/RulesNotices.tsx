@@ -24,7 +24,6 @@ export function RulesNotices({
 			)}
 			<CommentSentSnackbar
 				sessionName={sent?.to ?? null}
-				subject={sent?.subject}
 				onClose={onClearSent}
 			/>
 		</>

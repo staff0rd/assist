@@ -22,6 +22,7 @@ function filingSteps(path: string, server: string | undefined): string[] {
 			`- Propose a delete: \`assist rules propose delete "<title>" ${options}\``,
 		].join("\n"),
 		"Each rule can have only one change awaiting approval, so decide its final wording before filing it. If a rule is not in that list or a command fails, report the suggestion and the reason in this session instead.",
+		"Shared rules are changed separately: propose those with `assist rules shared edit` or `assist rules shared delete`, which ask for my approval first.",
 		"Don't edit advice.rules or any config directly, and leave the shipped sections alone.",
 	];
 }

@@ -8,12 +8,12 @@ export function filterRuleScopes(
 	scopes: RuleScope[],
 	query: string,
 ): FilteredScope[] {
-	if (!rulePattern(query))
-		return scopes.map((scope) => ({ scope, total: scope.rules.length }));
+	const filtering = !!rulePattern(query);
 	return scopes.flatMap((scope) => {
 		const rules = scope.rules.filter((rule) => ruleMatches(rule, query));
-		return rules.length === 0
-			? []
-			: [{ scope: { ...scope, rules }, total: scope.rules.length }];
+		const unreadable = !filtering && !!scope.error;
+		return rules.length > 0 || unreadable
+			? [{ scope: { ...scope, rules }, total: scope.rules.length }]
+			: [];
 	});
 }

@@ -1,51 +1,31 @@
 import Box from "@mui/material/Box";
-import { useState } from "react";
-import type {
-	RuleChange,
-	RuleEntry,
-	RuleScope,
-} from "../../../../../rules/types";
 import { pendingChangeFor } from "./pendingChangeFor";
-import type { RuleActions } from "./RuleActions";
-import { RuleCode } from "./RuleCode";
-import { RuleCommentLayer } from "./RuleCommentLayer";
 import { RuleRowActions } from "./RuleRowActions";
-import { RuleRowForm, type RuleRowMode } from "./RuleRowForm";
-import { RuleRowText } from "./RuleRowText";
+import { RuleRowBody } from "./RuleRowBody";
+import { RuleRowForm } from "./RuleRowForm";
+import type { RuleRowProps } from "./RuleRowProps";
 import { ruleRowSx } from "./ruleRowSx";
-
-type Props = {
-	rule: RuleEntry;
-	scope: RuleScope;
-	pattern: RegExp | undefined;
-	actions: RuleActions;
-};
+import { useRuleRowMode } from "./useRuleRowMode";
 
 const ACTIONS = "rule-actions";
 
-export function RuleRow({ rule, scope, pattern, actions }: Props) {
-	const [mode, setMode] = useState<RuleRowMode>();
+export function RuleRow(props: RuleRowProps) {
+	const { rule, scope, actions } = props;
+	const { mode, setMode, close, propose } = useRuleRowMode(actions.onPropose);
 	const pending = pendingChangeFor(actions.changes, scope.id, rule);
 	const label = rule.title ?? rule.code ?? rule.text;
-	const close = () => setMode(undefined);
-	const propose = async (change: RuleChange) => {
-		const failure = await actions.onPropose(change);
-		if (!failure) close();
-		return failure;
-	};
 
 	return (
 		<Box component="li" sx={ruleRowSx(ACTIONS, !!mode)}>
-			<RuleCode code={rule.code} pattern={pattern} />
-			<RuleCommentLayer rule={rule} scope={scope} comments={actions.comments}>
-				<RuleRowText rule={rule} pending={pending} pattern={pattern} />
-			</RuleCommentLayer>
-			<RuleRowActions
-				className={ACTIONS}
-				label={label}
-				pending={!!pending}
-				onOpen={setMode}
-			/>
+			<RuleRowBody {...props} label={label} pending={pending} />
+			{scope.kind !== "shared" && (
+				<RuleRowActions
+					className={ACTIONS}
+					label={label}
+					pending={!!pending}
+					onOpen={setMode}
+				/>
+			)}
 			<RuleRowForm
 				mode={mode}
 				label={label}

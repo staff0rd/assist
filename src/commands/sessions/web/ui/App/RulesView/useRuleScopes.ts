@@ -5,12 +5,13 @@ import { useApiNode } from "../../useApiNode";
 import { withNode } from "../../withNode";
 
 type RuleScopesState = {
+	repo?: string;
 	scopes: RuleScope[];
 	loading: boolean;
 	error: string | null;
 };
 
-type RuleScopesView = RuleScopesState & { reload: () => void };
+type RuleScopesView = Omit<RuleScopesState, "repo"> & { reload: () => void };
 
 const LOADING: RuleScopesState = { scopes: [], loading: true, error: null };
 
@@ -27,22 +28,28 @@ export function useRuleScopes(cwd: string): RuleScopesView {
 	const [state, setState] = useState<RuleScopesState>(LOADING);
 	const [version, setVersion] = useState(0);
 	const node = useApiNode();
+	const repo = JSON.stringify([node, cwd]);
 	const reload = useCallback(() => setVersion((v) => v + 1), []);
 
 	useEffect(() => {
 		if (!cwd) {
-			setState({ scopes: [], loading: false, error: "No repo selected." });
+			setState({
+				repo,
+				scopes: [],
+				loading: false,
+				error: "No repo selected.",
+			});
 			return;
 		}
 		let cancelled = false;
-		if (version === 0) setState(LOADING);
 		fetchScopes(cwd, node)
 			.then((scopes) => {
-				if (!cancelled) setState({ scopes, loading: false, error: null });
+				if (!cancelled) setState({ repo, scopes, loading: false, error: null });
 			})
 			.catch((error: unknown) => {
 				if (cancelled) return;
 				setState({
+					repo,
 					scopes: [],
 					loading: false,
 					error:
@@ -52,7 +59,8 @@ export function useRuleScopes(cwd: string): RuleScopesView {
 		return () => {
 			cancelled = true;
 		};
-	}, [cwd, node, version]);
+	}, [cwd, node, repo, version]);
 
-	return { ...state, reload };
+	const { scopes, loading, error } = state.repo === repo ? state : LOADING;
+	return { scopes, loading, error, reload };
 }

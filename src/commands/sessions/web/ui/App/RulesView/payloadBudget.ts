@@ -6,6 +6,7 @@ export type PayloadBudget = {
 	omitted: number;
 	shipped: number;
 	rules: number;
+	shared: number;
 	cutSection: string | undefined;
 };
 
@@ -14,16 +15,20 @@ export function payloadBudget({
 	omitted = 0,
 	sections,
 }: AdvicePayload): PayloadBudget {
-	const rules = sections
-		.filter(({ source }) => source === "rules")
-		.reduce((sum, section) => sum + section.chars, 0);
+	const charsFrom = (wanted: "rules" | "shared") =>
+		sections
+			.filter(({ source }) => source === wanted)
+			.reduce((sum, section) => sum + section.chars, 0);
+	const rules = charsFrom("rules");
+	const shared = charsFrom("shared");
 	const loaded = chars - omitted;
 	return {
 		chars,
 		loaded,
 		omitted,
-		shipped: chars - rules,
+		shipped: chars - rules - shared,
 		rules,
+		shared,
 		cutSection: omitted
 			? sections.find(({ start, chars: size }) => start + size > loaded)?.title
 			: undefined,

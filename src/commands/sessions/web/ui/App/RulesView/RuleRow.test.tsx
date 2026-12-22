@@ -54,6 +54,8 @@ function renderRow(overrides: Partial<RuleActions> = {}, pattern?: RegExp) {
 					scope={scope}
 					pattern={pattern}
 					actions={actions}
+					open
+					onToggle={() => {}}
 				/>
 			</ul>
 		</ThemeProvider>,

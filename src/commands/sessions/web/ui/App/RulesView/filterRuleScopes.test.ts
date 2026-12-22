@@ -24,10 +24,10 @@ const scopes: RuleScope[] = [
 ];
 
 describe("filterRuleScopes", () => {
-	it("keeps every scope and rule for a blank query", () => {
+	it("keeps every rule for a blank query and drops empty scopes", () => {
 		const result = filterRuleScopes(scopes, "");
-		expect(result.map((entry) => entry.scope)).toEqual(scopes);
-		expect(result.map((entry) => entry.total)).toEqual([2, 0, 1]);
+		expect(result.map((entry) => entry.scope)).toEqual([scopes[0], scopes[2]]);
+		expect(result.map((entry) => entry.total)).toEqual([2, 1]);
 	});
 
 	it("drops scopes without a match and keeps only matching rules", () => {

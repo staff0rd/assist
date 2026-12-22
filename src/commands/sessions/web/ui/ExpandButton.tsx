@@ -16,7 +16,7 @@ export function ExpandButton({
 			onClick={onToggle}
 			aria-expanded={open}
 			aria-label={label}
-			sx={{ width: 28, height: 28 }}
+			sx={{ flexShrink: 0 }}
 		>
 			<ChevronRightIcon
 				fontSize="small"

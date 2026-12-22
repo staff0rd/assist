@@ -56,7 +56,7 @@ describe("formatShorteningRequest", () => {
 
 	it("splits shipped and your rules", () => {
 		expect(formatShorteningRequest(payload(), codex)).toContain(
-			"- Shipped by assist: 88,169\n- Your rules: 2,102",
+			"- Shipped by assist: 88,169\n- Your rules: 2,102\n- Shared rules: 0",
 		);
 	});
 
@@ -69,6 +69,12 @@ describe("formatShorteningRequest", () => {
 	it("lists contributing scopes largest first", () => {
 		expect(formatShorteningRequest(payload(), codex)).toContain(
 			"advice.rules chars by scope:\n- user-db: 1,612\n- repo-db: 300\n\n",
+		);
+	});
+
+	it("sends shared rule changes through their own commands", () => {
+		expect(formatShorteningRequest(payload(), codex)).toContain(
+			"`assist rules shared edit`",
 		);
 	});
 

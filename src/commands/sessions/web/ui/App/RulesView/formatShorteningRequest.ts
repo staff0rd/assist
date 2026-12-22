@@ -3,7 +3,11 @@ import { payloadBudget } from "./payloadBudget";
 import { type ShorteningTarget, shorteningSteps } from "./shorteningSteps";
 
 const largestCount = 5;
-const sourceLabel = { shipped: "shipped by assist", rules: "your rules" };
+const sourceLabel = {
+	shipped: "shipped by assist",
+	rules: "your rules",
+	shared: "shared rule",
+};
 const count = (chars: number) => chars.toLocaleString("en-US");
 
 function sizeLine(payload: AdvicePayload): string {
@@ -36,12 +40,12 @@ export function formatShorteningRequest(
 	payload: AdvicePayload,
 	target: ShorteningTarget,
 ): string {
-	const { shipped, rules } = payloadBudget(payload);
+	const { shipped, rules, shared } = payloadBudget(payload);
 	const scopes = scopeLines(payload);
 	return [
 		"Suggest how to shorten the session instructions payload.",
 		sizeLine(payload),
-		`- Shipped by assist: ${count(shipped)}\n- Your rules: ${count(rules)}`,
+		`- Shipped by assist: ${count(shipped)}\n- Your rules: ${count(rules)}\n- Shared rules: ${count(shared)}`,
 		`Largest sections:\n${largestSections(payload).join("\n")}`,
 		...(scopes.length > 0
 			? [`advice.rules chars by scope:\n${scopes.join("\n")}`]

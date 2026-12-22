@@ -3,7 +3,7 @@ description: Capture a new rule from a review comment, in a CLAUDE.md, advice.ru
 allowed_args: "[quoted text, file and note from the comment pane] [--repo [name] | --user | --node | --scope <path>]"
 ---
 
-You are turning a review comment into a written rule (in a `CLAUDE.md`, `advice.rules`, or the command or skill file whose behaviour it governs), so the same mistake is caught next time. `$ARGUMENTS` carries what the comment pane sent: an optional `File:` line, the quoted text in a fenced block, and the reviewer's note. A request from the Rules page's Add rule box carries only a scope flag and a note, with no quote.
+You are turning a review comment into a written rule (in a `CLAUDE.md`, `advice.rules`, or the command or skill file whose behaviour it governs), so the same mistake is caught next time. `$ARGUMENTS` carries what the comment pane sent: an optional `File:` line, the quoted text in a fenced block, and the reviewer's note.
 
 If the request is to change or delete an existing shared rule, or to add or remove its repos, skip the steps below and follow [Changing a shared rule](#changing-a-shared-rule).
 

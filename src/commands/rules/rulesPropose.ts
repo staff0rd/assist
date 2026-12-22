@@ -25,11 +25,17 @@ export async function rulesPropose(
 ): Promise<void> {
 	if (edit && edit.text === undefined && edit.title === undefined)
 		return failRule("Pass --text, --title or both to say what changes");
+	if (options.scope === "shared")
+		return failRule(
+			"Shared rules are changed with 'assist rules shared edit' or 'assist rules shared delete'",
+		);
 	const cwd = pathAsRulesPageHasIt(options.path ?? process.cwd());
 	if (!existsSync(cwd)) return failRule(`No such path: ${cwd}`);
 
 	const found = findScopedRule(
-		await readRuleScopes(cwd, globalConfigPath),
+		(await readRuleScopes(cwd, globalConfigPath)).filter(
+			({ kind }) => kind !== "shared",
+		),
 		options.scope,
 		name,
 	);

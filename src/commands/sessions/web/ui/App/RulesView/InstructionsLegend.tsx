@@ -37,6 +37,10 @@ export function InstructionsLegend({ budget }: { budget: PayloadBudget }) {
 				color="warning.main"
 				label={`Your rules · ${budget.rules.toLocaleString()}`}
 			/>
+			<LegendItem
+				color="check.main"
+				label={`Shared rules · ${budget.shared.toLocaleString()}`}
+			/>
 			{budget.omitted > 0 && (
 				<LegendItem
 					color="text.primary"

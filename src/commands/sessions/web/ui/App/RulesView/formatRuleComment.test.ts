@@ -19,6 +19,29 @@ describe("formatRuleComment", () => {
 		).toBe("Rule R9 in `ui/CLAUDE.md`\n\n> Use tokens\n\nMention density");
 	});
 
+	it("names a shared rule with every repo it applies to", () => {
+		expect(
+			formatRuleComment({
+				rule: {
+					title: "Testing roles",
+					text: "Use the switcher.",
+					repos: ["github.com/org/apm-api", "github.com/org/apm-web"],
+				},
+				scope: {
+					id: "shared",
+					kind: "shared",
+					name: "Chosen repos",
+					depth: 0,
+					rules: [],
+				},
+				quote: "Use the switcher.",
+				note: "Add apm-admin too",
+			}),
+		).toBe(
+			'Shared rule "Testing roles" in user (db), which applies to github.com/org/apm-api, github.com/org/apm-web. Change it with `assist rules shared`.\n\n> Use the switcher.\n\nAdd apm-admin too',
+		);
+	});
+
 	it("names an advice.rules entry by title and scope", () => {
 		expect(
 			formatRuleComment({

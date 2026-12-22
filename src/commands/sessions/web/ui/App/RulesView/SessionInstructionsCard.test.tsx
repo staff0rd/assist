@@ -13,7 +13,8 @@ function renderCard(overrides: Partial<PayloadBudget> = {}) {
 		loaded: 45_000,
 		omitted: 0,
 		shipped: 9_000,
-		rules: 36_000,
+		rules: 30_000,
+		shared: 6_000,
 		cutSection: undefined,
 		...overrides,
 	};
@@ -32,6 +33,8 @@ describe("SessionInstructionsCard", () => {
 	it("shows the total loaded with no limit or shortening", () => {
 		const text = renderCard();
 		expect(text).toContain("45,000 chars loaded");
+		expect(text).toContain("Your rules · 30,000");
+		expect(text).toContain("Shared rules · 6,000");
 		expect(text).not.toMatch(/limit|10,000|preview|shorten/i);
 		expect(screen.queryByRole("alert")).toBeNull();
 	});

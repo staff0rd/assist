@@ -1,54 +1,37 @@
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import { repoLabel } from "../repoLabel";
-import { raisedBgcolor } from "../../designSystem/raisedBgcolor";
+import { FoldAllButton } from "./FoldAllButton";
 import { RuleFilterInput } from "./RuleFilterInput";
+import { RulesTitle } from "./RulesTitle";
 import type { RuleFilter } from "./useRuleFilter";
 
-export function RulesHeader({
-	cwd,
-	ruleFilter,
-}: {
-	cwd: string;
-	ruleFilter: RuleFilter;
-}) {
+const headerSx = {
+	display: "flex",
+	flexWrap: "wrap",
+	alignItems: "flex-end",
+	justifyContent: "space-between",
+	gap: 1.5,
+	mb: 2,
+} as const;
+
+const controlsSx = {
+	display: "flex",
+	flex: "1 1 auto",
+	alignItems: "flex-start",
+	justifyContent: "flex-end",
+	gap: 1,
+} as const;
+
+type Props = { cwd: string; ruleFilter: RuleFilter };
+
+export function RulesHeader({ cwd, ruleFilter }: Props) {
+	const { filter, hint, setFilter, entries, folds } = ruleFilter;
 	return (
-		<Box
-			component="header"
-			sx={{
-				display: "flex",
-				flexWrap: "wrap",
-				alignItems: "flex-end",
-				justifyContent: "space-between",
-				gap: 1.5,
-				mb: 2,
-			}}
-		>
-			<Box>
-				<Typography variant="h6">Rules</Typography>
-				<Typography variant="body2" color="text.secondary">
-					Every rule your sessions follow in{" "}
-					<Box
-						component="span"
-						sx={{
-							fontFamily: "fontFamilyMono",
-							fontSize: "caption.fontSize",
-							bgcolor: raisedBgcolor,
-							borderRadius: 1,
-							px: 1,
-							py: 0.25,
-						}}
-					>
-						{repoLabel(cwd)}
-					</Box>
-					, by where it lives
-				</Typography>
+		<Box component="header" sx={headerSx}>
+			<RulesTitle cwd={cwd} />
+			<Box sx={controlsSx}>
+				<RuleFilterInput value={filter} hint={hint} onChange={setFilter} />
+				{entries.length > 0 && <FoldAllButton folds={folds} />}
 			</Box>
-			<RuleFilterInput
-				value={ruleFilter.filter}
-				hint={ruleFilter.hint}
-				onChange={ruleFilter.setFilter}
-			/>
 		</Box>
 	);
 }
