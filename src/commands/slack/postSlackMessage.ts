@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { loadConfig } from "../../shared/loadConfig";
+import type { SlackThreadRef } from "./parseSlackThreadRef";
 import { previewSlackThreadParts } from "./previewSlackThreadParts";
 import { reviewProposedSlackMessage } from "./reviewProposedSlackMessage";
 import { slackWorkingFile } from "./slackWorkingFile";
@@ -7,7 +8,7 @@ import { slackWorkingFile } from "./slackWorkingFile";
 type PostSlackMessageOptions = {
 	body?: string;
 	parts?: string[];
-	thread?: string;
+	thread?: SlackThreadRef;
 };
 
 const USAGE =
@@ -33,11 +34,11 @@ export async function postSlackMessage(
 		process.exit(1);
 	}
 
-	const threadTs = options.thread;
-	const target = threadTs ? `${channel} (thread_ts ${threadTs})` : channel;
+	const { thread } = options;
+	const target = thread ? `${channel} (thread_ts ${thread.ts})` : channel;
 
 	if (partFiles.length > 0) {
-		await previewSlackThreadParts({ channel, threadTs, target, partFiles });
+		await previewSlackThreadParts({ channel, thread, target, partFiles });
 		return;
 	}
 
@@ -50,7 +51,7 @@ export async function postSlackMessage(
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(bodyPath, `${body}\n`);
 
-	await reviewProposedSlackMessage({ channel, threadTs }, body, bodyPath);
+	await reviewProposedSlackMessage({ channel, thread }, body, bodyPath);
 
 	console.log(`Approved for ${target}. The body to post is at:`);
 	console.log(bodyPath);

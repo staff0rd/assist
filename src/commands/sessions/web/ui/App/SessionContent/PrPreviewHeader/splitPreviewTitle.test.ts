@@ -18,6 +18,20 @@ describe("splitPreviewTitle", () => {
 		});
 	});
 
+	it("links the last occurrence, so a channel name containing the reference is not linked", () => {
+		expect(
+			splitPreviewTitle({
+				title: "Reply in #threads thread (1/2)",
+				titleLink: { reference: "thread", url },
+			}),
+		).toEqual({
+			before: "Reply in #threads ",
+			reference: "thread",
+			url,
+			after: " (1/2)",
+		});
+	});
+
 	it("leaves the title plain when no link is supplied", () => {
 		expect(
 			splitPreviewTitle({ title: "Won't fix comment #4714268578" }),

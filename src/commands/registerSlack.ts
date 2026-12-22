@@ -1,7 +1,10 @@
 import type { Command } from "commander";
 import { configHelp } from "../shared/configHelp";
 import { internalCommand } from "../shared/internalCommand";
-import { parseSlackThreadRef } from "./slack/parseSlackThreadRef";
+import {
+	parseSlackThreadRef,
+	type SlackThreadRef,
+} from "./slack/parseSlackThreadRef";
 import { slackConfigHelp } from "./slack/slackConfigHelp";
 
 export function registerSlack(program: Command): void {
@@ -29,7 +32,11 @@ export function registerSlack(program: Command): void {
 		.action(
 			async (
 				channel: string | undefined,
-				options: { body?: string; parts?: string[]; thread?: string },
+				options: {
+					body?: string;
+					parts?: string[];
+					thread?: SlackThreadRef;
+				},
 			) => {
 				const { readBodyArgument } = await import("./prs/readBodyArgument");
 				const { postSlackMessage } = await import("./slack/postSlackMessage");

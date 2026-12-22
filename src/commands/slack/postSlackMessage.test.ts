@@ -85,10 +85,10 @@ describe("postSlackMessage with --parts", () => {
 	it("applies the resolved thread_ts to every part and names it in the approved output", async () => {
 		await postSlackMessage("#eng", {
 			parts: [part("a.md", "one"), part("b.md", "two")],
-			thread: "1712345678.123456",
+			thread: { ts: "1712345678.123456" },
 		});
 
-		expect(review.mock.calls.map(([target]) => target.threadTs)).toEqual([
+		expect(review.mock.calls.map(([target]) => target.thread?.ts)).toEqual([
 			"1712345678.123456",
 			"1712345678.123456",
 		]);
@@ -150,7 +150,7 @@ describe("postSlackMessage with --body", () => {
 		expect(review).toHaveBeenCalledTimes(1);
 		expect(review.mock.calls[0][0]).toEqual({
 			channel: "#eng",
-			threadTs: undefined,
+			thread: undefined,
 		});
 		expect(mockLog.mock.calls.map(([line]) => line)).toEqual([
 			"Approved for #eng. The body to post is at:",
@@ -234,7 +234,7 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 		});
 		await postSlackMessage("#iso", {
 			parts: [part("a.md", "one"), part("b.md", "two")],
-			thread: "1712345678.123456",
+			thread: { ts: "1712345678.123456" },
 		});
 
 		expect(previewed()).toEqual([

@@ -5,7 +5,7 @@ export function splitPreviewTitle({
 	title,
 	titleLink,
 }: Pick<PrPreview, "title" | "titleLink">): TitleWithRef | null {
-	const index = titleLink ? title.indexOf(titleLink.reference) : -1;
+	const index = titleLink ? title.lastIndexOf(titleLink.reference) : -1;
 	if (!titleLink || index < 0) return splitGithubRef(title);
 	return {
 		before: title.slice(0, index),

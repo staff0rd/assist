@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { previewTitleLink } from "../prs/previewTitleLink";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
+import type { SlackThreadRef } from "./parseSlackThreadRef";
 
 type SlackPart = {
 	index: number;
@@ -8,9 +10,15 @@ type SlackPart = {
 
 type SlackTarget = {
 	channel: string;
-	threadTs?: string;
+	thread?: SlackThreadRef;
 	part?: SlackPart;
 };
+
+function slackDestination(channel: string, thread?: SlackThreadRef): string {
+	if (!thread) return `Post to ${channel}`;
+	const reply = `Reply in ${channel} thread`;
+	return thread.permalink ? reply : `${reply} ${thread.ts}`;
+}
 
 export async function reviewProposedSlackMessage(
 	target: SlackTarget,
@@ -20,10 +28,8 @@ export async function reviewProposedSlackMessage(
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return;
 
-	const { channel, threadTs, part } = target;
-	const destination = threadTs
-		? `Reply in ${channel} thread ${threadTs}`
-		: `Post to ${channel}`;
+	const { channel, thread, part } = target;
+	const destination = slackDestination(channel, thread);
 	await awaitPreviewApproval(
 		part
 			? `Slack message ${part.index} of ${part.total}`
@@ -34,6 +40,7 @@ export async function reviewProposedSlackMessage(
 			title: part
 				? `${destination} (${part.index}/${part.total})`
 				: destination,
+			titleLink: previewTitleLink("thread", thread?.permalink),
 			body,
 			prNumber: null,
 			kind: "slack-post",

@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import type { SlackThreadRef } from "./parseSlackThreadRef";
 import { readSlackParts } from "./readSlackParts";
 import { reviewProposedSlackMessage } from "./reviewProposedSlackMessage";
 import { slackApprovedParts } from "./slackApprovedParts";
@@ -6,14 +7,14 @@ import { slackWorkingFile } from "./slackWorkingFile";
 
 type SlackThreadParts = {
 	channel: string;
-	threadTs?: string;
+	thread?: SlackThreadRef;
 	target: string;
 	partFiles: string[];
 };
 
 export async function previewSlackThreadParts({
 	channel,
-	threadTs,
+	thread,
 	target,
 	partFiles,
 }: SlackThreadParts): Promise<void> {
@@ -26,12 +27,12 @@ export async function previewSlackThreadParts({
 		return bodyPath;
 	});
 
-	const approved = slackApprovedParts(channel, threadTs);
+	const approved = slackApprovedParts(channel, thread?.ts);
 	for (const [index, body] of bodies.entries()) {
 		const position = index + 1;
 		if (approved.isApproved(position, body)) continue;
 		await reviewProposedSlackMessage(
-			{ channel, threadTs, part: { index: position, total: bodies.length } },
+			{ channel, thread, part: { index: position, total: bodies.length } },
 			body,
 			paths[index],
 		);
@@ -45,8 +46,8 @@ export async function previewSlackThreadParts({
 		console.log(`${index + 1}/${paths.length} ${path}`),
 	);
 	console.log(
-		threadTs
-			? `Post every part as a reply with thread_ts ${threadTs}.`
+		thread
+			? `Post every part as a reply with thread_ts ${thread.ts}.`
 			: `Post 1/${paths.length} to ${channel}, then the rest with the thread_ts it returns.`,
 	);
 	approved.clear();

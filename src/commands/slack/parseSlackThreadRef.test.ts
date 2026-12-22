@@ -4,13 +4,15 @@ import { parseSlackThreadRef } from "./parseSlackThreadRef";
 
 describe("parseSlackThreadRef", () => {
 	it("passes a bare message ts through", () => {
-		expect(parseSlackThreadRef("1712345678.123456")).toBe("1712345678.123456");
+		expect(parseSlackThreadRef("1712345678.123456")).toEqual({
+			ts: "1712345678.123456",
+		});
 	});
 
 	it("trims surrounding whitespace", () => {
-		expect(parseSlackThreadRef("  1712345678.123456\n")).toBe(
-			"1712345678.123456",
-		);
+		expect(parseSlackThreadRef("  1712345678.123456\n")).toEqual({
+			ts: "1712345678.123456",
+		});
 	});
 
 	it("splits an archives permalink's p-prefixed ts", () => {
@@ -18,7 +20,11 @@ describe("parseSlackThreadRef", () => {
 			parseSlackThreadRef(
 				"https://example.slack.com/archives/C012AB3CD/p1712345678123456",
 			),
-		).toBe("1712345678.123456");
+		).toEqual({
+			ts: "1712345678.123456",
+			permalink:
+				"https://example.slack.com/archives/C012AB3CD/p1712345678123456",
+		});
 	});
 
 	it("prefers a permalink's thread_ts, so a link to a reply resolves to its parent", () => {
@@ -26,7 +32,19 @@ describe("parseSlackThreadRef", () => {
 			parseSlackThreadRef(
 				"https://example.slack.com/archives/C012AB3CD/p1712345999123456?thread_ts=1712345678.123456&cid=C012AB3CD",
 			),
-		).toBe("1712345678.123456");
+		).toEqual({
+			ts: "1712345678.123456",
+			permalink:
+				"https://example.slack.com/archives/C012AB3CD/p1712345999123456?thread_ts=1712345678.123456&cid=C012AB3CD",
+		});
+	});
+
+	it("keeps no permalink when the reference is not an https URL", () => {
+		expect(
+			parseSlackThreadRef(
+				"http://example.slack.com/archives/C012AB3CD/p1712345678123456",
+			),
+		).toEqual({ ts: "1712345678.123456", permalink: undefined });
 	});
 
 	it("rejects a permalink whose ts is not 16 digits", () => {
