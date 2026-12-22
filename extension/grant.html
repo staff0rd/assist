@@ -73,6 +73,16 @@
 				padding: 2px 4px;
 				border-radius: 6px;
 			}
+			.tab {
+				padding: 6px 10px;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--surface);
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				flex-shrink: 0;
+			}
 			.muted {
 				color: var(--muted);
 			}
@@ -123,6 +133,7 @@
 			<h1 data-for="site">Let assist act on <span data-domain></span>?</h1>
 			<h1 data-for="screenshots" hidden>Let assist take screenshots?</h1>
 		</header>
+		<p data-tab class="tab" hidden></p>
 		<p data-for="site">
 			An agent ran <code>assist browser</code> on your
 			<span data-domain></span> tab.

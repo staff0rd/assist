@@ -45,11 +45,20 @@ type BrowserApi = {
 	};
 	windows?: {
 		getLastFocused: () => Promise<{ id?: number }>;
+		get?: (windowId: number) => Promise<{
+			left?: number;
+			top?: number;
+			width?: number;
+			height?: number;
+			state?: string;
+		}>;
 		create: (data: {
 			url: string;
 			type: "popup";
 			width: number;
 			height: number;
+			left?: number;
+			top?: number;
 		}) => Promise<{ id?: number }>;
 		remove: (windowId: number) => Promise<void>;
 		update?: (

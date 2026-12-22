@@ -26,7 +26,11 @@ export async function resolveTargetTab(
 		await showBadgeBriefly(api, tab, doing);
 	await activateTab(api, tab);
 	if (asks) {
-		const refused = await requestSiteAccess(api, decision.domain, hooks);
+		const refused = await requestSiteAccess(
+			api,
+			{ domain: decision.domain, tabId: tab.id },
+			hooks,
+		);
 		if (refused) return { ok: false, tabUrl: tab.url, error: refused };
 		await showBadgeBriefly(api, tab, doing);
 	}

@@ -6,10 +6,14 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function requestSiteAccess(
 	api: Api,
-	domain: string,
+	{ domain, tabId }: { domain: string; tabId: number },
 	hooks: RequestHooks,
 ): Promise<string | undefined> {
-	const outcome = await requestSiteGrant(api, domain, "site", hooks);
+	const outcome = await requestSiteGrant(
+		api,
+		{ domain, subject: "site", tabId },
+		hooks,
+	);
 	if (outcome === "denied") return `assist was not allowed to act on ${domain}`;
 	if (outcome === "timeout")
 		return `nobody answered the request to let assist act on ${domain}`;

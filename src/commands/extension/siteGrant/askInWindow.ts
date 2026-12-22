@@ -1,4 +1,5 @@
 import type { browserApi } from "../browserLink/browserApi";
+import { findTab } from "../browserLink/findTab";
 import { SITE_GRANT_TIMEOUT_MS } from "../browserLink/types";
 import { openGrantWindow } from "./openGrantWindow";
 import {
@@ -7,22 +8,24 @@ import {
 	setSiteGrantWindow,
 	settleSiteGrant,
 } from "./settleSiteGrant";
-import type { GrantSubject } from "./types";
+import type { GrantRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function askInWindow(
 	api: Api,
-	domain: string,
-	subject: GrantSubject,
+	{ domain, subject, tabId }: GrantRequest,
 	onWindow: (windowId: number | undefined) => void,
 ): Promise<SiteGrantOutcome> {
 	const id = crypto.randomUUID();
 	const decided = addSiteGrantWaiter(id);
+	const tab = await findTab(api, tabId).catch(() => undefined);
 	const query = new URLSearchParams({ domain, id, for: subject });
+	if (tab?.title) query.set("tab", tab.title);
 	const windowId = await openGrantWindow(
 		api,
 		api.runtime.getURL(`grant.html?${query}`),
+		tab?.windowId,
 	);
 	onWindow(windowId);
 	if (windowId === undefined) {

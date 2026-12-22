@@ -20,7 +20,11 @@ export async function siteAccessError(
 	if (decision.kind === "unsupported")
 		return `the target tab is not on an assist host (${ASSIST_HOSTS}) or an https:// site`;
 	if (decision.kind === "ask") {
-		const refused = await requestSiteAccess(api, decision.domain, hooks);
+		const refused = await requestSiteAccess(
+			api,
+			{ domain: decision.domain, tabId },
+			hooks,
+		);
 		if (refused) return refused;
 	}
 	return injectBrowseScript(api, tabId);

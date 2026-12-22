@@ -24,7 +24,8 @@ export async function readFrameAtRef(
 	if (!found?.result) return found;
 	const [frame] = (found.result as PageRead).frames;
 	const { domain } = await frameAccess(api, tabId, frame.frameId, frame.src);
-	const refused = domain && (await requestSiteAccess(api, domain, hooks));
+	const refused =
+		domain && (await requestSiteAccess(api, { domain, tabId }, hooks));
 	if (refused) return { running: true, error: refused };
 	// why: readFrame checks access again, as the page may have redirected or moved to another site while the user was asked
 	const embedded = await readFrame(api, tabId, frame, request);

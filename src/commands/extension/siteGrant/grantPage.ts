@@ -27,7 +27,7 @@ export function grantPage(root: Document = document): void {
 	if (!domain || !id || !allow || !deny) return;
 	keepBackgroundAwake();
 	const screenshots = params.get("for") === "screenshots";
-	showGrantSubject(root, domain, screenshots);
+	showGrantSubject(root, domain, screenshots, params.get("tab"));
 	allow.addEventListener("click", () => {
 		const request = sitePermissions()?.request({
 			origins: [screenshots ? SCREENSHOT_ORIGIN : siteOrigin(domain)],

@@ -8,7 +8,14 @@ export const SITE_GRANTS_KEY = "siteGrants";
 
 export const SCREENSHOT_ORIGIN = "<all_urls>";
 
-export type GrantSubject = "site" | "screenshots";
+type GrantSubject = "site" | "screenshots";
+
+export type GrantRequest = {
+	domain: string;
+	subject: GrantSubject;
+	/** The tab the command acts on. */
+	tabId: number;
+};
 
 export type SiteGrantMessage = {
 	type: typeof SITE_GRANT_TYPE;

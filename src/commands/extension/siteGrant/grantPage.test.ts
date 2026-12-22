@@ -54,6 +54,15 @@ describe("grantPage", () => {
 		});
 	});
 
+	it("names the tab as plain text, and only when it has a title", () => {
+		const tab = () => document.querySelector<HTMLElement>("[data-tab]");
+		load("?domain=amazon.com.au&id=1&for=site");
+		expect(tab()?.hidden).toBe(true);
+		load("?domain=amazon.com.au&id=1&for=site&tab=%3Cb%3EToys%3C%2Fb%3E");
+		expect(tab()?.hidden).toBe(false);
+		expect(tab()?.innerHTML).toBe("Tab: &lt;b&gt;Toys&lt;/b&gt;");
+	});
+
 	it("asks for <all_urls> in screenshots mode", () => {
 		const { request } = load("?domain=amazon.com.au&id=1&for=screenshots");
 		expect(document.title).toBe("Let assist take screenshots?");

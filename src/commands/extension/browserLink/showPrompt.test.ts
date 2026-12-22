@@ -109,11 +109,20 @@ describe("showPrompt", () => {
 		expect(calls).toEqual(["switch:7", ...marked(2)]);
 	});
 
-	it("raises the grant window, also for a second request sharing it", async () => {
-		const { calls, run, show } = setup({ url: "https://amazon.com/" });
+	it("raises the page's window, then the grant window, also for a second request sharing it", async () => {
+		const { calls, tabs, run, show } = setup({ url: "https://amazon.com/" });
 		await run("r1");
 		await run("r2");
+		for (const tab of tabs) tab.active = tab.id === 1;
 		expect(await show("r2", { marker: MARKER })).toMatchObject(shown);
+		expect(calls).toEqual(["switch:7", ...marked(2), ...marked(99)]);
+	});
+
+	it("still raises the grant window when the page's tab is gone", async () => {
+		const { calls, tabs, run, show } = setup({ url: "https://amazon.com/" });
+		await run("r1");
+		tabs.length = 1;
+		expect(await show("r1", { marker: MARKER })).toMatchObject(shown);
 		expect(calls).toEqual(marked(99));
 	});
 
@@ -124,7 +133,10 @@ describe("showPrompt", () => {
 		const { calls, run, show } = setup({ url: "https://amazon.com/", os });
 		await run("r1");
 		expect(await show("r1", raise)).toMatchObject(shown);
-		expect(calls).toEqual(['window:99:{"focused":true}']);
+		expect(calls).toEqual([
+			'window:2:{"focused":true}',
+			'window:99:{"focused":true}',
+		]);
 	});
 
 	it("reports a window the server could not raise", async () => {

@@ -1,4 +1,5 @@
-export type PromptTarget = { windowId: number } | { tabId: number };
+/** A window of its own asking about a tab, or a panel shown in the tab. */
+type PromptTarget = { windowId: number; overTabId: number } | { tabId: number };
 
 export type LocatePrompt = () => PromptTarget | undefined;
 

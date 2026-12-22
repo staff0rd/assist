@@ -17,7 +17,7 @@ export async function captureScreenshot(
 	tab: { id: number; url: string },
 	hooks: RequestHooks,
 ): Promise<BrowserReply> {
-	const grantError = await screenshotGrantError(api, tab.url, hooks);
+	const grantError = await screenshotGrantError(api, tab, hooks);
 	if (grantError) return { ok: false, tabUrl: tab.url, error: grantError };
 	const capture = api.tabs.captureTab;
 	if (!capture)

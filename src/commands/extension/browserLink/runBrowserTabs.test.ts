@@ -75,7 +75,7 @@ describe("runBrowserRequest screenshot", () => {
 			error: expect.stringContaining("did not open the window"),
 		});
 		expect(create.mock.calls[0][0].url).toMatch(
-			/^moz-extension:\/\/x\/grant\.html\?domain=github\.com&id=.+&for=screenshots$/,
+			/^moz-extension:\/\/x\/grant\.html\?domain=github\.com&id=.+&for=screenshots&tab=a%2Fb$/,
 		);
 		expect(captureTab).not.toHaveBeenCalled();
 	});
