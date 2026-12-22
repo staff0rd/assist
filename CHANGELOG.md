@@ -1,3 +1,10 @@
+# [0.1363.0](https://github.com/staff0rd/assist/compare/v0.1362.0...v0.1363.0) (2026-12-22)
+
+
+### Features
+
+* list and end script allowances ([658ba5f](https://github.com/staff0rd/assist/commit/658ba5f3310ba7203f07e5118aa6b22141c2d6a8))
+
 # [0.1362.0](https://github.com/staff0rd/assist/compare/v0.1361.0...v0.1362.0) (2026-12-22)
 
 
