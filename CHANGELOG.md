@@ -1,3 +1,10 @@
+## [0.1364.1](https://github.com/staff0rd/assist/compare/v0.1364.0...v0.1364.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep each new issue preview open ([1d2e828](https://github.com/staff0rd/assist/commit/1d2e828b8a200f92fb0bb4285c834e41e3e39c27))
+
 # [0.1364.0](https://github.com/staff0rd/assist/compare/v0.1363.1...v0.1364.0) (2026-12-22)
 
 
