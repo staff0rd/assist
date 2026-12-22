@@ -1,3 +1,15 @@
+# [0.1373.0](https://github.com/staff0rd/assist/compare/v0.1372.0...v0.1373.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep messages sent during install ([33cbf6c](https://github.com/staff0rd/assist/commit/33cbf6c0db41584a831a63b89fabbd9503625487))
+
+
+### Features
+
+* start handoff on commented approval ([967e7ae](https://github.com/staff0rd/assist/commit/967e7ae57b984b1a90d5565a430198a271754312))
+
 # [0.1372.0](https://github.com/staff0rd/assist/compare/v0.1371.0...v0.1372.0) (2026-12-22)
 
 
