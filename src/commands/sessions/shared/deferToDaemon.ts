@@ -4,12 +4,14 @@ import { deferredRunEnv } from "./deferredRunEnv";
 import { defersPreviewWait } from "./defersPreviewWait";
 import { pendingPreviewMessage } from "./pendingPreviewMessage";
 import { previewCommandKey } from "./previewCommandKey";
+import { replacedPreviewMessage } from "./replacedPreviewMessage";
 import { runningCommandMessage } from "./runningCommandMessage";
 
 type DeferReply = {
 	accepted?: boolean;
 	pendingPreview?: string;
 	runningCommand?: string;
+	replacedPreview?: string;
 };
 
 /* why: a Claude (SDK) or daemon-hosted terminal session takes the decision as
@@ -42,6 +44,8 @@ export async function deferToDaemon(
 		process.exit(1);
 	}
 	if (!reply?.accepted) return false;
+	if (reply.replacedPreview !== undefined)
+		console.log(replacedPreviewMessage(reply.replacedPreview));
 	console.log(
 		"The preview is open in the session's web preview pane. End your turn now and do nothing else: the user's decision will arrive as your next message.",
 	);

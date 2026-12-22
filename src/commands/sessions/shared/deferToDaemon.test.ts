@@ -42,6 +42,18 @@ describe("deferToDaemon", () => {
 			"defer-command-result",
 		);
 		expect(logged.join("\n")).toContain("End your turn now");
+		expect(logged.join("\n")).not.toContain("replaces");
+	});
+
+	it("names the pending preview the command replaced", async () => {
+		mockReply.mockResolvedValue({ accepted: true, replacedPreview: "Plan A" });
+
+		expect(await deferToDaemon()).toBe(true);
+
+		expect(logged).toEqual([
+			'This replaces the pending preview "Plan A", which is now closed without a decision.',
+			expect.stringContaining("End your turn now"),
+		]);
 	});
 
 	it("forwards the stdin the command already read", async () => {

@@ -2,6 +2,7 @@ import { sendTo } from "./broadcast";
 import { daemonLog } from "./daemonLog";
 import { deferredCommandEnv } from "./deferredCommandEnv";
 import { deferredCommandLabel } from "./deferredCommandLabel";
+import { findReplaceablePreview } from "./findReplaceablePreview";
 import type { Handler } from "./routed";
 import { refuseRunningApproved } from "./refuseRunningApproved";
 import { startDeferredCommand } from "./startDeferredCommand";
@@ -32,9 +33,14 @@ export const handleDeferCommand: Handler = (client, m, d) => {
 		cwd: String(d.cwd),
 		env: deferredCommandEnv(env),
 	};
+	const replaced = findReplaceablePreview(session, command.previewKey);
 	const pid = startDeferredCommand(m, session, command, env);
 	daemonLog(
 		`defer-command ${label} started: session ${id} pid ${pid ?? "none"}`,
 	);
-	sendTo(client, { type: "defer-command-result", accepted: true });
+	sendTo(client, {
+		type: "defer-command-result",
+		accepted: true,
+		replacedPreview: replaced?.preview.title,
+	});
 };

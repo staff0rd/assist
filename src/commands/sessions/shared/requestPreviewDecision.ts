@@ -3,6 +3,7 @@ import { currentClaudeTaskId } from "./currentClaudeTaskId";
 import { readSocketLines } from "../daemon/readSocketLines";
 import { parsePreviewDecision } from "./parsePreviewDecision";
 import { previewCommandKey } from "./previewCommandKey";
+import { replacedPreviewMessage } from "./replacedPreviewMessage";
 import type { PreviewDecision } from "./PreviewDecision";
 import type { PrPreview } from "./SessionInfoBase";
 
@@ -30,6 +31,8 @@ export function requestPreviewDecision(
 				const incoming = parsePreviewDecision(line, request.requestId);
 				if (!incoming) return;
 				if (incoming.kind === "error") finish(new Error(incoming.message));
+				else if (incoming.kind === "replaced")
+					console.log(replacedPreviewMessage(incoming.title));
 				else if (incoming.kind === "superseded")
 					finish(undefined, "superseded");
 				else if (incoming.kind === "pending")

@@ -1,7 +1,8 @@
 import type { PrPreview } from "../shared/SessionInfoBase";
-import type { SessionClient } from "./broadcast";
+import { type SessionClient, sendTo } from "./broadcast";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
+import { findReplaceablePreview } from "./findReplaceablePreview";
 import { highLevelReviewHead } from "./highLevelReviewHead";
 import { insertOpenPreview } from "./insertOpenPreview";
 import { supersedePendingPreview } from "./supersedePendingPreview";
@@ -18,24 +19,26 @@ export function holdBlockingPreview(
 ): void {
 	const key = optionalString(previewKey);
 	const open = session.openPreviewEntries ?? [];
-	const index = open.findIndex(
-		(e) => e.preview.kind !== "show" && e.previewKey === key,
-	);
+	const replaced = findReplaceablePreview(session, key);
 	const supersedes =
-		index === -1
-			? undefined
-			: supersedePendingPreview(session, open[index], preview.requestId);
+		replaced && supersedePendingPreview(session, replaced, preview.requestId);
+	if (replaced && supersedes)
+		sendTo(client, {
+			type: "pr-preview-replaced",
+			requestId: preview.requestId,
+			title: replaced.preview.title,
+		});
 	const entry: OpenPreview = {
 		preview: supersedes ? { ...preview, supersedes } : preview,
 		previewKey: key,
 		taskId: optionalString(taskId),
 		waiter: client,
-		restoredRank: index === -1 ? undefined : open[index].restoredRank,
+		restoredRank: replaced?.restoredRank,
 	};
 	session.openPreviewEntries =
-		index === -1
+		replaced === undefined
 			? insertOpenPreview(session, entry)
-			: open.map((e, i) => (i === index ? entry : e));
+			: open.map((e) => (e === replaced ? entry : e));
 	const head = highLevelReviewHead(preview);
 	if (head) {
 		session.highLevelReviewHead = head;

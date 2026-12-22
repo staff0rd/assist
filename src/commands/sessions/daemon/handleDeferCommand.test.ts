@@ -127,6 +127,38 @@ describe("defer-command handler", () => {
 		);
 	});
 
+	it("reports the pending preview the command will replace", () => {
+		const { sessions, manager } = managerWith({ send: vi.fn() });
+		const session = sessions.get("7") as Session;
+		const open = (requestId: string, title: string, previewKey: string) => ({
+			preview: { requestId, title, body: "", prNumber: null, kind: "ask" },
+			previewKey,
+		});
+		session.openPreviewEntries = [
+			open("r2", "Other", "prs wontfix 11"),
+			open("r1", "Plan A", "ask"),
+		] as Session["openPreviewEntries"];
+		const replacing = { send: vi.fn() };
+		const separate = { send: vi.fn() };
+
+		handleDeferCommand(replacing, manager, { ...request, previewKey: "ask" });
+		handleDeferCommand(separate, manager, {
+			...request,
+			previewKey: "prs wontfix 12",
+		});
+
+		expect(replies(replacing)).toEqual([
+			{
+				type: "defer-command-result",
+				accepted: true,
+				replacedPreview: "Plan A",
+			},
+		]);
+		expect(replies(separate)).toEqual([
+			{ type: "defer-command-result", accepted: true },
+		]);
+	});
+
 	it("delivers a rejection with its exit code", () => {
 		const sdk = { send: vi.fn() };
 		handleDeferCommand({ send: vi.fn() }, managerWith(sdk).manager, request);

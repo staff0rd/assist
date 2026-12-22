@@ -44,6 +44,15 @@ describe("parsePreviewDecision", () => {
 		).toEqual({ kind: "superseded" });
 	});
 
+	it("reads the title of the preview this request replaced", () => {
+		expect(
+			parsePreviewDecision(
+				line({ type: "pr-preview-replaced", requestId: "r1", title: "Plan" }),
+				"r1",
+			),
+		).toEqual({ kind: "replaced", title: "Plan" });
+	});
+
 	it("ignores a supersede of another request", () => {
 		expect(
 			parsePreviewDecision(

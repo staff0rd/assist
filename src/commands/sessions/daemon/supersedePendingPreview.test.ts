@@ -159,7 +159,12 @@ describe("supersedePendingPreview", () => {
 		coord.set(oldWaiter, ask("r1", undefined, "prs wontfix 11"));
 		coord.set(makeClient(), ask("r2", undefined, "ask"));
 
-		coord.set(makeClient(), ask("r3", undefined, "prs wontfix 11"));
+		const newWaiter = makeClient();
+		coord.set(newWaiter, ask("r3", undefined, "prs wontfix 11"));
+
+		expect(newWaiter.sent).toEqual([
+			{ type: "pr-preview-replaced", requestId: "r3", title: "Question" },
+		]);
 
 		expect(oldWaiter.sent).toEqual([
 			{ type: "pr-superseded", requestId: "r1", supersededBy: "r3" },
