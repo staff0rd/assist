@@ -1,3 +1,10 @@
+# [0.1371.0](https://github.com/staff0rd/assist/compare/v0.1370.0...v0.1371.0) (2026-12-22)
+
+
+### Features
+
+* show installs in full-page terminal ([2005ede](https://github.com/staff0rd/assist/commit/2005ede1ce4301d716342bf5407e18308c972cde))
+
 # [0.1370.0](https://github.com/staff0rd/assist/compare/v0.1369.0...v0.1370.0) (2026-12-22)
 
 
