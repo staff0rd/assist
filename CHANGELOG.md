@@ -1,3 +1,10 @@
+# [0.1366.0](https://github.com/staff0rd/assist/compare/v0.1365.0...v0.1366.0) (2026-12-22)
+
+
+### Features
+
+* clear answered browser prompts ([da2ab26](https://github.com/staff0rd/assist/commit/da2ab267e94564f00f457019d05393c4234b009e))
+
 # [0.1365.0](https://github.com/staff0rd/assist/compare/v0.1364.1...v0.1365.0) (2026-12-22)
 
 
