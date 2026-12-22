@@ -1,3 +1,11 @@
+## [0.1382.1](https://github.com/staff0rd/assist/compare/v0.1382.0...v0.1382.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* full-page command startup output ([51cc656](https://github.com/staff0rd/assist/commit/51cc656c29dea585ac6bff856ae3bf448b65bcfa))
+* override es-toolkit for GHSA-mc5p ([ddd1513](https://github.com/staff0rd/assist/commit/ddd151313ad11b42d552775ab1da23fec0d832fb))
+
 # [0.1382.0](https://github.com/staff0rd/assist/compare/v0.1381.0...v0.1382.0) (2026-12-22)
 
 
