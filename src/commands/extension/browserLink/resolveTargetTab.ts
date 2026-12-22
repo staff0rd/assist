@@ -1,4 +1,5 @@
 import { siteAccessError } from "../siteGrant/siteAccessError";
+import { activateTab } from "./activateTab";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
 import type { BrowserReply } from "./types";
@@ -11,6 +12,7 @@ export async function resolveTargetTab(
 ): Promise<{ id: number; url: string } | (BrowserReply & { ok: false })> {
 	const tab = await findTargetTab(api, url);
 	if ("ok" in tab) return tab;
+	await activateTab(api, tab);
 	const error = await siteAccessError(api, tab.id, tab.url);
 	if (error || !tab.url)
 		return {
