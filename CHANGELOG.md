@@ -1,3 +1,10 @@
+# [0.1352.0](https://github.com/staff0rd/assist/compare/v0.1351.0...v0.1352.0) (2026-12-22)
+
+
+### Features
+
+* context breakdown popover on cards ([5d3418a](https://github.com/staff0rd/assist/commit/5d3418a6e570b07344adc60ce5cfd162ec136f4f))
+
 # [0.1351.0](https://github.com/staff0rd/assist/compare/v0.1350.0...v0.1351.0) (2026-12-21)
 
 
