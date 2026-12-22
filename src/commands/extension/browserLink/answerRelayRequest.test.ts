@@ -141,6 +141,7 @@ describe("answerRelayRequest window raising", () => {
 			"grant window",
 			"grant:opened",
 			...raised(99),
+			"grant:answered",
 			"response:false",
 		]);
 	});
@@ -158,6 +159,7 @@ describe("answerRelayRequest window raising", () => {
 			"grant:waiting",
 			"grant window",
 			"grant:unopened",
+			"grant:answered",
 			"response:false",
 		]);
 	});

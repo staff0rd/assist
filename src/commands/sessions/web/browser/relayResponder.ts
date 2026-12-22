@@ -12,10 +12,12 @@ export function relayResponder(req: IncomingMessage, res: ServerResponse) {
 
 	return {
 		onGrant({ state, wants }: GrantProgress): void {
-			if (!streams || state !== "waiting") return;
+			if (!streams || (state !== "waiting" && state !== "answered")) return;
 			if (!res.headersSent)
 				res.writeHead(200, { "Content-Type": RELAY_STREAM_TYPE });
-			writeLine({ waitingTo: wants });
+			writeLine(
+				state === "waiting" ? { waitingTo: wants } : { answered: wants },
+			);
 		},
 		respond(status: number, body: unknown): void {
 			if (!res.headersSent) return respondJson(res, status, body);

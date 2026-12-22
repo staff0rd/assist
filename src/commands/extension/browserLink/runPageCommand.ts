@@ -35,6 +35,7 @@ export async function runPageCommand(
 	)
 		return actInTab(api, tab, request);
 	const askTab = () => probeTab(api, tab.id, request);
-	if (request.op === "run") return runApprovedScript(api, tab, askTab, request);
+	if (request.op === "run")
+		return runApprovedScript(api, tab, askTab, request, hooks);
 	return probeReply(request.op, tab.url, await askTab());
 }

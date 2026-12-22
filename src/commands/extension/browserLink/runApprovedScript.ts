@@ -1,11 +1,12 @@
 import { approvedScriptRunner } from "./approvedScriptRunner";
+import { askScriptApproval } from "./askScriptApproval";
 import type { browserApi } from "./browserApi";
 import { executeApprovedScript } from "./executeApprovedScript";
-import { probeReply } from "./probeReply";
+import type { RequestHooks } from "./RequestHooks";
 import { sendBadge } from "./sendBadge";
 import { storedRunAllowances } from "./storedRunAllowances";
 import { storeRunAllowance } from "./storeRunAllowance";
-import type { BrowserReply, ProbeAnswer, RunApproval } from "./types";
+import type { BrowserReply, ProbeAnswer } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
@@ -14,6 +15,7 @@ export async function runApprovedScript(
 	tab: { id: number; url: string },
 	askTab: () => Promise<ProbeAnswer | undefined>,
 	{ code, doing }: { code: string; doing?: string },
+	hooks: RequestHooks,
 ): Promise<BrowserReply<"run">> {
 	const tabUrl = tab.url;
 	const runner = await approvedScriptRunner(api);
@@ -37,9 +39,9 @@ export async function runApprovedScript(
 		};
 	}
 
-	const approval = probeReply("run", tabUrl, await askTab());
-	if (!approval.ok) return approval;
-	const { decision, host } = approval.result as unknown as RunApproval;
+	const approval = await askScriptApproval(tabUrl, askTab, hooks);
+	if ("ok" in approval) return approval;
+	const { decision, host } = approval;
 	if (decision !== "run" && decision !== "allow")
 		return { ok: true, result: { tabUrl, outcome: decision } };
 	if (decision === "allow") await storeRunAllowance(host);

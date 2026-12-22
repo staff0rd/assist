@@ -168,7 +168,7 @@ export type BrowserRaisedMessage = { type: "raised"; id: string };
 export type BrowserIdentity = { id: string; name: string };
 
 export type GrantProgress = {
-	state: "waiting" | "opened" | "unopened";
+	state: "waiting" | "opened" | "unopened" | "answered";
 	wants: string;
 	ms?: number;
 };
@@ -212,6 +212,7 @@ export const RELAY_STREAM_TYPE = "application/x-ndjson";
 
 export type RelayLine =
 	| { waitingTo: string }
+	| { answered: string }
 	| { status: number; body: unknown };
 
 export const BROWSER_LINK_PATH = "/ws/browser";

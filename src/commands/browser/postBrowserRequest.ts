@@ -20,7 +20,11 @@ export async function postBrowserRequest(
 	server: string,
 	request: BrowserRequest & { browser?: string },
 ): ReturnType<typeof readRelayResponse> {
-	const releases: (() => void)[] = [];
+	let release: (() => void) | undefined;
+	const onAnswered = () => {
+		release?.();
+		release = undefined;
+	};
 	try {
 		const response = await fetch(`${server}/api/browser`, {
 			method: "POST",
@@ -33,11 +37,15 @@ export async function postBrowserRequest(
 				request.op === "run" ? RUN_CLI_TIMEOUT_MS : CLI_TIMEOUT_MS,
 			),
 		});
-		return await readRelayResponse(response, (wants) => {
-			printWaiting(wants);
-			releases.push(signalBrowserPrompt(wants));
+		return await readRelayResponse(response, {
+			onWaiting: (wants) => {
+				onAnswered();
+				printWaiting(wants);
+				release = signalBrowserPrompt(wants);
+			},
+			onAnswered,
 		});
 	} finally {
-		for (const release of releases) release();
+		onAnswered();
 	}
 }
