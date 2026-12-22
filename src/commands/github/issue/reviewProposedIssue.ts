@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { awaitPreviewApproval } from "../../sessions/shared/awaitPreviewApproval";
+import { appendPreviewTarget } from "../../sessions/shared/previewCommandKey";
 import type { PreviewDecision } from "../../sessions/shared/PreviewDecision";
 import type { PreviewAttachment } from "../../sessions/shared/PreviewAttachment";
 import type { PreviewMetadata } from "../../sessions/shared/SessionInfoBase";
@@ -26,7 +27,10 @@ export async function reviewProposedIssue(
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return undefined;
 
-	const draftPath = newIssueDraftPath(resolveIssueRepoTarget(repo), title);
+	const target = resolveIssueRepoTarget(repo);
+	const slug = `${target.owner}/${target.repo}`.toLowerCase();
+	appendPreviewTarget(`${slug} ${title}`);
+	const draftPath = newIssueDraftPath(target, title);
 	saveDraft(draftPath, body);
 
 	const decision = await awaitPreviewApproval(

@@ -42,6 +42,7 @@ vi.mock("./readGhTokenScopes", () => ({
 }));
 
 import { createIssue } from "./createIssue";
+import { newIssueDraftPath } from "./newIssueDraftPath";
 import {
 	CREATED_NUMBER,
 	graphqlReplies,
@@ -352,12 +353,9 @@ describe("createIssue preview", () => {
 
 describe("createIssue working draft", () => {
 	function draftPath(): string {
-		return join(
-			process.env.ASSIST_STORE_DIR ?? "",
-			"github-issues",
-			"acme",
-			"widgets",
-			"new-crash-on-load.md",
+		return newIssueDraftPath(
+			{ owner: "acme", repo: "widgets" },
+			"Crash on load",
 		);
 	}
 
@@ -395,6 +393,21 @@ describe("createIssue working draft", () => {
 		).rejects.toThrow("process.exit");
 
 		expect(readFileSync(draftPath(), "utf8")).toBe("Details");
+	});
+
+	it("keeps a separate working file for a title that differs only in punctuation", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		mockRequestPreviewDecision.mockResolvedValue({ decision: "reject" });
+
+		await expect(
+			createIssue({ title: "Crash on load", body: "First" }),
+		).rejects.toThrow("process.exit");
+		await expect(
+			createIssue({ title: "Crash on load?", body: "Second" }),
+		).rejects.toThrow("process.exit");
+
+		expect(readFileSync(draftPath(), "utf8")).toBe("First");
 	});
 
 	it("removes the working file once the issue is created", async () => {

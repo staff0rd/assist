@@ -122,6 +122,36 @@ describe("supersedePendingPreview", () => {
 		expect(session.openPreviewEntries).toHaveLength(2);
 	});
 
+	it("keeps new issue previews with different titles open, each decided on its own", () => {
+		const session = sdkSession(vi.fn());
+		const coord = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
+		const waiterA = makeClient();
+		const waiterB = makeClient();
+
+		coord.set(
+			waiterA,
+			ask("r1", undefined, "github issue create acme/widgets A"),
+		);
+		coord.set(
+			waiterB,
+			ask("r2", undefined, "github issue create acme/widgets B"),
+		);
+
+		expect(session.openPreviewEntries?.map((e) => e.preview.requestId)).toEqual(
+			["r2", "r1"],
+		);
+
+		coord.decide({ sessionId: "1", requestId: "r1", decision: "reject" });
+		coord.decide({ sessionId: "1", requestId: "r2", decision: "approve" });
+
+		expect(waiterA.sent).toEqual([
+			expect.objectContaining({ requestId: "r1", decision: "reject" }),
+		]);
+		expect(waiterB.sent).toEqual([
+			expect.objectContaining({ requestId: "r2", decision: "approve" }),
+		]);
+	});
+
 	it("supersedes in place, keeping the tab's position", () => {
 		const session = sdkSession(vi.fn());
 		const coord = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
