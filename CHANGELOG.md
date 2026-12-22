@@ -1,3 +1,10 @@
+# [0.1367.0](https://github.com/staff0rd/assist/compare/v0.1366.0...v0.1367.0) (2026-12-22)
+
+
+### Features
+
+* raise browser prompts from the chip ([56e6758](https://github.com/staff0rd/assist/commit/56e67580eeb78caefc56c3bd23e6abd28998ea71))
+
 # [0.1366.0](https://github.com/staff0rd/assist/compare/v0.1365.0...v0.1366.0) (2026-12-22)
 
 
