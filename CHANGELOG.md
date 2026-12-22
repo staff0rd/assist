@@ -1,3 +1,16 @@
+# [0.1354.0](https://github.com/staff0rd/assist/compare/v0.1353.1...v0.1354.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* remember sites once screenshots on ([f45bca9](https://github.com/staff0rd/assist/commit/f45bca94b887aa2afb2c93bca8d8cf77de596be6))
+* show assist icon on granted sites ([c1989d8](https://github.com/staff0rd/assist/commit/c1989d8efd4e49d051924bec203bb7bfc1c994a5))
+
+
+### Features
+
+* switch to the tab an agent uses ([fc89ea8](https://github.com/staff0rd/assist/commit/fc89ea8dd6e4ceebc15edff9d878d3a230c89b77))
+
 ## [0.1353.1](https://github.com/staff0rd/assist/compare/v0.1353.0...v0.1353.1) (2026-12-22)
 
 
