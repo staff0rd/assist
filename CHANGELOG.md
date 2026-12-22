@@ -1,3 +1,10 @@
+# [0.1380.0](https://github.com/staff0rd/assist/compare/v0.1379.2...v0.1380.0) (2026-12-22)
+
+
+### Features
+
+* open Rules beside the session ([64872a8](https://github.com/staff0rd/assist/commit/64872a89173b04f8d57bb2af3bc6290996b1368d))
+
 ## [0.1379.2](https://github.com/staff0rd/assist/compare/v0.1379.1...v0.1379.2) (2026-12-22)
 
 
