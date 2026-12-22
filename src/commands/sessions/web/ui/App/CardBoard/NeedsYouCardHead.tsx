@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
-import Tooltip from "@mui/material/Tooltip";
+import { BrowserPromptButton } from "../../BrowserPromptButton";
+import { promptButtonSx } from "../../designSystem/promptButtonSx";
 import { statusPillSx } from "../../designSystem/statusPillSx";
 import type { SessionInfo } from "../../types";
 import { CardBacklogChips } from "./CardBacklogChips";
@@ -15,19 +16,23 @@ export function NeedsYouCardHead({
 	session: SessionInfo;
 	chip: ReturnType<typeof needsYouChip>;
 }) {
+	const pillSx = [
+		statusPillSx(`${chip.color}.main`),
+		{ typography: "caption", fontWeight: 600, py: 0.25 },
+	];
 	return (
 		<Box sx={cardTextSx.head}>
-			<Tooltip title={chip.hint} describeChild>
-				<Box
-					component="span"
-					sx={[
-						statusPillSx(`${chip.color}.main`),
-						{ typography: "caption", fontWeight: 600, py: 0.25 },
-					]}
-				>
+			{chip.prompt ? (
+				<BrowserPromptButton
+					sessionId={session.id}
+					prompt={chip.prompt}
+					sx={[...pillSx, promptButtonSx(2)]}
+				/>
+			) : (
+				<Box component="span" sx={pillSx}>
 					{chip.label}
 				</Box>
-			</Tooltip>
+			)}
 			<CardBacklogChips session={session} />
 			<CardRepo session={session} />
 			<CardClose session={session} />

@@ -39,7 +39,7 @@ export async function runApprovedScript(
 		};
 	}
 
-	const approval = await askScriptApproval(tabUrl, askTab, hooks);
+	const approval = await askScriptApproval(tab, askTab, hooks);
 	if ("ok" in approval) return approval;
 	const { decision, host } = approval;
 	if (decision !== "run" && decision !== "allow")

@@ -9,7 +9,9 @@ import { postItem } from "../../backlog/web/postItem";
 import { postNoteSession } from "../../backlog/web/postNoteSession";
 import { listItems } from "../../backlog/web/shared";
 import { localXpiRoute } from "../shared/localXpiRoute";
+import { RAISE_PROMPT_PATH } from "../../extension/browserLink/types";
 import { browserRelay } from "./browser/browserRelay";
+import { raiseBrowserPrompt } from "./browser/raiseBrowserPrompt";
 import { clientErrors } from "./clientErrors/clientErrors";
 import { clientTimings } from "./clientTimings/clientTimings";
 import { connectMobile } from "./connectMobile";
@@ -145,6 +147,7 @@ const routes: Record<string, Handler> = {
 	"POST /api/link-status": linkStatus,
 	"OPTIONS /api/link-status": sessionFromGithubPreflight,
 	"POST /api/browser": browserRelay,
+	[`POST ${RAISE_PROMPT_PATH}`]: raiseBrowserPrompt,
 	"POST /api/client-errors": clientErrors,
 	"POST /api/client-timings": clientTimings,
 	"POST /api/open-in-code": openInCode,

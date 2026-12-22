@@ -1,36 +1,42 @@
 // @vitest-environment jsdom
 import { ThemeProvider } from "@mui/material/styles";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeSessionInfo } from "../../../../../../test/mothers/makeSessionInfo";
 import { createDesignTheme } from "../../designSystem/createDesignTheme";
 import type { SessionInfo } from "../../types";
+import { ShowBrowserPromptContext } from "../../useShowBrowserPrompt";
 import { NeedsYouCard } from "./NeedsYouCard";
 
 afterEach(cleanup);
 
 const theme = createDesignTheme("dark");
 
-function renderCard(overrides: Partial<SessionInfo>) {
+function renderCard(
+	overrides: Partial<SessionInfo>,
+	{ onOpen = () => {}, show = async (_id: string) => {} } = {},
+) {
 	render(
 		<MemoryRouter>
 			<ThemeProvider theme={theme}>
-				<NeedsYouCard
-					session={makeSessionInfo({
-						activity: {
-							kind: "backlog",
-							itemId: 1,
-							startedAt: 0,
-							phase: 2,
-							totalPhases: 3,
-							phaseName: "Wire the footer",
-						},
-						...overrides,
-					})}
-					selected={false}
-					onOpen={() => {}}
-				/>
+				<ShowBrowserPromptContext.Provider value={show}>
+					<NeedsYouCard
+						session={makeSessionInfo({
+							activity: {
+								kind: "backlog",
+								itemId: 1,
+								startedAt: 0,
+								phase: 2,
+								totalPhases: 3,
+								phaseName: "Wire the footer",
+							},
+							...overrides,
+						})}
+						selected={false}
+						onOpen={onOpen}
+					/>
+				</ShowBrowserPromptContext.Provider>
 			</ThemeProvider>
 		</MemoryRouter>,
 	);
@@ -80,10 +86,28 @@ describe("NeedsYouCard", () => {
 			browserPrompt: { wants: "act on github.com", since: 1 },
 		});
 
-		expect(screen.getByText("Browser").title).toBe(
-			"Firefox is asking to let assist act on github.com.",
+		expect(screen.getByRole("button", { name: "Browser" }).title).toBe(
+			"Firefox is asking to let assist act on github.com. Click to show it.",
 		);
 		expect(screen.queryByText("Waiting")).toBeNull();
+	});
+
+	it("brings the prompt forward without opening the card", () => {
+		const onOpen = vi.fn();
+		const show = vi.fn(async () => {});
+		renderCard(
+			{
+				id: "7",
+				status: "running",
+				browserPrompt: { wants: "act on github.com", since: 1 },
+			},
+			{ onOpen, show },
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: "Browser" }));
+
+		expect(show).toHaveBeenCalledWith("7");
+		expect(onOpen).not.toHaveBeenCalled();
 	});
 
 	it("shows a pending question ahead of a Firefox prompt", () => {

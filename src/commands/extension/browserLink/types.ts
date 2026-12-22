@@ -163,7 +163,15 @@ export type BrowserRelayRequest = BrowserRequest & {
 	raise?: RaiseOffer;
 };
 
-export type BrowserRaisedMessage = { type: "raised"; id: string };
+export type BrowserRaisedMessage = { type: "raised"; id: string; ok: boolean };
+
+/** Asks the extension to bring the prompt that the request `prompt` waits on to the front. */
+export type ShowPromptMessage = {
+	type: "show-prompt";
+	id: string;
+	prompt: string;
+	raise?: RaiseOffer;
+};
 
 export type BrowserIdentity = { id: string; name: string };
 
@@ -208,10 +216,12 @@ export const RUN_ALLOWANCES_KEY = "browserRunAllowances";
 
 export const SITE_GRANT_TIMEOUT_MS = 120_000;
 
+export const RAISE_PROMPT_PATH = "/api/browser/raise";
+
 export const RELAY_STREAM_TYPE = "application/x-ndjson";
 
 export type RelayLine =
-	| { waitingTo: string }
+	| { waitingTo: string; id: string }
 	| { answered: string }
 	| { status: number; body: unknown };
 

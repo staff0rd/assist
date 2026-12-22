@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { connectToDaemon } from "./daemon/connectToDaemon";
 import { signalBrowserPrompt } from "./signalBrowserPrompt";
@@ -5,6 +6,7 @@ import { signalBrowserPrompt } from "./signalBrowserPrompt";
 vi.mock("./daemon/connectToDaemon", () => ({ connectToDaemon: vi.fn() }));
 
 const connectMock = vi.mocked(connectToDaemon);
+const raise = vi.fn();
 
 describe("signalBrowserPrompt", () => {
 	beforeEach(() => {
@@ -16,7 +18,7 @@ describe("signalBrowserPrompt", () => {
 	it("does not touch the daemon when run outside a session", () => {
 		vi.stubEnv("ASSIST_SESSION_ID", undefined);
 
-		signalBrowserPrompt("take screenshots")();
+		signalBrowserPrompt("take screenshots", raise)();
 
 		expect(connectMock).not.toHaveBeenCalled();
 	});
@@ -24,7 +26,7 @@ describe("signalBrowserPrompt", () => {
 	it("ignores an unreachable daemon", async () => {
 		connectMock.mockRejectedValue(new Error("ENOENT"));
 
-		const release = signalBrowserPrompt("take screenshots");
+		const release = signalBrowserPrompt("take screenshots", raise);
 		await Promise.resolve();
 
 		expect(release).not.toThrow();
@@ -39,7 +41,7 @@ describe("signalBrowserPrompt", () => {
 		};
 		connectMock.mockResolvedValue(socket as never);
 
-		const release = signalBrowserPrompt("act on github.com");
+		const release = signalBrowserPrompt("act on github.com", raise);
 		await Promise.resolve();
 
 		expect(JSON.parse(socket.write.mock.calls[0]![0])).toEqual({
@@ -50,5 +52,30 @@ describe("signalBrowserPrompt", () => {
 		expect(socket.destroy).not.toHaveBeenCalled();
 		release();
 		expect(socket.destroy).toHaveBeenCalled();
+	});
+
+	it("raises the prompt when the daemon asks and answers with the outcome", async () => {
+		const socket = Object.assign(new EventEmitter(), {
+			unref: vi.fn(),
+			write: vi.fn(),
+			destroy: vi.fn(),
+			destroyed: false,
+		});
+		connectMock.mockResolvedValue(socket as never);
+		raise.mockResolvedValue({ ok: false, reason: "no luck" });
+		signalBrowserPrompt("act on github.com", raise);
+		await Promise.resolve();
+
+		socket.emit("data", '{"type":"sessions","sessions":[]}\n');
+		expect(raise).not.toHaveBeenCalled();
+		socket.emit("data", '{"type":"raise-browser-prompt","requestId":"q1"}\n');
+
+		await vi.waitFor(() => expect(socket.write).toHaveBeenCalledTimes(2));
+		expect(JSON.parse(socket.write.mock.calls[1]![0])).toEqual({
+			type: "browser-prompt-raised",
+			requestId: "q1",
+			ok: false,
+			reason: "no luck",
+		});
 	});
 });

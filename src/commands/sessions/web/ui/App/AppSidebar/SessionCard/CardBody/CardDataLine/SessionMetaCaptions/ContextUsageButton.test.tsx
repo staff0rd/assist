@@ -238,6 +238,26 @@ describe("ContextUsageButton", () => {
 		expect(document.activeElement).toBe(card);
 	});
 
+	it("shares the arrow keys with the Browser chip", () => {
+		const { onClick } = renderCard(async () => ready(), {
+			status: "running",
+			browserPrompt: { wants: "take screenshots", since: 1 },
+		});
+		const chip = screen.getByRole("button", { name: "Browser" });
+		const card = trigger().closest<HTMLElement>("[data-session-id]");
+		if (!card) throw new Error("no card");
+		card.focus();
+		fireEvent.keyDown(card, { key: "ArrowRight" });
+		expect(document.activeElement).toBe(chip);
+		fireEvent.click(chip);
+		expect(onClick).not.toHaveBeenCalled();
+
+		fireEvent.keyDown(chip, { key: "ArrowRight" });
+		expect(document.activeElement).toBe(trigger());
+		fireEvent.keyDown(trigger(), { key: "ArrowLeft" });
+		expect(document.activeElement).toBe(card);
+	});
+
 	it.each(["claude", "codex", "codex-sdk"] as const)(
 		"leaves a %s card's percentage as plain text",
 		(harness) => {

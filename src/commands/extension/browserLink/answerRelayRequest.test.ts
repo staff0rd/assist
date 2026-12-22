@@ -32,7 +32,7 @@ function setup({
 			if (type === "raise" && answers)
 				void answerRelayRequest(
 					socket,
-					JSON.stringify({ type: "raised", id: "r1" }),
+					JSON.stringify({ type: "raised", id: "r1", ok: true }),
 				);
 		},
 	};

@@ -16,7 +16,10 @@ async function* linesOf(response: Response): AsyncGenerator<string> {
 
 export async function readRelayResponse(
 	response: Response,
-	prompt: { onWaiting: (wants: string) => void; onAnswered: () => void },
+	prompt: {
+		onWaiting: (wants: string, id: string) => void;
+		onAnswered: () => void;
+	},
 ): Promise<{ status: number; body: unknown }> {
 	if (!response.headers.get("content-type")?.includes(RELAY_STREAM_TYPE))
 		return {
@@ -27,7 +30,7 @@ export async function readRelayResponse(
 		const line = JSON.parse(text) as RelayLine;
 		if ("status" in line) return line;
 		if ("answered" in line) prompt.onAnswered();
-		else prompt.onWaiting(line.waitingTo);
+		else prompt.onWaiting(line.waitingTo, line.id);
 	}
 	return {
 		status: 502,

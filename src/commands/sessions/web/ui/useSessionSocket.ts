@@ -1,5 +1,7 @@
 export type { SessionInfo } from "./types";
 
+import { useMemo } from "react";
+import { showBrowserPromptAction } from "./showBrowserPromptAction";
 import { useCloneBaseRepos } from "./useSessionSocket/useCloneBaseRepos";
 import { useActiveSelectionSync } from "./useSessionSocket/useActiveSelectionSync";
 import { useReportRenderedStatus } from "./useSessionSocket/useReportRenderedStatus";
@@ -21,6 +23,10 @@ export function useSessionSocket() {
 	const nodeSelection = useNodeSelection(conn.nodes);
 	const send = useSend(wsRef, addPendingLaunch);
 	const actions = useSessionActions(send, buffers, handlers);
+	const showBrowserPrompt = useMemo(
+		() => showBrowserPromptAction(send, conn.setError),
+		[send, conn.setError],
+	);
 	const cloneBaseRepos = useCloneBaseRepos(conn.history);
 	useActiveSelectionSync(activeId, sessions, conn.history, send);
 	useReportRenderedStatus(sessions, send);
@@ -33,5 +39,12 @@ export function useSessionSocket() {
 		conn.setViewingTranscriptSessionId,
 	);
 
-	return { ...conn, ...actions, ...nav, nodeSelection, cloneBaseRepos };
+	return {
+		...conn,
+		...actions,
+		...nav,
+		nodeSelection,
+		cloneBaseRepos,
+		showBrowserPrompt,
+	};
 }

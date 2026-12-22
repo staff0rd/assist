@@ -10,6 +10,7 @@ import { handleSessions } from "./handleWsMessage/handleSessions";
 import { handleSnapshot } from "./handleWsMessage/handleSnapshot";
 import { dequeueReplies } from "../../../../dequeueReplies";
 import { contextBreakdownReplies } from "../../../../contextBreakdownReplies";
+import { browserPromptReplies } from "../../../../browserPromptReplies";
 import { rewindReplies } from "../../../../rewindReplies";
 import { pinCardStore } from "../../../../../PhoneShell/PhonePinCard/pinCardStore";
 import { inboxStore } from "../../../../../App/AppShell/AppRoutes/InboxView/inboxStore";
@@ -18,6 +19,7 @@ import type {
 	TranscriptMessage,
 } from "../../../../../types";
 import type { ContextBreakdownReply } from "../../../../../../../../../shared/ContextBreakdown";
+import type { ShowPromptResult } from "../../../../../../../shared/ShowPromptResult";
 import type { WsDispatch } from "../../WsDispatch";
 
 type Msg = Record<string, unknown>;
@@ -63,6 +65,11 @@ const wsHandlers: Record<string, (msg: Msg, d: WsDispatch) => void> = {
 		contextBreakdownReplies.settle(
 			msg.requestId,
 			msg as unknown as ContextBreakdownReply,
+		),
+	"browser-prompt-shown": (msg) =>
+		browserPromptReplies.settle(
+			msg.requestId,
+			msg as unknown as ShowPromptResult,
 		),
 	rewound: (msg) =>
 		rewindReplies.settle(msg.requestId, {

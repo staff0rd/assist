@@ -41,6 +41,7 @@ export function createPendingReplies<S>() {
 				write(id);
 			});
 		},
+		socketOf: (id: string): S | undefined => pending.get(id)?.ws,
 		isPending: (ws: S, id: string): boolean => pending.get(id)?.ws === ws,
 		settle(id: string, reply: BrowserReply): void {
 			take(id)?.resolve(reply);

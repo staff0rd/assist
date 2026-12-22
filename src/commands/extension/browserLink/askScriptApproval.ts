@@ -4,12 +4,17 @@ import type { RequestHooks } from "./RequestHooks";
 import type { BrowserReply, ProbeAnswer, RunApproval } from "./types";
 
 export async function askScriptApproval(
-	tabUrl: string,
+	tab: { id: number; url: string },
 	askTab: () => Promise<ProbeAnswer | undefined>,
-	{ onGrant }: RequestHooks,
+	hooks: RequestHooks,
 ): Promise<RunApproval | (BrowserReply & { ok: false })> {
-	const wants = `run a script on ${new URL(tabUrl).host}`;
-	const answer = await reportPrompt(onGrant, wants, askTab);
-	const reply = probeReply("run", tabUrl, answer);
+	const wants = `run a script on ${new URL(tab.url).host}`;
+	const answer = await reportPrompt(
+		hooks,
+		wants,
+		() => ({ tabId: tab.id }),
+		askTab,
+	);
+	const reply = probeReply("run", tab.url, answer);
 	return reply.ok ? (reply.result as unknown as RunApproval) : reply;
 }

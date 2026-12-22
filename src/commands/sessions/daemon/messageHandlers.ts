@@ -4,6 +4,7 @@ import { handleAutoUpdate } from "./autoUpdate/handleAutoUpdate";
 import { handleAutoUpdateControl } from "./autoUpdate/handleAutoUpdateControl";
 import { autopilotHandlers } from "./autopilot/autopilotHandlers";
 import { sendTo } from "./broadcast";
+import { browserPromptHandlers } from "./browserPromptHandlers";
 import { handleHelloRequest } from "./handleHelloRequest";
 import { handleDequeue } from "./handleDequeue";
 import { handleReadContext } from "./handleReadContext";
@@ -102,13 +103,7 @@ export const messageHandlers: Record<string, Handler> = {
 	"verify-started": routed((client, m, d) =>
 		m.trackers.verify.start(client, d.sessionId as string),
 	),
-	"browser-prompt": routed((client, m, d) =>
-		m.trackers.browserPrompts.open(
-			client,
-			d.sessionId as string,
-			d.wants as string,
-		),
-	),
+	...browserPromptHandlers,
 	"session-yolo": handleSessionYolo,
 	"session-live": handleSessionLive,
 	"session-queued": handleSessionQueued,

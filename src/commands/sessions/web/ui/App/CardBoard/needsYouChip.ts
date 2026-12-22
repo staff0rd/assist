@@ -1,12 +1,12 @@
 import { newestOpenPreview } from "../../newestOpenPreview";
-import { browserPromptHint } from "../../browserPromptHint";
 import { activeBrowserPrompt, displayStatus } from "../../displayStatus";
+import type { BrowserPrompt } from "../../../../shared/SessionInfoBase";
 import type { SessionInfo } from "../../types";
 
 type NeedsYouChip = {
 	label: string;
 	color: "warning" | "check";
-	hint?: string;
+	prompt?: BrowserPrompt;
 };
 
 const PREVIEW_LABELS: Record<string, string> = {
@@ -24,12 +24,7 @@ export function needsYouChip(session: SessionInfo): NeedsYouChip {
 	if (status === "check") return { label: "Check", color: "check" };
 	if (status === "question") return { label: "Question", color: "warning" };
 	const prompt = activeBrowserPrompt(session);
-	if (prompt)
-		return {
-			label: "Browser",
-			color: "warning",
-			hint: browserPromptHint(prompt),
-		};
+	if (prompt) return { label: "Browser", color: "warning", prompt };
 	const kind = newestOpenPreview(session)?.kind;
 	return {
 		label: (kind && PREVIEW_LABELS[kind]) ?? "Waiting",

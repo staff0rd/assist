@@ -3,6 +3,7 @@ import { ApiNodeContext } from "../../useApiNode";
 import { NodeSelectionContext } from "../../useNodeSelectionContext";
 import { ReadContextContext } from "../../useReadContext";
 import { RepoSelectionContext } from "../../useRepoSelectionContext";
+import { ShowBrowserPromptContext } from "../../useShowBrowserPrompt";
 import { SessionLaunchContext } from "../../useSessionLaunchContext";
 import { CardModeProvider } from "./AppShellProviders/CardModeProvider";
 import { TextSizeProvider } from "./AppShellProviders/TextSizeProvider";
@@ -38,7 +39,11 @@ export function AppShellProviders({
 										<TextSizeProvider localCwd={socket.currentCwd}>
 											<HistorySearchQueryProvider>
 												<ReadContextContext.Provider value={socket.readContext}>
-													{children}
+													<ShowBrowserPromptContext.Provider
+														value={socket.showBrowserPrompt}
+													>
+														{children}
+													</ShowBrowserPromptContext.Provider>
 												</ReadContextContext.Provider>
 											</HistorySearchQueryProvider>
 										</TextSizeProvider>

@@ -80,8 +80,8 @@ describe("CardBadges", () => {
 			/>,
 		);
 
-		expect(screen.getByText("Browser").title).toBe(
-			"Firefox is asking to let assist take screenshots.",
+		expect(screen.getByRole("button", { name: "Browser" }).title).toBe(
+			"Firefox is asking to let assist take screenshots. Click to show it.",
 		);
 	});
 

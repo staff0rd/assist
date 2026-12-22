@@ -1,26 +1,17 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../../shared/web";
 import {
 	RUN_APPROVAL_TIMEOUT_MS,
 	SITE_GRANT_TIMEOUT_MS,
 } from "../../../extension/browserLink/types";
-import { readJsonBody } from "../readJsonBody";
 import { browserLink } from "./browserLink";
+import { cliOnly } from "./cliOnly";
 import { parseBrowserRequest } from "./parseBrowserRequest";
 import { relayResponder } from "./relayResponder";
 
 const RELAY_TIMEOUT_MS = SITE_GRANT_TIMEOUT_MS + 30_000;
 const RUN_RELAY_TIMEOUT_MS = RELAY_TIMEOUT_MS + RUN_APPROVAL_TIMEOUT_MS;
 
-export async function browserRelay(
-	req: IncomingMessage,
-	res: ServerResponse,
-): Promise<void> {
-	if (req.headers.origin) {
-		respondJson(res, 403, { error: "browser relay is CLI-only" });
-		return;
-	}
-	const body = await readJsonBody(req).catch(() => undefined);
+export const browserRelay = cliOnly(async (body, req, res) => {
 	const request = parseBrowserRequest(body);
 	const choice = (body as { browser?: unknown } | undefined)?.browser;
 	if (!request || (choice !== undefined && typeof choice !== "string")) {
@@ -41,4 +32,4 @@ export async function browserRelay(
 			error: error instanceof Error ? error.message : String(error),
 		});
 	}
-}
+});

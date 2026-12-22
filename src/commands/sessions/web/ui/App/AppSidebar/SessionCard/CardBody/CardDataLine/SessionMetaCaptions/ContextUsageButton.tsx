@@ -3,7 +3,7 @@ import Popover, { type PopoverActions } from "@mui/material/Popover";
 import { useRef, useState } from "react";
 import { StopCardActivation } from "../../../../../../StopCardActivation";
 import { useRepositionOnContentResize } from "../../../../../SelectionCommentPopover/useRepositionOnContentResize";
-import { contextUsageKeys } from "../../../contextUsageKeys";
+import { cardTriggerKeys } from "../../../cardTriggerKeys";
 import { ContextPopoverContent } from "./ContextUsageButton/ContextPopoverContent";
 import { contextTriggerSx } from "./ContextUsageButton/contextTriggerSx";
 
@@ -23,7 +23,7 @@ export function ContextUsageButton({
 	return (
 		<StopCardActivation>
 			<ButtonBase
-				{...contextUsageKeys.triggerProps}
+				{...cardTriggerKeys.triggerProps}
 				aria-haspopup="dialog"
 				aria-expanded={open}
 				aria-label={`Context ${percent}% used, show breakdown`}

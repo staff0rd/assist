@@ -5,6 +5,7 @@ import {
 	SITE_GRANT_TIMEOUT_MS,
 } from "../extension/browserLink/types";
 import { signalBrowserPrompt } from "../sessions/signalBrowserPrompt";
+import { raisePrompt } from "./raisePrompt";
 import { readRelayResponse } from "./readRelayResponse";
 
 const CLI_TIMEOUT_MS = SITE_GRANT_TIMEOUT_MS + 75_000;
@@ -38,10 +39,10 @@ export async function postBrowserRequest(
 			),
 		});
 		return await readRelayResponse(response, {
-			onWaiting: (wants) => {
+			onWaiting: (wants, id) => {
 				onAnswered();
 				printWaiting(wants);
-				release = signalBrowserPrompt(wants);
+				release = signalBrowserPrompt(wants, () => raisePrompt(server, id));
 			},
 			onAnswered,
 		});

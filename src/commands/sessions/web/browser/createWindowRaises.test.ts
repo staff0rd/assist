@@ -38,7 +38,7 @@ describe("createWindowRaises", () => {
 		a.receive({ type: "raise", id, windowId: 3 });
 		await flush();
 		expect(raiseMarked).toHaveBeenCalledWith(raise?.marker);
-		expect(a.sent.at(-1)).toEqual({ type: "raised", id });
+		expect(a.sent.at(-1)).toEqual({ type: "raised", id, ok: true });
 	});
 
 	it("tells a browser which window it showed last until another is used", async () => {
@@ -62,7 +62,7 @@ describe("createWindowRaises", () => {
 		const { id } = await a.ask();
 		a.receive({ type: "raise", id, windowId: 3 });
 		await flush();
-		expect(a.sent.at(-1)).toEqual({ type: "raised", id });
+		expect(a.sent.at(-1)).toEqual({ type: "raised", id, ok: false });
 		expect(log).toHaveBeenCalledWith(expect.stringContaining("no powershell"));
 	});
 

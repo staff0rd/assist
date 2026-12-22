@@ -54,7 +54,7 @@ type BrowserApi = {
 		remove: (windowId: number) => Promise<void>;
 		update?: (
 			windowId: number,
-			props: { titlePreface: string },
+			props: { titlePreface: string } | { focused: true },
 		) => Promise<unknown>;
 		onRemoved: Listener<number>;
 		onFocusChanged?: Listener<number>;

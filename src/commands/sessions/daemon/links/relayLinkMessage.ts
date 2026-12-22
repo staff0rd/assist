@@ -53,6 +53,7 @@ const relays: Record<string, Relay> = {
 	dequeued: relayReply,
 	rewound: relayReply,
 	"context-breakdown": relayReply,
+	"browser-prompt-shown": relayReply,
 	"type-prompt-result": relayReply,
 	"refine-update-result": relayReply,
 	limits: (state, msg) =>

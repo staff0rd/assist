@@ -181,6 +181,48 @@ describe("two linked nodes", () => {
 		);
 	});
 
+	it("raises a peer session's browser prompt and returns the outcome", async () => {
+		const wsl = node("pc-wsl", [WINDOWS]);
+		const windows = node("pc-windows");
+		addSession(windows, "3");
+		const view = viewer();
+		wsl.addClient(view.client);
+		wsl.links.reload();
+		await vi.waitFor(() => expect(view.lastSessions()).toHaveLength(1));
+		const command: SessionClient = {
+			send: (data) => {
+				const { type, requestId } = JSON.parse(data);
+				if (type === "raise-browser-prompt")
+					dispatchMessage(command, windows, {
+						type: "browser-prompt-raised",
+						requestId,
+						ok: false,
+						reason: "no luck",
+					});
+			},
+		};
+		dispatchMessage(command, windows, {
+			type: "browser-prompt",
+			sessionId: "3",
+			wants: "take screenshots",
+		});
+
+		dispatchMessage(view.client, wsl, {
+			type: "show-browser-prompt",
+			sessionId: "pc-windows:3",
+			requestId: "r1",
+		});
+
+		await vi.waitFor(() =>
+			expect(view.received).toContainEqual({
+				type: "browser-prompt-shown",
+				requestId: "r1",
+				ok: false,
+				reason: "no luck",
+			}),
+		);
+	});
+
 	it("names the viewer's node and releases it when the viewer disconnects", async () => {
 		const wsl = node("pc-wsl", [WINDOWS]);
 		const windows = node("pc-windows");

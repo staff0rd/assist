@@ -1,6 +1,7 @@
 import type { GrantProgress } from "../../../extension/browserLink/types";
 
-export type OnGrant = (progress: GrantProgress) => void;
+/** `id` names the relay request that waits on the prompt. */
+export type OnGrant = (progress: GrantProgress & { id: string }) => void;
 
 export function createGrantListeners() {
 	const listeners = new Map<string, OnGrant>();
@@ -9,7 +10,7 @@ export function createGrantListeners() {
 			if (onGrant) listeners.set(id, onGrant);
 		},
 		tell(id: string, progress: GrantProgress): void {
-			listeners.get(id)?.(progress);
+			listeners.get(id)?.({ ...progress, id });
 		},
 		forget(id: string): void {
 			listeners.delete(id);

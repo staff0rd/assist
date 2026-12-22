@@ -37,7 +37,7 @@ describe("requestBrowser", () => {
 		const print = vi.spyOn(console, "error").mockImplementation(() => {});
 		await expect(
 			ask(async ({ onGrant, respond }) => {
-				onGrant({ state: "waiting", wants: "act on amazon.com" });
+				onGrant({ state: "waiting", wants: "act on amazon.com", id: "r1" });
 				await vi.waitFor(() => expect(print).toHaveBeenCalled());
 				respond(200, reply);
 			}),
@@ -53,7 +53,7 @@ describe("requestBrowser", () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		await expect(
 			ask(({ onGrant, respond }) => {
-				onGrant({ state: "waiting", wants: "take screenshots" });
+				onGrant({ state: "waiting", wants: "take screenshots", id: "r1" });
 				respond(504, { error: "no reply" });
 			}),
 		).rejects.toThrow("no reply");
@@ -69,9 +69,12 @@ describe("requestBrowser", () => {
 			const release = vi.fn();
 			vi.mocked(signalBrowserPrompt).mockReturnValue(release);
 			await ask(async ({ onGrant, respond }) => {
-				onGrant({ state: "waiting", wants: "act on amazon.com" });
+				onGrant({ state: "waiting", wants: "act on amazon.com", id: "r1" });
 				await vi.waitFor(() =>
-					expect(signalBrowserPrompt).toHaveBeenCalledWith("act on amazon.com"),
+					expect(signalBrowserPrompt).toHaveBeenCalledWith(
+						"act on amazon.com",
+						expect.any(Function),
+					),
 				);
 				expect(release).not.toHaveBeenCalled();
 				respond(status, reply);
@@ -90,10 +93,12 @@ describe("requestBrowser", () => {
 				"act on amazon.com",
 				"run a script on amazon.com",
 			].entries()) {
-				onGrant({ state: "waiting", wants });
-				await vi.waitFor(() => expect(signal).toHaveBeenLastCalledWith(wants));
+				onGrant({ state: "waiting", wants, id: "r1" });
+				await vi.waitFor(() =>
+					expect(signal).toHaveBeenLastCalledWith(wants, expect.any(Function)),
+				);
 				expect(releases[index]).not.toHaveBeenCalled();
-				onGrant({ state: "answered", wants });
+				onGrant({ state: "answered", wants, id: "r1" });
 				await vi.waitFor(() => expect(releases[index]).toHaveBeenCalledOnce());
 			}
 			respond(200, reply);
@@ -107,8 +112,8 @@ describe("requestBrowser", () => {
 		const signal = vi.mocked(signalBrowserPrompt).mockReset();
 		for (const release of releases) signal.mockReturnValueOnce(release);
 		await ask(async ({ onGrant, respond }) => {
-			onGrant({ state: "waiting", wants: "act on amazon.com" });
-			onGrant({ state: "waiting", wants: "take screenshots" });
+			onGrant({ state: "waiting", wants: "act on amazon.com", id: "r1" });
+			onGrant({ state: "waiting", wants: "take screenshots", id: "r1" });
 			await vi.waitFor(() => expect(signal).toHaveBeenCalledTimes(2));
 			expect(releases[0]).toHaveBeenCalledOnce();
 			expect(releases[1]).not.toHaveBeenCalled();

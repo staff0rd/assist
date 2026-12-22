@@ -2,7 +2,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import { CardBody } from "./SessionCard/CardBody";
 import { CardHeader } from "./SessionCard/CardHeader";
 import { displayStatus } from "../../displayStatus";
-import { contextUsageKeys } from "./SessionCard/contextUsageKeys";
+import { cardTriggerKeys } from "./SessionCard/cardTriggerKeys";
 import { sessionCardSx } from "./SessionCard/sessionCardSx";
 import type { SessionControlHandlers, SessionInfo } from "../../types";
 import { ApiNodeContext } from "../../useApiNode";
@@ -28,7 +28,7 @@ export function SessionCard({
 		<ApiNodeContext.Provider value={session.node}>
 			<ButtonBase
 				onClick={onClick}
-				onKeyDown={contextUsageKeys.cardKeyDown}
+				onKeyDown={cardTriggerKeys.cardKeyDown}
 				sx={sessionCardSx(
 					active,
 					displayStatus(session),

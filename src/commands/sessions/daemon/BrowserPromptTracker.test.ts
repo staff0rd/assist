@@ -85,4 +85,44 @@ describe("BrowserPromptTracker", () => {
 			"browser-prompt for unknown session id=nope (ignoring)",
 		);
 	});
+
+	describe("raise", () => {
+		const asked = (c: SessionClient) =>
+			vi.mocked(c.send).mock.calls.map(([data]) => JSON.parse(data));
+
+		it("asks the command behind the newest prompt and returns its answer", async () => {
+			const first = client();
+			const second = client();
+			tracker.open(first, "1", "act on github.com");
+			tracker.open(second, "1", "take screenshots");
+
+			const result = tracker.raise("1");
+			const [{ type, requestId }] = asked(second);
+			expect(type).toBe("raise-browser-prompt");
+			expect(first.send).not.toHaveBeenCalled();
+			tracker.raises.answer(first, requestId, { ok: true });
+			tracker.raises.answer(second, requestId, { ok: false, reason: "no" });
+
+			await expect(result).resolves.toEqual({ ok: false, reason: "no" });
+			expect(session.browserPrompt?.wants).toBe("take screenshots");
+		});
+
+		it("fails when the command never answers", async () => {
+			vi.useFakeTimers();
+			tracker.open(client(), "1", "take screenshots");
+			const result = tracker.raise("1");
+			await vi.advanceTimersByTimeAsync(14_000);
+			vi.useRealTimers();
+			await expect(result).resolves.toMatchObject({ ok: false });
+		});
+
+		it("has nothing to report once the prompt closes", async () => {
+			const c = client();
+			tracker.open(c, "1", "take screenshots");
+			const result = tracker.raise("1");
+			tracker.clear(c);
+			await expect(result).resolves.toEqual({ ok: true });
+			await expect(tracker.raise("1")).resolves.toEqual({ ok: true });
+		});
+	});
 });
