@@ -1,3 +1,10 @@
+# [0.1404.0](https://github.com/staff0rd/assist/compare/v0.1403.1...v0.1404.0) (2026-12-23)
+
+
+### Features
+
+* show board status on issue links ([7a8ea20](https://github.com/staff0rd/assist/commit/7a8ea2054bd1832adca7aaaad96e2ca09863f9c0))
+
 ## [0.1403.1](https://github.com/staff0rd/assist/compare/v0.1403.0...v0.1403.1) (2026-12-23)
 
 
