@@ -107,6 +107,26 @@ describe("createBrowserLink", () => {
 	});
 
 	it.each(["status", "read"] as const)(
+		"does not claim the browser is closed when looking for it fails on %s",
+		async (op) => {
+			const link = createBrowserLink({
+				firefoxState: async () => {
+					throw new Error("invalid config");
+				},
+			});
+			const settled = vi.fn();
+			link.request({ op }, 1000).catch(settled);
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(settled).toHaveBeenCalledWith(
+				expect.objectContaining({
+					status: 503,
+					message: "no assist extension is connected to this web server",
+				}),
+			);
+		},
+	);
+
+	it.each(["status", "read"] as const)(
 		"says the browser is closed and how to open it on %s",
 		async (op) => {
 			const link = createBrowserLink({

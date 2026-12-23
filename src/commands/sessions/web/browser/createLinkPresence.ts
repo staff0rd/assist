@@ -20,7 +20,7 @@ export function createLinkPresence({
 	const waiters = createLinkWaiters<void>();
 	const missingError = async (): Promise<Error> =>
 		noExtensionError(
-			await firefoxState(),
+			await firefoxState().catch(() => undefined),
 			disconnectedAt === undefined ? undefined : now() - disconnectedAt,
 		);
 
