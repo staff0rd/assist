@@ -237,4 +237,4 @@ export const BROWSER_LOCATE_TYPE = "assist-browser-locate";
 
 export const MAIN_FRAME_ID = 0;
 
-export type BadgeAction = "show" | "conceal" | "reveal";
+export type BadgeAction = "show" | "act" | "conceal" | "reveal";

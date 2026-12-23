@@ -45,18 +45,18 @@ describe("actOnRef", () => {
 		refs = createRefMap();
 	});
 
-	it("clicks the element a ref names with a full pointer and mouse sequence", () => {
+	it("clicks the element a ref names with a full pointer and mouse sequence", async () => {
 		const button = document.getElementById("buy") as HTMLButtonElement;
 		const seen = recordEvents(button, POINTER_TYPES);
-		actOnRef(refs, { op: "click", ref: refOf("Add to cart") });
+		await actOnRef(refs, { op: "click", ref: refOf("Add to cart") });
 		expect(seen).toEqual(POINTER_TYPES);
 		expect(document.activeElement).toBe(button);
 	});
 
-	it("sends a bubbling, cancelable click with the primary button", () => {
+	it("sends a bubbling, cancelable click with the primary button", async () => {
 		const onClick = vi.fn((event: MouseEvent) => event);
 		document.body.addEventListener("click", onClick);
-		actOnRef(refs, { op: "click", ref: refOf("Add to cart") });
+		await actOnRef(refs, { op: "click", ref: refOf("Add to cart") });
 		expect(onClick.mock.results[0].value).toMatchObject({
 			bubbles: true,
 			cancelable: true,
@@ -65,27 +65,27 @@ describe("actOnRef", () => {
 		});
 	});
 
-	it("fails a stale ref with a message to re-run read", () => {
+	it("fails a stale ref with a message to re-run read", async () => {
 		const ref = refOf("Add to cart");
 		document.getElementById("buy")?.remove();
-		expect(() => actOnRef(refs, { op: "click", ref })).toThrow(
+		await expect(actOnRef(refs, { op: "click", ref })).rejects.toThrow(
 			`${ref} is not on the page any more; re-run \`assist browser read\``,
 		);
 	});
 
-	it("fails a ref this page never handed out", () => {
-		expect(() => actOnRef(refs, { op: "click", ref: "ref_99" })).toThrow(
-			/re-run `assist browser read`/,
-		);
+	it("fails a ref this page never handed out", async () => {
+		await expect(
+			actOnRef(refs, { op: "click", ref: "ref_99" }),
+		).rejects.toThrow(/re-run `assist browser read`/);
 	});
 
-	it("refuses to click a disabled control", () => {
-		expect(() =>
+	it("refuses to click a disabled control", async () => {
+		await expect(
 			actOnRef(refs, { op: "click", ref: refOf("Sold out") }),
-		).toThrow(/is disabled/);
+		).rejects.toThrow(/is disabled/);
 	});
 
-	it("types through the native value setter and fires input then change", () => {
+	it("types through the native value setter and fires input then change", async () => {
 		const input = document.getElementById("q") as HTMLInputElement;
 		let tracked = "";
 		Object.defineProperty(input, "value", {
@@ -97,7 +97,7 @@ describe("actOnRef", () => {
 		});
 		const seen = recordEvents(input, ["focus", "input", "change"]);
 		const ref = refOf("Search");
-		actOnRef(refs, { op: "type", ref, text: "usb cable" });
+		await actOnRef(refs, { op: "type", ref, text: "usb cable" });
 		expect(tracked).toBe("");
 		expect(
 			Object.getOwnPropertyDescriptor(
@@ -108,17 +108,17 @@ describe("actOnRef", () => {
 		expect(seen).toEqual(["focus", "input", "change"]);
 	});
 
-	it("types into a textarea", () => {
-		actOnRef(refs, { op: "type", ref: refOf("Note"), text: "gift" });
+	it("types into a textarea", async () => {
+		await actOnRef(refs, { op: "type", ref: refOf("Note"), text: "gift" });
 		expect(document.querySelector("textarea")?.value).toBe("gift");
 	});
 
-	it("presses Enter and submits the form with --submit", () => {
+	it("presses Enter and submits the form with --submit", async () => {
 		const input = document.getElementById("q") as HTMLInputElement;
 		const seen = recordEvents(input, ["keydown", "keypress", "keyup"]);
 		const onSubmit = vi.fn((event: Event) => event.preventDefault());
 		document.getElementById("search")?.addEventListener("submit", onSubmit);
-		actOnRef(refs, {
+		await actOnRef(refs, {
 			op: "type",
 			ref: refOf("Search"),
 			text: "usb",
@@ -128,12 +128,12 @@ describe("actOnRef", () => {
 		expect(onSubmit).toHaveBeenCalledOnce();
 	});
 
-	it("does not submit when the page cancels the Enter keydown", () => {
+	it("does not submit when the page cancels the Enter keydown", async () => {
 		const input = document.getElementById("q") as HTMLInputElement;
 		input.addEventListener("keydown", (event) => event.preventDefault());
 		const onSubmit = vi.fn((event: Event) => event.preventDefault());
 		document.getElementById("search")?.addEventListener("submit", onSubmit);
-		actOnRef(refs, {
+		await actOnRef(refs, {
 			op: "type",
 			ref: refOf("Search"),
 			text: "usb",
@@ -142,9 +142,9 @@ describe("actOnRef", () => {
 		expect(onSubmit).not.toHaveBeenCalled();
 	});
 
-	it("refuses to type into something that is not a text field", () => {
-		expect(() =>
+	it("refuses to type into something that is not a text field", async () => {
+		await expect(
 			actOnRef(refs, { op: "type", ref: refOf("Cart"), text: "x" }),
-		).toThrow(/is not a text field/);
+		).rejects.toThrow(/is not a text field/);
 	});
 });

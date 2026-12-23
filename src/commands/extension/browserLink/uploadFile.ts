@@ -1,5 +1,6 @@
 import type { RefMap } from "./createRefMap";
 import { resolveFileInput } from "./resolveFileInput";
+import { scrollToMiddle } from "./scrollToMiddle";
 import type { UploadRequest } from "./types";
 
 export function uploadFile(refs: RefMap, request: UploadRequest): void {
@@ -11,7 +12,7 @@ export function uploadFile(refs: RefMap, request: UploadRequest): void {
 	);
 	const transfer = new DataTransfer();
 	transfer.items.add(new File([bytes], request.name, { type: request.mime }));
-	input.scrollIntoView?.({ block: "center", inline: "center" });
+	scrollToMiddle(input);
 	input.files = transfer.files;
 	input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
 	input.dispatchEvent(new Event("change", { bubbles: true }));

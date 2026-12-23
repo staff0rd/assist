@@ -1,3 +1,5 @@
+import { scrollToMiddle } from "./scrollToMiddle";
+
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 function isField(element: Element): element is Field {
@@ -50,7 +52,7 @@ export function typeIntoElement(
 	if (!isField(element) && !editable)
 		throw new Error(`${ref} is not a text field`);
 	if ((element as Field).disabled) throw new Error(`${ref} is disabled`);
-	element.scrollIntoView?.({ block: "center", inline: "center" });
+	scrollToMiddle(element);
 	(element as HTMLElement).focus();
 	if (isField(element)) {
 		setNativeValue(element, text);

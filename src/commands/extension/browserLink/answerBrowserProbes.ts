@@ -6,6 +6,7 @@ import {
 } from "./types";
 import { answerBadgeMessage } from "./answerBadgeMessage";
 import { answerProbe } from "./answerProbe";
+import { isActionRequest } from "./isActionRequest";
 import { isMainFrame } from "./isMainFrame";
 import { pageRefLabel } from "./pageRefLabel";
 import { showScanBadge } from "./scanBadge/showScanBadge";
@@ -25,7 +26,11 @@ export function answerBrowserProbes(): void {
 		const probe = message as ({ type?: unknown } & BrowserRequest) | undefined;
 		if (probe?.type !== BROWSER_PROBE_TYPE) return undefined;
 		if (probe.op === "status" || !isMainFrame()) return answerProbe(probe);
-		const release = showScanBadge(probe.doing, uploadedFileName(probe));
+		const release = showScanBadge({
+			doing: probe.doing,
+			fileName: uploadedFileName(probe),
+			acting: isActionRequest(probe),
+		});
 		return answerProbe(probe).finally(release);
 	});
 }

@@ -8,7 +8,8 @@ export async function answerBadge(
 	doing?: string,
 	fileName?: string,
 ): Promise<true> {
-	if (action === "show") showScanBadge(doing, fileName)();
+	if (action === "show" || action === "act")
+		showScanBadge({ doing, fileName, acting: action === "act" })();
 	else concealScanBadge(action === "conceal");
 	// why: captureTab grabs the composited frame, so the hidden badge must reach the screen first
 	if (action === "conceal") await afterRepaint();

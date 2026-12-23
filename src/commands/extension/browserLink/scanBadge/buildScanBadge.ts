@@ -1,5 +1,6 @@
 import { slateDesign } from "../../../sessions/web/ui/designSystem/slateDesign";
 import { BADGE_PX } from "./drawScanBadgeIcon";
+import { mouseCss, mouseSvg } from "./mouseCss";
 
 export const SCAN_BADGE_TAG = "assist-scan-badge";
 
@@ -9,6 +10,8 @@ const ringStops = `${color.primary.main},${color.secondary.main},${color.info.ma
 export const LABEL_FADE_MS = 200;
 
 const LABEL_GAP_PX = 24;
+
+const ASIDE_MS = 400;
 
 const SHADE_TINT = `${color.background}59`;
 
@@ -28,15 +31,22 @@ const HOST_STYLE: Record<string, string> = {
 };
 
 const BADGE_CSS = `
-.stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
-.logo { position: relative; flex: none; width: ${BADGE_PX}px; height: ${BADGE_PX}px; }
+.stage { position: absolute; top: 50%; left: 0; right: 0; box-sizing: border-box; padding: 0 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ${LABEL_GAP_PX}px; transform: translateY(-${BADGE_PX / 2}px); transition: top ${ASIDE_MS}ms ease-in-out, transform ${ASIDE_MS}ms ease-in-out, gap ${ASIDE_MS}ms ease-in-out; }
+.stage.aside { flex-direction: row; gap: 16px; }
+.stage.bottom { top: 100%; transform: translateY(calc(-100% - 24px)); }
+.stage.top { top: 0; transform: translateY(24px); }
+.logo { position: relative; flex: none; width: ${BADGE_PX}px; height: ${BADGE_PX}px; transition: width ${ASIDE_MS}ms ease-in-out, height ${ASIDE_MS}ms ease-in-out; }
+.aside .logo { width: ${BADGE_PX / 2}px; height: ${BADGE_PX / 2}px; }
+.stage.still, .still .logo { transition: none; }
 .logo > * { position: absolute; }
 .halo { inset: -35%; border-radius: 50%; background: radial-gradient(circle, rgba(139,156,255,.7) 0, rgba(201,155,255,.3) 40%, transparent 70%); will-change: opacity; }
 .ring { inset: -6%; border-radius: 50%; background: conic-gradient(${ringStops}); box-shadow: 0 8px 28px rgba(0,0,0,.35); }
 .puck { inset: 0; border-radius: 50%; background: ${color.raised}; box-shadow: inset 0 0 0 1px ${color.line}; }
-canvas { inset: 0; width: ${BADGE_PX}px; height: ${BADGE_PX}px; display: block; }
-.labels { position: absolute; top: calc(50% + ${BADGE_PX / 2 + LABEL_GAP_PX}px); left: 24px; right: 24px; display: grid; justify-items: center; align-items: start; }
-.doing { grid-area: 1 / 1; box-sizing: border-box; max-width: min(440px, 100%); padding: 8px 16px; border: 1px solid ${color.line}; border-radius: 8px; background: ${color.raised}; color: ${color.text.primary}; font: 500 18px/1.4 Geist, "Segoe UI", system-ui, sans-serif; text-align: center; text-wrap: balance; overflow-wrap: anywhere; box-shadow: 0 14px 34px rgba(0,0,0,.45); opacity: 0; transition: opacity ${LABEL_FADE_MS}ms ease; }
+canvas { inset: 0; width: 100%; height: 100%; display: block; }
+.labels { min-width: 0; max-width: min(440px, 100%); display: grid; justify-items: center; align-items: start; }
+.labels:empty { display: none; }
+.aside .labels { align-items: center; }
+.doing { grid-area: 1 / 1; box-sizing: border-box; max-width: 100%; padding: 8px 16px; border: 1px solid ${color.line}; border-radius: 8px; background: ${color.raised}; color: ${color.text.primary}; font: 500 18px/1.4 Geist, "Segoe UI", system-ui, sans-serif; text-align: center; text-wrap: balance; overflow-wrap: anywhere; box-shadow: 0 14px 34px rgba(0,0,0,.45); opacity: 0; transition: opacity ${LABEL_FADE_MS}ms ease; }
 .doing small { display: block; color: ${color.text.secondary}; font-size: 14px; font-weight: 400; }
 .doing.shown { opacity: 1; }
 `;
@@ -51,9 +61,12 @@ export function buildScanBadge() {
 		host.style.setProperty(name, value, "important");
 	host.setAttribute("aria-hidden", "true");
 	const shadow = host.attachShadow({ mode: "closed" });
-	shadow.innerHTML = `<style>${BADGE_CSS}</style><div class="stage"><div class="logo"><div class="halo"></div><div class="ring"></div><div class="puck"></div><canvas width="${BADGE_PX}" height="${BADGE_PX}"></canvas></div><div class="labels"></div></div>`;
+	shadow.innerHTML = `<style>${BADGE_CSS}${mouseCss}</style><div class="stage"><div class="logo"><div class="halo"></div><div class="ring"></div><div class="puck"></div><canvas width="${BADGE_PX}" height="${BADGE_PX}"></canvas></div><div class="labels"></div></div><div class="ripples"></div>${mouseSvg}`;
 	return {
 		host,
+		stage: shadow.querySelector(".stage") as HTMLElement,
+		mouse: shadow.querySelector(".mouse") as SVGElement,
+		ripples: shadow.querySelector(".ripples") as HTMLElement,
 		labels: shadow.querySelector(".labels") as HTMLElement,
 		halo: shadow.querySelector(".halo") as HTMLElement,
 		ring: shadow.querySelector(".ring") as HTMLElement,

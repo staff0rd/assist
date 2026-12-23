@@ -27,7 +27,11 @@ export async function actOnTabId(
 	if (action.action === "focus") {
 		const { kind } = await tabGrantDecision(api, tab.url);
 		if (kind === "assist" || kind === "granted")
-			await showBadgeBriefly(api, { ...tab, id: tab.id }, action.doing);
+			await showBadgeBriefly(
+				api,
+				{ ...tab, id: tab.id },
+				{ doing: action.doing },
+			);
 		const focused = await focusTab(api, { ...tab, id: tab.id });
 		await raiseWindow?.({ windowId: tab.windowId, switched: !tab.active });
 		return { ok: true, result: { tabUrl, tabs: tabSummaries(focused) } };

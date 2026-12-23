@@ -8,22 +8,22 @@ import { findTargetTab } from "./findTargetTab";
 import { openedTabOverlay } from "./openedTabOverlay";
 import type { RequestHooks } from "./RequestHooks";
 import { showBadgeBriefly } from "./showBadgeBriefly";
-import type { BrowserReply } from "./types";
+import type { BrowserOp, BrowserReply } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function resolveTargetTab(
 	api: Api,
-	{ url, doing }: { url?: string; doing?: string },
+	request: { op: BrowserOp; url?: string; doing?: string },
 	hooks: RequestHooks,
 ): Promise<{ id: number; url: string } | (BrowserReply & { ok: false })> {
-	const tab = await findTargetTab(api, url);
+	const tab = await findTargetTab(api, request.url);
 	if ("ok" in tab) return tab;
 	openedTabOverlay.cancel(tab.id);
 	const decision = await tabGrantDecision(api, tab.url);
 	const asks = decision.kind === "ask";
 	if (!asks && decision.kind !== "unsupported")
-		await showBadgeBriefly(api, tab, doing);
+		await showBadgeBriefly(api, tab, request);
 	await activateTab(api, tab);
 	if (asks) {
 		const refused = await requestSiteAccess(
@@ -32,7 +32,7 @@ export async function resolveTargetTab(
 			hooks,
 		);
 		if (refused) return { ok: false, tabUrl: tab.url, error: refused };
-		await showBadgeBriefly(api, tab, doing);
+		await showBadgeBriefly(api, tab, request);
 	}
 	// why: after the permission prompt, which a raise would delay or cover, and before loading the script, which waits for the page to load
 	await hooks.raiseWindow?.({ windowId: tab.windowId, switched: !tab.active });

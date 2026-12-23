@@ -125,4 +125,16 @@ describe("runBrowserRequest scan badge", () => {
 			expect(calls[0]).toBe(`badge:show:${doing}`);
 		},
 	);
+
+	it.each<BrowserRequest>([
+		{ op: "click", ref: "ref_1" },
+		{ op: "type", ref: "ref_1", text: "x" },
+		{ op: "upload", name: "a.txt", mime: "text/plain", base64: "" },
+	])("tells the page that $op is an action", async (request) => {
+		const calls = stub({
+			get: async () => ({ status: "complete", url: github.url }),
+		});
+		await run({ ...request, doing });
+		expect(calls).toEqual([`badge:act:${doing}`, "probe"]);
+	});
 });

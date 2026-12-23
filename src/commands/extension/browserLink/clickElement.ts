@@ -33,10 +33,7 @@ function dispatchStep(
 	);
 }
 
-export function clickElement(element: Element, ref: string): void {
-	if ((element as HTMLButtonElement).disabled)
-		throw new Error(`${ref} is disabled`);
-	element.scrollIntoView?.({ block: "center", inline: "center" });
+export function clickElement(element: Element): void {
 	const rect = element.getBoundingClientRect();
 	const init: MouseEventInit = {
 		clientX: rect.left + rect.width / 2,

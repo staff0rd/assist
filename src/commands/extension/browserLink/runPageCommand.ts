@@ -2,6 +2,7 @@ import { answerConsoleRequest } from "../consoleCapture/answerConsoleRequest";
 import { actInTab } from "./actInTab";
 import type { browserApi } from "./browserApi";
 import { captureScreenshot } from "./captureScreenshot";
+import { isActionRequest } from "./isActionRequest";
 import { navigateWithBadge } from "./navigateWithBadge";
 import { probeReply } from "./probeReply";
 import { probeTab } from "./probeTab";
@@ -28,12 +29,7 @@ export async function runPageCommand(
 	if (request.op === "navigate") return navigateWithBadge(api, tab, request);
 	if (request.op === "read" || request.op === "find")
 		return readTab(api, tab, request, hooks);
-	if (
-		request.op === "click" ||
-		request.op === "type" ||
-		request.op === "upload"
-	)
-		return actInTab(api, tab, request);
+	if (isActionRequest(request)) return actInTab(api, tab, request);
 	const askTab = () => probeTab(api, tab.id, request);
 	if (request.op === "run")
 		return runApprovedScript(api, tab, askTab, request, hooks);

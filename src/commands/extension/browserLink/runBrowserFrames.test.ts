@@ -445,7 +445,7 @@ describe("runBrowserRequest in embedded pages", () => {
 		await run({ op: "click", ref, doing: "Paying" });
 		expect(sendMessage).toHaveBeenCalledWith(
 			TAB.id,
-			{ type: BROWSER_BADGE_TYPE, action: "show", doing: "Paying" },
+			{ type: BROWSER_BADGE_TYPE, action: "act", doing: "Paying" },
 			{ frameId: 0 },
 		);
 		expect(onShop).not.toHaveBeenCalled();

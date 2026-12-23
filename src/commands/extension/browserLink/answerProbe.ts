@@ -1,6 +1,7 @@
 import { actOnRef } from "./actOnRef";
 import { pageRefs } from "./createRefMap";
 import { inspectPage } from "./inspectPage";
+import { isActionRequest } from "./isActionRequest";
 import { pageTree } from "./pageTree";
 import { showRunApproval } from "./showRunApproval";
 import {
@@ -22,12 +23,8 @@ export async function answerProbe(
 			return { running: true, result: inspectPage(document, request) };
 		if (request.op === "read" || request.op === "find")
 			return { running: true, result: pageTree(request) };
-		if (
-			request.op === "click" ||
-			request.op === "type" ||
-			request.op === "upload"
-		) {
-			actOnRef(pageRefs, request);
+		if (isActionRequest(request)) {
+			await actOnRef(pageRefs, request);
 			return { running: true, result: {} };
 		}
 		if (request.op === "run")

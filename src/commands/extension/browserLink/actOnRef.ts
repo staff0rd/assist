@@ -1,13 +1,21 @@
-import { clickElement } from "./clickElement";
+import { clickRef } from "./clickRef";
 import type { RefMap } from "./createRefMap";
 import { resolveRef } from "./resolveRef";
 import { typeIntoElement } from "./typeIntoElement";
 import type { ActionRequest } from "./types";
 import { uploadFile } from "./uploadFile";
 
-export function actOnRef(refs: RefMap, request: ActionRequest): void {
-	if (request.op === "upload") return uploadFile(refs, request);
-	const element = resolveRef(refs, request.ref);
-	if (request.op === "click") clickElement(element, request.ref);
-	else typeIntoElement(element, request.ref, request.text, request.submit);
+export async function actOnRef(
+	refs: RefMap,
+	request: ActionRequest,
+): Promise<void> {
+	if (request.op === "upload") uploadFile(refs, request);
+	else if (request.op === "click") await clickRef(refs, request.ref);
+	else
+		typeIntoElement(
+			resolveRef(refs, request.ref),
+			request.ref,
+			request.text,
+			request.submit,
+		);
 }
