@@ -1,3 +1,10 @@
+## [0.1412.2](https://github.com/staff0rd/assist/compare/v0.1412.1...v0.1412.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* carry yolo into auto-started runs ([fdfb96e](https://github.com/staff0rd/assist/commit/fdfb96e25319d1ca7660cd3418a1c069e8044e58))
+
 ## [0.1412.1](https://github.com/staff0rd/assist/compare/v0.1412.0...v0.1412.1) (2026-12-23)
 
 
