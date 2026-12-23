@@ -1,3 +1,14 @@
+# [0.1386.0](https://github.com/staff0rd/assist/compare/v0.1385.0...v0.1386.0) (2026-12-23)
+
+
+### Features
+
+* close phone previews with the X ([f1c46b6](https://github.com/staff0rd/assist/commit/f1c46b60737c70890b2e4158f56b74b837031c7b))
+* glide a mouse to browser clicks ([d66ea00](https://github.com/staff0rd/assist/commit/d66ea00776f5720fc5dc163784e10af901235960))
+* glide a mouse to typing and uploads ([11a8a61](https://github.com/staff0rd/assist/commit/11a8a613cb8be9563640dd955f292d89e3441dfb))
+* show model badge on phone ([cd6ae91](https://github.com/staff0rd/assist/commit/cd6ae911c77db3cb671dd83049d5435b35f6df82))
+* show running model in SDK composer ([98f1b1c](https://github.com/staff0rd/assist/commit/98f1b1cfe391da8ae0b8da04dd83c4b6630daab9))
+
 # [0.1385.0](https://github.com/staff0rd/assist/compare/v0.1384.0...v0.1385.0) (2026-12-23)
 
 
