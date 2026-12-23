@@ -25,7 +25,9 @@ export function requestFromLinks<S extends { send: (data: string) => void }>({
 		const browsers = state.ranked().map(({ browser }) => browser);
 		const ask = askLink(
 			replies,
-			request,
+			typeof choice === "string"
+				? request
+				: { ...request, owner: { session: choice.session } },
 			timeoutMs,
 			browsers,
 			raises.offer,

@@ -3439,9 +3439,11 @@ Commands:
                                  input, even a hidden one that `assist browser read` does not list
   navigate [options] <target>    Load an http(s) URL in the target tab (https:// is assumed when no
                                  scheme is given), or go back or forward, then print the tab URL
-                                 once it settles
-  tabs [options]                 List every open tab (id, window, URL and title; * marks each
-                                 window's active tab), or open, close or focus one
+                                 once it settles. A URL opens this session's window if it has none
+  tabs [options]                 List the tabs in this session's window, or every tab with --browser
+                                 (id, window, URL and title; * marks each window's active tab), or
+                                 open, close or focus one. The first tab opened starts the session's
+                                 window, which stays open when the session ends
   run [options]                  Show a script in an approval panel on the target tab and, once the
                                  user clicks Run, print its return value or error. The user can also
                                  allow every script on that exact host for 1 hour, which skips the
@@ -3465,11 +3467,12 @@ runs there
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   -h, --help         display help for command
 
@@ -3495,11 +3498,12 @@ Write the target tab's DOM to ~/.assist/browser/<host>-<timestamp>.html and prin
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3514,11 +3518,12 @@ Print the ancestor chain (tag#id.class), text and size of each element matching 
 Options:
   --text <text>      Match elements whose own text contains this, instead of a selector
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3531,11 +3536,12 @@ Capture the target tab's visible area to ~/.assist/browser/<host>-<timestamp>.pn
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3553,11 +3559,12 @@ Options:
   --frame <ref>      Print only the page embedded in the iframe with this ref, asking you to allow
                      assist on its site if it is listed as not allowed
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3571,11 +3578,12 @@ with the same ref_N ids as `assist browser read`
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3589,11 +3597,12 @@ events, then print the tab URL once the page settles
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3608,11 +3617,12 @@ print the tab URL once the page settles
 Options:
   --submit           Press Enter after typing
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3627,11 +3637,12 @@ input, even a hidden one that `assist browser read` does not list
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3641,15 +3652,16 @@ Options:
 Usage: assist browser navigate [options] <target>
 
 Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or
-forward, then print the tab URL once it settles
+forward, then print the tab URL once it settles. A URL opens this session's window if it has none
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3658,8 +3670,9 @@ Options:
 === assist browser tabs --help
 Usage: assist browser tabs [options]
 
-List every open tab (id, window, URL and title; * marks each window's active tab), or open, close or
-focus one
+List the tabs in this session's window, or every tab with --browser (id, window, URL and title; *
+marks each window's active tab), or open, close or focus one. The first tab opened starts the
+session's window, which stays open when the session ends
 
 Options:
   --open <url>    Open an http(s) URL in a new tab
@@ -3668,8 +3681,9 @@ Options:
                   keyboard focus
   --browser <id>  Send the command to this connected browser (its id or name, as `assist browser
                   status` prints them) instead of the profile kept for agents
-                  (`browser.agentProfile`). Only for when the user asks for help on a page they have
-                  open, or a rule names another profile
+                  (`browser.agentProfile`), and reach all of its windows instead of only this
+                  session's. Only for when the user asks for help on a page they have open, or a
+                  rule names another profile
   --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>  Required with --open or --focus. Say what you are doing in plain words, such as
                   "Opening order 1042"; the user sees it on the page (1 to 60 characters)
@@ -3686,11 +3700,12 @@ attach a file to a file input, use `assist browser upload` instead: it needs no 
 Options:
   --file <script>    JavaScript file to run
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
-                     focused window's active tab
+                     active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
                      status` prints them) instead of the profile kept for agents
-                     (`browser.agentProfile`). Only for when the user asks for help on a page they
-                     have open, or a rule names another profile
+                     (`browser.agentProfile`), and reach all of its windows instead of only this
+                     session's. Only for when the user asks for help on a page they have open, or a
+                     rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3703,16 +3718,18 @@ Print the target tab's recorded console warnings and errors, uncaught errors and
 rejections, oldest first. Recording is opt-in on the extension's options page
 
 Options:
-  --all               Print entries from every tab, not just the target tab
+  --all               Print entries from every tab open in this session's window, not just the
+                      target tab; with --browser, from every tab, closed ones included
   --since <duration>  Only entries newer than this (e.g. 30s, 10m, 2h)
   --grep <text>       Only entries whose message, stack or URL contains this (case-insensitive)
   --limit <n>         Print at most the newest n matching entries (default: 200)
   --url <substring>   Target the most recently active tab whose URL contains this, instead of the
-                      focused window's active tab
+                      active tab in this session's window (with --browser, in the focused window)
   --browser <id>      Send the command to this connected browser (its id or name, as `assist browser
                       status` prints them) instead of the profile kept for agents
-                      (`browser.agentProfile`). Only for when the user asks for help on a page they
-                      have open, or a rule names another profile
+                      (`browser.agentProfile`), and reach all of its windows instead of only this
+                      session's. Only for when the user asks for help on a page they have open, or a
+                      rule names another profile
   --server <url>      assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>      Required unless --all. Say what you are doing in plain words, such as "Opening
                       order 1042"; the user sees it on the page (1 to 60 characters)

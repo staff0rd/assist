@@ -3,10 +3,10 @@ import { withConsoleStore } from "./withConsoleStore";
 
 function matches(
 	entry: ConsoleEntry,
-	{ tabId, since }: ConsoleQuery,
+	{ tabIds, since }: ConsoleQuery,
 	needle: string | undefined,
 ): boolean {
-	if (tabId !== undefined && entry.tabId !== tabId) return false;
+	if (tabIds && !tabIds.includes(entry.tabId)) return false;
 	if (since !== undefined && entry.time < since) return false;
 	if (!needle) return true;
 	return [entry.message, entry.stack, entry.url].some((text) =>

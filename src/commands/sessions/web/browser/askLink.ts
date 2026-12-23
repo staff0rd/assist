@@ -2,6 +2,7 @@ import type {
 	BrowserIdentity,
 	BrowserRelayReply,
 	BrowserRequest,
+	WindowOwner,
 	RaiseOffer,
 } from "../../../extension/browserLink/types";
 import type { createGrantListeners, OnGrant } from "./createGrantListeners";
@@ -12,7 +13,7 @@ type Socket = { send: (data: string) => void };
 
 export function askLink<S extends Socket>(
 	replies: ReturnType<typeof createPendingReplies<S>>,
-	request: BrowserRequest,
+	request: BrowserRequest & { owner?: WindowOwner },
 	timeoutMs: number,
 	browsers: BrowserIdentity[],
 	raiseOffer: (browserId: string, id: string) => RaiseOffer | undefined,

@@ -36,7 +36,7 @@ type BrowserApi = {
 			tabId: number,
 			props: { url: string } | { active: true },
 		) => Promise<unknown>;
-		create?: (props: { url: string }) => Promise<BrowserTab>;
+		create?: (props: { url: string; windowId?: number }) => Promise<BrowserTab>;
 		remove?: (tabId: number) => Promise<void>;
 		captureTab?: (tabId: number, options: { format: "png" }) => Promise<string>;
 		goBack?: (tabId: number) => Promise<void>;
@@ -59,12 +59,13 @@ type BrowserApi = {
 		}>;
 		create: (data: {
 			url: string;
-			type: "popup";
-			width: number;
-			height: number;
+			type?: "popup";
+			focused?: boolean;
+			width?: number;
+			height?: number;
 			left?: number;
 			top?: number;
-		}) => Promise<{ id?: number }>;
+		}) => Promise<{ id?: number; tabs?: BrowserTab[] }>;
 		remove: (windowId: number) => Promise<void>;
 		update?: (
 			windowId: number,

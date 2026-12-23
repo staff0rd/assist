@@ -3,24 +3,25 @@ import type { browserApi } from "./browserApi";
 import { closeTab } from "./closeTab";
 import { focusTab } from "./focusTab";
 import { openedTabOverlay } from "./openedTabOverlay";
+import { openTabs } from "./openTabs";
+import type { RequestHooks } from "./RequestHooks";
 import { showBadgeBriefly } from "./showBadgeBriefly";
 import { tabSummaries } from "./tabSummaries";
 import type { BrowserReply, TabsAction } from "./types";
-import type { RaiseWindow } from "./windowRaiser";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function actOnTabId(
 	api: Api,
 	action: TabsAction & { action: "close" | "focus"; doing?: string },
-	raiseWindow?: RaiseWindow,
+	{ owner, raiseWindow }: RequestHooks,
 ): Promise<BrowserReply> {
-	const openTabs = await api.tabs.query({});
-	const tab = openTabs.find((t) => t.id === action.tabId);
+	const tabs = await openTabs(api, owner);
+	const tab = tabs.find((t) => t.id === action.tabId);
 	if (tab?.id === undefined)
 		return {
 			ok: false,
-			error: `no open tab has id ${action.tabId}; run \`assist browser tabs\``,
+			error: `no open tab${owner ? " in this session's window" : ""} has id ${action.tabId}; run \`assist browser tabs\``,
 		};
 	openedTabOverlay.cancel(tab.id);
 	const tabUrl = tab.url ?? "";
@@ -36,6 +37,6 @@ export async function actOnTabId(
 		await raiseWindow?.({ windowId: tab.windowId, switched: !tab.active });
 		return { ok: true, result: { tabUrl, tabs: tabSummaries(focused) } };
 	}
-	await closeTab(api, { ...tab, id: tab.id }, openTabs);
+	await closeTab(api, { ...tab, id: tab.id }, tabs);
 	return { ok: true, result: { tabUrl, tabs: [] } };
 }

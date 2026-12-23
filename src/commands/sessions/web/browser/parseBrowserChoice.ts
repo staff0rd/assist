@@ -8,8 +8,10 @@ export function parseBrowserChoice(body: unknown): BrowserChoice | undefined {
 	if (choice === undefined)
 		return { agentProfile: loadConfig().browser.agentProfile };
 	if (typeof choice === "string") return choice;
-	const profile = firefoxProfileName.safeParse(
-		(choice as { agentProfile?: unknown } | null)?.agentProfile,
-	);
-	return profile.success ? { agentProfile: profile.data } : undefined;
+	const { agentProfile, session } = (choice ?? {}) as Record<string, unknown>;
+	const profile = firefoxProfileName.safeParse(agentProfile);
+	if (!profile.success) return undefined;
+	if (session !== undefined && (typeof session !== "string" || !session))
+		return undefined;
+	return { agentProfile: profile.data, session };
 }

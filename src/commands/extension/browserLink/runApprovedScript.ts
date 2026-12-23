@@ -18,7 +18,7 @@ export async function runApprovedScript(
 	hooks: RequestHooks,
 ): Promise<BrowserReply<"run">> {
 	const tabUrl = tab.url;
-	const runner = await approvedScriptRunner(api);
+	const runner = await approvedScriptRunner(api, hooks.owner);
 	if (typeof runner === "string") return { ok: false, tabUrl, error: runner };
 	const execute = (host: string) =>
 		executeApprovedScript(runner, tab.id, code, host);

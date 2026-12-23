@@ -6,7 +6,7 @@ import { answerConsoleRequest } from "./answerConsoleRequest";
 import type { ConsoleEntry } from "./types";
 
 const NOW = Date.UTC(2026, 9, 31, 12);
-const tab = { id: 1, url: "https://github.com/a" };
+const tab = { tabs: [{ id: 1 }], tabUrl: "https://github.com/a" };
 
 const entry = (
 	minutesAgo: number,
@@ -62,7 +62,10 @@ describe("answerConsoleRequest", () => {
 	it("reports recording off and returns nothing", async () => {
 		stubRecording(false);
 		await expect(answerConsoleRequest({ op: "console" }, tab)).resolves.toEqual(
-			{ ok: true, result: { tabUrl: tab.url, recording: false, entries: [] } },
+			{
+				ok: true,
+				result: { tabUrl: tab.tabUrl, recording: false, entries: [] },
+			},
 		);
 	});
 
@@ -74,6 +77,16 @@ describe("answerConsoleRequest", () => {
 			"latest boom",
 		]);
 		expect(await messages({ op: "console", all: true })).toHaveLength(5);
+	});
+
+	it("limits --all to the tabs of a session's window", async () => {
+		const reply = await answerConsoleRequest(
+			{ op: "console", all: true },
+			{ tabs: [{ id: 2 }, { id: 3 }] },
+		);
+		expect(reply).toMatchObject({
+			result: { entries: [{ message: "other tab boom" }] },
+		});
 	});
 
 	it("keeps only entries newer than --since", async () => {

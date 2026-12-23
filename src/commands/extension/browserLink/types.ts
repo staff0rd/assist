@@ -86,7 +86,12 @@ export type InspectResult = { matches: InspectMatch[]; total: number };
 export type SiteAccess = "granted" | "not granted" | "unsupported";
 
 export type ProbeResults = {
-	status: { contentScript: boolean; siteAccess?: SiteAccess };
+	/** `noWindow` when the session has not opened a window yet, so there is no tab to report on. */
+	status: {
+		contentScript: boolean;
+		siteAccess?: SiteAccess;
+		noWindow?: boolean;
+	};
 	snapshot: { html: string };
 	inspect: InspectResult;
 	run: RunOutcome;
@@ -166,9 +171,14 @@ export type ProbeAnswer = {
 
 export type RaiseOffer = { marker: string; shownWindowId?: number };
 
+/** Whose window a command is limited to. Commands run outside a session share one. */
+export type WindowOwner = { session?: string };
+
+/** `owner` is left out when the command names its browser, which reaches every window. */
 export type BrowserRelayRequest = BrowserRequest & {
 	type: "request";
 	id: string;
+	owner?: WindowOwner;
 	raise?: RaiseOffer;
 };
 
@@ -189,8 +199,8 @@ export type BrowserIdentity = {
 	agentProfile?: string;
 };
 
-/** The browser a command is for: one named with `--browser`, or else the agent profile. */
-export type BrowserChoice = string | { agentProfile: string };
+/** The browser a command is for: one named with `--browser`, or else the session's window in the agent profile. */
+export type BrowserChoice = string | ({ agentProfile: string } & WindowOwner);
 
 /** Tells the extension that its claim was accepted, for it to remember. */
 export type AgentProfileMessage = { type: "agent"; profile: string };

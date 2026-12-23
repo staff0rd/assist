@@ -11,7 +11,7 @@ export type CapturedConsoleEntry = {
 export type ConsoleEntry = CapturedConsoleEntry & { tabId: number };
 
 export type ConsoleQuery = {
-	tabId?: number;
+	tabIds?: (number | undefined)[];
 	since?: number;
 	grep?: string;
 	limit: number;

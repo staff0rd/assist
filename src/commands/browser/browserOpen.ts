@@ -8,7 +8,7 @@ import { waitForBrowser } from "./waitForBrowser";
 // why: a new profile also installs the extension on its first start
 const CONNECT_TIMEOUT_MS = 60_000;
 
-async function openAndWait(server: string): Promise<string> {
+async function openAndWait(server: string): Promise<void> {
 	const { browser } = loadConfig();
 	const { agentProfile } = browser;
 	const connection = await browserConnection(server, agentProfile);
@@ -16,7 +16,7 @@ async function openAndWait(server: string): Promise<string> {
 		console.log(
 			`the agent profile ${agentProfile} is already connected; nothing was opened`,
 		);
-		return connection.id;
+		return;
 	}
 	await startAgentProfile(server, browser);
 	const id = await waitForBrowser(server, agentProfile, CONNECT_TIMEOUT_MS);
@@ -24,7 +24,6 @@ async function openAndWait(server: string): Promise<string> {
 		throw new Error(
 			`the agent profile ${agentProfile} did not connect to ${server} within ${CONNECT_TIMEOUT_MS / 1000}s; check that the assist extension is installed, enabled and up to date in that profile`,
 		);
-	return id;
 }
 
 export async function browserOpen({
@@ -32,9 +31,8 @@ export async function browserOpen({
 }: {
 	server: string;
 }): Promise<void> {
-	let browser: string;
 	try {
-		browser = await openAndWait(server);
+		await openAndWait(server);
 	} catch (error) {
 		console.error(
 			chalk.red(
@@ -44,5 +42,5 @@ export async function browserOpen({
 		process.exitCode = 1;
 		return;
 	}
-	await browserStatus({ server, browser });
+	await browserStatus({ server });
 }

@@ -11,6 +11,10 @@ vi.mock("../sessions/signalBrowserPrompt", () => ({
 
 type Relay = ReturnType<typeof relayResponder>;
 
+vi.mock("../sessions/daemon/readDaemonPidFile", () => ({
+	readDaemonPidFile: () => 88,
+}));
+
 vi.mock("../../shared/loadConfig", () => ({
 	loadConfig: () => ({ browser: { agentProfile: "my-agent" } }),
 }));
@@ -29,6 +33,7 @@ describe("requestBrowser", () => {
 	afterEach(() => {
 		close();
 		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
 	});
 
 	async function ask(answer: (relay: Relay) => void) {
@@ -38,25 +43,30 @@ describe("requestBrowser", () => {
 	}
 
 	it.each([
-		{ browser: undefined, sent: { agentProfile: "my-agent" } },
-		{ browser: "ab12cd", sent: "ab12cd" },
-	])("asks for $sent when --browser is $browser", async ({ browser, sent }) => {
-		let body = "";
-		const server = createServer(async (req, res) => {
-			for await (const chunk of req) body += chunk;
-			relayResponder(req, res).respond(200, reply);
-		});
-		await new Promise<void>((resolve) =>
-			server.listen(0, "127.0.0.1", resolve),
-		);
-		close = () => void server.close();
-		const { port } = server.address() as AddressInfo;
-		await requestBrowser(
-			{ server: `http://127.0.0.1:${port}`, browser },
-			{ op: "read" },
-		);
-		expect(JSON.parse(body)).toEqual({ op: "read", browser: sent });
-	});
+		{ session: "", sent: { agentProfile: "my-agent" } },
+		{ session: "12", sent: { agentProfile: "my-agent", session: "88-12" } },
+		{ session: "12", browser: "ab12cd", sent: "ab12cd" },
+	])(
+		"asks for $sent when --browser is $browser in session '$session'",
+		async ({ session, browser, sent }) => {
+			vi.stubEnv("ASSIST_SESSION_ID", session);
+			let body = "";
+			const server = createServer(async (req, res) => {
+				for await (const chunk of req) body += chunk;
+				relayResponder(req, res).respond(200, reply);
+			});
+			await new Promise<void>((resolve) =>
+				server.listen(0, "127.0.0.1", resolve),
+			);
+			close = () => void server.close();
+			const { port } = server.address() as AddressInfo;
+			await requestBrowser(
+				{ server: `http://127.0.0.1:${port}`, browser },
+				{ op: "read" },
+			);
+			expect(JSON.parse(body)).toEqual({ op: "read", browser: sent });
+		},
+	);
 
 	it("says to restart a web server too old to know the agent profile", async () => {
 		await expect(

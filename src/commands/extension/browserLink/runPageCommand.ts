@@ -24,7 +24,7 @@ export async function runPageCommand(
 		await sendBadge(api, tab.id, "show", request.doing);
 		return request.op === "screenshot"
 			? captureScreenshot(api, tab, hooks)
-			: answerConsoleRequest(request, tab);
+			: answerConsoleRequest(request, { tabs: [tab], tabUrl: tab.url });
 	}
 	if (request.op === "navigate") return navigateWithBadge(api, tab, request);
 	if (request.op === "read" || request.op === "find")

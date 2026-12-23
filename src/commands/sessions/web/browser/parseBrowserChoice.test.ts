@@ -16,7 +16,19 @@ describe("parseBrowserChoice", () => {
 		expect(parseBrowserChoice({})).toEqual({ agentProfile: "configured" });
 	});
 
-	it.each([null, 7, {}, { agentProfile: "a b" }])("rejects %j", (browser) => {
+	it("takes the session whose window the command is limited to", () => {
+		const browser = { agentProfile: "mine", session: "88-12" };
+		expect(parseBrowserChoice({ browser })).toEqual(browser);
+	});
+
+	it.each([
+		null,
+		7,
+		{},
+		{ agentProfile: "a b" },
+		{ agentProfile: "mine", session: 12 },
+		{ agentProfile: "mine", session: "" },
+	])("rejects %j", (browser) => {
 		expect(parseBrowserChoice({ browser })).toBeUndefined();
 	});
 });

@@ -16,7 +16,7 @@ export function registerBrowserConsole(browser: Command): void {
 				)
 				.option(
 					"--all",
-					"Print entries from every tab, not just the target tab",
+					"Print entries from every tab open in this session's window, not just the target tab; with --browser, from every tab, closed ones included",
 				)
 				.option(
 					"--since <duration>",

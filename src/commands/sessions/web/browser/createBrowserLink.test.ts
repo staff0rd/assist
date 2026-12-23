@@ -57,6 +57,23 @@ describe("createBrowserLink", () => {
 		});
 	});
 
+	it("limits a request to its session's window unless it names a browser", async () => {
+		const link = createBrowserLink();
+		const ws = connect(link);
+		const ask = async (choice: Parameters<typeof link.request>[2]) => {
+			void link.request({ op: "read" }, 1000, choice);
+			await vi.advanceTimersByTimeAsync(0);
+			const { owner } = ws.sent.at(-1) as { owner?: object };
+			answer(ws, { ok: true, result: { tabUrl: "", tree: "" } });
+			return owner;
+		};
+		expect(await ask({ ...agentProfile, session: "88-12" })).toEqual({
+			session: "88-12",
+		});
+		expect(await ask(agentProfile)).toEqual({});
+		expect(await ask(agent.id)).toBeUndefined();
+	});
+
 	it("fails fast when no extension has connected recently", async () => {
 		const link = createBrowserLink({ recentLinkMs: 0 });
 		vi.advanceTimersByTime(1);

@@ -10,7 +10,10 @@ const ACCESS_NOTES = {
 export function formatSiteStatus({
 	contentScript,
 	siteAccess,
+	noWindow,
 }: ProbeResults["status"]): string {
+	if (noWindow)
+		return "window: none open for this session; `assist browser tabs --open <url>` opens one";
 	const lines = siteAccess ? [`site access: ${ACCESS_NOTES[siteAccess]}`] : [];
 	if (siteAccess === undefined || siteAccess === "granted")
 		lines.push(

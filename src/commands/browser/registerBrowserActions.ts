@@ -37,7 +37,7 @@ export function registerBrowserActions(command: Command): void {
 			command
 				.command("navigate <target>")
 				.description(
-					"Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or forward, then print the tab URL once it settles",
+					"Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or forward, then print the tab URL once it settles. A URL opens this session's window if it has none",
 				),
 		),
 	).action(lazyAction(() => import("./browserNavigate"), "browserNavigate"));
@@ -46,7 +46,7 @@ export function registerBrowserActions(command: Command): void {
 		command
 			.command("tabs")
 			.description(
-				"List every open tab (id, window, URL and title; * marks each window's active tab), or open, close or focus one",
+				"List the tabs in this session's window, or every tab with --browser (id, window, URL and title; * marks each window's active tab), or open, close or focus one. The first tab opened starts the session's window, which stays open when the session ends",
 			)
 			.option("--open <url>", "Open an http(s) URL in a new tab")
 			.option("--close <id>", "Close the tab with this id")

@@ -17,7 +17,7 @@ export async function resolveTargetTab(
 	request: { op: BrowserOp; url?: string; doing?: string },
 	hooks: RequestHooks,
 ): Promise<{ id: number; url: string } | (BrowserReply & { ok: false })> {
-	const tab = await findTargetTab(api, request.url);
+	const tab = await findTargetTab(api, request.url, hooks.owner);
 	if ("ok" in tab) return tab;
 	openedTabOverlay.cancel(tab.id);
 	const decision = await tabGrantDecision(api, tab.url);

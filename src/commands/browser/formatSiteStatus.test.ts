@@ -16,6 +16,12 @@ describe("formatSiteStatus", () => {
 		);
 	});
 
+	it("says when the session has no window yet, instead of blaming the content script", () => {
+		expect(formatSiteStatus({ contentScript: false, noWindow: true })).toBe(
+			"window: none open for this session; `assist browser tabs --open <url>` opens one",
+		);
+	});
+
 	it("reports only the content script for an extension that omits site access", () => {
 		expect(formatSiteStatus({ contentScript: false })).toBe(
 			"content script: not running (reload the tab, or update the extension)",

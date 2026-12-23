@@ -44,7 +44,7 @@ describe("readConsoleEntries", () => {
 	});
 
 	it("filters by tab, time and case-insensitive text", async () => {
-		expect(await readConsoleEntries({ tabId: 1, limit: 10 })).toEqual([
+		expect(await readConsoleEntries({ tabIds: [1], limit: 10 })).toEqual([
 			entries[0],
 			entries[2],
 		]);

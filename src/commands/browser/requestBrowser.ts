@@ -4,6 +4,7 @@ import type {
 	BrowserRelayReply,
 	BrowserRequest,
 } from "../extension/browserLink/types";
+import { browserSession } from "./browserSession";
 import { postBrowserRequest } from "./postBrowserRequest";
 import { serverUnreachable } from "./serverUnreachable";
 
@@ -15,6 +16,7 @@ export async function requestBrowser<O extends BrowserOp>(
 ): Promise<BrowserRelayReply<O>> {
 	const choice = browser ?? {
 		agentProfile: loadConfig().browser.agentProfile,
+		session: browserSession(),
 	};
 	let answer: Awaited<ReturnType<typeof postBrowserRequest>>;
 	try {

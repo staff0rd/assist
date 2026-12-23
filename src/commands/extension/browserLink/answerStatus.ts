@@ -3,8 +3,14 @@ import { siteAccessError } from "../siteGrant/siteAccessError";
 import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
+import { openTabs } from "./openTabs";
 import { probeTab } from "./probeTab";
-import type { BrowserReply, BrowserRequest, SiteAccess } from "./types";
+import type {
+	BrowserReply,
+	BrowserRequest,
+	SiteAccess,
+	WindowOwner,
+} from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
@@ -18,8 +24,14 @@ const ACCESS: Record<ReturnType<typeof grantDecision>["kind"], SiteAccess> = {
 export async function answerStatus(
 	api: Api,
 	request: BrowserRequest & { op: "status" },
+	owner?: WindowOwner,
 ): Promise<BrowserReply> {
-	const tab = await findTargetTab(api, request.url);
+	if (owner && (await openTabs(api, owner)).length === 0)
+		return {
+			ok: true,
+			result: { tabUrl: "", contentScript: false, noWindow: true },
+		};
+	const tab = await findTargetTab(api, request.url, owner);
 	if ("ok" in tab) return tab;
 	const siteAccess = ACCESS[(await tabGrantDecision(api, tab.url)).kind];
 	const reachable =

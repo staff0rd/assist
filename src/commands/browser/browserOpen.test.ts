@@ -83,7 +83,7 @@ describe("browserOpen", () => {
 		expect(request).toHaveBeenCalledTimes(2);
 		for (const [target] of request.mock.calls)
 			expect(target.browser).toBe(agent.id);
-		expect(browserStatus).toHaveBeenCalledWith({ server, browser: agent.id });
+		expect(browserStatus).toHaveBeenCalledWith({ server });
 		expect(process.exitCode).toBeUndefined();
 	});
 
@@ -99,7 +99,7 @@ describe("browserOpen", () => {
 			firefoxPath,
 			expect.arrayContaining(["-P", "robots"]),
 		);
-		expect(browserStatus).toHaveBeenCalledWith({ server, browser: user.id });
+		expect(browserStatus).toHaveBeenCalledWith({ server });
 	});
 
 	it("opens nothing when the agent profile is already connected", async () => {
@@ -107,7 +107,7 @@ describe("browserOpen", () => {
 		await browserOpen({ server });
 		expect(createFirefoxProfile).not.toHaveBeenCalled();
 		expect(startFirefox).not.toHaveBeenCalled();
-		expect(browserStatus).toHaveBeenCalledWith({ server, browser: agent.id });
+		expect(browserStatus).toHaveBeenCalledWith({ server });
 	});
 
 	it("keeps waiting when the agent profile disconnects between checks", async () => {
