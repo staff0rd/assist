@@ -173,6 +173,7 @@ export type ConversationEvent =
 			operations: ToolOperation[];
 			at?: string;
 	  }
+	| { kind: "compaction"; text: string; at?: string }
 	| { kind: "toolResult"; text: string; at?: string }
 	| {
 			kind: "shell";

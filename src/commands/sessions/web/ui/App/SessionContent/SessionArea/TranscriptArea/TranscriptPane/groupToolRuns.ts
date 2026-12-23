@@ -15,6 +15,8 @@ function messageKey(m: TranscriptMessage): string {
 	if (m.role === "restart") return "restart";
 	if (m.role === "closed") return `closed:${m.title.slice(0, 40)}`;
 	if (m.role === "shell") return `shell:${m.command.slice(0, 40)}`;
+	// why: every summary opens with the same words, so a shorter key would carry one session's opened summary over to another's
+	if (m.role === "compaction") return `compaction:${m.text}`;
 	return `${m.role}:${m.text.slice(0, 40)}`;
 }
 

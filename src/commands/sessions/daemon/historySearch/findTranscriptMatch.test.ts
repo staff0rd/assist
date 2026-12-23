@@ -125,6 +125,16 @@ describe("findTranscriptMatch", () => {
 		);
 	});
 
+	it("searches compaction summaries", async () => {
+		const file = transcript([
+			{ ...user("Summary: the stale cache"), isCompactSummary: true },
+		]);
+
+		expect(
+			(await findTranscriptMatch(file, undefined, "stale cache"))?.match,
+		).toBe("stale cache");
+	});
+
 	it("returns null when nothing matches", async () => {
 		const file = transcript([user("hello"), assistant("hi there")]);
 

@@ -27,6 +27,8 @@ export function eventTranscriptMessages(
 		const { command, stdout, stderr } = event;
 		return [{ role: "shell", command, stdout, stderr }];
 	}
+	if (event.kind === "compaction")
+		return [{ role: "compaction", text: event.text }];
 	if (event.kind === "interrupt") return [{ role: "interrupt" }];
 	if (event.kind === "restart")
 		return [{ role: "restart", killed: event.killed }];

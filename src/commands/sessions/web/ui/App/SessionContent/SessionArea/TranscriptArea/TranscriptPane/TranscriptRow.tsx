@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { TranscriptMessage } from "../../../../../types";
 import { SentShellRow } from "../SentShellRow";
 import { ClosedPreviewRow } from "./TranscriptRow/ClosedPreviewRow";
+import { CompactionRow } from "./TranscriptRow/CompactionRow";
 import { TextRow } from "./TranscriptRow/TextRow";
 import { ToolRow } from "./TranscriptRow/ToolRow";
 import { restartLabel } from "./TranscriptRow/restartLabel";
@@ -36,18 +37,22 @@ export function TranscriptRow({
 		);
 	return dimmed ? (
 		<Box sx={dimmedSx}>
-			<OtherRow message={message} />
+			<OtherRow message={message} term={term} />
 		</Box>
 	) : (
-		<OtherRow message={message} />
+		<OtherRow message={message} term={term} />
 	);
 }
 
 function OtherRow({
 	message,
+	term,
 }: {
 	message: Exclude<TranscriptMessage, { role: "user" | "assistant" }>;
+	term: string;
 }) {
+	if (message.role === "compaction")
+		return <CompactionRow text={message.text} term={term} />;
 	if (message.role === "interrupt")
 		return <TranscriptDivider label="Interrupted by you" />;
 	if (message.role === "restart")

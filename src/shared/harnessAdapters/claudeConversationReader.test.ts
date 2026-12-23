@@ -91,6 +91,36 @@ describe("claudeConversationReader", () => {
 		]);
 	});
 
+	it("reads a flagged compaction summary as its own event, minus the injected reminder", () => {
+		const summary = {
+			type: "user",
+			uuid: "c1",
+			timestamp: "2026-12-23T00:00:00.000Z",
+			isCompactSummary: true,
+			message: {
+				role: "user",
+				content:
+					"This session is being continued.\n\n<system-reminder>\ntools\n</system-reminder>\nThe user ran <command-name>/draft</command-name>.",
+			},
+		};
+		expect(reader.events([summary])).toEqual([
+			{
+				kind: "compaction",
+				text: "This session is being continued.\n\nThe user ran <command-name>/draft</command-name>.",
+				at: "2026-12-23T00:00:00.000Z",
+			},
+		]);
+	});
+
+	it("keeps a prompt that quotes a summary's opening words as a user message", () => {
+		const text = "This session is being continued from a previous conversation";
+		expect(
+			reader.events([
+				{ type: "user", message: { role: "user", content: text } },
+			]),
+		).toEqual([{ kind: "message", role: "user", text }]);
+	});
+
 	it("ignores hook and task-notification attachments", () => {
 		const others = queued.filter(
 			(entry) =>

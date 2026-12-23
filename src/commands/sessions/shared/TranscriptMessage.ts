@@ -20,6 +20,7 @@ export type TranscriptMessage =
 			resultUrl?: string;
 	  }
 	| { role: "shell"; command: string; stdout: string; stderr: string }
+	| { role: "compaction"; text: string }
 	| { role: "interrupt" }
 	| { role: "restart"; killed: number }
 	| ({ role: "closed" } & ClosedPreview);

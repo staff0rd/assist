@@ -10,6 +10,7 @@ export function claudeUserEvents(
 	entry: Entry,
 	at?: string,
 ): ConversationEvent[] {
+	if (entry.isCompactSummary) return compactionEvents(entry, at);
 	const shell = claudeShellEvents(entry, at);
 	const events = shell.events;
 	const text = shell.textless
@@ -28,6 +29,15 @@ export function claudeUserEvents(
 		if (body) events.push({ kind: "toolResult", text: body, at });
 	}
 	return events;
+}
+
+/* why: Claude Code puts a system reminder listing the tools used before the
+ * summary near its start; any later one is text the summary itself quotes. */
+function compactionEvents(entry: Entry, at?: string): ConversationEvent[] {
+	const text = resultText(contentOf(entry))
+		.replace(/<system-reminder>[\s\S]*?<\/system-reminder>\s*/, "")
+		.trim();
+	return text ? [{ kind: "compaction", text, at }] : [];
 }
 
 function contentOf(entry: Entry): unknown {

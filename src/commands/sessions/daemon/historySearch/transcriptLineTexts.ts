@@ -21,5 +21,9 @@ export function transcriptLineTexts(
 	if (!reader || !entry) return [];
 	return reader
 		.events([entry])
-		.flatMap((event) => (event.kind === "message" ? [event.text] : []));
+		.flatMap((event) =>
+			event.kind === "message" || event.kind === "compaction"
+				? [event.text]
+				: [],
+		);
 }

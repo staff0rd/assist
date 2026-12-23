@@ -28,6 +28,7 @@ describe("userMessageTexts over Claude transcript events", () => {
 			},
 			user("side", { isSidechain: true }),
 			user("meta", { isMeta: true }),
+			user("summary", { isCompactSummary: true }),
 			user([{ type: "tool_result", tool_use_id: "t1", content: "ok" }]),
 			user("[Request interrupted by user]"),
 			user("done", { origin: { kind: "task-notification" } }),
