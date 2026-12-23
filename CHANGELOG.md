@@ -1,3 +1,10 @@
+## [0.1403.1](https://github.com/staff0rd/assist/compare/v0.1403.0...v0.1403.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* space new session preview toggles ([3f35b3d](https://github.com/staff0rd/assist/commit/3f35b3d5a1e636d06daab6f6c5e0f8cc8975fde7))
+
 # [0.1403.0](https://github.com/staff0rd/assist/compare/v0.1402.2...v0.1403.0) (2026-12-23)
 
 
