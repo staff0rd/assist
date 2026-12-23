@@ -5,6 +5,7 @@ import { appendTranscriptEcho } from "./appendTranscriptEcho";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { paneEchoText } from "./paneEcho/paneEchoText";
+import { questionReplies } from "./paneEcho/questionReplies";
 
 const replyCommands: Partial<Record<NonNullable<PrPreview["kind"]>, string>> = {
 	question: "ask-question",
@@ -30,7 +31,10 @@ function echoOf(
 		};
 	}
 	const text = command ? paneEchoText(preview, d) : "";
-	return command && text ? { command, text } : undefined;
+	if (!command || !text) return undefined;
+	return preview.kind === "question"
+		? { command, text, replies: questionReplies(preview, d) }
+		: { command, text };
 }
 
 export function recordPaneEcho(

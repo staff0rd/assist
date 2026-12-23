@@ -66,6 +66,7 @@ describe("recordPaneEcho", () => {
 			at: expect.any(String),
 			command: "ask-question",
 			text: "Red, but darker",
+			replies: [{ questions: ["Which colour?"], answer: "Red, but darker" }],
 		});
 		expect(session.lastEchoAt).toBeDefined();
 	});

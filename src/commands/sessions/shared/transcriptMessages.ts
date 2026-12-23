@@ -49,6 +49,7 @@ function eventRows(
 			{
 				role: "user",
 				text: reply.text,
+				...(reply.replies && { replies: reply.replies }),
 				sent: event.text,
 				...(event.uuid && { uuid: event.uuid }),
 				...(event.rewindTo && { rewindTo: event.rewindTo }),

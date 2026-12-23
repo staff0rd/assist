@@ -3,6 +3,7 @@ import type { HistorySnippet } from "../../shared/HistorySnippet";
 import type { HistoricalSession } from "../../shared/parseSessionFile";
 import { repoGroupForCwd } from "../repoGroupForCwd";
 import { withRepoGroups } from "../withRepoGroups";
+import { findQuestionMatch } from "./findQuestionMatch";
 import { findTitleMatch, findTranscriptMatch } from "./findTranscriptMatch";
 import { discoverHistoryEntries } from "../../shared/discoverHistoryEntries";
 
@@ -28,7 +29,8 @@ async function matchBatch(
 		batch.map(async ({ session, filePath }) => {
 			const snippet =
 				findTitleMatch(session.title, query) ??
-				(await findTranscriptMatch(filePath, session.harness, query));
+				(await findTranscriptMatch(filePath, session.harness, query)) ??
+				(await findQuestionMatch(session.sessionId, query));
 			return snippet ? { ...session, snippet } : null;
 		}),
 	);

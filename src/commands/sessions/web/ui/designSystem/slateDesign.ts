@@ -239,6 +239,7 @@ export const slateDesign: DesignTokens = {
 	type: {
 		fontSize: 14,
 		terminalFontSize: 13,
+		secondaryFontSize: 13,
 		scale: {
 			caption: 12,
 			body2: 14,

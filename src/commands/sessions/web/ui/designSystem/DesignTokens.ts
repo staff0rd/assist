@@ -143,6 +143,7 @@ export type DesignTokens = {
 	type: {
 		fontSize: number;
 		terminalFontSize: number;
+		secondaryFontSize: number;
 		scale: TypeScale;
 		button: { textTransform: "none"; fontWeight: number };
 	};

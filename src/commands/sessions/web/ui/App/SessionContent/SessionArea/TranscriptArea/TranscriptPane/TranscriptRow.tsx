@@ -29,6 +29,7 @@ export function TranscriptRow({
 			<TextRow
 				role={message.role}
 				text={message.text}
+				replies={message.role === "user" ? message.replies : undefined}
 				term={term}
 				actions={actions}
 				footer={footer}

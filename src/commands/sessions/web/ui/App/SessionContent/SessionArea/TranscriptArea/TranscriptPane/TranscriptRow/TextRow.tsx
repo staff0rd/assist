@@ -1,20 +1,14 @@
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 import { parseSessionMessage } from "../../../../../../../../shared/parseSessionMessage";
-import { queuedRowActionsClassName } from "../../QueuedRowActions";
+import type { QuestionReply } from "../../../../../../../../shared/QuestionReply";
 import { TextRowContent } from "./TextRow/TextRowContent";
-
-const actions = `.${queuedRowActionsClassName}`;
-
-const revealActionsSx = {
-	[`& ${actions}`]: { opacity: 0, transition: "opacity 120ms" },
-	[`&:hover ${actions}, &:focus-within ${actions}`]: { opacity: 1 },
-	"@media (hover: none)": { [`& ${actions}`]: { opacity: 1 } },
-} as const;
+import { textRowSx } from "./TextRow/textRowSx";
 
 export function TextRow({
 	role,
 	text,
+	replies,
 	term,
 	queued,
 	actions,
@@ -23,6 +17,7 @@ export function TextRow({
 }: {
 	role: "user" | "assistant";
 	text: string;
+	replies?: QuestionReply[];
 	term: string;
 	queued?: boolean;
 	actions?: ReactNode;
@@ -37,26 +32,13 @@ export function TextRow({
 			? "info.main"
 			: "success.main";
 	return (
-		<Box
-			sx={{
-				mb: 1.5,
-				pl: 1.5,
-				py: 1,
-				pr: 1,
-				borderLeft: 2,
-				borderLeftStyle: queued ? "dashed" : "solid",
-				borderColor: accent,
-				borderTopRightRadius: 1,
-				borderBottomRightRadius: 1,
-				bgcolor: isUser ? "action.hover" : "transparent",
-				...revealActionsSx,
-			}}
-		>
+		<Box sx={textRowSx(isUser, accent, queued)}>
 			<TextRowContent
 				isUser={isUser}
 				accent={accent}
 				sender={sender}
 				text={text}
+				replies={replies}
 				term={term}
 				queued={queued}
 				actions={actions}

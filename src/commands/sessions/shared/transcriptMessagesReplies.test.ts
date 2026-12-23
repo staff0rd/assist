@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { claudeConversationReader } from "../../../shared/harnessAdapters/claudeConversationReader";
 import { transcriptMessages } from "./transcriptMessages";
+import { unseenPendingTexts } from "./unseenPendingTexts";
 
 const delivered =
 	'`assist ask-question` finished with exit code 0:\n\nUser has answered your questions: "Which?"="Red, darker". You can now continue.';
@@ -28,6 +29,19 @@ describe("transcriptMessages with pane replies", () => {
 				[reply],
 			),
 		).toEqual([{ role: "user", text: "Red, darker", sent: delivered }]);
+	});
+
+	it("carries the answered questions and still drops the pending copy", () => {
+		const replies = [{ questions: ["Which?"], answer: "Red, darker" }];
+		const rows = transcriptMessages(
+			claudeConversationReader,
+			[userLine(delivered, "2026-11-16T10:00:01.000Z")],
+			[{ ...reply, replies }],
+		);
+		expect(rows).toEqual([
+			{ role: "user", text: "Red, darker", replies, sent: delivered },
+		]);
+		expect(unseenPendingTexts([delivered], rows)).toEqual([]);
 	});
 
 	it("never inserts a reply as its own row", () => {

@@ -1,6 +1,8 @@
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 import type { SessionMessage } from "../../../../../../../../../shared/parseSessionMessage";
+import type { QuestionReply } from "../../../../../../../../../shared/QuestionReply";
+import { QuestionReplies } from "./QuestionReplies";
 import { TextRowBody } from "./TextRowBody";
 import { TextRowLabel } from "./TextRowLabel";
 
@@ -9,6 +11,7 @@ export function TextRowContent({
 	accent,
 	sender,
 	text,
+	replies,
 	term,
 	queued,
 	actions,
@@ -18,6 +21,7 @@ export function TextRowContent({
 	accent: string;
 	sender: SessionMessage | null;
 	text: string;
+	replies?: QuestionReply[];
 	term: string;
 	queued?: boolean;
 	actions?: ReactNode;
@@ -33,7 +37,15 @@ export function TextRowContent({
 				actions={actions}
 			/>
 			<Box sx={{ opacity: queued ? 0.65 : 1 }}>
-				<TextRowBody isUser={isUser} text={sender?.body ?? text} term={term} />
+				{replies ? (
+					<QuestionReplies replies={replies} term={term} />
+				) : (
+					<TextRowBody
+						isUser={isUser}
+						text={sender?.body ?? text}
+						term={term}
+					/>
+				)}
 			</Box>
 		</Box>
 	);

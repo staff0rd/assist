@@ -1,10 +1,12 @@
 import type { ToolInputField } from "../../../shared/harnessAdapters/types";
 import type { ClosedPreview } from "./ClosedPreview";
+import type { QuestionReply } from "./QuestionReply";
 
 export type TranscriptMessage =
 	| {
 			role: "user";
 			text: string;
+			replies?: QuestionReply[];
 			sent?: string;
 			uuid?: string;
 			rewindTo?: string;
