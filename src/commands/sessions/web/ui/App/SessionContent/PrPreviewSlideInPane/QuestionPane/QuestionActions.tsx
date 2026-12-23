@@ -12,14 +12,12 @@ export function QuestionActions({
 	autoSubmit,
 	onAutoSubmitChange,
 	onAnswer,
-	onDismiss,
 }: {
 	answered: number;
 	total: number;
 	autoSubmit: boolean;
 	onAutoSubmitChange: (enabled: boolean) => void;
 	onAnswer: () => void;
-	onDismiss: () => void;
 }) {
 	const ready = answered === total;
 	return (
@@ -43,9 +41,6 @@ export function QuestionActions({
 					typography: { variant: "caption", color: "text.secondary" },
 				}}
 			/>
-			<Button color="error" variant="outlined" onClick={onDismiss}>
-				Dismiss
-			</Button>
 			<Button
 				color="success"
 				variant="contained"

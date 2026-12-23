@@ -1,4 +1,4 @@
-import { Box, Button, Divider, Stack } from "@mui/material";
+import { Box, Divider } from "@mui/material";
 import { useMemo } from "react";
 import { MarkdownSegments } from "../../../../../backlog/web/ui/components/MarkdownSegments";
 import { splitMarkdownSegments } from "../../../../../backlog/web/ui/components/splitMarkdownSegments";
@@ -40,19 +40,13 @@ export function ShowPane({
 
 	return (
 		<Box sx={prPreviewPaneSx}>
-			<PrPreviewHeader preview={preview} draft={false} />
+			<PrPreviewHeader preview={preview} draft={false} onClose={onClose} />
 			<Divider />
 			<Box sx={showBodySx} onClick={copyCodeOnClick}>
 				<ShowCommentLayer preview={preview} comments={comments}>
 					<MarkdownSegments segments={segments} />
 				</ShowCommentLayer>
 			</Box>
-			<Divider />
-			<Stack direction="row" sx={{ p: 2, justifyContent: "flex-end" }}>
-				<Button variant="outlined" onClick={onClose}>
-					Close
-				</Button>
-			</Stack>
 			<CommentSentSnackbar
 				sessionName={sentTo}
 				subject="Question"

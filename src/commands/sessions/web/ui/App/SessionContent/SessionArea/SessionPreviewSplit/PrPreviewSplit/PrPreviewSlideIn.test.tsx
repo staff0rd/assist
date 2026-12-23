@@ -27,10 +27,22 @@ const miro = {
 	title: "Boxes",
 	kind: "miro-board" as const,
 };
+const question = {
+	...show,
+	requestId: "question-1",
+	body: JSON.stringify({ questions: [] }),
+	kind: "question" as const,
+};
+const check = {
+	...show,
+	requestId: "check-1",
+	body: JSON.stringify({ title: "Works", steps: ["Look"] }),
+	kind: "check" as const,
+};
 const closed = expect.objectContaining({ dismissed: true, comments: [] });
 
 describe("PrPreviewSlideIn closing without a decision", () => {
-	it.each([ask, miro])(
+	it.each([ask, miro, show, question, check])(
 		"dismisses a $kind preview from its header",
 		(preview) => {
 			const onDecision = vi.fn();

@@ -252,27 +252,54 @@ describe("HighLevelReviewPane", () => {
 		);
 	});
 
-	it("closes without a verdict from a Close button left of Request changes", () => {
+	it("closes from its header without a verdict, sending the progress to keep", () => {
 		const onDecision = vi.fn();
 		render(<HighLevelReviewPane preview={preview()} onDecision={onDecision} />);
 
-		const buttons = screen
-			.getAllByRole("button")
-			.map((button) => button.textContent);
-		expect(buttons.indexOf("Close")).toBe(
-			buttons.indexOf("Request changes") - 1,
-		);
+		expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
 
 		fireEvent.click(
 			screen.getByLabelText("The structure of the change is sensible"),
 		);
-		fireEvent.click(screen.getByRole("button", { name: "Close" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Close without deciding" }),
+		);
 
 		expect(onDecision).toHaveBeenCalledOnce();
 		expect(onDecision).toHaveBeenCalledWith(
 			"reject",
-			expect.objectContaining({ dismissed: true }),
+			expect.objectContaining({
+				dismissed: true,
+				checklist: expect.arrayContaining([
+					{ id: "structure-sensible", ticked: true },
+				]),
+			}),
 		);
+	});
+
+	it("saves an edit made before the stored progress loads when its tab closes", () => {
+		const fetched = vi.fn(
+			(_url: string, _init?: RequestInit) => new Promise<Response>(() => {}),
+		);
+		vi.stubGlobal("fetch", fetched);
+		const { unmount } = render(
+			<HighLevelReviewPane preview={preview()} onDecision={vi.fn()} />,
+		);
+		fireEvent.click(
+			screen.getByLabelText("The structure of the change is sensible"),
+		);
+		const posts = () =>
+			fetched.mock.calls.filter(([, init]) => init?.method === "POST");
+		expect(posts()).toHaveLength(0);
+
+		unmount();
+
+		expect(posts()).toHaveLength(1);
+		expect(JSON.parse(String(posts()[0]?.[1]?.body)).items).toContainEqual({
+			id: "structure-sensible",
+			ticked: true,
+		});
+		vi.unstubAllGlobals();
 	});
 
 	it("backs the structure item with the changed-file tree and diff links", () => {

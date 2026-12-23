@@ -1,6 +1,6 @@
 import Button from "@mui/material/Button";
 import { useState } from "react";
-import { miroDecisionDetails } from "../../App/SessionContent/miroDecisionDetails";
+import { closedPreviewDetails } from "../../App/SessionContent/closedPreviewDetails";
 import { PrPreviewSlideInPane } from "../../App/SessionContent/PrPreviewSlideInPane";
 import { previewPaneCapabilities } from "../../App/SessionContent/PrPreviewSlideInPane/previewPaneCapabilities";
 import { PhonePreviewCard } from "../PhonePreviewCard";
@@ -33,7 +33,7 @@ export function PhonePanePreview({
 							variant="contained"
 							disableElevation
 							sx={closeSx}
-							onClick={() => onDecision("reject", miroDecisionDetails())}
+							onClick={() => onDecision("reject", closedPreviewDetails())}
 						>
 							Close
 						</Button>

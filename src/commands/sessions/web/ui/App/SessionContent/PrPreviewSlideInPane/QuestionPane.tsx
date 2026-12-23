@@ -21,7 +21,7 @@ export function QuestionPane({
 
 	return (
 		<Box sx={prPreviewPaneSx}>
-			<PrPreviewHeader preview={preview} draft={false} />
+			<PrPreviewHeader preview={preview} draft={false} onClose={pane.close} />
 			<Divider />
 			<QuestionList
 				questions={pane.questions}
@@ -36,7 +36,6 @@ export function QuestionPane({
 				autoSubmit={pane.auto.enabled}
 				onAutoSubmitChange={pane.auto.setEnabled}
 				onAnswer={pane.answer}
-				onDismiss={pane.dismiss}
 			/>
 		</Box>
 	);

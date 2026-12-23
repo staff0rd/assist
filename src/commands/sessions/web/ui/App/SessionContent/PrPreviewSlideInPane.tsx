@@ -1,5 +1,5 @@
+import { closedPreviewDetails } from "./closedPreviewDetails";
 import { kindPane } from "./PrPreviewSlideInPane/kindPane";
-import { miroDecisionDetails } from "./miroDecisionDetails";
 import { PrPreviewPane } from "./PrPreviewSlideInPane/PrPreviewPane";
 import { previewPaneCapabilities } from "./PrPreviewSlideInPane/previewPaneCapabilities";
 import type { PrPreviewPaneProps } from "./PrPreviewSlideInPane/PrPreviewPaneProps";
@@ -13,7 +13,7 @@ export function PrPreviewSlideInPane(props: PrPreviewPaneProps) {
 				preview={preview}
 				session={session}
 				sendInput={pane.sendInput}
-				onClose={() => onDecision("reject", miroDecisionDetails())}
+				onClose={() => onDecision("reject", closedPreviewDetails())}
 			/>
 		);
 

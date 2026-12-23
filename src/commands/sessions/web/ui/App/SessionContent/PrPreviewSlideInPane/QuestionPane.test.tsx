@@ -339,9 +339,8 @@ describe("QuestionPane", () => {
 		});
 	});
 
-	it("rejects on Dismiss", () => {
-		const onDecision = pane();
-		fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-		expect(onDecision).toHaveBeenCalledWith("reject", expect.anything());
+	it("has no Dismiss button in its footer", () => {
+		pane();
+		expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
 	});
 });

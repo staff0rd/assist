@@ -279,12 +279,12 @@ describe("PhoneQuestionCard", () => {
 		});
 	});
 
-	it("dismisses with a reject decision", () => {
+	it("closes without a decision on Dismiss", () => {
 		const onDecision = card();
 		fireEvent.click(button("Dismiss"));
 		expect(onDecision).toHaveBeenCalledWith(
 			"reject",
-			expect.not.objectContaining({ answers: expect.anything() }),
+			expect.objectContaining({ dismissed: true }),
 		);
 	});
 });

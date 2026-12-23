@@ -26,9 +26,11 @@ export function CheckPane({
 		sendInput,
 	);
 
+	const { onResult, onClose } = checkDecisionHandlers(onDecision);
+
 	return (
 		<Box sx={prPreviewPaneSx}>
-			<PrPreviewHeader preview={preview} draft={false} />
+			<PrPreviewHeader preview={preview} draft={false} onClose={onClose} />
 			<Divider />
 			<Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
 				<CheckCommentLayer check={check} comments={comments}>
@@ -36,7 +38,7 @@ export function CheckPane({
 				</CheckCommentLayer>
 			</Box>
 			<Divider />
-			<CheckActions {...checkDecisionHandlers(onDecision)} />
+			<CheckActions onResult={onResult} />
 			<CommentSentSnackbar
 				sessionName={sentTo}
 				subject="Question"

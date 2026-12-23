@@ -1,6 +1,7 @@
 import { Box, Divider } from "@mui/material";
 import { CommentSentSnackbar } from "../../CommentSentSnackbar";
 import { useHighLevelDiffComments } from "./HighLevelReviewPane/useHighLevelReviewPane/useHighLevelDiffComments";
+import { closedPreviewDetails } from "../closedPreviewDetails";
 import { miroDecisionDetails } from "../miroDecisionDetails";
 import { PrPreviewHeader } from "../PrPreviewHeader";
 import { prPreviewPaneSx } from "../prPreviewPaneSx";
@@ -30,11 +31,11 @@ export function RefinePane({
 			...miroDecisionDetails(),
 			body: JSON.stringify(refineOutcome(pane.stories)),
 		});
-	const close = () => onDecision("approve", miroDecisionDetails());
+	const close = () => onDecision("reject", closedPreviewDetails());
 
 	return (
 		<Box sx={prPreviewPaneSx}>
-			<PrPreviewHeader preview={preview} draft={false} />
+			<PrPreviewHeader preview={preview} draft={false} onClose={close} />
 			<Divider />
 			<RefinePaneBody pane={pane} comments={comments} />
 			<Divider />
@@ -45,7 +46,6 @@ export function RefinePane({
 				total={pane.stories.length}
 				onSelect={pane.select}
 				onDone={done}
-				onClose={close}
 			/>
 			<CommentSentSnackbar sessionName={sentTo} onClose={clearSent} />
 		</Box>

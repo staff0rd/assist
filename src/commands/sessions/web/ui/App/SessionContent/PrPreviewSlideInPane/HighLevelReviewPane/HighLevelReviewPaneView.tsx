@@ -9,6 +9,7 @@ import { PreviewMetadataList } from "../PreviewMetadataList";
 import type { HighLevelStoredProgress } from "./highLevelStoredProgress/useHighLevelStoredProgress";
 import { HighLevelReviewBody } from "./HighLevelReviewBody";
 import { HighLevelReviewFooter } from "./HighLevelReviewFooter";
+import { highLevelReviewHandlers } from "./highLevelReviewHandlers";
 import { useHighLevelReviewPane } from "./useHighLevelReviewPane";
 
 export function HighLevelReviewPaneView({
@@ -28,10 +29,18 @@ export function HighLevelReviewPaneView({
 	) => void;
 }) {
 	const pane = useHighLevelReviewPane(preview, session, sendInput, stored);
+	const { onClose, ...handlers } = highLevelReviewHandlers(
+		pane.checklist.checklist,
+		pane.queue.queued,
+		(decision, details) => {
+			stored.close();
+			onDecision(decision, details);
+		},
+	);
 
 	return (
 		<Box sx={prPreviewPaneSx}>
-			<PrPreviewHeader preview={preview} draft={false} />
+			<PrPreviewHeader preview={preview} draft={false} onClose={onClose} />
 			<PreviewMetadataList items={preview.metadata ?? []} />
 			<Divider />
 			<HighLevelReviewBody
@@ -44,13 +53,7 @@ export function HighLevelReviewPaneView({
 				comments={pane.diffComments}
 			/>
 			<Divider />
-			<HighLevelReviewFooter
-				pane={pane}
-				onDecision={(decision, details) => {
-					stored.close();
-					onDecision(decision, details);
-				}}
-			/>
+			<HighLevelReviewFooter pane={pane} handlers={handlers} />
 			<CommentSentSnackbar sessionName={pane.sentTo} onClose={pane.clearSent} />
 		</Box>
 	);

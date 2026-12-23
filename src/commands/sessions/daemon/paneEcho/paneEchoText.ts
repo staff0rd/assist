@@ -17,17 +17,12 @@ export function paneEchoText(
 	preview: PrPreview,
 	d: Record<string, unknown>,
 ): string {
-	const paneDismissed = d.decision === "reject";
 	switch (preview.kind) {
 		case "check":
-			return paneDismissed
-				? ["Dismissed", checkReplyText(answersOf(d))]
-						.filter(Boolean)
-						.join("\n\n")
-				: checkReplyText(answersOf(d));
+			return checkReplyText(answersOf(d));
 		case "question":
-			return paneDismissed
-				? "Dismissed"
+			return d.decision === "reject"
+				? "Declined to answer"
 				: questionAnswerText(preview.body, answersOf(d));
 		case "ask":
 		case "backlog-item":

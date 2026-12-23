@@ -72,19 +72,10 @@ describe("paneEchoText", () => {
 		},
 	);
 
-	it("returns Dismissed for a dismissed question pane", () => {
+	it("says a question was declined when the previews command rejects it", () => {
 		expect(
 			paneEchoText(preview("question", questionBody), { decision: "reject" }),
-		).toBe("Dismissed");
-	});
-
-	it("returns Dismissed and the note for a dismissed check pane", () => {
-		expect(
-			paneEchoText(preview("check"), {
-				decision: "reject",
-				answers: { note: " later today " },
-			}),
-		).toBe("Dismissed\n\nlater today");
+		).toBe("Declined to answer");
 	});
 
 	it("returns the picked labels and Other text of a question answer", () => {

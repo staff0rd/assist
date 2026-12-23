@@ -10,7 +10,6 @@ export function HighLevelReviewActions({
 	onApprove,
 	onComment,
 	onRequestChanges,
-	onClose,
 	onRestart,
 }: {
 	failed: number;
@@ -19,7 +18,6 @@ export function HighLevelReviewActions({
 	onApprove: () => void;
 	onComment: () => void;
 	onRequestChanges: () => void;
-	onClose: () => void;
 	onRestart: () => void;
 }) {
 	return (
@@ -42,9 +40,6 @@ export function HighLevelReviewActions({
 				onRestart={onRestart}
 			/>
 			{next && <HighLevelNextSliceButton {...next} />}
-			<Button variant="outlined" onClick={onClose}>
-				Close
-			</Button>
 			<Button color="error" variant="outlined" onClick={onRequestChanges}>
 				Request changes
 			</Button>

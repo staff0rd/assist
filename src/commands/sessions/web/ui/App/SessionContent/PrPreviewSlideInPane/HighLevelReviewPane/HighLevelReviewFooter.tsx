@@ -1,20 +1,16 @@
-import type { PrDecisionDetails } from "../../../../PrDecisionDetails";
 import { HighLevelReviewActions } from "./HighLevelReviewActions";
 import { HighLevelReviewQueue } from "./HighLevelReviewQueue";
-import { highLevelReviewHandlers } from "./highLevelReviewHandlers";
+import type { highLevelReviewHandlers } from "./highLevelReviewHandlers";
 import type { useHighLevelReviewPane } from "./useHighLevelReviewPane";
 
 type Pane = ReturnType<typeof useHighLevelReviewPane>;
 
 export function HighLevelReviewFooter({
 	pane: { payload, checklist, queue, sliced, nav },
-	onDecision,
+	handlers,
 }: {
 	pane: Pane;
-	onDecision: (
-		decision: "approve" | "reject",
-		details: PrDecisionDetails,
-	) => void;
+	handlers: Omit<ReturnType<typeof highLevelReviewHandlers>, "onClose">;
 }) {
 	return (
 		<>
@@ -31,11 +27,7 @@ export function HighLevelReviewFooter({
 				next={
 					sliced ? { onNext: nav.onNext, disabled: !nav.hasNext } : undefined
 				}
-				{...highLevelReviewHandlers(
-					checklist.checklist,
-					queue.queued,
-					onDecision,
-				)}
+				{...handlers}
 			/>
 		</>
 	);

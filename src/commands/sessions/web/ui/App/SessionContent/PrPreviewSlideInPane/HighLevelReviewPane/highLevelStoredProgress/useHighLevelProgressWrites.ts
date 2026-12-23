@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type {
 	HighLevelPaneProgress,
 	HighLevelProgressHead,
@@ -22,6 +22,14 @@ export function useHighLevelProgressWrites(
 	);
 	const loaded = useRef(false);
 	const pending = useRef<HighLevelPaneProgress | undefined>(undefined);
+
+	// why: closing the pane from its tab unmounts it, which cancels the load that edits made before it finished are waiting for
+	useEffect(
+		() => () => {
+			if (!loaded.current && pending.current) writer?.write(pending.current);
+		},
+		[writer],
+	);
 
 	return {
 		markLoaded: (): boolean => {

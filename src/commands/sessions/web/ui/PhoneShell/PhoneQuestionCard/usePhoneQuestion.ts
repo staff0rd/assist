@@ -1,4 +1,5 @@
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { closedPreviewDetails } from "../../App/SessionContent/closedPreviewDetails";
 import { miroDecisionDetails } from "../../App/SessionContent/miroDecisionDetails";
 import {
 	type QuestionDecision,
@@ -49,7 +50,7 @@ export function usePhoneQuestion(
 			sending,
 			onNext: () => setPage(page + 1),
 			onAnswer: () => answer(state.answers),
-			onDismiss: () => decide("reject", miroDecisionDetails()),
+			onDismiss: () => decide("reject", closedPreviewDetails()),
 		},
 	};
 }

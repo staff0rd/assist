@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { formatAskCheckAnswer } from "./askCheck/formatAskCheckAnswer";
-import { formatCheckDismissal } from "./askCheck/formatCheckDismissal";
 import { rejectInvalidCheck } from "./askCheck/rejectInvalidCheck";
 import { requireCheckSession } from "./askCheck/requireCheckSession";
 import { readJsonPayload } from "./backlog/readJsonPayload";
@@ -17,23 +16,15 @@ export async function askCheck(options: { json: string }): Promise<void> {
 	rejectInvalidCheck(check);
 	const sessionId = await requireCheckSession();
 
-	const decision = await awaitPreviewApproval(
-		check.title,
-		{
-			sessionId,
-			requestId: randomUUID(),
-			title: check.title,
-			body: JSON.stringify(check),
-			prNumber: null,
-			kind: "check",
-		},
-		{ rejectIsOutcome: true },
-	);
+	const decision = await awaitPreviewApproval(check.title, {
+		sessionId,
+		requestId: randomUUID(),
+		title: check.title,
+		body: JSON.stringify(check),
+		prNumber: null,
+		kind: "check",
+	});
 
-	if (decision.decision === "reject") {
-		console.error(formatCheckDismissal(decision.answers));
-		process.exit(1);
-	}
 	console.log(
 		formatAskCheckAnswer(
 			check.title,

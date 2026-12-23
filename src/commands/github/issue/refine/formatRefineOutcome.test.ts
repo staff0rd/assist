@@ -9,7 +9,7 @@ function format(stories: RefineOutcomeStory[]) {
 }
 
 describe("formatRefineOutcome", () => {
-	it("says only that the pane was closed when Close sent no stories", () => {
+	it("says only that the pane was closed when no stories were sent", () => {
 		expect(formatRefineOutcome(undefined)).toBe("The refine pane was closed.");
 	});
 

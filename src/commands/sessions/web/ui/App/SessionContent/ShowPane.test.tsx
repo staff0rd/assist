@@ -49,7 +49,7 @@ describe("ShowPane", () => {
 		expect(screen.getByText("const x = 1;")).toBeTruthy();
 	});
 
-	it("offers only a Close action beside the copy buttons", () => {
+	it("offers only the header X beside the copy buttons", () => {
 		const onClose = vi.fn();
 		render(<ShowPane preview={preview} onClose={onClose} />);
 
@@ -57,7 +57,9 @@ describe("ShowPane", () => {
 			.getAllByRole("button")
 			.filter((b) => b.getAttribute("aria-label") !== "Copy");
 		expect(actions).toHaveLength(1);
-		fireEvent.click(screen.getByRole("button", { name: "Close" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Close without deciding" }),
+		);
 		expect(onClose).toHaveBeenCalled();
 	});
 

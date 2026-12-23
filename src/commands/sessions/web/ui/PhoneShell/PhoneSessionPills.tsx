@@ -1,5 +1,5 @@
 import type { useSessionPreviewTabs } from "../App/SessionContent/SessionArea/SessionPreviewSplit/PreviewTabs/useSessionPreviewTabs";
-import { miroDecisionDetails } from "../App/SessionContent/miroDecisionDetails";
+import { closedPreviewDetails } from "../App/SessionContent/closedPreviewDetails";
 import type { SessionSocket } from "../useSessionSocket";
 import { PhonePreviewPills } from "./PhonePreviewPills";
 
@@ -21,7 +21,7 @@ export function PhoneSessionPills({
 					sessionId,
 					requestId,
 					"reject",
-					miroDecisionDetails(),
+					closedPreviewDetails(),
 				)
 			}
 		/>

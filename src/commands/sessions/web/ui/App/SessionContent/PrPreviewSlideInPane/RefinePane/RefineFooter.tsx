@@ -9,7 +9,6 @@ export function RefineFooter({
 	total,
 	onSelect,
 	onDone,
-	onClose,
 }: {
 	tally: string;
 	lastEvent: RefineLastEvent | null;
@@ -17,7 +16,6 @@ export function RefineFooter({
 	total: number;
 	onSelect: (index: number) => void;
 	onDone: () => void;
-	onClose: () => void;
 }) {
 	return (
 		<Stack
@@ -44,9 +42,6 @@ export function RefineFooter({
 				onClick={() => onSelect(current + 1)}
 			>
 				Next
-			</Button>
-			<Button variant="outlined" onClick={onClose}>
-				Close
 			</Button>
 			<Button variant="contained" onClick={onDone}>
 				Done

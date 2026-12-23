@@ -279,7 +279,19 @@ describe("askQuestion", () => {
 		expect(logged.join("\n")).not.toContain("User has answered");
 	});
 
-	it("exits non-zero when the user dismisses the questions", async () => {
+	it("prints that the questions were closed without a decision", async () => {
+		stdin({ questions });
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "reject",
+			dismissed: true,
+		});
+
+		await expect(askQuestion({ json: "-" })).rejects.toThrow("process.exit(1)");
+		expect(logged.at(-1)).toContain("Preview closed without a decision");
+		expect(errored).toEqual([]);
+	});
+
+	it("exits non-zero when the questions are declined", async () => {
 		stdin({ questions });
 		mockRequestPreviewDecision.mockResolvedValue({ decision: "reject" });
 

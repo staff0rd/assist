@@ -275,24 +275,17 @@ describe("askCheck", () => {
 		expect(logged.at(-1)).toBe('Manual check "PIN shows on the Mac": works');
 	});
 
-	it("exits non-zero when the user dismisses the check", async () => {
-		stdin(check);
-		mockRequestPreviewDecision.mockResolvedValue({ decision: "reject" });
-
-		await expect(askCheck({ json: "-" })).rejects.toThrow("process.exit(1)");
-		expect(errored.join("\n")).toContain("dismissed the manual check");
-		expect(errored.join("\n")).not.toContain("Note:");
-	});
-
-	it("prints the note when the user dismisses the check with one", async () => {
+	it("prints that the check was closed without a decision", async () => {
 		stdin(check);
 		mockRequestPreviewDecision.mockResolvedValue({
 			decision: "reject",
-			answers: { note: "No Mac to hand" },
+			dismissed: true,
 		});
 
 		await expect(askCheck({ json: "-" })).rejects.toThrow("process.exit(1)");
-		expect(errored.join("\n")).toContain("dismissed the manual check");
-		expect(errored.join("\n")).toContain("Note: No Mac to hand");
+		expect(logged.at(-1)).toContain(
+			'Preview closed without a decision: "PIN shows on the Mac"',
+		);
+		expect(errored).toEqual([]);
 	});
 });

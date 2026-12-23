@@ -5,7 +5,10 @@ import type { CheckActionsProps } from "../../App/SessionContent/PrPreviewSlideI
 import { PhoneCheckNoteField } from "./PhoneCheckNoteField";
 import { PhoneCheckResultRow } from "./PhoneCheckResultRow";
 
-export function PhoneCheckActions({ onResult, onDismiss }: CheckActionsProps) {
+export function PhoneCheckActions({
+	onResult,
+	onClose,
+}: CheckActionsProps & { onClose: () => void }) {
 	const [note, setNote] = useState("");
 	const [sending, setSending] = useState(false);
 	const send = (result: CheckResult) => {
@@ -14,7 +17,7 @@ export function PhoneCheckActions({ onResult, onDismiss }: CheckActionsProps) {
 	};
 	const dismiss = () => {
 		setSending(true);
-		onDismiss(note);
+		onClose();
 	};
 	return (
 		<>

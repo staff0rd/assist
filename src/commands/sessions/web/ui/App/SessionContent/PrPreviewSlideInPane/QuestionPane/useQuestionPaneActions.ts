@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PrPreview } from "../../../../../../shared/SessionInfoBase";
+import { closedPreviewDetails } from "../../closedPreviewDetails";
 import { miroDecisionDetails } from "../../miroDecisionDetails";
 import { autoSubmitAnswers } from "./autoSubmitAnswers";
 import { useAskQuestionAutoSubmit } from "./useAskQuestionAutoSubmit";
@@ -45,6 +46,6 @@ export function useQuestionPaneActions(
 			if (state.answered === questions.length) submit(state.answers);
 		},
 		answer: () => submit(state.answers),
-		dismiss: () => decide("reject", miroDecisionDetails()),
+		close: () => decide("reject", closedPreviewDetails()),
 	};
 }

@@ -4,7 +4,7 @@ import { usePreviewPrimaryAction } from "../../../usePreviewPrimaryAction";
 import type { CheckActionsProps } from "./CheckActionsProps";
 import { CheckNoteField } from "./CheckNoteField";
 
-export function CheckActions({ onResult, onDismiss }: CheckActionsProps) {
+export function CheckActions({ onResult }: CheckActionsProps) {
 	const [note, setNote] = useState("");
 	const primary = usePreviewPrimaryAction();
 	return (
@@ -20,9 +20,6 @@ export function CheckActions({ onResult, onDismiss }: CheckActionsProps) {
 					justifyContent: "flex-end",
 				}}
 			>
-				<Button variant="tonal" onClick={() => onDismiss(note)}>
-					Dismiss
-				</Button>
 				<Button
 					color="error"
 					variant="outlined"

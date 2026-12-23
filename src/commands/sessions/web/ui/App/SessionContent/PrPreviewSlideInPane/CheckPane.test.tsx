@@ -159,29 +159,10 @@ describe("CheckPane", () => {
 		);
 	});
 
-	it("rejects when dismissed", () => {
-		const onDecision = pane();
+	it("offers only the two results in its footer", () => {
+		pane();
 
-		fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-
-		expect(onDecision).toHaveBeenCalledWith(
-			"reject",
-			expect.not.objectContaining({ answers: expect.anything() }),
-		);
-	});
-
-	it("sends the typed note with a dismissal", () => {
-		const onDecision = pane();
-
-		fireEvent.change(screen.getByRole("textbox"), {
-			target: { value: "  No Mac to hand " },
-		});
-		fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-
-		expect(onDecision).toHaveBeenCalledWith(
-			"reject",
-			expect.objectContaining({ answers: { note: "No Mac to hand" } }),
-		);
+		expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
 	});
 
 	it("sends a question about a step to the live session and keeps the check open", async () => {
