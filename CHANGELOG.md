@@ -1,3 +1,10 @@
+# [0.1411.0](https://github.com/staff0rd/assist/compare/v0.1410.0...v0.1411.0) (2026-12-23)
+
+
+### Features
+
+* approve chosen PR announcements ([4fa3513](https://github.com/staff0rd/assist/commit/4fa351371342f56ce070f364a09ce21416afabe2))
+
 # [0.1410.0](https://github.com/staff0rd/assist/compare/v0.1409.0...v0.1410.0) (2026-12-23)
 
 
