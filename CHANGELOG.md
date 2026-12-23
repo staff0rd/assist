@@ -1,3 +1,10 @@
+# [0.1392.0](https://github.com/staff0rd/assist/compare/v0.1391.0...v0.1392.0) (2026-12-23)
+
+
+### Features
+
+* start prompt session on a branch ([d63b6e5](https://github.com/staff0rd/assist/commit/d63b6e555c2bb6bc2e99d1469c1b860213532224))
+
 # [0.1391.0](https://github.com/staff0rd/assist/compare/v0.1390.1...v0.1391.0) (2026-12-23)
 
 
