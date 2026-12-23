@@ -1,3 +1,10 @@
+# [0.1395.0](https://github.com/staff0rd/assist/compare/v0.1394.0...v0.1395.0) (2026-12-23)
+
+
+### Features
+
+* switch dashboard session from CLI ([0207428](https://github.com/staff0rd/assist/commit/020742807eaef90c8b3793eb4ea8062c0e8679c4))
+
 # [0.1394.0](https://github.com/staff0rd/assist/compare/v0.1393.0...v0.1394.0) (2026-12-23)
 
 
