@@ -1,3 +1,10 @@
+## [0.1389.1](https://github.com/staff0rd/assist/compare/v0.1389.0...v0.1389.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep link retries under a second ([bf9237b](https://github.com/staff0rd/assist/commit/bf9237bfef484f585c514bbec493f75ca5ad8a27))
+
 # [0.1389.0](https://github.com/staff0rd/assist/compare/v0.1388.1...v0.1389.0) (2026-12-23)
 
 
