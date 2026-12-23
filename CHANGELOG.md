@@ -1,3 +1,12 @@
+# [0.1397.0](https://github.com/staff0rd/assist/compare/v0.1396.0...v0.1397.0) (2026-12-23)
+
+
+### Features
+
+* give each session a browser window ([e131750](https://github.com/staff0rd/assist/commit/e13175083a49d161945d4f462ad61dd29c6217b1))
+* mark edits inline in rule previews ([7610545](https://github.com/staff0rd/assist/commit/761054502425a27ed2876e04b6915bb240fe3b35))
+* switch phone session from CLI ([b745164](https://github.com/staff0rd/assist/commit/b7451648da2b6e4316ffac318db441ae77d0ccc2))
+
 # [0.1396.0](https://github.com/staff0rd/assist/compare/v0.1395.0...v0.1396.0) (2026-12-23)
 
 
