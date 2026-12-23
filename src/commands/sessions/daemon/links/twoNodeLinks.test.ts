@@ -55,6 +55,7 @@ vi.mock("./readSessionPin", () => ({
 }));
 vi.mock("../../../backlog/getCurrentOrigin", () => ({
 	getCurrentOrigin: () => "github.com/me/app",
+	resolveCurrentOrigin: () => ({ origin: "github.com/me/app", stable: true }),
 }));
 vi.mock("../../../backlog/resolveRepoLocation", () => ({
 	resolveRepoLocation: () => ({ cwd: "C:/git/app" }),
