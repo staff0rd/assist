@@ -3,12 +3,12 @@ import { daemonLog } from "../../daemonLog";
 
 function chromeEnabled(cwd: string, label: string): boolean {
 	try {
-		return loadConfigFrom(cwd).harness.claudeSdkChrome ?? true;
+		return loadConfigFrom(cwd).harness.claudeSdkChrome ?? false;
 	} catch (error) {
 		daemonLog(
 			`${label} claude-sdk: config unreadable for cwd=${cwd}: ${error}`,
 		);
-		return true;
+		return false;
 	}
 }
 

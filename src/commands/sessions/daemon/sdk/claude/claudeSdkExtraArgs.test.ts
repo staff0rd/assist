@@ -17,13 +17,13 @@ function withChrome(claudeSdkChrome: boolean | undefined) {
 describe("claudeSdkExtraArgs", () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it("passes --chrome when the key is unset", () => {
+	it("passes --no-chrome when the key is unset", () => {
 		withChrome(undefined);
 		expect(claudeSdkExtraArgs("/repo", "session s1")).toEqual({
-			chrome: null,
+			"no-chrome": null,
 		});
 		expect(daemonLog).toHaveBeenCalledWith(
-			"session s1 claude-sdk: Claude in Chrome on (--chrome)",
+			"session s1 claude-sdk: Claude in Chrome off (--no-chrome)",
 		);
 	});
 
@@ -32,6 +32,9 @@ describe("claudeSdkExtraArgs", () => {
 		expect(claudeSdkExtraArgs("/repo", "session s1")).toEqual({
 			chrome: null,
 		});
+		expect(daemonLog).toHaveBeenCalledWith(
+			"session s1 claude-sdk: Claude in Chrome on (--chrome)",
+		);
 	});
 
 	it("passes --no-chrome when the key is false", () => {
@@ -44,12 +47,12 @@ describe("claudeSdkExtraArgs", () => {
 		);
 	});
 
-	it("falls back to --chrome and logs when config is unreadable", () => {
+	it("falls back to --no-chrome and logs when config is unreadable", () => {
 		vi.mocked(loadConfigFrom).mockImplementation(() => {
 			throw new Error("bad yaml");
 		});
 		expect(claudeSdkExtraArgs("/repo", "session s1")).toEqual({
-			chrome: null,
+			"no-chrome": null,
 		});
 		expect(daemonLog).toHaveBeenCalledWith(
 			"session s1 claude-sdk: config unreadable for cwd=/repo: Error: bad yaml",

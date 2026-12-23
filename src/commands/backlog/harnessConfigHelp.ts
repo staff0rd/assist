@@ -20,7 +20,7 @@ export const harnessConfigHelp: ConfigHelpEntry[] = [
 	{
 		key: "harness.claudeSdkChrome",
 		setter: "assist config set harness.claudeSdkChrome <true|false>",
-		note: "launch claude-sdk sessions with --chrome (Claude in Chrome); defaults to true",
+		note: "launch claude-sdk sessions with --chrome (Claude in Chrome); defaults to false",
 	},
 	{
 		key: "harness.codexModel",
