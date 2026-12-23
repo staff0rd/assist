@@ -72,6 +72,7 @@ beforeEach(() => {
 	state.missing.clear();
 	vi.stubEnv("CODEX_TOOL_CALL_ID", undefined);
 	vi.stubEnv("CODEX_THREAD_ID", undefined);
+	vi.stubEnv("ASSIST_HARNESS", undefined);
 	mockExecFile.mockImplementation(((
 		_file: string,
 		_args: string[],
@@ -99,6 +100,28 @@ describe("resolveOneShotHarness", () => {
 	it("uses Codex when running inside a Codex agent", () => {
 		vi.stubEnv("CODEX_THREAD_ID", "t1");
 		expect(resolveOneShotHarness()).toBe("codex");
+	});
+
+	it("uses the session's declared harness ahead of the Codex markers and the engine", () => {
+		state.engine = "claude";
+		vi.stubEnv("CODEX_THREAD_ID", "t1");
+		vi.stubEnv("ASSIST_HARNESS", "codex-sdk");
+		expect(resolveOneShotHarness()).toBe("codex-sdk");
+		vi.stubEnv("CODEX_THREAD_ID", undefined);
+		vi.stubEnv("ASSIST_HARNESS", "claude-sdk");
+		state.engine = "codex";
+		expect(resolveOneShotHarness()).toBe("claude-sdk");
+	});
+
+	it("ignores a declared harness it does not know", () => {
+		state.engine = "codex";
+		vi.stubEnv("ASSIST_HARNESS", "bogus");
+		expect(resolveOneShotHarness()).toBe("codex");
+	});
+
+	it("prefers an explicit harness over the session's declared one", () => {
+		vi.stubEnv("ASSIST_HARNESS", "codex");
+		expect(resolveOneShotHarness("claude")).toBe("claude");
 	});
 
 	it("prefers an explicit harness", () => {

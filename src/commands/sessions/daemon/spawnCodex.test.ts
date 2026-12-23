@@ -98,7 +98,7 @@ describe("spawnCodex", () => {
 			["codex", ENV, ...SANDBOX, "Do the thing"],
 			"/repo",
 			"7",
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 
@@ -109,7 +109,7 @@ describe("spawnCodex", () => {
 			["codex", "--no-daemon", ENV, ...SANDBOX, "Do the thing"],
 			"/repo",
 			"7",
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 
@@ -125,7 +125,7 @@ describe("spawnCodex", () => {
 				["codex", "--no-daemon", ENV, ...SANDBOX, ...args, "--", "- one"],
 				"/repo",
 				"7",
-				{},
+				{ ASSIST_HARNESS: "codex" },
 			);
 		},
 	);
@@ -145,7 +145,7 @@ describe("spawnCodex", () => {
 			["codex", "--no-daemon", ENV, ...SANDBOX],
 			"/repo",
 			"7",
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 
@@ -156,7 +156,7 @@ describe("spawnCodex", () => {
 			["codex", "--no-daemon", ENV, ...SANDBOX],
 			undefined,
 			undefined,
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 
@@ -167,7 +167,7 @@ describe("spawnCodex", () => {
 			["codex", "--no-daemon", ENV, ...SANDBOX, "resume", "conv-1"],
 			"/repo",
 			"7",
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 
@@ -183,7 +183,7 @@ describe("spawnCodex", () => {
 			["codex", "--no-daemon", ENV, ...SANDBOX, "resume", "conv-1", "continue"],
 			"/repo",
 			"7",
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 
@@ -207,7 +207,7 @@ describe("spawnCodex", () => {
 				],
 				"/repo",
 				"7",
-				{ ASSIST_LITELLM_API_KEY: "sk-test" },
+				{ ASSIST_LITELLM_API_KEY: "sk-test", ASSIST_HARNESS: "codex" },
 			);
 		});
 
@@ -237,7 +237,7 @@ describe("spawnCodex", () => {
 				],
 				"/repo",
 				"7",
-				{ ASSIST_LITELLM_API_KEY: "sk-test" },
+				{ ASSIST_LITELLM_API_KEY: "sk-test", ASSIST_HARNESS: "codex" },
 			);
 		});
 
@@ -253,7 +253,7 @@ describe("spawnCodex", () => {
 				["codex", "--no-daemon", "-m", "gpt-5.5", ENV, ...SANDBOX],
 				"/repo",
 				"7",
-				{},
+				{ ASSIST_HARNESS: "codex" },
 			);
 		});
 
@@ -266,7 +266,7 @@ describe("spawnCodex", () => {
 				["codex", "--no-daemon", ENV, ...SANDBOX, "resume", "conv-1"],
 				"/repo",
 				"7",
-				{},
+				{ ASSIST_HARNESS: "codex" },
 			);
 		});
 	});
@@ -283,7 +283,7 @@ describe("spawnCodex", () => {
 			["codex", "--no-daemon", ENV, ...SANDBOX],
 			"/repo",
 			"7",
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 
@@ -332,7 +332,7 @@ describe("spawnCodex", () => {
 			["codex", "--no-daemon", ENV, ...SANDBOX],
 			"/repo",
 			"7",
-			{},
+			{ ASSIST_HARNESS: "codex" },
 		);
 	});
 

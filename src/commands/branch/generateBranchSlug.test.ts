@@ -11,6 +11,16 @@ vi.mock("node:child_process", async () =>
 	).childProcessMock(),
 );
 
+vi.mock("../../shared/codexIsolatedHookArgs", () => ({
+	codexIsolatedHookArgs: () => [],
+}));
+vi.mock("../../shared/buildHarnessCodexArgs", () => ({
+	buildHarnessCodexArgs: () => ({ args: [], env: {} }),
+}));
+vi.mock("../../shared/harnessAdapters/detectHarness", () => ({
+	detectHarness: () => ({ supported: true }),
+}));
+
 import { generateBranchSlug } from "./generateBranchSlug";
 
 const mockExecFile = vi.mocked(execFile);
@@ -43,6 +53,15 @@ describe("generateBranchSlug", () => {
 			expect.objectContaining({ encoding: "utf8", timeout: 30_000 }),
 			expect.any(Function),
 		);
+	});
+
+	it("asks the given harness, so a codex-sdk run never calls claude", async () => {
+		resolveWith("add-login-form\n");
+
+		expect(await generateBranchSlug("Add a login form", "codex-sdk")).toBe(
+			"add-login-form",
+		);
+		expect(mockExecFile.mock.calls.map(([file]) => file)).toEqual(["codex"]);
 	});
 
 	it("strips wrapping quotes from the suggestion", async () => {

@@ -49,8 +49,10 @@ export function spawnDrivenSession(
 		abort,
 		control,
 		input: input.messages,
-		childEnv: (base: Record<string, string | undefined>) =>
-			workflowQueryEnv(base, opts.sessionId, opts.launcherEnv, opts.cwd),
+		childEnv: (base: Record<string, string | undefined>) => ({
+			...workflowQueryEnv(base, opts.sessionId, opts.launcherEnv, opts.cwd),
+			ASSIST_HARNESS: driver.harness,
+		}),
 	};
 	startDrivenQuery(driver, context, turn, backgroundTasks);
 	return control.process;

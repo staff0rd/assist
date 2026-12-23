@@ -4,21 +4,30 @@ import {
 	OneShotUnavailableError,
 	runOneShotPrompt,
 } from "../../shared/runOneShotPrompt";
+import type { HarnessKind } from "../../shared/harnesses";
 import { withSpinner } from "../../shared/withSpinner";
 import { deriveBranchSlug } from "./deriveBranchSlug";
 
-export async function generateBranchSlug(description: string): Promise<string> {
+export async function generateBranchSlug(
+	description: string,
+	harness?: HarnessKind,
+): Promise<string> {
 	const fallback = deriveBranchSlug(description);
-	const suggestion = await requestSlug(description);
+	const suggestion = await requestSlug(description, harness);
 	if (!suggestion) return fallback;
 	const slug = deriveBranchSlug(suggestion);
 	return slug === "story" ? fallback : slug;
 }
 
-async function requestSlug(description: string): Promise<string | undefined> {
+async function requestSlug(
+	description: string,
+	harness: HarnessKind | undefined,
+): Promise<string | undefined> {
 	try {
 		const stdout = await withSpinner("Generating a concise branch name", () =>
-			runOneShotPrompt(buildPrompt(description), branchSlugFeature),
+			runOneShotPrompt(buildPrompt(description), branchSlugFeature, {
+				harness,
+			}),
 		);
 		const slug = stdout
 			.trim()

@@ -4,6 +4,7 @@ const SESSION_ENV_KEYS = [
 	"ASSIST_SESSION",
 	"ASSIST_SESSION_ID",
 	"ASSIST_BACKLOG_ITEM_ID",
+	"ASSIST_HARNESS",
 	sdkAgentEnv,
 ] as const;
 

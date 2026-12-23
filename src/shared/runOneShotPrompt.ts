@@ -1,3 +1,4 @@
+import { declaredHarness } from "../lib/declaredHarness";
 import { isCodex } from "../lib/isCodex";
 import { formatUnavailable } from "./harnessAdapters/formatUnavailable";
 import { harnessAdapter } from "./harnessAdapters/harnessAdapter";
@@ -14,7 +15,11 @@ export class OneShotUnavailableError extends Error {
 }
 
 export function resolveOneShotHarness(preferred?: HarnessKind): HarnessKind {
-	return preferred ?? (isCodex() ? "codex" : loadConfig().harness.engine);
+	return (
+		preferred ??
+		declaredHarness() ??
+		(isCodex() ? "codex" : loadConfig().harness.engine)
+	);
 }
 
 export async function runOneShotPrompt(

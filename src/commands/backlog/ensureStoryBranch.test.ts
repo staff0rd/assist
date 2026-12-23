@@ -131,6 +131,19 @@ describe("ensureStoryBranch", () => {
 		});
 	});
 
+	it("generates the slug on the run's harness", async () => {
+		mockLoadConfig.mockReturnValue(
+			makeAssistConfig({ prs: { required: true } }),
+		);
+
+		await ensureStoryBranch(
+			makeBacklogItem({ name: "Add login form" }),
+			"codex-sdk",
+		);
+
+		expect(mockGenerate).toHaveBeenCalledWith("Add login form", "codex-sdk");
+	});
+
 	it("passes the associated Jira key through to the branch name", async () => {
 		mockLoadConfig.mockReturnValue(
 			makeAssistConfig({ prs: { required: true } }),

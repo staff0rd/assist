@@ -25,6 +25,7 @@ export function spawnCodex(opts: SpawnOpts = {}) {
 		ASSIST_SESSION: "1",
 		ASSIST_SESSION_ID: opts.sessionId,
 		ASSIST_BACKLOG_ITEM_ID: process.env.ASSIST_BACKLOG_ITEM_ID,
+		ASSIST_HARNESS: "codex",
 	});
 	return spawnPty(
 		[
@@ -38,7 +39,7 @@ export function spawnCodex(opts: SpawnOpts = {}) {
 		],
 		opts.cwd,
 		opts.sessionId,
-		override.env,
+		{ ...override.env, ASSIST_HARNESS: "codex" },
 	);
 }
 

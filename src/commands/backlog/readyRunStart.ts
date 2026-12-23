@@ -1,3 +1,4 @@
+import type { HarnessKind } from "../../shared/harnesses";
 import { appendDaemonLog } from "../sessions/daemon/appendDaemonLog";
 import { discardStalePause } from "./discardStalePause";
 import { ensureStoryBranch } from "./ensureStoryBranch";
@@ -12,6 +13,7 @@ export async function readyRunStart(
 	id: string,
 	item: BacklogItem,
 	resumeSessionId: string | undefined,
+	harness?: HarnessKind,
 ): Promise<boolean> {
 	if (isWake() && item.status !== "in-progress") {
 		appendDaemonLog(
@@ -19,7 +21,7 @@ export async function readyRunStart(
 		);
 		return false;
 	}
-	await ensureStoryBranch(item);
+	await ensureStoryBranch(item, harness);
 	await setStatus(id, "in-progress");
 	discardStalePause(item.id);
 	if (isWake()) await failOrphanedPhases(item.id);

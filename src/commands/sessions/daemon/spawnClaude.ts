@@ -14,7 +14,9 @@ type SpawnOpts = {
 };
 
 export function spawnClaude(opts: SpawnOpts = {}) {
-	return spawnPty(buildArgs(opts), opts.cwd, opts.sessionId);
+	return spawnPty(buildArgs(opts), opts.cwd, opts.sessionId, {
+		ASSIST_HARNESS: "claude",
+	});
 }
 
 function buildArgs(opts: SpawnOpts): string[] {

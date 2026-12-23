@@ -13,6 +13,7 @@ vi.mock("./phaseRun/failOrphanedPhases", () => ({
 vi.mock("./shared", () => ({ setStatus: vi.fn() }));
 vi.mock("./phaseRun/isWake", () => ({ isWake: vi.fn(() => false) }));
 
+import { ensureStoryBranch } from "./ensureStoryBranch";
 import { clearFailedPhases } from "./phaseRun/clearFailedPhases";
 import { failOrphanedPhases } from "./phaseRun/failOrphanedPhases";
 import { isWake } from "./phaseRun/isWake";
@@ -31,6 +32,12 @@ describe("readyRunStart", () => {
 		expect(setStatus).toHaveBeenCalledWith("a1", "in-progress");
 		expect(clearFailedPhases).toHaveBeenCalledWith(1);
 		expect(failOrphanedPhases).not.toHaveBeenCalled();
+	});
+
+	it("puts the item on its branch using the run's harness", async () => {
+		const item = makeBacklogItem({ status: "todo" });
+		await readyRunStart("a1", item, undefined, "codex-sdk");
+		expect(ensureStoryBranch).toHaveBeenCalledWith(item, "codex-sdk");
 	});
 
 	it("keeps failed phases and fails orphans when the daemon wakes the run", async () => {

@@ -100,6 +100,7 @@ vi.mock("./acquireLock", () => ({
 import { appendDaemonLog } from "../sessions/daemon/appendDaemonLog";
 import { acquireLock, foreignLockHolder, releaseLock } from "./acquireLock";
 import { clearPause, consumePause, isPausePending } from "./consumePause";
+import { ensureStoryBranch } from "./ensureStoryBranch";
 import { executePhase } from "./executePhase";
 import { prepareRun } from "./prepareRun";
 import { reloadPlan } from "./reloadPlan";
@@ -279,6 +280,20 @@ describe("run", () => {
 				{ harness: "pi" },
 				{ harness: "pi" },
 			]);
+		});
+
+		it("puts the story on its branch with the run's harness", async () => {
+			const item = makeBacklogItem({ plan });
+			mockPrepareRun.mockReturnValue({
+				item,
+				plan: makePlan(item),
+				startPhase: 0,
+			});
+			mockExecutePhase.mockResolvedValue(advance);
+
+			await run("1", { harness: "codex-sdk" });
+
+			expect(ensureStoryBranch).toHaveBeenCalledWith(item, "codex-sdk");
 		});
 
 		it("should pass the review phase as the last element", async () => {

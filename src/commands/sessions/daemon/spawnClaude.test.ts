@@ -20,6 +20,7 @@ describe("spawnClaude", () => {
 			["claude", "--settings", "/hooks.json", "--resume", "abc-123"],
 			"/repo",
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -41,6 +42,7 @@ describe("spawnClaude", () => {
 			],
 			"/repo",
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -51,6 +53,7 @@ describe("spawnClaude", () => {
 			["claude", "--settings", "/hooks.json", "Do the thing"],
 			undefined,
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -68,6 +71,7 @@ describe("spawnClaude", () => {
 			],
 			undefined,
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -83,6 +87,7 @@ describe("spawnClaude", () => {
 				["claude", "--settings", "/hooks.json", ...args, "--", "- one"],
 				undefined,
 				undefined,
+				{ ASSIST_HARNESS: "claude" },
 			);
 		},
 	);
@@ -94,6 +99,7 @@ describe("spawnClaude", () => {
 			["claude", "--settings", "/hooks.json"],
 			undefined,
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -111,6 +117,7 @@ describe("spawnClaude", () => {
 			],
 			undefined,
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -121,6 +128,7 @@ describe("spawnClaude", () => {
 			["claude", "--settings", "/hooks.json", "--resume", "abc-123"],
 			undefined,
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -144,6 +152,7 @@ describe("spawnClaude", () => {
 			],
 			undefined,
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -165,6 +174,7 @@ describe("spawnClaude", () => {
 			],
 			undefined,
 			undefined,
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 
@@ -175,6 +185,7 @@ describe("spawnClaude", () => {
 			["claude", "--settings", "/hooks.json", "Do the thing"],
 			undefined,
 			"7",
+			{ ASSIST_HARNESS: "claude" },
 		);
 	});
 });

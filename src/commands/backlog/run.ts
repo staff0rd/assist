@@ -6,14 +6,9 @@ import { awaitLockHolderExit } from "./awaitLockHolderExit";
 import { releaseLockOnSignal } from "./releaseLockOnSignal";
 import { launchBlocker } from "../../shared/harnessAdapters/launchBlocker";
 import { parseItemId } from "./formatItemId";
-import { prepareRun } from "./prepareRun";
 import { reportDuplicateRun } from "./reportDuplicateRun";
-import { resumeDoneConversation } from "./resumeDoneConversation";
 import type { BacklogRunOptions } from "./types";
-import { runPrepared } from "./runPrepared";
-import { withoutResumeSession } from "../../shared/spawnClaude";
-import { logProgress } from "./logProgress";
-import { readyRunStart } from "./readyRunStart";
+import { runLocked } from "./runLocked";
 
 export async function run(
 	id: string,
@@ -46,24 +41,4 @@ export async function run(
 		disposeSignalRelease();
 		releaseLock(itemId);
 	}
-}
-
-async function runLocked(
-	id: string,
-	spawnOptions?: BacklogRunOptions,
-): Promise<boolean> {
-	const prepared = await prepareRun(id, spawnOptions?.resumeSessionId);
-	if (!prepared) return false;
-	if ("kind" in prepared) {
-		return resumeDoneConversation(prepared, spawnOptions);
-	}
-
-	if (!(await readyRunStart(id, prepared.item, spawnOptions?.resumeSessionId)))
-		return true;
-	logProgress(prepared);
-	return runPrepared(
-		id,
-		prepared,
-		prepared.dropResume ? withoutResumeSession(spawnOptions) : spawnOptions,
-	);
 }
