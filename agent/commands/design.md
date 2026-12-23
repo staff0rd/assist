@@ -29,6 +29,8 @@ The design system prompt is written for a filesystem-based project, so it talks 
 
 Load the `artifact-design` skill before writing the page, write the HTML to a file, then publish that file with the `Artifact` tool. When iterating, edit the same file and publish again so the URL stays stable. Keep a design on disk only as a working intermediate, or when the user asks for a file specifically.
 
+Do not open or screenshot the artifact to check how it renders, and do not send a verifier subagent to do it. This overrides the design system prompt's verification steps: the user sees the render when they review it.
+
 Without an `Artifact` tool, the HTML file is the deliverable: write it inside the repo (not a temporary directory) and give the user its absolute path. When iterating, edit the same file.
 
 ## Designing a new backlog item's UI change
