@@ -1,4 +1,5 @@
 import { apiWsUrl } from "../../../../apiUrl";
+import { dashboardUse } from "../../../dashboardUse";
 import { handleWsMessage } from "./createWsConnection/handleWsMessage";
 import { parseWsFrame } from "./createWsConnection/parseWsFrame";
 import type { WsDispatch } from "../WsDispatch";
@@ -18,6 +19,7 @@ export function createWsConnection(
 		lifecycle.onOpen?.();
 		ws.send(JSON.stringify({ type: "hello" }));
 		ws.send(JSON.stringify({ type: "history" }));
+		ws.send(JSON.stringify(dashboardUse.openedMessage()));
 	};
 
 	ws.onmessage = (e) => {

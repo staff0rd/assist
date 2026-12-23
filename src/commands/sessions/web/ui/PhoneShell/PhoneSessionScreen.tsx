@@ -2,7 +2,7 @@ import type { SessionSocket } from "../useSessionSocket";
 import { useSessionPreviewTabs } from "../App/SessionContent/SessionArea/SessionPreviewSplit/PreviewTabs/useSessionPreviewTabs";
 import { usePreviewCloseState } from "../App/SessionContent/SessionArea/SessionPreviewSplit/PrPreviewSplit/PrPreviewSlideIn/TabbedPreviewPane/usePreviewCloseState";
 import { PreviewCloseContext } from "../App/SessionContent/usePreviewCloseContext";
-import { sessionTitle } from "../App/sessionTitle";
+import { sessionTitle } from "../../../shared/sessionTitle";
 import { PhoneMoreButton } from "./PhoneActions/PhoneMoreButton";
 import { PhoneBackButton } from "./PhoneBackButton";
 import { PhoneNavBar } from "./PhoneNavBar";

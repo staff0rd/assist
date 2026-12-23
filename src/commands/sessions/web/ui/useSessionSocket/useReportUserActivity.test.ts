@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { renderHook } from "@testing-library/react";
+import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dashboardUse } from "./dashboardUse";
 import {
 	USER_ACTIVITY_THROTTLE_MS,
 	useReportUserActivity,
@@ -14,7 +15,9 @@ function setVisibility(state: DocumentVisibilityState) {
 }
 
 afterEach(() => {
+	cleanup();
 	vi.useRealTimers();
+	vi.restoreAllMocks();
 	setVisibility("visible");
 });
 
@@ -59,5 +62,47 @@ describe("useReportUserActivity", () => {
 		setVisibility("visible");
 		document.dispatchEvent(new Event("pointerdown"));
 		expect(send).not.toHaveBeenCalled();
+	});
+
+	it("reports at once when the window regains focus inside the throttle", () => {
+		const send = vi.fn();
+		renderHook(() => useReportUserActivity(send));
+		document.dispatchEvent(new Event("keydown"));
+		globalThis.dispatchEvent(new Event("focus"));
+		expect(send).toHaveBeenCalledTimes(2);
+		expect(send).toHaveBeenLastCalledWith({ type: "user-activity" });
+	});
+
+	it("reports at once when used after another dashboard took over", () => {
+		const send = vi.fn();
+		renderHook(() => useReportUserActivity(send));
+		document.dispatchEvent(new Event("keydown"));
+		dashboardUse.supersede();
+		document.dispatchEvent(new Event("keydown"));
+		document.dispatchEvent(new Event("keydown"));
+		expect(send).toHaveBeenCalledTimes(2);
+	});
+
+	it("marks the pointer crossing an unfocused window as a hover", () => {
+		vi.spyOn(document, "hasFocus").mockReturnValue(false);
+		const send = vi.fn();
+		renderHook(() => useReportUserActivity(send));
+		dashboardUse.supersede();
+		document.dispatchEvent(new Event("pointermove"));
+		expect(send).toHaveBeenCalledWith({ type: "user-activity", hover: true });
+		document.dispatchEvent(new Event("pointerdown"));
+		expect(send).toHaveBeenLastCalledWith({ type: "user-activity" });
+	});
+
+	it("tells a reconnected daemon how long ago the dashboard was used", () => {
+		vi.useFakeTimers();
+		renderHook(() => useReportUserActivity(vi.fn()));
+		document.dispatchEvent(new Event("keydown"));
+		vi.advanceTimersByTime(5_000);
+		expect(dashboardUse.openedMessage()).toEqual({
+			type: "dashboard-opened",
+			usedMsAgo: 5_000,
+		});
+		expect(dashboardUse.isLastUsed()).toBe(false);
 	});
 });

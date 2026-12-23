@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import { statusPillSx } from "../../designSystem/statusPillSx";
-import { sessionTitle } from "../sessionTitle";
+import { sessionTitle } from "../../../../shared/sessionTitle";
 import type { SessionInfo } from "../../types";
 import { BoardCard } from "./BoardCard";
 import { CardBacklogChips } from "./CardBacklogChips";

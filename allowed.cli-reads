@@ -85,6 +85,7 @@ assist sessions nodes doctor
 assist sessions nodes logs
 assist sessions output
 assist sessions previews
+assist sessions switch
 assist sessions wrap-up
 assist ask
 assist show

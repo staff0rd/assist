@@ -1,5 +1,5 @@
 import type { Location } from "react-router";
-import { sessionTitle } from "../../App/sessionTitle";
+import { sessionTitle } from "../../../../shared/sessionTitle";
 import type { SessionSocket } from "../../useSessionSocket";
 import { backlogPageTitles } from "../PhoneBacklog/backlogPageTitles";
 import { activePhoneTab } from "../PhoneTabBar/activePhoneTab";

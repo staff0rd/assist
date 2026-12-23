@@ -1,12 +1,14 @@
 import type { SessionClient } from "./broadcast";
 import { BrowserPromptTracker } from "./BrowserPromptTracker";
 import type { Session } from "./createSession";
+import { LastUsedDashboard } from "./LastUsedDashboard";
 import { VerifyTracker } from "./VerifyTracker";
 
-/** Session state that lasts only as long as the CLI connection that reported it. */
+/** State that lasts only as long as the connection that reported it. */
 export class ConnectionTrackers {
 	readonly verify: VerifyTracker;
 	readonly browserPrompts: BrowserPromptTracker;
+	readonly dashboards = new LastUsedDashboard();
 
 	constructor(sessions: Map<string, Session>, notify: () => void) {
 		this.verify = new VerifyTracker(sessions, notify);
@@ -16,5 +18,6 @@ export class ConnectionTrackers {
 	clear(client: SessionClient): void {
 		this.verify.clear(client);
 		this.browserPrompts.clear(client);
+		this.dashboards.forget(client);
 	}
 }

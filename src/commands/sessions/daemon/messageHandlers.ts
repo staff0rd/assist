@@ -6,6 +6,7 @@ import { autopilotHandlers } from "./autopilot/autopilotHandlers";
 import { sendTo } from "./broadcast";
 import { browserPromptHandlers } from "./browserPromptHandlers";
 import { handleHelloRequest } from "./handleHelloRequest";
+import { handleDashboardOpened } from "./handleDashboardOpened";
 import { handleDequeue } from "./handleDequeue";
 import { handleReadContext } from "./handleReadContext";
 import { handleRewind } from "./handleRewind";
@@ -31,6 +32,7 @@ import { handleSessionYolo } from "./handleSessionYolo";
 import { handleSetStatus } from "./handleSetStatus";
 import { handleSubscribeLogs } from "./handleSubscribeLogs";
 import { inboxHandlers } from "./inbox/inboxHandlers";
+import { handleSwitchSession } from "./handleSwitchSession";
 import { handleUserActivity } from "./handleUserActivity";
 import { lifecycleHandlers } from "./lifecycleHandlers";
 import { pinHandlers } from "./pins/pinHandlers";
@@ -111,6 +113,8 @@ export const messageHandlers: Record<string, Handler> = {
 	"session-queued": handleSessionQueued,
 	...previewHandlers,
 	"user-activity": handleUserActivity,
+	"dashboard-opened": handleDashboardOpened,
+	"switch-session": handleSwitchSession,
 	"ui-status": (_client, _m, d) =>
 		daemonLog(`ui rendered: id=${d.sessionId} status=${d.status}`),
 };

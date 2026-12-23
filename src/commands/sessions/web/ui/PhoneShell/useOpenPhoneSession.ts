@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useParams } from "react-router";
-import { sessionTitle } from "../App/sessionTitle";
+import { sessionTitle } from "../../../shared/sessionTitle";
 import type { SessionInfo } from "../types";
 import type { SessionSocket } from "../useSessionSocket";
 import { useLastSession } from "./PhoneActions/useLastSession";

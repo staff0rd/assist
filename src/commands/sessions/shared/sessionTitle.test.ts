@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sessionTitle } from "./sessionTitle";
-import { makeSessionInfo } from "../../../../../test/mothers/makeSessionInfo";
+import { makeSessionInfo } from "../../../test/mothers/makeSessionInfo";
 
 describe("sessionTitle", () => {
 	it("shows the first arg (slash command) for assist sessions", () => {

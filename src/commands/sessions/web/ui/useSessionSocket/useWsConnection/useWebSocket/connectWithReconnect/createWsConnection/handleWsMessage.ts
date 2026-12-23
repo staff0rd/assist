@@ -8,6 +8,7 @@ import { handleOutput } from "./handleWsMessage/handleOutput";
 import { handleRunConflict } from "./handleWsMessage/handleRunConflict";
 import { handleSessions } from "./handleWsMessage/handleSessions";
 import { handleSnapshot } from "./handleWsMessage/handleSnapshot";
+import { dashboardUse } from "../../../../dashboardUse";
 import { dequeueReplies } from "../../../../dequeueReplies";
 import { contextBreakdownReplies } from "../../../../contextBreakdownReplies";
 import { browserPromptReplies } from "../../../../browserPromptReplies";
@@ -56,6 +57,8 @@ const wsHandlers: Record<string, (msg: Msg, d: WsDispatch) => void> = {
 		pinCardStore.resolve(msg.cardId, msg.approved ? "approved" : "failed"),
 	"unlock-pin-cleared": (msg) => pinCardStore.closeCard(msg.cardId),
 	"run-conflict": handleRunConflict,
+	"show-session": (msg, d) => d.setSwitchRequest(msg.sessionId as string),
+	"dashboard-superseded": () => dashboardUse.supersede(),
 	limits: handleLimits,
 	clear: handleClear,
 	output: handleOutput,

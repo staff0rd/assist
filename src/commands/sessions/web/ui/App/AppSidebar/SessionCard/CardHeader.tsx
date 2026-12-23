@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { cardTitleClassName } from "./cardTitleClassName";
 import { CardHeaderActions } from "./CardHeader/CardHeaderActions";
-import { sessionTitle } from "../../sessionTitle";
+import { sessionTitle } from "../../../../../shared/sessionTitle";
 import type { CardHeaderProps } from "../../../types";
 import { sessionTextSize } from "../../sessionTextSize";
 import { sessionTypeSize } from "../../sessionTypeSize";

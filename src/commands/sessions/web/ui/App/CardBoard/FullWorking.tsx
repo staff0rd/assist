@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { sessionTitle } from "../sessionTitle";
+import { sessionTitle } from "../../../../shared/sessionTitle";
 import type { SessionInfo } from "../../types";
 import { CardBacklogChips } from "./CardBacklogChips";
 import { CardRepo } from "./CardRepo";

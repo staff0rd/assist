@@ -4,6 +4,7 @@ import { useAdoptRepoCard } from "./useAppShell/useAdoptRepoCard";
 import { useRepoSelection } from "./useAppShell/useRepoSelection";
 import { useSessionLaunch } from "./useAppShell/useSessionLaunch";
 import { useSessionSocket } from "../../useSessionSocket";
+import { useShowSwitchedSession } from "./useAppShell/useShowSwitchedSession";
 import { useSidebarCollapsed } from "./useAppShell/useSidebarCollapsed";
 import { useLoadHotkeyBindings } from "./useAppShell/useLoadHotkeyBindings";
 
@@ -28,6 +29,7 @@ export function useAppShell() {
 		onSelect: socket.selectSession,
 	});
 	const { launch, viewLaunchedSession } = useSessionLaunch(socket);
+	useShowSwitchedSession(socket);
 	useLoadHotkeyBindings(socket.reconnecting);
 	const sidebarCollapse = useSidebarCollapsed();
 	trackChangedValues("shell", {

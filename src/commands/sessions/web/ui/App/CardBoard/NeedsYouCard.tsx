@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import { BoardCard } from "./BoardCard";
-import { sessionTitle } from "../sessionTitle";
+import { sessionTitle } from "../../../../shared/sessionTitle";
 import type { SessionInfo } from "../../types";
 import { askedText } from "./askedText";
 import { CardPhaseProgress } from "./CardPhaseProgress";

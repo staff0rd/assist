@@ -4279,6 +4279,7 @@ Commands:
                                    <node>:<id> for a linked node)
   set-status [options] <status>    Report the current session's status to the sessions daemon (used
                                    by Claude Code and Codex hooks)
+  switch <id>                      Show a session in the dashboard you used last
   wrap-up                          Report the current session's wrap-up verdict (called by /wrap-up)
   nodes [options]                  List this node and every linked node with its link state
 
@@ -4470,6 +4471,17 @@ Options:
   --source <source>  Originating hook (permission, stop, notification, prompt, pretool, posttool)
   --ack              Retry delivery until the daemon acknowledges it (without it, a single attempt)
   -h, --help         display help for command
+
+=== assist sessions switch --help
+Usage: assist sessions switch [options] <id>
+
+Show a session in the dashboard you used last
+
+Arguments:
+  id          Session id from assist sessions list (<node>:<id> for a linked node)
+
+Options:
+  -h, --help  display help for command
 
 === assist sessions wrap-up --help
 Usage: assist sessions wrap-up [options] [command]

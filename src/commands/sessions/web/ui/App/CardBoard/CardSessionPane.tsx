@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { sessionTitle } from "../sessionTitle";
+import { sessionTitle } from "../../../../shared/sessionTitle";
 import { ApiNodeContext } from "../../useApiNode";
 import type { SessionInfo } from "../../types";
 import type { SessionSocket } from "../../useSessionSocket";

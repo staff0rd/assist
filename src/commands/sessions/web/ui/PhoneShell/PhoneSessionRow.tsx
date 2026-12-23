@@ -2,7 +2,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import { useNavigate } from "react-router";
-import { sessionTitle } from "../App/sessionTitle";
+import { sessionTitle } from "../../../shared/sessionTitle";
 import { displayStatus } from "../displayStatus";
 import type { SessionInfo } from "../types";
 import { PhoneSwipeRow } from "./PhoneActions/PhoneSwipeRow";

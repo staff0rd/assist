@@ -1,8 +1,8 @@
-import { isDraftCommand } from "../../../shared/isDraftCommand";
-import { sessionTitlePrompt } from "../../../shared/sessionTitlePrompt";
-import type { SessionInfo } from "../types";
+import { isDraftCommand } from "./isDraftCommand";
+import { sessionTitlePrompt } from "./sessionTitlePrompt";
+import type { SessionInfoBase } from "./SessionInfoBase";
 
-export function sessionTitle(session: SessionInfo): string {
+export function sessionTitle(session: SessionInfoBase): string {
 	const { activity } = session;
 	if (session.title) return session.title;
 	if (activity?.kind === "backlog") {
@@ -29,7 +29,7 @@ export function sessionTitle(session: SessionInfo): string {
 
 // The prompt text (when the user entered one) is the trailing non-flag arg,
 // e.g. ["draft", "--once", "add dark mode"] -> "add dark mode"
-function awaitingTitle(session: SessionInfo): string | undefined {
+function awaitingTitle(session: SessionInfoBase): string | undefined {
 	return sessionTitlePrompt(session) ? `Session ${session.id}` : undefined;
 }
 

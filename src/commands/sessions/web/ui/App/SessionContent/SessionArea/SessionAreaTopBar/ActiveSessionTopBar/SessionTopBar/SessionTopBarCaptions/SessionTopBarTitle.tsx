@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { activityItemIds } from "../../../../../../../../../../../shared/activityItemIds";
 import { BacklogItemChip } from "../../../../../../BacklogItemChip";
-import { sessionTitle } from "../../../../../../sessionTitle";
+import { sessionTitle } from "../../../../../../../../../shared/sessionTitle";
 import { repoGroupCwd } from "../../../../../../../repoGroupKey";
 import type { SessionInfo } from "../../../../../../../types";
 

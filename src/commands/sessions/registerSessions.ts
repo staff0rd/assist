@@ -10,6 +10,7 @@ import { registerPreviewCommands } from "./previews/registerPreviewCommands";
 import { registerSendCommand } from "./registerSendCommand";
 import { registerSetStatusCommand } from "./registerSetStatusCommand";
 import { registerSessionsWeb } from "./registerSessionsWeb";
+import { registerSwitchCommand } from "./registerSwitchCommand";
 import { registerWrapUpCommand } from "./registerWrapUpCommand";
 import { harnessDefaultsConfigHelp } from "../backlog/harnessDefaultsConfigHelp";
 import { sessionsConfigHelp } from "./sessionsConfigHelp";
@@ -38,6 +39,7 @@ export function registerSessions(program: Command): void {
 	registerPreviewCommands(cmd);
 	registerSendCommand(cmd);
 	registerSetStatusCommand(cmd);
+	registerSwitchCommand(cmd);
 	registerWrapUpCommand(cmd);
 	registerNodes(cmd);
 

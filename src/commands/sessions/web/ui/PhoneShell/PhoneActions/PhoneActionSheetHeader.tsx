@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import { repoLabel } from "../../App/repoLabel";
-import { sessionTitle } from "../../App/sessionTitle";
+import { sessionTitle } from "../../../../shared/sessionTitle";
 import { displayStatus } from "../../displayStatus";
 import type { SessionInfo } from "../../types";
 import { PhoneConversationIdChip } from "../PhoneConversationIdChip";
