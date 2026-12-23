@@ -152,8 +152,15 @@ describe("decorateLinkStatus", () => {
 			expect(labelOf(anchor)).toBeNull();
 		});
 
-		it("is not shown when the server returns only states", async () => {
-			stubStates({ ok: true, states: { "org/repo#1087": "issue-open" } });
+		it.each([
+			["returns only states", {}],
+			["finds no board statuses", { boards: {} }],
+		])("is not shown when the server %s", async (_, extra) => {
+			stubStates({
+				ok: true,
+				states: { "org/repo#1087": "issue-open" },
+				...extra,
+			});
 			const anchor = render(`<a href="${ISSUE}">#1087</a>`);
 			await decorate();
 			expect(anchor.querySelector("svg")).not.toBeNull();

@@ -2,6 +2,7 @@ import { linkItemBoard, type BoardLinkItem } from "./linkItemBoard";
 import { linkItemState } from "./linkItemState";
 import { linkStatusQuery } from "./linkStatusQuery";
 import type { LinkRef, LinkResult } from "./LinkState";
+import { projectAccess } from "./projectAccess";
 import {
 	runLinkStatusQuery,
 	type LinkStatusResponse,
@@ -14,10 +15,21 @@ function responseItems(refs: LinkRef[], { data }: LinkStatusResponse): Items {
 	return refs.map((_, i) => data[`i${i}`]?.issueOrPullRequest);
 }
 
-function projectsUnreadable({ errors }: LinkStatusResponse): boolean {
-	return (errors ?? []).some(
-		({ type, path }) =>
-			type === "INSUFFICIENT_SCOPES" || path?.includes("projectItems"),
+function lacksProjectScope({ errors }: LinkStatusResponse): boolean {
+	return (errors ?? []).some(({ type }) => type === "INSUFFICIENT_SCOPES");
+}
+
+function someProjectsRefused({ errors }: LinkStatusResponse): boolean {
+	return (errors ?? []).some(({ path }) => path?.includes("projectItems"));
+}
+
+async function queryStateOnly(
+	refs: LinkRef[],
+	run: typeof runLinkStatusQuery,
+): Promise<Items> {
+	return responseItems(
+		refs,
+		await run(linkStatusQuery(refs, { boards: false })),
 	);
 }
 
@@ -25,12 +37,16 @@ async function queryItems(
 	refs: LinkRef[],
 	run: typeof runLinkStatusQuery,
 ): Promise<Items> {
+	if (projectAccess.isRefused()) return queryStateOnly(refs, run);
 	const response = await run(linkStatusQuery(refs));
-	if (!projectsUnreadable(response)) return responseItems(refs, response);
+	const scopeMissing = lacksProjectScope(response);
+	if (scopeMissing) projectAccess.refuse();
+	if (!scopeMissing && !someProjectsRefused(response))
+		return responseItems(refs, response);
 	const items = response.data ? responseItems(refs, response) : [];
 	if (items.length > 0 && items.every(Boolean)) return items;
-	const stateOnly = await run(linkStatusQuery(refs, { boards: false }));
-	return responseItems(refs, stateOnly).map((item, i) => items[i] ?? item);
+	const stateOnly = await queryStateOnly(refs, run);
+	return stateOnly.map((item, i) => items[i] ?? item);
 }
 
 export async function queryLinkStates(
