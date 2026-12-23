@@ -19,7 +19,7 @@ export function usePrPane(options: PrPaneOptions) {
 	const { decision: shotsForDecision, ...shots } = usePaneScreenshots(options);
 	const { decideWithChannel, ...channel } = useAlsoToChannel(options);
 	const { decideWithSettings, ...newSession } = useNewSessionSettings(
-		options.newSession,
+		options,
 		decideWithChannel,
 	);
 	const decision = usePrDecision(

@@ -1,6 +1,6 @@
 import type { Session } from "./createSession";
 import type { PersistedSession } from "./persistedSessionSchema";
-import { persistedOpenPreviews } from "./persistedOpenPreviews";
+import { persistedPreviewState } from "./persistedPreviewState";
 import { updateOutputTail } from "./updateOutputTail";
 import { accumulatedRunningMs } from "./accumulatedRunningMs";
 
@@ -38,13 +38,9 @@ export function toPersistedSession(session: Session): PersistedSession {
 		yolo: session.yolo,
 		autopilot: session.autopilot,
 		reviewStarted: session.reviewStarted,
-		highLevelReviewHead: session.highLevelReviewHead,
 		launchedFrom: session.launchedFrom,
 		pendingPrompts: session.pendingPrompts,
-		pendingDeferredResults: session.pendingDeferredResults,
-		closedPreviewNotes: session.closedPreviewNotes,
-		deferredCommands: session.deferredCommands,
-		openPreviews: persistedOpenPreviews(session),
+		...persistedPreviewState(session),
 		interrupted: session.interrupted,
 		undurable: session.undurable,
 		awaitingSeed: session.awaitingSeed,

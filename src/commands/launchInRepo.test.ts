@@ -280,6 +280,7 @@ describe("launchInRepo", () => {
 			beforeEach(async () => {
 				preview.mockResolvedValue({
 					decision: "approve",
+					newSession: { yolo: false, autoStart: true },
 					comments: [{ quote: "a thing", note: "say why" }],
 				});
 				await launchInRepo("draft", handoff);
@@ -297,6 +298,18 @@ describe("launchInRepo", () => {
 					["draft", "--once", "a thing, because"],
 					clone,
 					expect.anything(),
+				);
+			});
+
+			it("starts with the settings chosen at approval", async () => {
+				state.targetYolo = true;
+
+				await launchInRepo("draft", revised);
+
+				expect(request).toHaveBeenCalledExactlyOnceWith(
+					expect.anything(),
+					clone,
+					{ yolo: false, autoApprove: true },
 				);
 			});
 

@@ -1,6 +1,7 @@
 import { harnessKinds } from "../../../shared/harnessKinds";
 import { z } from "zod";
 import { activitySchema } from "../../../shared/emitActivity";
+import { newSessionSettingsSchema } from "../shared/newSessionSettingsSchema";
 import { pendingDeferredCommandSchema } from "./pendingDeferredCommandSchema";
 import { persistedOpenPreviewSchema } from "./persistedOpenPreviewSchema";
 
@@ -43,6 +44,9 @@ export const persistedSessionSchema = z.object({
 	autopilot: z.string().optional(),
 	reviewStarted: z.boolean().optional(),
 	highLevelReviewHead: z.string().optional(),
+	keptNewSessionSettings: z
+		.record(z.string(), newSessionSettingsSchema)
+		.optional(),
 	launchedFrom: z.string().optional(),
 	pendingPrompts: z.array(z.string()).optional(),
 	pendingDeferredResults: z.array(z.string()).optional(),

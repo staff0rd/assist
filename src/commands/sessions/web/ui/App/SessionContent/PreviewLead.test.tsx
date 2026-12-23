@@ -10,29 +10,34 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NewSessionDetails } from "../../../../shared/newSessionDetailsSchema";
 import { createDesignTheme } from "../../designSystem/createDesignTheme";
+import { KeepNewSessionSettingsContext } from "../../useKeepNewSessionSettings";
 import { PrPreviewPane } from "./PrPreviewSlideInPane/PrPreviewPane";
 
 afterEach(cleanup);
 
 function renderPane(newSession: NewSessionDetails) {
 	const onDecision = vi.fn();
+	const keep = vi.fn();
 	const { container } = render(
 		<ThemeProvider theme={createDesignTheme("dark")}>
-			<PrPreviewPane
-				preview={{
-					requestId: "r1",
-					title: "New session",
-					body: "Fix the thing",
-					prNumber: null,
-					kind: "new-session",
-					newSession,
-				}}
-				onDecision={onDecision}
-			/>
+			<KeepNewSessionSettingsContext.Provider value={keep}>
+				<PrPreviewPane
+					sessionId="s1"
+					preview={{
+						requestId: "r1",
+						title: "New session",
+						body: "Fix the thing",
+						prNumber: null,
+						kind: "new-session",
+						newSession,
+					}}
+					onDecision={onDecision}
+				/>
+			</KeepNewSessionSettingsContext.Provider>
 		</ThemeProvider>,
 	);
 	const band = screen.getByTestId("new-session-band");
-	return { onDecision, container, band };
+	return { onDecision, keep, container, band };
 }
 
 describe("a new session's desktop pane", () => {
@@ -97,6 +102,29 @@ describe("a new session's desktop pane", () => {
 			expect(switchNames()).toEqual(expected);
 		},
 	);
+
+	it("opens with the settings kept from an earlier preview", () => {
+		renderPane({
+			type: "draft",
+			repo: "target",
+			yolo: true,
+			settings: { yolo: false, autoStart: true },
+		});
+		expect(switchNames()).toEqual([
+			["Auto start", true],
+			["Yolo", false],
+		]);
+	});
+
+	it("reports each change so it can be kept", () => {
+		const { keep } = renderPane({ type: "bug", repo: "target", yolo: true });
+		expect(keep).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByLabelText("Yolo"));
+		expect(keep).toHaveBeenCalledExactlyOnceWith("s1", "r1", {
+			yolo: false,
+			autoStart: false,
+		});
+	});
 
 	it("starts the session with the chosen settings", () => {
 		const { onDecision } = renderPane({

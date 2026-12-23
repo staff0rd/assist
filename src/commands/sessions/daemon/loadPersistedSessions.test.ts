@@ -304,7 +304,7 @@ describe("persistLiveSessions", () => {
 		expect(restoreBase("1", parsed).starred).toBe(true);
 	});
 
-	it("round-trips the auto-advance, auto-approve and review-started toggles and the high-level review head", () => {
+	it("round-trips the auto-advance, auto-approve and review-started toggles high-level review head and kept new session settings", () => {
 		const sessions = new Map<string, Session>([
 			[
 				"1",
@@ -316,6 +316,7 @@ describe("persistLiveSessions", () => {
 					autoApprove: true,
 					reviewStarted: true,
 					highLevelReviewHead: "8a6d21d",
+					keptNewSessionSettings: { "bug target": { yolo: false } },
 				}),
 			],
 		]);
@@ -331,6 +332,7 @@ describe("persistLiveSessions", () => {
 			autoApprove: true,
 			reviewStarted: true,
 			highLevelReviewHead: "8a6d21d",
+			keptNewSessionSettings: { "bug target": { yolo: false } },
 		});
 
 		loadJsonMock.mockReturnValue(persisted);
@@ -341,6 +343,7 @@ describe("persistLiveSessions", () => {
 			autoApprove: true,
 			reviewStarted: true,
 			highLevelReviewHead: "8a6d21d",
+			keptNewSessionSettings: { "bug target": { yolo: false } },
 		});
 	});
 

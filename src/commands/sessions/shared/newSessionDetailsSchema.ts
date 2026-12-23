@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { newSessionSettingsSchema } from "./newSessionSettingsSchema";
 
 /** What a `new-session` preview says about the session that approving it starts. */
 export const newSessionDetailsSchema = z.object({
@@ -7,6 +8,8 @@ export const newSessionDetailsSchema = z.object({
 	repo: z.string(),
 	/** Whether the target repo's config has `sessions.yolo` on, which is where the Yolo switch opens. */
 	yolo: z.boolean().optional(),
+	/** Set by the daemon: the settings last chosen for this type and repo, which the switches open with instead. */
+	settings: newSessionSettingsSchema.optional(),
 	/** Set only when the session was asked to start on a named branch. */
 	branch: z
 		.object({

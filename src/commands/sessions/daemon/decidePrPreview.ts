@@ -6,6 +6,7 @@ import { logPrDecision } from "./logPrDecision";
 import { prDecisionMessage } from "./prDecisionMessage";
 import { recordPaneEcho } from "./recordPaneEcho";
 import { removeOpenPreview } from "./removeOpenPreview";
+import { settleNewSessionSettings } from "./settleNewSessionSettings";
 
 type Msg = Record<string, unknown>;
 
@@ -31,6 +32,7 @@ export function decidePrPreview(
 		return;
 	}
 	logPrDecision(id, requestId, d);
+	settleNewSessionSettings(session, entry.preview, d);
 	recordPaneEcho(session, entry.preview, d);
 	if (entry.waiter) sendTo(entry.waiter, prDecisionMessage(requestId, d));
 	removeOpenPreview(session, entry);

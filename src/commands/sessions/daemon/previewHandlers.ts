@@ -11,4 +11,7 @@ export const previewHandlers: Record<string, Handler> = {
 	"close-previews": handleClosePreviews,
 	"refine-update": handleRefineUpdate,
 	"pr-decision": routed((_client, m, d) => m.prPreview.decide(d)),
+	"new-session-settings": routed((_client, m, d) =>
+		m.prPreview.chooseSettings(d),
+	),
 };

@@ -38,7 +38,7 @@ export async function reviewHandoffPrompt({
 	const target = { sessionId, mode, cwd, branch };
 	const approved = handoffApprovals.take(target);
 	if (confirmed) {
-		if (approved) return { prompt };
+		if (approved) return { prompt, settings: approved.settings };
 		throw new Error(
 			"--confirmed in a web session only follows an approval with comments; re-run without it to preview the prompt",
 		);

@@ -3,6 +3,7 @@ import { autoApprovePreview } from "./autoApprovePreview";
 import { appendRefineUpdate } from "./appendRefineUpdate";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
+import { chooseNewSessionSettings } from "./chooseNewSessionSettings";
 import { closeSessionPreviews } from "./closeSessionPreviews";
 import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
@@ -23,6 +24,11 @@ export class PrPreviewCoordinator {
 
 	decide(d: Msg): void {
 		decidePrPreview(this.sessions, this.notify, d);
+	}
+
+	chooseSettings(d: Msg): void {
+		const session = this.sessions.get(d.sessionId as string);
+		if (chooseNewSessionSettings(session, d)) this.notify();
 	}
 
 	answerYolo(id: string): void {

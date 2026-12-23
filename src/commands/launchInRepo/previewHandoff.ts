@@ -24,7 +24,7 @@ export async function previewHandoff(
 	);
 	if (!decision.comments?.length)
 		return { prompt, settings: decision.newSession };
-	handoffApprovals.record(target);
+	handoffApprovals.record(target, decision.newSession);
 	returnApprovalComments(mode, decision);
 	return undefined;
 }

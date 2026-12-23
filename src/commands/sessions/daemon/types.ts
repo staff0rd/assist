@@ -11,6 +11,7 @@ import type {
 	SessionInfoBase,
 	SessionTransfer,
 } from "../shared/SessionInfoBase";
+import type { NewSessionSettings } from "../shared/newSessionSettingsSchema";
 import type { SdkViewState } from "../shared/SdkViewState";
 import type { SeedingInstall } from "../shared/SeedingInstall";
 import type { ScreenMirror } from "./createScreenMirror";
@@ -142,6 +143,8 @@ export type Session = SdkViewState & {
 	/** Previews open as tabs (decisions and shows), newest first. */
 	openPreviewEntries?: OpenPreview[];
 	highLevelReviewHead?: string;
+	/** Switch settings last chosen in a `new-session` preview not yet approved, by session type and repo. */
+	keptNewSessionSettings?: Record<string, NewSessionSettings>;
 	resumedOverPreviews?: string[];
 	/** Tab positions (0 = newest) of the previews reopened deferred commands have yet to reopen, by previewKey. */
 	restoredPreviewRanks?: Record<string, number>;

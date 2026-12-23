@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import { ApiNodeContext } from "../../useApiNode";
 import { NodeSelectionContext } from "../../useNodeSelectionContext";
-import { ReadContextContext } from "../../useReadContext";
 import { RepoSelectionContext } from "../../useRepoSelectionContext";
-import { ShowBrowserPromptContext } from "../../useShowBrowserPrompt";
 import { SessionLaunchContext } from "../../useSessionLaunchContext";
 import { CardModeProvider } from "./AppShellProviders/CardModeProvider";
+import { SocketActionProviders } from "./AppShellProviders/SocketActionProviders";
 import { TextSizeProvider } from "./AppShellProviders/TextSizeProvider";
 import { useNodeUpdates } from "./AppShellProviders/useNodeUpdates";
 import { NodeUpdatesContext } from "./useNodeUpdatesContext";
@@ -38,13 +37,9 @@ export function AppShellProviders({
 									<CardModeProvider localCwd={socket.currentCwd}>
 										<TextSizeProvider localCwd={socket.currentCwd}>
 											<HistorySearchQueryProvider>
-												<ReadContextContext.Provider value={socket.readContext}>
-													<ShowBrowserPromptContext.Provider
-														value={socket.showBrowserPrompt}
-													>
-														{children}
-													</ShowBrowserPromptContext.Provider>
-												</ReadContextContext.Provider>
+												<SocketActionProviders socket={socket}>
+													{children}
+												</SocketActionProviders>
 											</HistorySearchQueryProvider>
 										</TextSizeProvider>
 									</CardModeProvider>

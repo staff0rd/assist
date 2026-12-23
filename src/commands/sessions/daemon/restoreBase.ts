@@ -33,6 +33,7 @@ export function restoreBase(id: string, persisted: PersistedSession) {
 		autopilot: persisted.autopilot,
 		reviewStarted: persisted.reviewStarted,
 		highLevelReviewHead: persisted.highLevelReviewHead,
+		keptNewSessionSettings: persisted.keptNewSessionSettings,
 		launchedFrom: persisted.launchedFrom,
 		pendingPrompts: persisted.pendingPrompts,
 		pendingDeferredResults: persisted.pendingDeferredResults,

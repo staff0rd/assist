@@ -172,6 +172,7 @@ describe("assist prompt --repo", () => {
 	it("returns approval comments, then --confirmed starts the revised prompt once without a second preview", async () => {
 		preview.mockResolvedValue({
 			decision: "approve",
+			newSession: { yolo: false },
 			comments: [{ quote: "My Documents", note: "say why" }],
 		});
 		await handOff();
@@ -184,7 +185,7 @@ describe("assist prompt --repo", () => {
 
 		expect(preview).toHaveBeenCalledOnce();
 		expect(request).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({ prompt: "revised" }),
+			expect.objectContaining({ prompt: "revised", yolo: false }),
 		);
 		expect(errors.join("\n")).toContain(
 			"only follows an approval with comments",

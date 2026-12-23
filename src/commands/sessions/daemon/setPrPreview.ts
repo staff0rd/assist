@@ -5,7 +5,8 @@ import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { findOpenPreview } from "./findOpenPreview";
 import { isPreviewKind } from "./isPreviewKind";
-import { previewTargetLabel } from "./previewTargetLabel";
+import { keptNewSessionSettings } from "./keptNewSessionSettings";
+import { logPrPreviewSet } from "./logPrPreviewSet";
 import { placeShowPreview } from "./placeShowPreview";
 import { holdBlockingPreview } from "./holdBlockingPreview";
 
@@ -29,20 +30,15 @@ export function setPrPreview(
 	}
 	const prNumber = typeof d.prNumber === "number" ? d.prNumber : null;
 	const kind = isPreviewKind(d.kind) ? d.kind : "pr";
-	const preview = buildPrPreview(d, kind, prNumber);
+	const preview = keptNewSessionSettings.apply(
+		session,
+		buildPrPreview(d, kind, prNumber),
+	);
 	if (kind === "show") {
 		sendTo(client, { type: "show-ack", requestId: d.requestId });
 		placeShowPreview(session, preview);
 	} else holdBlockingPreview(session, client, preview, d);
-	const target = previewTargetLabel(
-		kind,
-		d.itemType === "bug" ? "bug" : "story",
-		prNumber,
-		d.draft === true,
-	);
-	daemonLog(
-		`pr-preview set: id=${id} requestId=${d.requestId} kind=${kind} target=${target} reviewAfter=${preview.reviewAfter} screenshots=${preview.screenshots?.length ?? 0} open=${session.openPreviewEntries?.length ?? 0}`,
-	);
+	logPrPreviewSet(session, preview, d);
 	const held = findOpenPreview(session, preview.requestId)?.preview ?? preview;
 	if (autoDecidePreview(sessions, notify, session, held)) return;
 	notify();

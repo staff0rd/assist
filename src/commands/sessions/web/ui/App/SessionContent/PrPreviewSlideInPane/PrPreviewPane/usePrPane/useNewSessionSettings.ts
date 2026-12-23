@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useKeepNewSessionSettings } from "../../../../../useKeepNewSessionSettings";
 import type { NewSessionDetails } from "../../../../../../../shared/newSessionDetailsSchema";
 import type { NewSessionSettings } from "../../../../../../../shared/newSessionSettingsSchema";
 import type { PrPaneOptions } from "../PrPaneOptions";
@@ -11,24 +12,35 @@ function initialSettings(
 	return {
 		yolo: newSession.yolo,
 		...(newSession.type !== "prompt" && { autoStart: false }),
+		...newSession.settings,
 	};
 }
 
 export function useNewSessionSettings(
-	newSession: NewSessionDetails | undefined,
+	{
+		newSession,
+		requestId,
+		sessionId,
+	}: Pick<PrPaneOptions, "newSession" | "requestId" | "sessionId">,
 	onDecision: PrPaneOptions["onDecision"],
 ) {
-	const [newSessionSettings, setNewSessionSettings] = useState(() =>
-		initialSettings(newSession),
-	);
+	const keep = useKeepNewSessionSettings();
+	const [settings, setSettings] = useState(() => initialSettings(newSession));
+
+	const setNewSessionSettings = (chosen: NewSessionSettings) => {
+		setSettings(chosen);
+		if (sessionId) keep(sessionId, requestId, chosen);
+	};
 
 	const decideWithSettings: PrPaneOptions["onDecision"] = (decision, details) =>
 		onDecision(
 			decision,
-			newSessionSettings
-				? { ...details, newSession: newSessionSettings }
-				: details,
+			settings ? { ...details, newSession: settings } : details,
 		);
 
-	return { newSessionSettings, setNewSessionSettings, decideWithSettings };
+	return {
+		newSessionSettings: settings,
+		setNewSessionSettings,
+		decideWithSettings,
+	};
 }

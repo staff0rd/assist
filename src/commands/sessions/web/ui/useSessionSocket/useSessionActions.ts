@@ -5,7 +5,7 @@ import {
 	interruptSessionAction,
 	stopSessionAction,
 } from "../resumeSessionAction";
-import { prDecisionAction } from "./useSessionActions/prDecisionAction";
+import { usePreviewActions } from "./useSessionActions/usePreviewActions";
 import { useSettingActions } from "./useSessionActions/useSettingActions";
 import { useLaunchActions } from "./useSessionActions/useLaunchActions";
 import { useTransferActions } from "./useSessionActions/useTransferActions";
@@ -32,7 +32,7 @@ export function useSessionActions(
 		...useLaunchActions(send),
 		sendInput: useMemo(() => inputAction(send), [send]),
 		sendResize: useMemo(() => resizeAction(send), [send]),
-		sendPrDecision: useMemo(() => prDecisionAction(send), [send]),
+		...usePreviewActions(send),
 		...useSettingActions(send),
 		stopSession: useMemo(() => stopSessionAction(send), [send]),
 		interruptSession: useMemo(() => interruptSessionAction(send), [send]),
