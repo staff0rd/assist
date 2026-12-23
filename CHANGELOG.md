@@ -1,3 +1,11 @@
+# [0.1398.0](https://github.com/staff0rd/assist/compare/v0.1397.0...v0.1398.0) (2026-12-23)
+
+
+### Features
+
+* choose hand-off yolo and auto start ([f112613](https://github.com/staff0rd/assist/commit/f112613e095b8f8bf1950d15017a135b9bb159fa))
+* switch sessions across linked nodes ([99abc71](https://github.com/staff0rd/assist/commit/99abc71a750075c80f092428539c987245bc5c25))
+
 # [0.1397.0](https://github.com/staff0rd/assist/compare/v0.1396.0...v0.1397.0) (2026-12-23)
 
 
