@@ -119,14 +119,24 @@ describe("PhoneCheckCard", () => {
 	it("closes without a decision and disables every action", () => {
 		const onDecision = card();
 
-		fireEvent.click(button("Dismiss"));
+		expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+		fireEvent.click(button("Close without deciding"));
 
 		expect(onDecision).toHaveBeenCalledWith(
 			"reject",
 			expect.objectContaining({ dismissed: true }),
 		);
-		for (const name of ["Dismiss", "Works", "Doesn't work"]) {
+		for (const name of ["Close without deciding", "Works", "Doesn't work"]) {
 			expect(button(name).disabled).toBe(true);
 		}
+	});
+
+	it("says a result was not sent and lets it be tried again", () => {
+		card().mockReturnValue(false);
+
+		fireEvent.click(button("Works"));
+
+		expect(screen.getByText(/^Not sent/)).toBeTruthy();
+		expect(button("Works").disabled).toBe(false);
 	});
 });

@@ -24,6 +24,8 @@ export function PhoneReviewPreview(props: PhonePreviewProps) {
 				keyboardOpen={keyboardOpen}
 				reviewLabel={reviewLabel(preview)}
 				onReview={() => setOpen(true)}
+				closing={review.decisions.sending}
+				onClose={review.close}
 				actions={<PhonePreviewDecisions {...review.decisions} />}
 			/>
 			<PhoneReviewSheet

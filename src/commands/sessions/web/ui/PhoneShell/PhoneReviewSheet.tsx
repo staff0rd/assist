@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Dialog from "@mui/material/Dialog";
 import type { ReactNode } from "react";
+import { PreviewHeaderCloseContext } from "../App/SessionContent/usePreviewHeaderCloseContext";
 import { safeAreaInsets } from "../designSystem/safeAreaInsets";
 import { touchTarget } from "../designSystem/touchTarget";
 
@@ -16,7 +17,7 @@ const headerSx = {
 	borderColor: "divider",
 } as const;
 
-const closeSx = {
+const backSx = {
 	justifySelf: "start",
 	color: "primary.main",
 	fontSize: 16,
@@ -52,15 +53,17 @@ export function PhoneReviewSheet({
 			slotProps={{ paper: { sx: { bgcolor: "background.paper" } } }}
 		>
 			<Box sx={headerSx}>
-				<ButtonBase sx={closeSx} onClick={onClose}>
-					Close
+				<ButtonBase sx={backSx} onClick={onClose}>
+					Back
 				</ButtonBase>
 				<Box component="h1" sx={{ m: 0, fontSize: 17, fontWeight: 600 }}>
 					{title}
 				</Box>
 			</Box>
 			<Box sx={bodySx} data-testid="phone-review-sheet">
-				{children}
+				<PreviewHeaderCloseContext.Provider value={false}>
+					{children}
+				</PreviewHeaderCloseContext.Provider>
 			</Box>
 		</Dialog>
 	);

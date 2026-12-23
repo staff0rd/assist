@@ -1,37 +1,24 @@
-import Button from "@mui/material/Button";
-import { useState } from "react";
-import type { CheckResult } from "../../../../shared/askCheckInputSchema";
 import type { CheckActionsProps } from "../../App/SessionContent/PrPreviewSlideInPane/CheckPane/CheckActionsProps";
 import { PhoneCheckNoteField } from "./PhoneCheckNoteField";
 import { PhoneCheckResultRow } from "./PhoneCheckResultRow";
 
 export function PhoneCheckActions({
+	note,
+	setNote,
+	sending,
 	onResult,
-	onClose,
-}: CheckActionsProps & { onClose: () => void }) {
-	const [note, setNote] = useState("");
-	const [sending, setSending] = useState(false);
-	const send = (result: CheckResult) => {
-		setSending(true);
-		onResult(result, note);
-	};
-	const dismiss = () => {
-		setSending(true);
-		onClose();
-	};
+}: CheckActionsProps & {
+	note: string;
+	setNote: (note: string) => void;
+	sending: boolean;
+}) {
 	return (
 		<>
 			<PhoneCheckNoteField value={note} onChange={setNote} />
-			<PhoneCheckResultRow disabled={sending} onSend={send} />
-			<Button
-				variant="text"
-				fullWidth
-				sx={{ color: "text.secondary" }}
+			<PhoneCheckResultRow
 				disabled={sending}
-				onClick={dismiss}
-			>
-				Dismiss
-			</Button>
+				onSend={(result) => onResult(result, note)}
+			/>
 		</>
 	);
 }

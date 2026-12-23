@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { PhoneCardHead } from "../PhoneCardHead";
 import { previewKindColor } from "./previewKindColor";
 import { previewKindLabel } from "./previewKindLabel";
 import { previewSummary } from "./previewSummary";
@@ -23,13 +24,27 @@ const summarySx = {
 	overflow: "hidden",
 } as const;
 
-export function PhonePreviewCardHeading({ preview }: { preview: PrPreview }) {
+export function PhonePreviewCardHeading({
+	preview,
+	closing,
+	onClose,
+}: {
+	preview: PrPreview;
+	closing: boolean;
+	onClose: () => void;
+}) {
 	const summary = previewSummary(preview.body);
 	return (
 		<>
-			<Box sx={{ ...kindSx, color: previewKindColor(preview) }}>
-				{previewKindLabel(preview)}
-			</Box>
+			<PhoneCardHead
+				requestId={preview.requestId}
+				disabled={closing}
+				onClose={onClose}
+			>
+				<Box sx={{ ...kindSx, color: previewKindColor(preview) }}>
+					{previewKindLabel(preview)}
+				</Box>
+			</PhoneCardHead>
 			<Box sx={titleSx}>{preview.title}</Box>
 			{summary && <Box sx={summarySx}>{summary}</Box>}
 		</>

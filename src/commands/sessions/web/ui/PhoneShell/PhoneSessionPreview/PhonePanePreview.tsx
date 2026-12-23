@@ -1,4 +1,3 @@
-import Button from "@mui/material/Button";
 import { useState } from "react";
 import { closedPreviewDetails } from "../../App/SessionContent/closedPreviewDetails";
 import { PrPreviewSlideInPane } from "../../App/SessionContent/PrPreviewSlideInPane";
@@ -7,8 +6,6 @@ import { PhonePreviewCard } from "../PhonePreviewCard";
 import { previewKindLabel } from "../PhonePreviewCard/previewKindLabel";
 import { PhoneReviewSheet } from "../PhoneReviewSheet";
 import type { PhonePreviewProps } from "./PhonePreviewProps";
-
-const closeSx = { borderRadius: "12px", fontWeight: 600 } as const;
 
 export function PhonePanePreview({
 	preview,
@@ -27,18 +24,7 @@ export function PhonePanePreview({
 				keyboardOpen={keyboardOpen}
 				reviewLabel={closeOnly ? "View" : "Review"}
 				onReview={() => setOpen(true)}
-				actions={
-					closeOnly && (
-						<Button
-							variant="contained"
-							disableElevation
-							sx={closeSx}
-							onClick={() => onDecision("reject", closedPreviewDetails())}
-						>
-							Close
-						</Button>
-					)
-				}
+				onClose={() => onDecision("reject", closedPreviewDetails())}
 			/>
 			<PhoneReviewSheet
 				open={open}

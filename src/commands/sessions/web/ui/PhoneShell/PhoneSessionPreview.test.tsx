@@ -5,6 +5,7 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
 	within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -53,7 +54,49 @@ function renderPreview(preview: PrPreview) {
 const card = () => within(screen.getByTestId("phone-preview-card"));
 const sheet = () => within(screen.getByTestId("phone-review-sheet"));
 
+const closeButton = () =>
+	card().getByRole("button", { name: "Close without deciding" });
+
 describe("PhoneSessionPreview", () => {
+	it("closes a sign-off without a decision from the card's X", () => {
+		const onDecision = renderPreview(backlogItem);
+		fireEvent.click(closeButton());
+		expect(onDecision).toHaveBeenCalledExactlyOnceWith(
+			"reject",
+			expect.objectContaining({ dismissed: true }),
+		);
+	});
+
+	it.each([
+		["a sign-off", backlogItem, "Review full item"],
+		[
+			"a pane of its own",
+			{
+				...backlogItem,
+				kind: "miro-board" as const,
+				body: JSON.stringify({ boxes: [] }),
+			},
+			"Review",
+		],
+	])(
+		"returns from the sheet of %s with Back, which has no X",
+		async (_, preview, review) => {
+			const onDecision = renderPreview(preview);
+			fireEvent.click(card().getByRole("button", { name: review }));
+			expect(
+				sheet().queryByRole("button", { name: "Close without deciding" }),
+			).toBe(null);
+
+			fireEvent.click(screen.getByRole("button", { name: "Back" }));
+
+			await waitFor(() =>
+				expect(screen.queryByTestId("phone-review-sheet")).toBe(null),
+			);
+			expect(closeButton()).toBeTruthy();
+			expect(onDecision).not.toHaveBeenCalled();
+		},
+	);
+
 	it("shows the kind, title and summary of a backlog item", () => {
 		renderPreview(backlogItem);
 		expect(card().getByText("Backlog item · story")).toBeTruthy();
@@ -178,7 +221,7 @@ describe("PhoneSessionPreview", () => {
 		expect(card().queryByRole("button", { name: "Start on node" })).toBe(null);
 	});
 
-	it("gives show previews only Close", () => {
+	it("gives show previews only the X", () => {
 		const onDecision = renderPreview({
 			requestId: "r3",
 			title: "Links",
@@ -188,10 +231,11 @@ describe("PhoneSessionPreview", () => {
 		});
 		expect(card().queryByRole("button", { name: "Approve" })).toBe(null);
 		expect(card().queryByRole("button", { name: "Reject" })).toBe(null);
-		fireEvent.click(card().getByRole("button", { name: "Close" }));
+		expect(card().queryByRole("button", { name: "Close" })).toBe(null);
+		fireEvent.click(closeButton());
 		expect(onDecision).toHaveBeenCalledWith(
 			"reject",
-			expect.objectContaining({ comments: [] }),
+			expect.objectContaining({ comments: [], dismissed: true }),
 		);
 	});
 

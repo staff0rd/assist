@@ -279,9 +279,10 @@ describe("PhoneQuestionCard", () => {
 		});
 	});
 
-	it("closes without a decision on Dismiss", () => {
+	it("closes without a decision from the X", () => {
 		const onDecision = card();
-		fireEvent.click(button("Dismiss"));
+		expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+		fireEvent.click(button("Close without deciding"));
 		expect(onDecision).toHaveBeenCalledWith(
 			"reject",
 			expect.objectContaining({ dismissed: true }),

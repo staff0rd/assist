@@ -1,5 +1,5 @@
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
-import type { PrDecisionDetails } from "../../PrDecisionDetails";
+import type { PrPreviewPaneProps } from "../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPaneProps";
 import type { SessionInfo } from "../../types";
 
 export type PhonePreviewProps = {
@@ -7,8 +7,5 @@ export type PhonePreviewProps = {
 	session: SessionInfo;
 	keyboardOpen: boolean;
 	sendInput: (sessionId: string, data: string) => void;
-	onDecision: (
-		decision: "approve" | "reject",
-		details: PrDecisionDetails,
-	) => void;
+	onDecision: PrPreviewPaneProps["onDecision"];
 };

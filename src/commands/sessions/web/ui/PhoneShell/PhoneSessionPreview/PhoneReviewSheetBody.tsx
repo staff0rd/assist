@@ -15,7 +15,11 @@ export function PhoneReviewSheetBody({
 }) {
 	return (
 		<>
-			<PrPreviewHeader preview={preview} draft={review.pane.chain.draft} />
+			<PrPreviewHeader
+				preview={preview}
+				draft={review.pane.chain.draft}
+				onClose={review.close}
+			/>
 			<PreviewMetadataList items={preview.metadata ?? []} />
 			<Divider />
 			<PhoneCommentableContent review={review} />

@@ -24,7 +24,7 @@ export function DiscardPrompt({
 				borderColor: "divider",
 			}}
 		>
-			<Typography variant="body2" sx={{ flex: 1, whiteSpace: "nowrap" }}>
+			<Typography variant="body2" sx={{ flex: "1 1 auto" }}>
 				Close and discard {unsent}?
 			</Typography>
 			<Button size="small" variant="outlined" color="inherit" onClick={onKeep}>

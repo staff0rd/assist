@@ -4,6 +4,7 @@ import { usePrPane } from "../../App/SessionContent/PrPreviewSlideInPane/PrPrevi
 import { phoneReviewDecisions } from "./phoneReviewDecisions";
 import { typedReason } from "./typedReason";
 import type { PhonePreviewProps } from "./PhonePreviewProps";
+import { usePhoneReviewClose } from "./usePhoneReviewClose";
 import { usePhoneCommentComposer } from "./usePhoneCommentComposer";
 
 export function usePhoneReviewPane({
@@ -34,6 +35,13 @@ export function usePhoneReviewPane({
 		},
 	);
 	const pane = usePrPane(options);
+	const close = usePhoneReviewClose({
+		requestId: preview.requestId,
+		commentCount: pane.comments.length,
+		reason,
+		setSending,
+		onDecision,
+	});
 	const comments = usePhoneCommentComposer(pane, {
 		session,
 		sendInput,
@@ -41,6 +49,7 @@ export function usePhoneReviewPane({
 	return {
 		options,
 		pane,
+		close,
 		reason,
 		setReason,
 		reasonRef,

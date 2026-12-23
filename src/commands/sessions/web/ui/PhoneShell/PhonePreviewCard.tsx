@@ -18,19 +18,27 @@ export function PhonePreviewCard({
 	keyboardOpen,
 	reviewLabel,
 	onReview,
+	closing = false,
+	onClose,
 	actions,
 }: {
 	preview: PrPreview;
 	keyboardOpen: boolean;
 	reviewLabel: string;
 	onReview: () => void;
-	actions: ReactNode;
+	closing?: boolean;
+	onClose: () => void;
+	actions?: ReactNode;
 }) {
 	const pb = keyboardOpen ? 1.5 : `calc(${safeAreaInsets.bottom} + 12px)`;
 
 	return (
 		<Box sx={{ ...phoneCardSx, pb }} data-testid="phone-preview-card">
-			<PhonePreviewCardHeading preview={preview} />
+			<PhonePreviewCardHeading
+				preview={preview}
+				closing={closing}
+				onClose={onClose}
+			/>
 			<Button variant="outlined" sx={reviewSx} onClick={onReview}>
 				{reviewLabel}
 			</Button>

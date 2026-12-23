@@ -1,5 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { usePreviewCloseContext } from "../../App/SessionContent/usePreviewCloseContext";
 import { usePinCard } from "../PhonePinCard/pinCardStore";
 import { createPullStore } from "./createPullStore";
 import { useAskCollapse } from "./useAskCollapse";
@@ -19,6 +20,11 @@ export function usePhoneAskCollapse(
 	const { collapsed, collapse, expand } = useAskCollapse(
 		collapsible ? ask?.requestId : undefined,
 	);
+	const { askingId } = usePreviewCloseContext();
+	const asking = askingId !== undefined && askingId === ask?.requestId;
+	useEffect(() => {
+		if (asking) expand();
+	}, [asking, expand]);
 	const transcriptRef = useRef<HTMLDivElement>(null);
 	useReaderScrollCollapse(transcriptRef, {
 		collapsible,

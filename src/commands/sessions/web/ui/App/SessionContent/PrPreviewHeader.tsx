@@ -5,7 +5,8 @@ import { PreviewCloseButton } from "./PrPreviewHeader/PreviewCloseButton";
 import { PreviewTitle } from "./PrPreviewHeader/PreviewTitle";
 import { PreviewWidthToggle } from "./PrPreviewHeader/PreviewWidthToggle";
 import { previewChip } from "./PrPreviewHeader/previewChip";
-import { usePreviewCloseContext } from "./usePreviewCloseContext";
+import { usePreviewClosePrompt } from "./usePreviewClosePrompt";
+import { usePreviewHeaderCloseContext } from "./usePreviewHeaderCloseContext";
 
 export function PrPreviewHeader({
 	preview,
@@ -14,33 +15,23 @@ export function PrPreviewHeader({
 }: {
 	preview: PrPreview;
 	draft: boolean;
-	onClose?: () => void;
+	onClose: () => void;
 }) {
 	const chip = previewChip(preview, draft);
-	const { unsent, askingId, ask } = usePreviewCloseContext();
-	const asking = askingId === preview.requestId;
+	const closable = usePreviewHeaderCloseContext();
+	const { requestClose, prompt } = usePreviewClosePrompt(
+		preview.requestId,
+		onClose,
+	);
 	return (
 		<>
 			<Box sx={{ p: 2, display: "flex", alignItems: "center", gap: 1 }}>
 				<PreviewTitle preview={preview} />
 				<Chip size="small" label={chip.label} color={chip.color} />
 				<PreviewWidthToggle />
-				{onClose && (
-					<PreviewCloseButton
-						onClose={() => (unsent ? ask(preview.requestId) : onClose())}
-					/>
-				)}
+				{closable && <PreviewCloseButton onClose={requestClose} />}
 			</Box>
-			{onClose && asking && unsent && (
-				<DiscardPrompt
-					unsent={unsent}
-					onKeep={() => ask(undefined)}
-					onDiscard={() => {
-						ask(undefined);
-						onClose();
-					}}
-				/>
-			)}
+			{closable && prompt && <DiscardPrompt {...prompt} />}
 		</>
 	);
 }

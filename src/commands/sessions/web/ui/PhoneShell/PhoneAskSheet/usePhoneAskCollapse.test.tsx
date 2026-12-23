@@ -9,6 +9,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { usePreviewCloseState } from "../../App/SessionContent/SessionArea/SessionPreviewSplit/PrPreviewSplit/PrPreviewSlideIn/TabbedPreviewPane/usePreviewCloseState";
+import { PreviewCloseContext } from "../../App/SessionContent/usePreviewCloseContext";
 import { createDesignTheme } from "../../designSystem/createDesignTheme";
 import { PhoneAskSheet } from "../PhoneAskSheet";
 import { questionPageStore } from "../PhoneQuestionCard/questionPageStore";
@@ -60,10 +62,22 @@ function Harness({ selected }: { selected: PrPreview }) {
 	);
 }
 
+function Closable({ selected }: { selected: PrPreview }) {
+	const closing = usePreviewCloseState();
+	return (
+		<PreviewCloseContext.Provider value={closing}>
+			<button type="button" onClick={() => closing.ask(selected.requestId)}>
+				ask to discard
+			</button>
+			<Harness selected={selected} />
+		</PreviewCloseContext.Provider>
+	);
+}
+
 function renderAsk(pending: PrPreview) {
 	render(
 		<ThemeProvider theme={createDesignTheme("dark", "touch")}>
-			<Harness selected={pending} />
+			<Closable selected={pending} />
 		</ThemeProvider>,
 	);
 	const scroller = screen.getByTestId("scroller");
@@ -128,6 +142,16 @@ describe.each([
 		collapse(renderAsk(pending));
 		fireEvent.click(footer());
 		expect(isCollapsed()).toBe(false);
+	});
+
+	it("expands to show the discard prompt, and can collapse again", () => {
+		const scroller = renderAsk(pending);
+		collapse(scroller);
+		fireEvent.click(screen.getByText("ask to discard"));
+		expect(isCollapsed()).toBe(false);
+		act(() => vi.advanceTimersByTime(1000));
+		collapse(scroller);
+		expect(isCollapsed()).toBe(true);
 	});
 
 	it("expands on a tug past the bottom", () => {

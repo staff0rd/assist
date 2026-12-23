@@ -43,11 +43,7 @@ export function PhonePreviewPills({
 					selected={preview.requestId === selectedId}
 					marker={markerOf(preview)}
 					onSelect={() => onSelect(preview.requestId)}
-					onClose={
-						preview.kind === "show"
-							? () => onClose(preview.requestId)
-							: undefined
-					}
+					onClose={() => onClose(preview.requestId)}
 				/>
 			))}
 		</Box>

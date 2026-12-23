@@ -1,5 +1,7 @@
 import type { SessionSocket } from "../useSessionSocket";
 import { useSessionPreviewTabs } from "../App/SessionContent/SessionArea/SessionPreviewSplit/PreviewTabs/useSessionPreviewTabs";
+import { usePreviewCloseState } from "../App/SessionContent/SessionArea/SessionPreviewSplit/PrPreviewSplit/PrPreviewSlideIn/TabbedPreviewPane/usePreviewCloseState";
+import { PreviewCloseContext } from "../App/SessionContent/usePreviewCloseContext";
 import { sessionTitle } from "../App/sessionTitle";
 import { PhoneMoreButton } from "./PhoneActions/PhoneMoreButton";
 import { PhoneBackButton } from "./PhoneBackButton";
@@ -21,6 +23,7 @@ export function PhoneSessionScreen({
 	const session = useOpenPhoneSession(socket);
 	const io = usePhoneSessionIo(session, socket);
 	const tabbed = useSessionPreviewTabs(session);
+	const closing = usePreviewCloseState();
 	const reconnectingBar = socket.reconnecting && <PhoneReconnectingBar />;
 	if (!session) {
 		return (
@@ -32,7 +35,7 @@ export function PhoneSessionScreen({
 	}
 
 	return (
-		<>
+		<PreviewCloseContext.Provider value={closing}>
 			<PhoneNavBar
 				leadingTitle
 				left={<PhoneBackButton />}
@@ -41,7 +44,7 @@ export function PhoneSessionScreen({
 			/>
 			<PhoneSessionPills
 				sessionId={session.id}
-				tabs={tabbed.tabs}
+				tabbed={tabbed}
 				socket={socket}
 			/>
 			{reconnectingBar}
@@ -53,6 +56,6 @@ export function PhoneSessionScreen({
 				io={io}
 				keyboardOpen={keyboardOpen}
 			/>
-		</>
+		</PreviewCloseContext.Provider>
 	);
 }

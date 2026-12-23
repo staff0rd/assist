@@ -10,7 +10,6 @@ export function PhoneQuestionActions({
 	sending,
 	onNext,
 	onAnswer,
-	onDismiss,
 }: {
 	last: boolean;
 	canAdvance: boolean;
@@ -18,19 +17,9 @@ export function PhoneQuestionActions({
 	sending: boolean;
 	onNext: () => void;
 	onAnswer: () => void;
-	onDismiss: () => void;
 }) {
 	return (
 		<Box sx={{ display: "flex", gap: 1, pt: 1 }}>
-			<Button
-				variant="outlined"
-				color="error"
-				sx={buttonSx}
-				disabled={sending}
-				onClick={onDismiss}
-			>
-				Dismiss
-			</Button>
 			{last ? (
 				<Button
 					variant="contained"

@@ -100,14 +100,15 @@ describe("PhonePreviewPills", () => {
 		expect(screen.getByText("2 open")).toBeTruthy();
 	});
 
-	it("closes a show with its × and gives decisions none", () => {
+	it("closes any preview with its ×", () => {
 		const { onClose } = renderPills(
 			preview("s", "show"),
 			preview("b", "backlog-item"),
 		);
-		expect(screen.queryByRole("button", { name: "Close b title" })).toBeNull();
 		fireEvent.click(screen.getByRole("button", { name: "Close s title" }));
 		expect(onClose).toHaveBeenCalledWith("s");
+		fireEvent.click(screen.getByRole("button", { name: "Close b title" }));
+		expect(onClose).toHaveBeenCalledWith("b");
 		expect(selected()).toBe("s");
 	});
 });

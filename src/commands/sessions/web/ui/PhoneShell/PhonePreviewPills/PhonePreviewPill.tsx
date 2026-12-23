@@ -27,7 +27,7 @@ export function PhonePreviewPill({
 	selected: boolean;
 	marker: PreviewTabMarker | undefined;
 	onSelect: () => void;
-	onClose: (() => void) | undefined;
+	onClose: () => void;
 }) {
 	return (
 		<ButtonBase
