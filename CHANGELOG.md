@@ -1,3 +1,10 @@
+## [0.1389.2](https://github.com/staff0rd/assist/compare/v0.1389.1...v0.1389.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* refuse overlong handoff prompts ([a464a47](https://github.com/staff0rd/assist/commit/a464a47a1930a053be1eb1eb17902450c41ac4d8))
+
 ## [0.1389.1](https://github.com/staff0rd/assist/compare/v0.1389.0...v0.1389.1) (2026-12-23)
 
 
