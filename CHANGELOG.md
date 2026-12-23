@@ -1,3 +1,11 @@
+# [0.1410.0](https://github.com/staff0rd/assist/compare/v0.1409.0...v0.1410.0) (2026-12-23)
+
+
+### Features
+
+* block unapproved slack sends ([5ee137c](https://github.com/staff0rd/assist/commit/5ee137c61a44eae33817b8e02bc32d40d236a65a))
+* show question above answer ([a89919b](https://github.com/staff0rd/assist/commit/a89919bb1c6dbbc19d7a8e87480b1ba74748d1c0))
+
 # [0.1409.0](https://github.com/staff0rd/assist/compare/v0.1408.0...v0.1409.0) (2026-12-23)
 
 
