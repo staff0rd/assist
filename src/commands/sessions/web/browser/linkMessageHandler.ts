@@ -1,4 +1,5 @@
 import type { BrowserReply } from "../../../extension/browserLink/types";
+import { acceptAgentClaim } from "./acceptAgentClaim";
 import { describeGrantProgress } from "./describeGrantProgress";
 import type { LinkParts } from "./LinkParts";
 import { logLinkHello } from "./logLinkHello";
@@ -9,6 +10,7 @@ export function linkMessageHandler<S extends { send: (data: string) => void }>({
 	replies,
 	raises,
 	grants,
+	claims,
 }: LinkParts<S>) {
 	async function raise(ws: S, id: string, windowId: number): Promise<void> {
 		const browserId = state.browserId(ws);
@@ -20,8 +22,9 @@ export function linkMessageHandler<S extends { send: (data: string) => void }>({
 	return (ws: S, raw: unknown): void => {
 		const message = parseLinkMessage(raw);
 		if (message?.type === "hello") {
-			logLinkHello(message);
-			state.open(ws, message);
+			const hello = acceptAgentClaim(claims, ws, message);
+			logLinkHello(hello);
+			state.open(ws, hello);
 		} else if (message?.type === "active") state.active(ws);
 		else if (message?.type === "raise")
 			void raise(ws, message.id, message.windowId).catch(() => undefined);

@@ -5,6 +5,7 @@ export type LinkHello = {
 	version: string;
 	browser?: BrowserIdentity;
 	activeAgoMs?: number;
+	claim?: string;
 };
 
 export function linkFromHello<S>(

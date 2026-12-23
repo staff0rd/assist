@@ -1,15 +1,17 @@
 import { assistServerUrl } from "../sendToAssist/assistServerUrl";
-import { answerRelayRequest } from "./answerRelayRequest";
 import { createLinkRetry } from "./createLinkRetry";
+import { openLinkSocket } from "./openLinkSocket";
 import { sendLinkMessage } from "./sendLinkMessage";
 import { serverAnswers } from "./serverAnswers";
-import { BROWSER_LINK_PATH, type BrowserLinkMessage } from "./types";
+import type { BrowserLinkMessage } from "./types";
 
 /** Keeps one socket open to the assist web server, reopening it when it drops. */
 export function createLinkSocket(
 	prepareHello: () => Promise<() => BrowserLinkMessage>,
+	onAgentProfile: (profile: string) => Promise<void>,
 ) {
 	let socket: WebSocket | undefined;
+	let introduce = (): void => undefined;
 	let opening: Promise<void> | undefined;
 	const retry = createLinkRetry(ensure);
 
@@ -27,27 +29,26 @@ export function createLinkSocket(
 		if (!(await serverAnswers(server, retry.probeMs())))
 			return retry.schedule();
 		const hello = await prepareHello();
-		const ws = new WebSocket(
-			`${server.replace(/^http/, "ws")}${BROWSER_LINK_PATH}`,
-		);
+		const ws = openLinkSocket(server, {
+			onOpen: () => {
+				retry.connected();
+				introduce();
+			},
+			onClose: (closed) => {
+				if (socket !== closed) return;
+				socket = undefined;
+				retry.schedule();
+			},
+			onAgentProfile,
+		});
 		socket = ws;
-		ws.addEventListener("open", () => {
-			retry.connected();
-			sendLinkMessage(ws, hello());
-		});
-		ws.addEventListener(
-			"message",
-			(event) => void answerRelayRequest(ws, event.data),
-		);
-		ws.addEventListener("close", () => {
-			if (socket !== ws) return;
-			socket = undefined;
-			retry.schedule();
-		});
+		introduce = () => sendLinkMessage(ws, hello());
 	}
 
 	return {
 		ensure,
+		/** Says hello again on an open link, for when what it says has changed. */
+		introduce: (): void => introduce(),
 		send(message: BrowserLinkMessage): void {
 			if (socket) sendLinkMessage(socket, message);
 		},

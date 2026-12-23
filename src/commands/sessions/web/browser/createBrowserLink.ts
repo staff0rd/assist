@@ -1,5 +1,6 @@
 import type { LinkPresenceOptions } from "./createLinkPresence";
 import { askToShowPrompt } from "./askToShowPrompt";
+import { createAgentClaims } from "./createAgentClaims";
 import { createGrantListeners } from "./createGrantListeners";
 import { createLinkState } from "./createLinkState";
 import {
@@ -25,6 +26,7 @@ export function createBrowserLink({
 	const parts = {
 		state,
 		replies,
+		claims: createAgentClaims(options.now),
 		grants: createGrantListeners(),
 		raises: createWindowRaises(raiseMarked),
 	};
@@ -41,6 +43,10 @@ export function createBrowserLink({
 		},
 
 		connectedVersion: (): string | undefined => state.ranked()[0]?.version,
+
+		browsers: () => state.ranked().map((link) => link.browser),
+
+		issueAgentClaim: parts.claims.issue,
 
 		showPrompt: askToShowPrompt(parts),
 

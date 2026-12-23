@@ -33,6 +33,7 @@ function setup({
 				void answerRelayRequest(
 					socket,
 					JSON.stringify({ type: "raised", id: "r1", ok: true }),
+					vi.fn(),
 				);
 		},
 	};
@@ -79,6 +80,7 @@ function setup({
 		const answered = answerRelayRequest(
 			socket,
 			JSON.stringify({ ...request, type: "request", id: "r1", raise }),
+			vi.fn(),
 		);
 		await vi.runAllTimersAsync();
 		await answered;

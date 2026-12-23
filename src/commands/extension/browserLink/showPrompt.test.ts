@@ -14,7 +14,7 @@ function setup({
 	const tab = { id: 7, windowId: 2, active: false, url };
 	const tabs = [{ ...tab, id: 1, windowId: 1, active: true, url: "" }, tab];
 	const receive = (message: object) =>
-		answerRelayRequest(socket, JSON.stringify(message));
+		answerRelayRequest(socket, JSON.stringify(message), vi.fn());
 	const socket = {
 		readyState: WebSocket.OPEN,
 		send: (data: string) => {

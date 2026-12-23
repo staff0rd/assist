@@ -182,7 +182,15 @@ export type ShowPromptMessage = {
 	raise?: RaiseOffer;
 };
 
-export type BrowserIdentity = { id: string; name: string };
+/** `agentProfile` is the name of the agent profile the browser runs in, when it was opened as one. */
+export type BrowserIdentity = {
+	id: string;
+	name: string;
+	agentProfile?: string;
+};
+
+/** Tells the extension that its claim was accepted, for it to remember. */
+export type AgentProfileMessage = { type: "agent"; profile: string };
 
 export type GrantProgress = {
 	state: "waiting" | "opened" | "unopened" | "answered";
@@ -196,6 +204,7 @@ export type BrowserLinkMessage =
 			version: string;
 			browser?: BrowserIdentity;
 			activeAgoMs?: number;
+			claim?: string;
 	  }
 	| { type: "active" }
 	| { type: "raise"; id: string; windowId: number }
@@ -226,6 +235,12 @@ export const RUN_ALLOWANCES_KEY = "browserRunAllowances";
 export const SITE_GRANT_TIMEOUT_MS = 120_000;
 
 export const RAISE_PROMPT_PATH = "/api/browser/raise";
+
+export const AGENT_CLAIM_PAGE = "/browser/agent";
+
+export const AGENT_CLAIMS_PATH = "/api/browser/agent-claims";
+
+export const CONNECTED_BROWSERS_PATH = "/api/browser/connected";
 
 export const RELAY_STREAM_TYPE = "application/x-ndjson";
 

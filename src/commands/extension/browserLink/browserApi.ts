@@ -42,6 +42,11 @@ type BrowserApi = {
 		goBack?: (tabId: number) => Promise<void>;
 		goForward?: (tabId: number) => Promise<void>;
 		onActivated?: Listener<unknown>;
+		onUpdated?: {
+			addListener: (
+				listener: (tabId: number, change: { url?: string }) => void,
+			) => void;
+		};
 	};
 	windows?: {
 		getLastFocused: () => Promise<{ id?: number }>;

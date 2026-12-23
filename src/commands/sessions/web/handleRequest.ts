@@ -9,7 +9,15 @@ import { postItem } from "../../backlog/web/postItem";
 import { postNoteSession } from "../../backlog/web/postNoteSession";
 import { listItems } from "../../backlog/web/shared";
 import { localXpiRoute } from "../shared/localXpiRoute";
-import { RAISE_PROMPT_PATH } from "../../extension/browserLink/types";
+import {
+	AGENT_CLAIM_PAGE,
+	AGENT_CLAIMS_PATH,
+	CONNECTED_BROWSERS_PATH,
+	RAISE_PROMPT_PATH,
+} from "../../extension/browserLink/types";
+import { agentPageHtml } from "./browser/agentPageHtml";
+import { connectedBrowsers } from "./browser/connectedBrowsers";
+import { issueAgentClaim } from "./browser/issueAgentClaim";
 import { browserRelay } from "./browser/browserRelay";
 import { raiseBrowserPrompt } from "./browser/raiseBrowserPrompt";
 import { clientErrors } from "./clientErrors/clientErrors";
@@ -148,6 +156,9 @@ const routes: Record<string, Handler> = {
 	"OPTIONS /api/link-status": sessionFromGithubPreflight,
 	"POST /api/browser": browserRelay,
 	[`POST ${RAISE_PROMPT_PATH}`]: raiseBrowserPrompt,
+	[`POST ${AGENT_CLAIMS_PATH}`]: issueAgentClaim,
+	[`GET ${CONNECTED_BROWSERS_PATH}`]: connectedBrowsers,
+	[`GET ${AGENT_CLAIM_PAGE}`]: createHtmlHandler(agentPageHtml),
 	"POST /api/client-errors": clientErrors,
 	"POST /api/client-timings": clientTimings,
 	"POST /api/open-in-code": openInCode,

@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "../../shared/loadConfig";
+import { createFirefoxProfile } from "../extension/firefox/createFirefoxProfile";
 import { firefoxExists } from "../extension/firefox/firefoxExists";
-import { isFirefoxRunning } from "../extension/firefox/isFirefoxRunning";
 import { startFirefox } from "../extension/firefox/startFirefox";
+import { askWebServer } from "./askWebServer";
 import { browserOpen } from "./browserOpen";
 import { browserStatus } from "./browserStatus";
 import { requestBrowser } from "./requestBrowser";
@@ -12,10 +13,11 @@ vi.mock("../../shared/loadConfig", () => ({ loadConfig: vi.fn() }));
 vi.mock("../extension/firefox/firefoxExists", () => ({
 	firefoxExists: vi.fn(),
 }));
-vi.mock("../extension/firefox/isFirefoxRunning", () => ({
-	isFirefoxRunning: vi.fn(),
+vi.mock("../extension/firefox/createFirefoxProfile", () => ({
+	createFirefoxProfile: vi.fn(),
 }));
 vi.mock("../extension/firefox/startFirefox", () => ({ startFirefox: vi.fn() }));
+vi.mock("./askWebServer", () => ({ askWebServer: vi.fn() }));
 vi.mock("./browserStatus", () => ({ browserStatus: vi.fn() }));
 vi.mock("./requestBrowser", () => ({ requestBrowser: vi.fn() }));
 vi.mock("node:timers/promises", () => ({
@@ -24,25 +26,37 @@ vi.mock("node:timers/promises", () => ({
 
 const DEV = String.raw`C:\Program Files\Firefox Developer Edition\firefox.exe`;
 const server = "http://localhost:3100";
-const notConnected = Object.assign(new Error("none"), { status: 503 });
+const user = { id: "ab12cd", name: "Firefox 146.0" };
+const agent = { ...user, id: "9f8e7d", agentProfile: "assist-agent" };
 const connected = {
 	ok: true as const,
 	version: "1.2.3",
 	result: { tabUrl: "", contentScript: false },
 };
+const noTab = { ok: false as const, error: "no tab", version: "1.2.3" };
 
 describe("browserOpen", () => {
 	const request = vi.mocked(requestBrowser);
 	let printed: ReturnType<typeof vi.spyOn>;
 
+	/** Answers each look at the connected browsers in turn, then repeats the last. */
+	function browsersAre(...looks: object[][]): void {
+		vi.mocked(askWebServer).mockImplementation(async (_server, _path, field) =>
+			field === "code" ? "c0de" : looks.length > 1 ? looks.shift() : looks[0],
+		);
+	}
+
 	beforeEach(() => {
 		vi.useFakeTimers();
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		printed = vi.spyOn(console, "error").mockImplementation(() => {});
-		vi.mocked(loadConfig).mockReturnValue({} as never);
+		vi.mocked(loadConfig).mockReturnValue({
+			browser: { agentProfile: "assist-agent" },
+		} as never);
 		vi.mocked(firefoxExists).mockReturnValue(true);
-		vi.mocked(isFirefoxRunning).mockResolvedValue(false);
+		vi.mocked(createFirefoxProfile).mockResolvedValue(true);
 		vi.mocked(startFirefox).mockResolvedValue(true);
+		request.mockResolvedValue(connected);
 	});
 
 	afterEach(() => {
@@ -52,91 +66,96 @@ describe("browserOpen", () => {
 		process.exitCode = undefined;
 	});
 
-	it("starts Firefox, waits for the extension and prints the status", async () => {
-		request
-			.mockRejectedValueOnce(notConnected)
-			.mockRejectedValueOnce(notConnected)
-			.mockResolvedValueOnce({
-				ok: false,
-				error: "no active tab found",
-				version: "1.2.3",
-			})
-			.mockResolvedValue(connected);
+	it("creates and starts the agent profile while the user's browser is connected", async () => {
+		browsersAre([user], [user], [user, agent]);
+		request.mockResolvedValueOnce(noTab);
 		await browserOpen({ server });
-		expect(startFirefox).toHaveBeenCalledExactlyOnceWith("wsl", DEV);
-		expect(console.log).toHaveBeenCalledWith(expect.stringContaining(DEV));
-		expect(request).toHaveBeenCalledTimes(4);
-		expect(browserStatus).toHaveBeenCalledWith({ server });
+		expect(createFirefoxProfile).toHaveBeenCalledExactlyOnceWith(
+			"wsl",
+			DEV,
+			"assist-agent",
+		);
+		expect(startFirefox).toHaveBeenCalledExactlyOnceWith("wsl", DEV, [
+			"-P",
+			"assist-agent",
+			"http://localhost:3100/browser/agent?code=c0de",
+		]);
+		expect(request).toHaveBeenCalledTimes(2);
+		for (const [target] of request.mock.calls)
+			expect(target.browser).toBe(agent.id);
+		expect(browserStatus).toHaveBeenCalledWith({ server, browser: agent.id });
 		expect(process.exitCode).toBeUndefined();
 	});
 
-	it("checks and starts the configured Firefox", async () => {
+	it("uses the configured Firefox and profile name", async () => {
 		const firefoxPath = String.raw`D:\Firefox\firefox.exe`;
 		vi.mocked(loadConfig).mockReturnValue({
-			browser: { firefoxPath },
+			browser: { firefoxPath, agentProfile: "robots" },
 		} as never);
-		request.mockRejectedValueOnce(notConnected).mockResolvedValue(connected);
+		browsersAre([agent], [agent, { ...user, agentProfile: "robots" }]);
 		await browserOpen({ server });
-		expect(isFirefoxRunning).toHaveBeenCalledWith("wsl", firefoxPath);
-		expect(startFirefox).toHaveBeenCalledExactlyOnceWith("wsl", firefoxPath);
+		expect(startFirefox).toHaveBeenCalledExactlyOnceWith(
+			"wsl",
+			firefoxPath,
+			expect.arrayContaining(["-P", "robots"]),
+		);
+		expect(browserStatus).toHaveBeenCalledWith({ server, browser: user.id });
+	});
+
+	it("opens nothing when the agent profile is already connected", async () => {
+		browsersAre([user, agent]);
+		await browserOpen({ server });
+		expect(createFirefoxProfile).not.toHaveBeenCalled();
+		expect(startFirefox).not.toHaveBeenCalled();
+		expect(browserStatus).toHaveBeenCalledWith({ server, browser: agent.id });
+	});
+
+	it("keeps waiting when the agent profile disconnects between checks", async () => {
+		browsersAre([], [agent]);
+		request.mockRejectedValueOnce(
+			Object.assign(new Error("gone"), { status: 404 }),
+		);
+		await browserOpen({ server });
+		expect(request).toHaveBeenCalledTimes(2);
+		expect(browserStatus).toHaveBeenCalledOnce();
 	});
 
 	it("opens nothing when no Firefox is at the path", async () => {
 		vi.mocked(firefoxExists).mockReturnValue(false);
-		request.mockRejectedValue(notConnected);
+		browsersAre([]);
 		await browserOpen({ server });
-		expect(startFirefox).not.toHaveBeenCalled();
+		expect(createFirefoxProfile).not.toHaveBeenCalled();
 		const [[message]] = printed.mock.calls;
 		expect(message).toContain(DEV);
 		expect(message).toContain("assist config set browser.firefoxPath");
 		expect(process.exitCode).toBe(1);
 	});
 
-	it("opens nothing when a browser is already connected", async () => {
-		request.mockResolvedValue(connected);
-		await browserOpen({ server });
-		expect(startFirefox).not.toHaveBeenCalled();
-		expect(console.log).toHaveBeenCalledWith(
-			expect.stringContaining("already connected"),
-		);
-		expect(browserStatus).toHaveBeenCalledOnce();
-	});
-
-	it("only waits when Firefox is already running", async () => {
-		vi.mocked(isFirefoxRunning).mockResolvedValue(true);
-		request.mockRejectedValueOnce(notConnected).mockResolvedValue(connected);
-		await browserOpen({ server });
-		expect(startFirefox).not.toHaveBeenCalled();
-		expect(browserStatus).toHaveBeenCalledOnce();
-	});
-
-	it("starts Firefox when it can't tell whether it is running", async () => {
-		vi.mocked(isFirefoxRunning).mockResolvedValue(undefined);
-		request.mockRejectedValueOnce(notConnected).mockResolvedValue(connected);
-		await browserOpen({ server });
-		expect(startFirefox).toHaveBeenCalledOnce();
-	});
-
 	it.each([
-		{ failure: "the extension never connects", says: "within 30s" },
+		{
+			failure: "only the user's browser ever connects",
+			says: "assist-agent did not connect to http://localhost:3100 within 60s",
+		},
+		{
+			failure: "the profile can't be created",
+			creates: false,
+			says: "could not create the Firefox profile assist-agent",
+		},
 		{
 			failure: "Firefox won't start",
 			starts: false,
 			says: `could not start Firefox at ${DEV}`,
 		},
-		{
-			failure: "the web server is unreachable",
-			error: new Error("unreachable"),
-			says: "unreachable",
-		},
 	])(
 		"exits non-zero when $failure",
-		async ({ starts = true, error = notConnected, says }) => {
+		async ({ creates = true, starts = true, says }) => {
+			vi.mocked(createFirefoxProfile).mockResolvedValue(creates);
 			vi.mocked(startFirefox).mockResolvedValue(starts);
-			request.mockRejectedValue(error);
+			browsersAre([user]);
 			await browserOpen({ server });
 			expect(printed).toHaveBeenCalledWith(expect.stringContaining(says));
 			expect(process.exitCode).toBe(1);
+			expect(request).not.toHaveBeenCalled();
 			expect(browserStatus).not.toHaveBeenCalled();
 		},
 	);

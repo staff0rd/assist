@@ -1,16 +1,40 @@
+import {
+	type BrowserIdentity,
+	CONNECTED_BROWSERS_PATH,
+} from "../extension/browserLink/types";
+import { askWebServer } from "./askWebServer";
 import { requestBrowser } from "./requestBrowser";
 
-const NO_BROWSER_STATUS = 503;
+const GONE_STATUSES = [404, 502, 503];
 
+type BrowserConnection =
+	| { state: "ready" | "no tab"; id: string }
+	| { state: "none" };
+
+/** Whether the agent profile is connected and has a tab to report on. */
 export async function browserConnection(
 	server: string,
-): Promise<"ready" | "no tab" | "none"> {
+	agentProfile: string,
+): Promise<BrowserConnection> {
+	const browsers = await askWebServer<BrowserIdentity[]>(
+		server,
+		CONNECTED_BROWSERS_PATH,
+		"browsers",
+	);
+	const id = browsers.find(
+		(browser) => browser.agentProfile === agentProfile,
+	)?.id;
+	if (id === undefined) return { state: "none" };
 	try {
-		const reply = await requestBrowser({ server }, { op: "status" });
-		return reply.ok ? "ready" : "no tab";
+		const reply = await requestBrowser(
+			{ server, browser: id },
+			{ op: "status" },
+		);
+		return { state: reply.ok ? "ready" : "no tab", id };
 	} catch (error) {
-		if ((error as { status?: number }).status === NO_BROWSER_STATUS)
-			return "none";
+		// why: it can disconnect between the two requests
+		if (GONE_STATUSES.includes((error as { status?: number }).status ?? 0))
+			return { state: "none" };
 		throw error;
 	}
 }

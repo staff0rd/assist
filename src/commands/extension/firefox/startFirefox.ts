@@ -1,27 +1,13 @@
-import { execFile, spawn } from "node:child_process";
-import { promisify } from "node:util";
+import { spawn } from "node:child_process";
 import { isWindowsFirefox } from "./isWindowsFirefox";
+import { runPowershell } from "./runPowershell";
+import { startProcessPs1 } from "./startProcessPs1";
 
 const LAUNCH_TIMEOUT_MS = 15_000;
 
-async function startOnWindows(path: string): Promise<void> {
-	// why: PowerShell also ends a quoted string at a curly single quote
-	const quoted = `'${path.replace(/['‘’‚‛]/g, "$&$&")}'`;
-	await promisify(execFile)(
-		"powershell.exe",
-		[
-			"-NoProfile",
-			"-NonInteractive",
-			"-Command",
-			`$ErrorActionPreference = 'Stop'; Start-Process -FilePath ${quoted}`,
-		],
-		{ timeout: LAUNCH_TIMEOUT_MS, windowsHide: true },
-	);
-}
-
-function spawnDetached(path: string): Promise<void> {
+function spawnDetached(path: string, args: string[]): Promise<void> {
 	return new Promise((resolve, reject) => {
-		const child = spawn(path, [], { detached: true, stdio: "ignore" });
+		const child = spawn(path, args, { detached: true, stdio: "ignore" });
 		child.once("error", reject);
 		child.once("spawn", () => {
 			child.unref();
@@ -30,15 +16,16 @@ function spawnDetached(path: string): Promise<void> {
 	});
 }
 
-/** Starts the Firefox at a path, resolving to whether it could be launched. */
+/** Starts the Firefox at a path with `args`, which must hold no spaces, resolving to whether it could be launched. */
 export async function startFirefox(
 	platform: string,
 	path: string,
+	args: string[],
 ): Promise<boolean> {
 	try {
 		await (isWindowsFirefox(platform, path)
-			? startOnWindows(path)
-			: spawnDetached(path));
+			? runPowershell(startProcessPs1(path, args), LAUNCH_TIMEOUT_MS)
+			: spawnDetached(path, args));
 		return true;
 	} catch {
 		return false;

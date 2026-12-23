@@ -267,6 +267,46 @@ describe("createBrowserLink", () => {
 		});
 	});
 
+	it("marks the browser that claims with a code as the agent's, and tells it so", () => {
+		const link = createBrowserLink();
+		connect(link);
+		const ws = connect(link, dev);
+		const claim = link.issueAgentClaim("assist-agent");
+		ws.receive({ type: "hello", version: "1.2.3", browser: dev, claim });
+		expect(ws.sent).toEqual([{ type: "agent", profile: "assist-agent" }]);
+		expect(link.browsers()).toContainEqual({
+			...dev,
+			agentProfile: "assist-agent",
+		});
+		expect(link.browsers()).toContainEqual({
+			id: "ab12cd",
+			name: "Firefox 146.0",
+		});
+	});
+
+	it("refuses a claim that was already used, has expired or was never issued", () => {
+		const link = createBrowserLink();
+		const claimWith = (claim: string, browser: typeof dev) => {
+			const ws = connect(link, browser);
+			ws.receive({ type: "hello", version: "1.2.3", browser, claim });
+			return ws.sent.length;
+		};
+		const used = link.issueAgentClaim("assist-agent");
+		expect(claimWith(used, dev)).toBe(1);
+		expect(claimWith(used, { ...dev, id: "user" })).toBe(0);
+		expect(claimWith("guess", { ...dev, id: "user" })).toBe(0);
+		const old = link.issueAgentClaim("assist-agent");
+		vi.advanceTimersByTime(5 * 60_000);
+		expect(claimWith(old, { ...dev, id: "user" })).toBe(0);
+	});
+
+	it("knows the agent's browser again after the web server restarts", () => {
+		const link = createBrowserLink();
+		const agent = { ...dev, agentProfile: "assist-agent" };
+		connect(link, agent);
+		expect(link.browsers()).toEqual([agent]);
+	});
+
 	it("logs and passes on that a request waits for permission", async () => {
 		const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
 		const link = createBrowserLink();

@@ -3407,9 +3407,10 @@ Options:
 Commands:
   status [options]               Print the connected extension's version, the target tab's URL and
                                  whether the assist content script runs there
-  open [options]                 Start the configured Firefox if it is closed, wait for the assist
-                                 extension to connect and print its status. Opens nothing when a
-                                 browser is already connected
+  open [options]                 Start the Firefox profile kept for agents, creating it if it is
+                                 missing, wait for its assist extension to connect and print its
+                                 status. Opens nothing when that profile is already connected; other
+                                 connected browsers don't count
   snapshot [options]             Write the target tab's DOM to
                                  ~/.assist/browser/<host>-<timestamp>.html and print its path
   inspect [options] [selector]   Print the ancestor chain (tag#id.class), text and size of each
@@ -3466,8 +3467,9 @@ Options:
 === assist browser open --help
 Usage: assist browser open [options]
 
-Start the configured Firefox if it is closed, wait for the assist extension to connect and print its
-status. Opens nothing when a browser is already connected
+Start the Firefox profile kept for agents, creating it if it is missing, wait for its assist
+extension to connect and print its status. Opens nothing when that profile is already connected;
+other connected browsers don't count
 
 Options:
   --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
@@ -3475,6 +3477,7 @@ Options:
 
 Config:
   assist config set browser.firefoxPath <path> --node # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
+  assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
 
 === assist browser snapshot --help
 Usage: assist browser snapshot [options]

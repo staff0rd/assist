@@ -4,6 +4,7 @@ import { raisedReplies } from "./raisedReplies";
 import { runBrowserRequest } from "./runBrowserRequest";
 import { showPrompt } from "./showPrompt";
 import type {
+	AgentProfileMessage,
 	BrowserRaisedMessage,
 	BrowserRelayRequest,
 	BrowserReply,
@@ -20,13 +21,19 @@ const failed = (error: unknown): BrowserReply => ({
 export async function answerRelayRequest(
 	ws: WebSocket,
 	data: unknown,
+	onAgentProfile: (profile: string) => Promise<void>,
 ): Promise<void> {
-	let request: BrowserRelayRequest | BrowserRaisedMessage | ShowPromptMessage;
+	let request:
+		| BrowserRelayRequest
+		| BrowserRaisedMessage
+		| ShowPromptMessage
+		| AgentProfileMessage;
 	try {
 		request = JSON.parse(String(data)) as typeof request;
 	} catch {
 		return;
 	}
+	if (request.type === "agent") return onAgentProfile(request.profile);
 	const { id } = request;
 	if (request.type === "raised") raisedReplies.settle(id, request.ok);
 	if (request.type === "show-prompt") {

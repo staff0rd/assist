@@ -28,7 +28,10 @@ function largestGap(times: number[]): number {
 }
 
 async function connectThenDrop(): Promise<number> {
-	createLinkSocket(async () => () => ({ type: "active" })).ensure();
+	createLinkSocket(
+		async () => () => ({ type: "active" }),
+		async () => undefined,
+	).ensure();
 	await vi.advanceTimersByTimeAsync(0);
 	opened[0].ws.open();
 	probe.mockClear();

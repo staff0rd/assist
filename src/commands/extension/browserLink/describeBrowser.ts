@@ -1,5 +1,10 @@
 import type { BrowserIdentity } from "./types";
 
-export function describeBrowser(browser: BrowserIdentity): string {
-	return `${browser.name} (id ${browser.id})`;
+export function describeBrowser({
+	id,
+	name,
+	agentProfile,
+}: BrowserIdentity): string {
+	const agent = agentProfile ? `, agent profile ${agentProfile}` : "";
+	return `${name} (id ${id}${agent})`;
 }

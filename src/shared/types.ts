@@ -2,6 +2,7 @@ import { z } from "zod";
 import { adviceFragmentNames } from "./adviceFragmentNames";
 import { defaultCriticalPaths } from "./defaultCriticalPaths";
 import { durationSchema } from "./durationSchema";
+import { firefoxProfileName } from "./firefoxProfileName";
 import { harnessKinds } from "./harnessKinds";
 import { hotkeysSchema } from "./hotkeys/hotkeysSchema";
 import { runConfigSchema, runLinkSchema } from "./runConfigSchema";
@@ -91,8 +92,9 @@ const assistConfigShape = {
 	browser: z
 		.strictObject({
 			firefoxPath: z.string().min(1).optional(),
+			agentProfile: firefoxProfileName.default("assist-agent"),
 		})
-		.optional(),
+		.default({ agentProfile: "assist-agent" }),
 	devlog: z
 		.strictObject({
 			name: z.string().optional(),
