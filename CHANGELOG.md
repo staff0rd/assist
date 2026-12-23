@@ -1,3 +1,10 @@
+## [0.1402.2](https://github.com/staff0rd/assist/compare/v0.1402.1...v0.1402.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep details after criteria whole ([fc99d2e](https://github.com/staff0rd/assist/commit/fc99d2e5badc6aaa8a205e1f7b17ebe73307d017))
+
 ## [0.1402.1](https://github.com/staff0rd/assist/compare/v0.1402.0...v0.1402.1) (2026-12-23)
 
 
