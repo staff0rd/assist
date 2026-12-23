@@ -35,8 +35,8 @@ export function MarkdownSections({
 		[diff?.segments, content],
 	);
 	const trailingSegments = useMemo(
-		() => splitMarkdownSegments(trailing ?? ""),
-		[trailing],
+		() => diff?.trailing ?? splitMarkdownSegments(trailing ?? ""),
+		[diff?.trailing, trailing],
 	);
 
 	useLayoutEffect(() => {

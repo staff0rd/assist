@@ -2,6 +2,7 @@ import { alignBlocks } from "./alignBlocks";
 import { childBlocks, type MarkdownBlock } from "./childBlocks";
 import { markBlock } from "./markBlock";
 import { markReworded } from "./markReworded";
+import { openCollapsed } from "./openCollapsed";
 
 function diffPair(was: MarkdownBlock, now: MarkdownBlock): void {
 	if (was.key === now.key) return;
@@ -12,16 +13,24 @@ function diffPair(was: MarkdownBlock, now: MarkdownBlock): void {
 
 /** Marks what changed under `now`, moving what was removed from `was` into it. */
 export function diffChildren(was: ParentNode, now: ParentNode): void {
+	const before = childBlocks(was);
 	let removed: MarkdownBlock[] = [];
-	const placeRemoved = (before: ChildNode | null) => {
+	const placeRemoved = (next: ChildNode | null) => {
+		const at =
+			next?.nodeName === "SUMMARY" && next.parentNode !== now
+				? next.parentElement
+				: next;
 		for (const block of removed) {
-			if (before) before.before(...block.nodes);
+			if (at) at.before(...block.nodes);
 			else now.append(...block.nodes);
 			markBlock(block, "removed");
 		}
 		removed = [];
 	};
-	for (const pair of alignBlocks(childBlocks(was), childBlocks(now))) {
+	for (const pair of alignBlocks(
+		before,
+		openCollapsed(before, childBlocks(now)),
+	)) {
 		if (!pair.now) {
 			if (pair.was) removed.push(pair.was);
 			continue;

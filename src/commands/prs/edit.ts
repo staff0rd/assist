@@ -43,6 +43,7 @@ export async function edit(options: EditOptions): Promise<void> {
 			title: options.title,
 			currentTitle: title,
 			body: newBody,
+			currentBody: body,
 			screenshots,
 		});
 		return;

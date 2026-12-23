@@ -31,7 +31,7 @@ export function PrPreviewFooter(props: PrPreviewFooterProps) {
 			<PrPreviewFooterActions {...props} />
 			<SelectionCommentPopover
 				pending={pending}
-				editable={editable}
+				editable={editable && !pending?.removed}
 				cwd={cwd}
 				unavailable={unavailable}
 				onAdd={onAdd}

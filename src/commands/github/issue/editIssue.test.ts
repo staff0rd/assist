@@ -494,6 +494,9 @@ describe("editIssue resume", () => {
 		await editIssue("42", { repo: "acme/widgets" });
 
 		expect(previewedBody()).toBe(REVISED);
+		expect(mockRequestPreviewDecision.mock.calls[0][0].previousBody).toBe(
+			"# History\n\nlots of noise",
+		);
 		expect(readFileSync(workingBodyPath(), "utf8")).toBe(REVISED);
 		expect(ghCalls("edit")).toHaveLength(1);
 	});

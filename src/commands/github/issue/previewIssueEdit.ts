@@ -35,7 +35,7 @@ export async function previewIssueEdit(
 		title === undefined ? issue.title : `${issue.title} → ${title}`;
 	const edited = await reviewProposedIssueEdit(
 		`Edit ${issue.target}: ${heading}`,
-		issue.body,
+		{ proposed: issue.body, current: issue.fetchedBody },
 		{ path: issue.bodyPath, save: issue.save },
 		request.screenshots,
 		editIssuePreviewMetadata(issue.current, metadata),

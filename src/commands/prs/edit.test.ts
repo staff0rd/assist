@@ -278,6 +278,7 @@ describe("edit", () => {
 					title: "fix: current title",
 					body: "## What\n\nnew what\n\n## Why\n\nold why\n\n## How\n\nold how",
 					prNumber: 42,
+					previousBody: EXISTING,
 				}),
 			);
 		});

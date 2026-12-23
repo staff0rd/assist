@@ -1,6 +1,8 @@
 import { execFileSync, execSync } from "node:child_process";
 import { currentPrSelector } from "./currentPrSelector";
+import { exitWithoutPr } from "./exitWithoutPr";
 import { getPreferredRemoteRepo } from "./getPreferredRemoteRepo";
+import { isNoPullRequest } from "./isNoPullRequest";
 
 export function isGhNotInstalled(error: unknown): boolean {
 	if (error instanceof Error) {
@@ -43,11 +45,7 @@ export function getCurrentPrNumber(): number {
 	try {
 		return viewCurrentPr<{ number: number }>("number").number;
 	} catch (error) {
-		if (error instanceof Error && error.message.includes("no pull requests")) {
-			console.error("Error: No pull request found for the current branch.");
-			process.exit(1);
-		}
-		throw error;
+		exitWithoutPr(error);
 	}
 }
 
@@ -61,11 +59,7 @@ export function getCurrentPr(): {
 			"number,title,body",
 		);
 	} catch (error) {
-		if (error instanceof Error && error.message.includes("no pull requests")) {
-			console.error("Error: No pull request found for the current branch.");
-			process.exit(1);
-		}
-		throw error;
+		exitWithoutPr(error);
 	}
 }
 
@@ -73,11 +67,7 @@ export function getCurrentPrNodeId(): string {
 	try {
 		return viewCurrentPr<{ id: string }>("id").id;
 	} catch (error) {
-		if (error instanceof Error && error.message.includes("no pull requests")) {
-			console.error("Error: No pull request found for the current branch.");
-			process.exit(1);
-		}
-		throw error;
+		exitWithoutPr(error);
 	}
 }
 
@@ -88,11 +78,12 @@ export function findCurrentPrNumber(): number | null {
 export function findCurrentPr(): {
 	number: number;
 	state: "OPEN" | "CLOSED" | "MERGED";
+	body: string;
 } | null {
 	try {
-		return viewCurrentPr("number,state");
+		return viewCurrentPr("number,state,body");
 	} catch (error) {
-		if (error instanceof Error && error.message.includes("no pull requests")) {
+		if (isNoPullRequest(error)) {
 			return null;
 		}
 		throw error;

@@ -11,6 +11,7 @@ export async function previewAndApplyEdit(args: {
 	title: string | undefined;
 	currentTitle: string;
 	body: string;
+	currentBody: string;
 	screenshots: PreviewAttachment[];
 }): Promise<void> {
 	const decision = await awaitPreviewApproval("PR preview", {
@@ -18,6 +19,7 @@ export async function previewAndApplyEdit(args: {
 		requestId: randomUUID(),
 		title: args.title ?? args.currentTitle,
 		body: args.body,
+		previousBody: args.currentBody,
 		prNumber: args.number,
 		screenshots: await stageScreenshots(args.screenshots),
 	});

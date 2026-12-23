@@ -50,7 +50,7 @@ const mockExit = vi.spyOn(process, "exit").mockImplementation(() => {
 import { raise } from "./raise";
 
 const GH_OPTIONS = { encoding: "utf8", stdio: ["inherit", "pipe", "inherit"] };
-const OPEN_PR = { number: 42, state: "OPEN" };
+const OPEN_PR = { number: 42, state: "OPEN", body: "## What\n\nold" };
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -394,7 +394,11 @@ describe("raise", () => {
 			await raise({ title: "feat: x", what: "Adds x", why: "Needed x" });
 
 			expect(mockRequestPrDecision).toHaveBeenCalledWith(
-				expect.objectContaining({ sessionId: "7", prNumber: null }),
+				expect.objectContaining({
+					sessionId: "7",
+					prNumber: null,
+					previousBody: undefined,
+				}),
 			);
 			expect(mockExecFileSync).toHaveBeenCalledWith(
 				"gh",
@@ -445,6 +449,9 @@ describe("raise", () => {
 
 			await raise({ title: "t", what: "w", why: "y" });
 
+			expect(mockRequestPrDecision).toHaveBeenCalledWith(
+				expect.objectContaining({ previousBody: OPEN_PR.body }),
+			);
 			expect(mockExecFileSync).toHaveBeenCalledWith(
 				"gh",
 				expect.arrayContaining(["pr", "edit", "42"]),

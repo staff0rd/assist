@@ -1,6 +1,7 @@
 import { PreviewBody } from "./PrPreviewContent/PreviewBody";
 import { PreviewDiffBar } from "./PrPreviewContent/PreviewDiffBar";
 import { usePreviewDiff } from "./PrPreviewContent/usePreviewDiff";
+import { usePreviousParts } from "./PrPreviewContent/usePreviousParts";
 import { ScreenshotsSection } from "./PrPreviewContent/ScreenshotsSection";
 import type { usePrPane } from "./usePrPane";
 import { criteriaParts } from "./PrPreviewContent/criteriaParts";
@@ -17,8 +18,8 @@ export function PrPreviewContent({
 }) {
 	const parts = criteriaParts(pane, sender);
 	const diff = usePreviewDiff(
-		pane.criteria ? undefined : pane.previousBody,
-		parts.content,
+		usePreviousParts(pane.previousBody, pane.criteria?.kind === "outline"),
+		parts,
 		pane.contentRef,
 	);
 	return (

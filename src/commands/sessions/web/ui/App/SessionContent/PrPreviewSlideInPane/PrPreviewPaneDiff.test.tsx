@@ -50,7 +50,7 @@ function textPoint(root: Element, text: string, atEnd: boolean) {
 	throw new Error(`text not found: ${text}`);
 }
 
-function comment(root: Element, from: string, to: string, note: string) {
+function select(root: Element, from: string, to: string) {
 	const points = [textPoint(root, from, false), textPoint(root, to, true)];
 	const carets = points.map(({ node, offset }) => {
 		const range = document.createRange();
@@ -66,6 +66,10 @@ function comment(root: Element, from: string, to: string, note: string) {
 			new MouseEvent("mouseup", { clientX: 1, clientY: 0 }),
 		);
 	});
+}
+
+function comment(root: Element, from: string, to: string, note: string) {
+	select(root, from, to);
 	fireEvent.change(screen.getByPlaceholderText("Add a note…"), {
 		target: { value: note },
 	});
@@ -180,7 +184,7 @@ describe("PrPreviewPane diff", () => {
 
 	it("says so when the text is unchanged", () => {
 		open({ ...preview, previousBody: preview.body });
-		expect(screen.getByText("No changes")).toBeTruthy();
+		expect(screen.getByText("No text changes")).toBeTruthy();
 		expect(screen.queryByRole("button", { name: "Next change" })).toBeNull();
 	});
 
@@ -190,5 +194,114 @@ describe("PrPreviewPane diff", () => {
 		expect(
 			container.querySelector("[data-change], [data-diff-view], ins, del"),
 		).toBeNull();
+	});
+});
+
+describe("PrPreviewPane diff of a GitHub issue edit", () => {
+	const issueEdit: PrPreview = {
+		requestId: "i1",
+		title: "Edit acme/widgets#42: Export",
+		kind: "github-issue-edit",
+		prNumber: null,
+		previousBody:
+			"## Background\r\n\r\nTeams export every report by hand.\r\n\r\nAn outdated paragraph.\r\n\r\n## Acceptance criteria\r\n\r\n1. exports work\r\n\r\n## Notes\r\n\r\nKeep the current format.",
+		body: "## Background\n\nTeams export every report by script.\n\n## Acceptance criteria\n\n1. exports work\n\n## Notes\n\nKeep the current format.\n\nAdded guidance here.",
+	};
+	const texts = (container: Element, selector: string) =>
+		Array.from(container.querySelectorAll(selector), (el) =>
+			el.textContent?.trim(),
+		);
+	const marks = (container: Element) => ({
+		added: texts(container, '[data-change="added"]'),
+		removed: texts(container, '[data-change="removed"]'),
+		words: texts(container, "del[data-change-word], ins[data-change-word]"),
+	});
+	const approvedBody = (onDecision: ReturnType<typeof vi.fn>) => {
+		fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+		return onDecision.mock.calls[0][1].body;
+	};
+
+	it("marks the text on both sides of the criteria", () => {
+		const { container } = open(issueEdit);
+		expect(marks(container)).toEqual({
+			added: ["Added guidance here."],
+			removed: ["An outdated paragraph."],
+			words: ["hand", "script"],
+		});
+		expect(screen.getByText("3 changes")).toBeTruthy();
+		expect(screen.getByLabelText("Criterion 1")).toBeTruthy();
+	});
+
+	it.each(["Changes", "Result"])(
+		"approves only the new text from %s",
+		(view) => {
+			const { onDecision, press } = open(issueEdit);
+			press(view);
+			expect(approvedBody(onDecision)).toBe(issueEdit.body);
+		},
+	);
+
+	it("updates the marks when text is collapsed, and saves no removed text", () => {
+		const { container, onDecision, press } = open(issueEdit);
+		select(container, "Keep the", "format");
+		press("Collapse");
+
+		expect(marks(container)).toEqual({
+			added: ["Click to expand", "Added guidance here."],
+			removed: ["An outdated paragraph."],
+			words: ["hand", "script"],
+		});
+		expect(screen.getByText("4 changes")).toBeTruthy();
+		expect(approvedBody(onDecision)).toBe(
+			issueEdit.body.replace(
+				"Keep the current format.",
+				"<details>\n<summary>Click to expand</summary>\n\nKeep the current format.\n\n</details>",
+			),
+		);
+	});
+
+	it("saves no removed text when a collapsed selection crosses it", () => {
+		const { container, onDecision, press } = open(issueEdit);
+		select(container, "Teams", "script");
+		press("Collapse");
+		const body = approvedBody(onDecision);
+		expect(body).toContain(
+			"</summary>\n\nTeams export every report by script.\n\n</details>",
+		);
+		expect(body).not.toContain("hand");
+	});
+
+	it("offers no Collapse on removed text", () => {
+		const { container } = open(issueEdit);
+		select(container, "outdated", "paragraph");
+		expect(screen.getByRole("button", { name: "Add to review" })).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "Collapse" })).toBeNull();
+	});
+
+	it("marks only the heading when a criteria section is added in the pane", () => {
+		const text = "## Background\n\nTeams export by hand.";
+		const { container, press, onDecision } = open({
+			...issueEdit,
+			previousBody: text,
+			body: text,
+		});
+		expect(screen.getByText("No text changes")).toBeTruthy();
+		press("Add acceptance criteria");
+		expect(marks(container)).toEqual({
+			added: ["Acceptance criteria"],
+			removed: [],
+			words: [],
+		});
+		expect(screen.getByText("1 change")).toBeTruthy();
+		expect(approvedBody(onDecision)).toBe(
+			`${text}\n\n## Acceptance criteria\n\n1.`,
+		);
+	});
+
+	it("quotes and highlights text after the criteria", () => {
+		const { container, highlighted, sentQuotes } = open(issueEdit);
+		comment(container, "Added", "here", "why");
+		expect(highlighted()).toBe("Added guidance here.");
+		expect(sentQuotes()).toEqual(["Added guidance here."]);
 	});
 });

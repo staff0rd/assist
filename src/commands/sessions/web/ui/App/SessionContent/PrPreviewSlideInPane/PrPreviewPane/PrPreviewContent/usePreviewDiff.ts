@@ -1,5 +1,6 @@
 import { type RefObject, useLayoutEffect, useMemo, useState } from "react";
 import { diffMarkdown } from "../../../../../diffMarkdown";
+import type { MarkdownParts } from "../../../../../diffMarkdown/MarkdownParts";
 import type { PreviewDiffView } from "./PreviewBody/PreviewDiffView";
 import { revealChange } from "./usePreviewDiff/revealChange";
 
@@ -14,33 +15,33 @@ const changesIn = (content: HTMLElement | null) =>
 	Array.from(content?.querySelectorAll<HTMLElement>("[data-change]") ?? []);
 
 export function usePreviewDiff(
-	previous: string | undefined,
-	content: string,
+	previous: MarkdownParts | undefined,
+	current: MarkdownParts,
 	contentRef: RefObject<HTMLElement | null>,
 ): PreviewDiff | undefined {
+	const { content, trailing } = current;
 	const [view, setView] = useState<PreviewDiffView["view"]>("changes");
 	const [chosen, setChosen] = useState<number>();
 	const diff = useMemo(
-		() =>
-			previous === undefined ? undefined : diffMarkdown(previous, content),
-		[previous, content],
+		() => previous && diffMarkdown(previous, { content, trailing }),
+		[previous, content, trailing],
 	);
 	const count = diff?.count ?? 0;
-	const current = chosen !== undefined && chosen < count ? chosen : undefined;
+	const shown = chosen !== undefined && chosen < count ? chosen : undefined;
 
 	useLayoutEffect(() => {
 		changesIn(contentRef.current).forEach((change, i) =>
-			change.toggleAttribute("data-change-current", i === current),
+			change.toggleAttribute("data-change-current", i === shown),
 		);
-	}, [contentRef, current, diff]);
+	}, [contentRef, shown, diff]);
 
 	if (!diff) return undefined;
 	const step = (by: 1 | -1) => {
 		if (count === 0) return;
-		const from = current ?? (by === 1 ? -1 : count);
+		const from = shown ?? (by === 1 ? -1 : count);
 		const next = (from + by + count) % count;
 		setChosen(next);
 		revealChange(changesIn(contentRef.current)[next]);
 	};
-	return { ...diff, view, setView, current, step };
+	return { ...diff, view, setView, current: shown, step };
 }

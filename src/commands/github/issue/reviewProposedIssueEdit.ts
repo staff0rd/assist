@@ -16,14 +16,14 @@ type ReviewedIssueEdit = {
 
 export async function reviewProposedIssueEdit(
 	title: string,
-	body: string,
+	body: { proposed: string; current: string },
 	working: IssueWorkingCopy,
 	screenshots: PreviewAttachment[] = [],
 	metadata: PreviewMetadata[] = [],
 ): Promise<ReviewedIssueEdit> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId)
-		return { body, screenshots };
+		return { body: body.proposed, screenshots };
 
 	const decision = await awaitPreviewApproval(
 		"GitHub issue edit preview",
@@ -31,7 +31,8 @@ export async function reviewProposedIssueEdit(
 			sessionId,
 			requestId: randomUUID(),
 			title,
-			body,
+			body: body.proposed,
+			previousBody: body.current,
 			prNumber: null,
 			kind: "github-issue-edit",
 			metadata: metadata.length ? metadata : undefined,
@@ -46,7 +47,7 @@ export async function reviewProposedIssueEdit(
 	);
 
 	return {
-		body: decision.body ?? body,
+		body: decision.body ?? body.proposed,
 		screenshots: decision.screenshots ?? [],
 	};
 }

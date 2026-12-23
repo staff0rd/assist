@@ -5,7 +5,10 @@ import { diffMarkdown } from "./diffMarkdown";
 import { removedMarkSelector } from "./removedMarkSelector";
 
 function shown(previous: string, current: string) {
-	const { segments, count } = diffMarkdown(previous, current);
+	const { segments, count } = diffMarkdown(
+		{ content: previous },
+		{ content: current },
+	);
 	const root = document.createElement("div");
 	root.innerHTML = segments
 		.map((s) => (s.type === "html" ? s.html : `[diagram ${s.change}]`))
@@ -149,5 +152,35 @@ describe("diffMarkdown", () => {
 		const expected = document.createElement("div");
 		expected.innerHTML = renderMarkdown(b);
 		expect(root.innerHTML).toBe(expected.innerHTML);
+	});
+
+	it("compares across the divider when only the new text is split", () => {
+		const { segments, trailing, count } = diffMarkdown(
+			{ content: "Opening words.\n\nClosing words." },
+			{ content: "Opening words.\n\n## Criteria", trailing: "Closing words." },
+		);
+		const html = (part: typeof segments) =>
+			part.map((s) => (s.type === "html" ? flat(s.html) : "")).join("");
+		expect(count).toBe(1);
+		expect(html(segments)).toBe(
+			'<p>Opening words.</p> <h2 data-change="added">Criteria</h2>',
+		);
+		expect(html(trailing)).toBe("<p>Closing words.</p>");
+	});
+
+	it("marks only the summary when unchanged text is collapsed", () => {
+		const details = (text: string) =>
+			`<details>\n<summary>Click to expand</summary>\n\n${text}\n\n</details>`;
+		const code = "```\nlog line\n```";
+		const diff = shown(
+			`Gone sentence entirely.\n\n${code}\n\nLast paragraph.`,
+			`${details(code)}\n\nLast paragraph.`,
+		);
+		expect(diff.added).toEqual(["Click to expand"]);
+		expect(diff.removed).toEqual(["Gone sentence entirely."]);
+		expect(diff.root.querySelector("details [data-change=removed]")).toBeNull();
+
+		const brandNew = shown("Text.", `Text.\n\n${details("Unseen words.")}`);
+		expect(brandNew.count).toBe(1);
 	});
 });

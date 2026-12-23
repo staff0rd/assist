@@ -13,6 +13,7 @@ export async function previewAndPlace(args: {
 	title: string;
 	body: string;
 	prNumber: number | null;
+	currentBody?: string | undefined;
 	options: CreateOptions;
 	reviewAfter?: boolean;
 	screenshots?: PreviewAttachment[];
@@ -22,6 +23,7 @@ export async function previewAndPlace(args: {
 		requestId: randomUUID(),
 		title: args.title,
 		body: args.body,
+		previousBody: args.currentBody,
 		prNumber: args.prNumber,
 		draft: args.options.draft === true,
 		reviewAfter: args.reviewAfter,
