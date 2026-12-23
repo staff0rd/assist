@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeSession } from "../../../../../test/mothers/makeSession";
+import { readCodexRolloutUsage } from "../../../shared/codex/codexRolloutUsage";
+import { findCodexRolloutPath } from "../../../shared/codex/findCodexRolloutPath";
+import { wireSdkEvents } from "../../wireSdkEvents";
 import { createSdkInput } from "../createSdkInput";
 import { createSdkSessionProcess } from "../createSdkSessionProcess";
+import { setSdkUsageSink } from "../sdkUsageSink";
 import { codexSdkDriver } from "./codexSdkDriver";
 
 const codex = vi.hoisted(() => {
@@ -25,6 +30,15 @@ vi.mock("@openai/codex-sdk", () => ({
 async function* threadStarted() {
 	yield { type: "thread.started", thread_id: "thread-1" };
 }
+async function* turnCompleted() {
+	yield { type: "turn.completed", usage: {} };
+}
+vi.mock("../../../shared/codex/findCodexRolloutPath", () => ({
+	findCodexRolloutPath: vi.fn(),
+}));
+vi.mock("../../../shared/codex/codexRolloutUsage", () => ({
+	readCodexRolloutUsage: vi.fn(),
+}));
 vi.mock("../../daemonLog", () => ({ daemonLog: vi.fn() }));
 vi.mock("../../prepareCodexLaunch", () => ({ prepareCodexLaunch: vi.fn() }));
 vi.mock("./awaitCodexResume", () => ({ awaitCodexResume: vi.fn() }));
@@ -53,7 +67,7 @@ function start(resumeId?: string) {
 		input: input.messages,
 		childEnv: (base) => base as Record<string, string>,
 	});
-	return { query, input };
+	return { query, input, control };
 }
 
 describe("codexSdkDriver", () => {
@@ -113,5 +127,60 @@ describe("codexSdkDriver", () => {
 			{ kind: "status", status: "waiting" },
 		]);
 		expect(codex.thread.runStreamed).not.toHaveBeenCalled();
+	});
+});
+
+describe("codexSdkDriver reported model", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		setSdkUsageSink({ limits: vi.fn(), usage: vi.fn(), session: vi.fn() });
+		vi.mocked(findCodexRolloutPath).mockResolvedValue("/r/rollout.jsonl");
+		vi.mocked(readCodexRolloutUsage).mockResolvedValue({ responses: [] });
+		codex.thread.runStreamed.mockImplementation(async () => ({
+			events: turnCompleted(),
+		}));
+	});
+
+	async function completeTurns(count: number) {
+		const { query, input, control } = start("thread-9");
+		const session = makeSession({
+			id: "3",
+			status: "running",
+			model: "gpt-6-sol",
+			reportedModel: "gpt-earlier",
+			pty: control.process,
+		});
+		const notify = vi.fn();
+		wireSdkEvents(session, vi.fn(), notify);
+		for (let turn = 0; turn < count; turn++) input.push("hi");
+		input.close();
+		await drain(query);
+		await vi.waitFor(() =>
+			expect(findCodexRolloutPath).toHaveBeenCalledTimes(count),
+		);
+		await new Promise((resolve) => setImmediate(resolve));
+		return { session, notify };
+	}
+
+	it("updates the session once when completed turns record the same model", async () => {
+		vi.mocked(readCodexRolloutUsage).mockResolvedValue({
+			responses: [],
+			model: "gpt-6.1-sol",
+		});
+		const { session, notify } = await completeTurns(2);
+		expect(session.reportedModel).toBe("gpt-6.1-sol");
+		expect(session.model).toBe("gpt-6-sol");
+		expect(notify).toHaveBeenCalledTimes(1);
+	});
+
+	it("keeps the session's model when the rollout is missing", async () => {
+		vi.mocked(findCodexRolloutPath).mockResolvedValue(null);
+		const { session } = await completeTurns(1);
+		expect(session.reportedModel).toBe("gpt-earlier");
+	});
+
+	it("keeps the session's model when the rollout names none", async () => {
+		const { session } = await completeTurns(1);
+		expect(session.reportedModel).toBe("gpt-earlier");
 	});
 });

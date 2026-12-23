@@ -6,6 +6,10 @@ const meta = JSON.stringify({
 	payload: { session_id: "conv-1" },
 });
 
+function turnContext(payload: Record<string, unknown>): string {
+	return JSON.stringify({ type: "turn_context", payload });
+}
+
 function tokenCount(
 	total: number,
 	last: Record<string, number>,
@@ -110,6 +114,25 @@ describe("codexRolloutUsage", () => {
 		expect(usage.rateLimits).toEqual({
 			seven_day: { used_percentage: 3, resets_at: 9 },
 		});
+	});
+
+	it("reads the model from the latest turn_context that names one", () => {
+		const usage = codexRolloutUsage([
+			meta,
+			turnContext({ model: "gpt-6-sol" }),
+			tokenCount(15, { total_tokens: 15 }),
+			turnContext({ model: "gpt-6.1-sol" }),
+			turnContext({ cwd: "/repo" }),
+			turnContext({ model: null }),
+		]);
+
+		expect(usage.model).toBe("gpt-6.1-sol");
+	});
+
+	it("reports no model when no turn_context names one", () => {
+		expect(
+			codexRolloutUsage([meta, turnContext({ cwd: "/repo" })]).model,
+		).toBeUndefined();
 	});
 
 	it("ignores windows of an unrecognised length and events without info", () => {

@@ -5,6 +5,7 @@ export type CodexRolloutUsage = {
 	responses: ResponseUsage[];
 	usedPct?: number;
 	rateLimits?: RateLimits;
+	model?: string;
 };
 
 type TokenUsage = {

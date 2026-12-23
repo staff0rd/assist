@@ -47,6 +47,18 @@ describe("recordCodexTurnUsage", () => {
 		expect(session).toHaveBeenCalledWith("4", "codex", rolloutUsage);
 	});
 
+	it("returns the rollout's model without recording it as usage", async () => {
+		const session = sink();
+		vi.mocked(readCodexRolloutUsage).mockResolvedValue({
+			...rolloutUsage,
+			model: "gpt-6.1-sol",
+		});
+		expect(await recordCodexTurnUsage("session 4", "4", "t", turnUsage)).toBe(
+			"gpt-6.1-sol",
+		);
+		expect(session).toHaveBeenCalledWith("4", "codex", rolloutUsage);
+	});
+
 	it("records nothing before the thread has started", async () => {
 		const session = sink();
 		await recordCodexTurnUsage("session 4", "4", null, turnUsage);

@@ -18,6 +18,7 @@ export function codexRolloutUsage(lines: string[]): CodexRolloutUsage {
 		const entry = parseRolloutEntry(line);
 		if (!entry) continue;
 		conversationId ||= sessionMetaId(entry);
+		usage.model = turnContextModel(entry) || usage.model;
 		const payload = tokenCountPayload(entry);
 		if (!payload) continue;
 		applyTokenInfo(
@@ -43,6 +44,11 @@ export async function readCodexRolloutUsage(
 function sessionMetaId(entry: CodexRolloutEntry): string {
 	if (entry.type !== "session_meta") return "";
 	return rolloutString(rolloutPayload(entry).session_id);
+}
+
+function turnContextModel(entry: CodexRolloutEntry): string {
+	if (entry.type !== "turn_context") return "";
+	return rolloutString(rolloutPayload(entry).model);
 }
 
 function tokenCountPayload(
