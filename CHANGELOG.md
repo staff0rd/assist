@@ -1,3 +1,10 @@
+# [0.1393.0](https://github.com/staff0rd/assist/compare/v0.1392.0...v0.1393.0) (2026-12-23)
+
+
+### Features
+
+* open a Firefox profile for agents ([30110da](https://github.com/staff0rd/assist/commit/30110da82b67098bb14b544467d489b5a05b9863))
+
 # [0.1392.0](https://github.com/staff0rd/assist/compare/v0.1391.0...v0.1392.0) (2026-12-23)
 
 
