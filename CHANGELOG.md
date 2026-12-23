@@ -1,3 +1,10 @@
+# [0.1408.0](https://github.com/staff0rd/assist/compare/v0.1407.0...v0.1408.0) (2026-12-23)
+
+
+### Features
+
+* remove Blocked by links from issues ([0c1c30b](https://github.com/staff0rd/assist/commit/0c1c30b4aa726c04e6eba5d4926d25b25384bef6))
+
 # [0.1407.0](https://github.com/staff0rd/assist/compare/v0.1406.2...v0.1407.0) (2026-12-23)
 
 
