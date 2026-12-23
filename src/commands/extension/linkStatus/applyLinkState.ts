@@ -1,4 +1,8 @@
-import type { LinkState } from "../../sessions/web/linkStatus/LinkState";
+import type {
+	BoardStatus,
+	LinkState,
+} from "../../sessions/web/linkStatus/LinkState";
+import { BOARD_LABEL_ATTR, boardStatusLabel } from "./boardStatusLabel";
 import { linkStateStyles } from "./linkStateStyles";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -25,7 +29,10 @@ function stateIcon(label: string, paths: string[]): SVGSVGElement {
 }
 
 export function clearLinkState(anchor: HTMLAnchorElement): void {
-	for (const icon of anchor.querySelectorAll(`[${ICON_ATTR}]`)) icon.remove();
+	for (const added of anchor.querySelectorAll(
+		`[${ICON_ATTR}], [${BOARD_LABEL_ATTR}]`,
+	))
+		added.remove();
 	anchor.style.removeProperty("color");
 	anchor.style.removeProperty("white-space");
 }
@@ -33,6 +40,7 @@ export function clearLinkState(anchor: HTMLAnchorElement): void {
 export function applyLinkState(
 	anchor: HTMLAnchorElement,
 	state: LinkState,
+	board?: BoardStatus,
 ): void {
 	const style = linkStateStyles[state];
 	if (!style) return;
@@ -40,4 +48,5 @@ export function applyLinkState(
 	anchor.style.color = style.color;
 	anchor.style.whiteSpace = "nowrap";
 	anchor.prepend(stateIcon(style.label, style.paths));
+	if (board && state === "issue-open") anchor.append(boardStatusLabel(board));
 }

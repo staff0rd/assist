@@ -1,9 +1,16 @@
 import type { LinkRef } from "./LinkState";
 
-const ITEM_FIELDS =
-	"__typename ... on Issue { state stateReason } ... on PullRequest { state isDraft }";
+const BOARD_FIELDS =
+	'projectItems(first: 10, includeArchived: false) { nodes { project { title } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name color updatedAt } } } }';
 
-export function linkStatusQuery(refs: LinkRef[]): {
+function itemFields(boards: boolean): string {
+	return `__typename ... on Issue { state stateReason ${boards ? BOARD_FIELDS : ""} } ... on PullRequest { state isDraft }`;
+}
+
+export function linkStatusQuery(
+	refs: LinkRef[],
+	{ boards } = { boards: true },
+): {
 	query: string;
 	variables: Record<string, string | number>;
 } {
@@ -13,7 +20,7 @@ export function linkStatusQuery(refs: LinkRef[]): {
 	refs.forEach((ref, i) => {
 		params.push(`$o${i}: String!, $r${i}: String!, $n${i}: Int!`);
 		fields.push(
-			`i${i}: repository(owner: $o${i}, name: $r${i}) { issueOrPullRequest(number: $n${i}) { ${ITEM_FIELDS} } }`,
+			`i${i}: repository(owner: $o${i}, name: $r${i}) { issueOrPullRequest(number: $n${i}) { ${itemFields(boards)} } }`,
 		);
 		variables[`o${i}`] = ref.owner;
 		variables[`r${i}`] = ref.repo;

@@ -54,7 +54,7 @@ export function decorateLinkStatus(): void {
 				if (!state) continue;
 				for (const anchor of anchors)
 					if (anchor.dataset.assistLinkStatus === anchor.href)
-						applyLinkState(anchor, state);
+						applyLinkState(anchor, state, result.boards?.[key]);
 			}
 		},
 	);

@@ -1,4 +1,7 @@
-import type { LinkStates } from "../../sessions/web/linkStatus/LinkState";
+import type {
+	BoardStatuses,
+	LinkStates,
+} from "../../sessions/web/linkStatus/LinkState";
 import { postAssistJson } from "../sendToAssist/postAssistJson";
 import type {
 	LinkStatusMessage,
@@ -9,14 +12,13 @@ export async function fetchLinkStatus(
 	server: string,
 	{ refs }: LinkStatusMessage,
 ): Promise<LinkStatusResult> {
-	const result = await postAssistJson<{ states?: LinkStates }>(
-		server,
-		"/api/link-status",
-		{ refs },
-	);
+	const result = await postAssistJson<{
+		states?: LinkStates;
+		boards?: BoardStatuses;
+	}>(server, "/api/link-status", { refs });
 	if (!result.ok) return result;
-	const { states } = result.data;
+	const { states, boards } = result.data;
 	if (!states || typeof states !== "object")
 		return { ok: false, message: "assist web server returned no states" };
-	return { ok: true, states };
+	return { ok: true, states, boards };
 }

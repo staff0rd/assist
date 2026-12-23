@@ -1,4 +1,5 @@
 import type {
+	BoardStatuses,
 	LinkRef,
 	LinkStates,
 } from "../../sessions/web/linkStatus/LinkState";
@@ -6,7 +7,7 @@ import type {
 export type LinkStatusMessage = { type: "assist-link-status"; refs: LinkRef[] };
 
 export type LinkStatusResult =
-	| { ok: true; states: LinkStates }
+	| { ok: true; states: LinkStates; boards?: BoardStatuses }
 	| { ok: false; message: string };
 
 export function isLinkStatusMessage(

@@ -19,4 +19,12 @@ describe("linkStatusQuery", () => {
 			n1: 2,
 		});
 	});
+
+	it("leaves projects out when boards are not wanted", () => {
+		const refs = [{ owner: "a", repo: "b", number: 1 }];
+		expect(linkStatusQuery(refs).query).toContain("projectItems");
+		expect(linkStatusQuery(refs, { boards: false }).query).not.toContain(
+			"projectItems",
+		);
+	});
 });

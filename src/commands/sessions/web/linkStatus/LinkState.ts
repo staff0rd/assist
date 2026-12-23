@@ -10,3 +10,19 @@ export type LinkState =
 	| "pr-closed";
 
 export type LinkStates = Record<string, LinkState>;
+
+export type BoardColor =
+	| "GRAY"
+	| "BLUE"
+	| "GREEN"
+	| "YELLOW"
+	| "ORANGE"
+	| "RED"
+	| "PINK"
+	| "PURPLE";
+
+export type BoardStatus = { name: string; color: BoardColor; project: string };
+
+export type BoardStatuses = Record<string, BoardStatus>;
+
+export type LinkResult = { state: LinkState; board?: BoardStatus };

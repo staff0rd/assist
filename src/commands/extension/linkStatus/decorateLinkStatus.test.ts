@@ -106,6 +106,71 @@ describe("decorateLinkStatus", () => {
 		expect(anchor.style.color).toContain(color);
 	});
 
+	describe("board status label", () => {
+		const board = {
+			name: "In Progress",
+			color: "YELLOW",
+			project: "Product board",
+		};
+		const labelOf = (anchor: HTMLAnchorElement) =>
+			anchor.querySelector<HTMLElement>("[data-assist-link-board]");
+
+		function stubBoard(state: string, status: object = board) {
+			return stubStates({
+				ok: true,
+				states: { "org/repo#1087": state },
+				boards: { "org/repo#1087": status },
+			});
+		}
+
+		it("follows an open issue's text and leaves the link green", async () => {
+			stubBoard("issue-open");
+			const anchor = render(`<a href="${ISSUE}">#1087</a>`);
+			await decorate();
+			const label = labelOf(anchor);
+			expect(anchor.lastChild).toBe(label);
+			expect(label?.textContent).toBe("In Progress");
+			expect(label?.title).toBe("In Progress on Product board");
+			expect(label?.getAttribute("style")).toContain("--fgColor-attention");
+			expect(anchor.style.color).toContain("--fgColor-open");
+		});
+
+		it("falls back to gray for an unknown colour", async () => {
+			stubBoard("issue-open", { ...board, color: "TEAL" });
+			const anchor = render(`<a href="${ISSUE}">#1087</a>`);
+			await decorate();
+			expect(labelOf(anchor)?.getAttribute("style")).toContain(
+				"--fgColor-neutral",
+			);
+		});
+
+		it("is not shown on a closed issue", async () => {
+			stubBoard("issue-completed");
+			const anchor = render(`<a href="${ISSUE}">#1087</a>`);
+			await decorate();
+			expect(anchor.querySelector("svg")).not.toBeNull();
+			expect(labelOf(anchor)).toBeNull();
+		});
+
+		it("is not shown when the server returns only states", async () => {
+			stubStates({ ok: true, states: { "org/repo#1087": "issue-open" } });
+			const anchor = render(`<a href="${ISSUE}">#1087</a>`);
+			await decorate();
+			expect(anchor.querySelector("svg")).not.toBeNull();
+			expect(labelOf(anchor)).toBeNull();
+		});
+
+		it("is removed when the link changes", async () => {
+			stubBoard("issue-open");
+			const anchor = render(`<a href="${ISSUE}">#1087</a>`);
+			await decorate();
+			anchor.href = "https://github.com/org/repo";
+			await decorate();
+			expect(labelOf(anchor)).toBeNull();
+			expect(anchor.textContent).toBe("#1087");
+		});
+	});
+
 	it.each([
 		["the lookup fails", { ok: false, message: "unreachable" }],
 		["the ref is unresolved", { ok: true, states: {} }],

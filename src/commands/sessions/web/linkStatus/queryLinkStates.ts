@@ -1,35 +1,44 @@
-import { execFile } from "node:child_process";
-import { linkItemState, type LinkItem } from "./linkItemState";
+import { linkItemBoard, type BoardLinkItem } from "./linkItemBoard";
+import { linkItemState } from "./linkItemState";
 import { linkStatusQuery } from "./linkStatusQuery";
-import type { LinkRef, LinkState } from "./LinkState";
+import type { LinkRef, LinkResult } from "./LinkState";
+import {
+	runLinkStatusQuery,
+	type LinkStatusResponse,
+} from "./runLinkStatusQuery";
 
-type LinkStatusResponse = {
-	data?: Record<string, { issueOrPullRequest?: LinkItem | null } | null>;
-};
+type Items = (BoardLinkItem | null | undefined)[];
 
-function runGraphql(input: string): Promise<LinkStatusResponse> {
-	return new Promise((resolve, reject) => {
-		const child = execFile(
-			"gh",
-			["api", "graphql", "--input", "-"],
-			{ encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024 },
-			(error, stdout, stderr) => {
-				try {
-					const parsed = JSON.parse(stdout) as LinkStatusResponse;
-					if (parsed.data) return resolve(parsed);
-				} catch {}
-				reject(error ?? new Error(stderr || "gh api graphql returned no data"));
-			},
-		);
-		child.stdin?.end(input);
-	});
+function responseItems(refs: LinkRef[], { data }: LinkStatusResponse): Items {
+	if (!data) throw new Error("gh api graphql returned no data");
+	return refs.map((_, i) => data[`i${i}`]?.issueOrPullRequest);
+}
+
+function projectsUnreadable({ errors }: LinkStatusResponse): boolean {
+	return (errors ?? []).some(
+		({ type, path }) =>
+			type === "INSUFFICIENT_SCOPES" || path?.includes("projectItems"),
+	);
+}
+
+async function queryItems(
+	refs: LinkRef[],
+	run: typeof runLinkStatusQuery,
+): Promise<Items> {
+	const response = await run(linkStatusQuery(refs));
+	if (!projectsUnreadable(response)) return responseItems(refs, response);
+	const items = response.data ? responseItems(refs, response) : [];
+	if (items.length > 0 && items.every(Boolean)) return items;
+	const stateOnly = await run(linkStatusQuery(refs, { boards: false }));
+	return responseItems(refs, stateOnly).map((item, i) => items[i] ?? item);
 }
 
 export async function queryLinkStates(
 	refs: LinkRef[],
-): Promise<(LinkState | null)[]> {
-	const response = await runGraphql(JSON.stringify(linkStatusQuery(refs)));
-	return refs.map((_, i) =>
-		linkItemState(response.data?.[`i${i}`]?.issueOrPullRequest),
-	);
+	run = runLinkStatusQuery,
+): Promise<(LinkResult | null)[]> {
+	return (await queryItems(refs, run)).map((item) => {
+		const state = linkItemState(item);
+		return state && { state, board: linkItemBoard(item) };
+	});
 }

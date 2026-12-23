@@ -3,11 +3,16 @@ import {
 	type QueryLinkStates,
 } from "./fetchLinkStateChunks";
 import { linkRefKey } from "./linkRefKey";
-import type { LinkRef, LinkState, LinkStates } from "./LinkState";
+import type {
+	BoardStatuses,
+	LinkRef,
+	LinkResult,
+	LinkStates,
+} from "./LinkState";
 import { linkStateCache } from "./linkStateCache";
 import { queryLinkStates } from "./queryLinkStates";
 
-const inFlight = new Map<string, Promise<LinkState | null>>();
+const inFlight = new Map<string, Promise<LinkResult | null>>();
 
 function startFetch(refs: LinkRef[], query: QueryLinkStates): void {
 	if (refs.length === 0) return;
@@ -25,7 +30,7 @@ function startFetch(refs: LinkRef[], query: QueryLinkStates): void {
 export async function resolveLinkStates(
 	refs: LinkRef[],
 	query: QueryLinkStates = queryLinkStates,
-): Promise<LinkStates> {
+): Promise<{ states: LinkStates; boards: BoardStatuses }> {
 	const unique = new Map(refs.map((ref) => [linkRefKey(ref), ref]));
 	const toFetch = [...unique]
 		.filter(
@@ -34,14 +39,17 @@ export async function resolveLinkStates(
 		.map(([, ref]) => ref);
 	startFetch(toFetch, query);
 	const states: LinkStates = {};
+	const boards: BoardStatuses = {};
 	await Promise.all(
 		[...unique.keys()].map(async (key) => {
-			const state =
+			const result =
 				linkStateCache.get(key) ?? (await inFlight.get(key)) ?? null;
-			if (state) states[key] = state;
+			if (!result) return;
+			states[key] = result.state;
+			if (result.board) boards[key] = result.board;
 		}),
 	);
-	return states;
+	return { states, boards };
 }
 
 export function clearLinkStateCache(): void {

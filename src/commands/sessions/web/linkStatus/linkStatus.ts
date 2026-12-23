@@ -17,5 +17,5 @@ export async function linkStatus(
 		respondJson(res, 400, { error: "Invalid link status body" });
 		return;
 	}
-	respondJson(res, 200, { states: await resolveLinkStates(parsed.data.refs) });
+	respondJson(res, 200, await resolveLinkStates(parsed.data.refs));
 }
