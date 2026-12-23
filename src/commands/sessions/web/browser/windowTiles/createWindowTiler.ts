@@ -20,7 +20,7 @@ export function createWindowTiler(parts: WindowTilerParts) {
 		const desktop = await readDesktop();
 		const isOpen = ({ hwnd, pid }: TrackedWindow) =>
 			desktop.windowsFrontToBack.some((w) => w.hwnd === hwnd && w.pid === pid);
-		if (windows.every(isOpen)) return false;
+		if (windows.filter(({ assist }) => !assist).every(isOpen)) return false;
 		await tileDesktop(desktop, parts);
 		return true;
 	}

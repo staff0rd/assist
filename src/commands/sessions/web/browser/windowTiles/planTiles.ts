@@ -1,8 +1,9 @@
 import { orderBrowsers } from "./orderBrowsers";
-import { pickTileMonitor } from "./pickTileMonitor";
+import { pickTileMonitors } from "./pickTileMonitors";
+import { pickTiles } from "./pickTiles";
+import { planAssist } from "./planAssist";
 import { planMoves } from "./planMoves";
 import { planRestores } from "./planRestores";
-import { tileRects } from "./tileRects";
 import type { Desktop, TilePlan, TrackedWindow } from "./types";
 import { updateTracked } from "./updateTracked";
 import { visibleBrowsers } from "./visibleBrowsers";
@@ -11,26 +12,42 @@ export function planTiles(
 	desktop: Desktop,
 	trackedBefore: TrackedWindow[],
 ): TilePlan {
-	const { openedHwnd } = desktop;
+	const { openedHwnd, windowsFrontToBack } = desktop;
 	const tracked = updateTracked(desktop, trackedBefore);
 	if (!openedHwnd && !tracked.some(({ agent }) => agent))
-		return { moves: [], restores: planRestores(tracked), tracked: [] };
+		return {
+			moves: [],
+			restores: planRestores(tracked, windowsFrontToBack),
+			tracked: [],
+		};
 
-	const ordered = orderBrowsers(visibleBrowsers(desktop), tracked, openedHwnd);
-	const monitor = pickTileMonitor(
-		desktop,
-		ordered.map(({ window }) => window),
+	const trackedBrowsers = tracked.filter(({ assist }) => !assist);
+	const ordered = orderBrowsers(
+		visibleBrowsers(desktop),
+		trackedBrowsers,
+		openedHwnd,
 	);
-	const tiles = monitor ? tileRects(monitor.workArea, ordered.length) : [];
-	const tiled = ordered.slice(0, tiles.length);
+	const { assistTile, browserTiles } = pickTiles(
+		pickTileMonitors(
+			desktop,
+			ordered.map(({ window }) => window),
+		),
+		ordered.length,
+	);
+	const assist = planAssist(
+		windowsFrontToBack,
+		tracked.find((entry) => entry.assist),
+		assistTile,
+	);
+	const tiled = ordered.slice(0, browserTiles.length);
 	const added = ordered
 		.filter((browser) => browser.entry.agent || tiled.includes(browser))
 		.map(({ entry }) => entry)
-		.filter((entry) => !tracked.includes(entry));
+		.filter((entry) => !trackedBrowsers.includes(entry));
 	return {
-		moves: planMoves(tiled, tiles),
-		restores: [],
+		moves: [...assist.moves, ...planMoves(tiled, browserTiles)],
+		restores: assist.restores,
 		raise: openedHwnd ?? undefined,
-		tracked: [...tracked, ...added],
+		tracked: [...assist.tracked, ...trackedBrowsers, ...added],
 	};
 }

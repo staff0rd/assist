@@ -1,4 +1,5 @@
-import type { Desktop, DesktopWindow, Rect } from "./types";
+import { isCovered } from "./isCovered";
+import type { Desktop, DesktopWindow } from "./types";
 
 const BROWSER_PROCESSES = new Set([
 	"arc",
@@ -14,12 +15,6 @@ const BROWSER_PROCESSES = new Set([
 	"waterfox",
 	"zen",
 ]);
-
-const contains = (outer: Rect, inner: Rect) =>
-	outer.x <= inner.x &&
-	outer.y <= inner.y &&
-	outer.x + outer.width >= inner.x + inner.width &&
-	outer.y + outer.height >= inner.y + inner.height;
 
 const isShowing = (window: DesktopWindow) =>
 	!window.minimized && !window.onOtherVirtualDesktop && !window.overlay;
@@ -37,13 +32,12 @@ export function visibleBrowsers({
 	return windowsFrontToBack.filter((window, index) => {
 		if (window.hwnd === openedHwnd) return true;
 		if (!isBrowser(window)) return false;
-		return !windowsFrontToBack
+		const inFront = windowsFrontToBack
 			.slice(0, index)
-			.some(
-				(front) =>
-					front.hwnd !== openedHwnd &&
-					isShowing(front) &&
-					contains(front.visibleFrame, window.visibleFrame),
-			);
+			.filter((front) => front.hwnd !== openedHwnd && isShowing(front));
+		return !isCovered(
+			window.visibleFrame,
+			inFront.map(({ visibleFrame }) => visibleFrame),
+		);
 	});
 }

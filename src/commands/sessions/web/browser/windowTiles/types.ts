@@ -30,6 +30,7 @@ export type TrackedWindow = {
 	hwnd: string;
 	pid: number;
 	agent: boolean;
+	assist?: boolean;
 	earlier: EarlierPlace;
 	placedFrame?: Rect;
 	movedByUser?: boolean;
@@ -38,7 +39,7 @@ export type TrackedWindow = {
 export type OrderedBrowser = { window: DesktopWindow; entry: TrackedWindow };
 
 export type Placement = {
-	moves: { hwnd: string; to: Rect }[];
+	moves: { hwnd: string; to: Rect; temporary?: boolean }[];
 	restores: ({ hwnd: string } & EarlierPlace)[];
 	raise?: string;
 };

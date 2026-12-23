@@ -7,7 +7,7 @@ export const rect = (
 	height: number,
 ): Rect => ({ x, y, width, height });
 
-const assistArea = rect(0, 0, 3840, 2088);
+export const assistArea = rect(0, 0, 3840, 2088);
 export const otherArea = rect(3840, 0, 3840, 2088);
 
 export function fakeWindow(
@@ -56,11 +56,12 @@ export const agentWindow = (hwnd: string, visibleFrame?: Rect) =>
 export const fakeDesktop = (
 	windowsFrontToBack: DesktopWindow[],
 	openedHwnd: string | null = null,
+	monitorCount = 2,
 ): Desktop => ({
 	monitors: [
 		{ primary: true, workArea: assistArea },
 		{ primary: false, workArea: otherArea },
-	],
+	].slice(0, monitorCount),
 	windowsFrontToBack,
 	openedHwnd,
 });

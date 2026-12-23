@@ -7,6 +7,7 @@ import {
 	rect,
 	userBrowser,
 } from "./fakeDesktop";
+import { openAgents } from "./openAgents";
 import type { Desktop, Placement, TrackedWindow } from "./types";
 
 function fakeWindows(start: Desktop) {
@@ -17,10 +18,12 @@ function fakeWindows(start: Desktop) {
 		for (const { hwnd, outer } of restores) frames.set(hwnd, outer);
 		desktop = {
 			...desktop,
-			windowsFrontToBack: desktop.windowsFrontToBack.map((w) => ({
-				...w,
-				visibleFrame: frames.get(w.hwnd) ?? w.visibleFrame,
-			})),
+			windowsFrontToBack: desktop.windowsFrontToBack.map((w) => {
+				const frame = frames.get(w.hwnd);
+				return frame
+					? { ...w, maximized: false, visibleFrame: frame, outer: frame }
+					: w;
+			}),
 		};
 		return desktop.windowsFrontToBack
 			.filter(({ hwnd }) => frames.has(hwnd) || hwnd === raise)
@@ -38,6 +41,9 @@ function fakeWindows(start: Desktop) {
 		readDesktop,
 		placeWindows,
 		saved: () => saved,
+		track: (windows: TrackedWindow[]) => {
+			saved = windows;
+		},
 		show: (next: Desktop) => {
 			desktop = next;
 		},
@@ -117,16 +123,38 @@ describe("createWindowTiler", () => {
 		expect(windows.readDesktop).not.toHaveBeenCalled();
 	});
 
-	it("keeps the user's earlier place when placing fails, and does not take that for a move", async () => {
+	it("keeps the user's earlier place when placing times out, and does not take that for a move", async () => {
 		const tiler = windows.start();
-		windows.placeWindows.mockRejectedValueOnce(new Error("no powershell"));
-		await expect(tiler.opened("marked")).rejects.toThrow("no powershell");
+		const place = windows.placeWindows.getMockImplementation();
+		windows.placeWindows.mockImplementationOnce(async (placement) => {
+			await place?.(placement);
+			throw new Error("timed out");
+		});
+		await expect(tiler.opened("marked")).rejects.toThrow("timed out");
 		windows.close("agent1");
 		tiler.mayHaveClosed();
 		await vi.advanceTimersByTimeAsync(300);
 		expect(windows.placeWindows.mock.lastCall?.[0].restores).toMatchObject([
 			{ hwnd: "user", maximized: true },
 		]);
+	});
+
+	it("keeps assist's earlier place when restoring it fails", async () => {
+		const { windows: open, tracked } = openAgents(4);
+		windows.show(fakeDesktop(open));
+		windows.track(tracked);
+		windows.close("agent4");
+		windows.placeWindows.mockRejectedValueOnce(new Error("no powershell"));
+		const tiler = windows.start();
+		tiler.mayHaveClosed();
+		await vi.advanceTimersByTimeAsync(300);
+		expect(windows.saved()).toContainEqual(
+			expect.objectContaining({
+				hwnd: "assist",
+				earlier: expect.objectContaining({ maximized: true }),
+				placedFrame: undefined,
+			}),
+		);
 	});
 
 	it("fails when no window has the marker", async () => {

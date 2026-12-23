@@ -1,15 +1,5 @@
+import { trackWindow } from "./trackWindow";
 import type { DesktopWindow, OrderedBrowser, TrackedWindow } from "./types";
-
-const trackNew = (window: DesktopWindow, agent: boolean): TrackedWindow => ({
-	hwnd: window.hwnd,
-	pid: window.pid,
-	agent,
-	earlier: {
-		outer: window.outer,
-		unmaximizedOuter: window.unmaximizedOuter,
-		maximized: window.maximized,
-	},
-});
 
 export function orderBrowsers(
 	browsers: DesktopWindow[],
@@ -32,7 +22,7 @@ export function orderBrowsers(
 		.sort((a, b) => Number(a === opened) - Number(b === opened))
 		.map((window) => ({
 			window,
-			entry: trackNew(window, agentPids.has(window.pid)),
+			entry: trackWindow(window, agentPids.has(window.pid)),
 		}));
 	return [...known, ...added].sort(
 		(a, b) => Number(a.entry.agent) - Number(b.entry.agent),

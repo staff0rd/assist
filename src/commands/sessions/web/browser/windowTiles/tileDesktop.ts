@@ -6,14 +6,21 @@ export async function tileDesktop(
 	{ placeWindows, tracked }: Pick<WindowTilerParts, "placeWindows" | "tracked">,
 ): Promise<void> {
 	const startedAt = Date.now();
-	const plan = planTiles(desktop, tracked.load());
+	const trackedBefore = tracked.load();
+	const plan = planTiles(desktop, trackedBefore);
 	const { tracked: planned, ...placement } = plan;
 	const { moves, restores } = placement;
 	const moving = new Set(moves.map(({ hwnd }) => hwnd));
-	const beforePlacing = planned.map((entry) =>
-		moving.has(entry.hwnd) ? { ...entry, placedFrame: undefined } : entry,
+	const restoring = new Set(restores.map(({ hwnd }) => hwnd));
+	const beforePlacing = [
+		...trackedBefore.filter(({ hwnd }) => restoring.has(hwnd)),
+		...planned,
+	].map((entry) =>
+		moving.has(entry.hwnd) || restoring.has(entry.hwnd)
+			? { ...entry, placedFrame: undefined }
+			: entry,
 	);
-	if (!restores.length) tracked.save(beforePlacing);
+	if (planned.length) tracked.save(beforePlacing);
 
 	const placed = await placeWindows(placement);
 	const frames = new Map(

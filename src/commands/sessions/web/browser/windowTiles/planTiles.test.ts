@@ -8,8 +8,14 @@ import {
 	rect,
 	userBrowser,
 } from "./fakeDesktop";
+import {
+	openAgents,
+	targets,
+	withFrame,
+	without,
+	carriedOut,
+} from "./openAgents";
 import { planTiles } from "./planTiles";
-import type { DesktopWindow, Rect, TilePlan, TrackedWindow } from "./types";
 
 const left = rect(3840, 0, 1920, 2088);
 const right = rect(5760, 0, 1920, 2088);
@@ -17,55 +23,6 @@ const topLeft = rect(3840, 0, 1920, 1044);
 const topRight = rect(5760, 0, 1920, 1044);
 const bottomLeft = rect(3840, 1044, 1920, 1044);
 const bottomRight = rect(5760, 1044, 1920, 1044);
-
-const targets = ({ moves }: TilePlan) =>
-	Object.fromEntries(moves.map(({ hwnd, to }) => [hwnd, to]));
-
-function carriedOut(
-	plan: TilePlan,
-	windows: DesktopWindow[],
-): { windows: DesktopWindow[]; tracked: TrackedWindow[] } {
-	const moved = targets(plan);
-	const after = windows.map((window) => {
-		const to = moved[window.hwnd];
-		return to
-			? { ...window, maximized: false, visibleFrame: to, outer: to }
-			: window;
-	});
-	const frameOf = (hwnd: string) =>
-		after.find((window) => window.hwnd === hwnd)?.visibleFrame;
-	return {
-		windows: after,
-		tracked: plan.tracked.map((entry) => ({
-			...entry,
-			placedFrame: frameOf(entry.hwnd),
-		})),
-	};
-}
-
-function openAgents(count: number, startWith = [assistWindow, userBrowser]) {
-	let windows: DesktopWindow[] = startWith;
-	let tracked: TrackedWindow[] = [];
-	let plan: TilePlan | undefined;
-	for (let n = 1; n <= count; n++) {
-		windows = [agentWindow(`agent${n}`), ...windows];
-		plan = planTiles(fakeDesktop(windows, `agent${n}`), tracked);
-		({ windows, tracked } = carriedOut(plan, windows));
-	}
-	const frames = Object.fromEntries(
-		windows.map(({ hwnd, visibleFrame }) => [hwnd, visibleFrame]),
-	);
-	return { windows, tracked, frames, plan: plan as TilePlan };
-}
-
-const without = (windows: DesktopWindow[], hwnd: string) =>
-	windows.filter((window) => window.hwnd !== hwnd);
-
-const withFrame = (
-	windows: DesktopWindow[],
-	hwnd: string,
-	visibleFrame: Rect,
-) => windows.map((w) => (w.hwnd === hwnd ? { ...w, visibleFrame } : w));
 
 describe("planTiles", () => {
 	it.each([
@@ -91,13 +48,9 @@ describe("planTiles", () => {
 	);
 
 	it("fills the other monitor with a lone agent window", () => {
-		expect(openAgents(1, [assistWindow]).frames.agent1).toEqual(otherArea);
-	});
-
-	it("moves nothing for a fifth browser", () => {
-		const { plan } = openAgents(4);
-		expect(plan.moves).toEqual([]);
-		expect(plan.raise).toBe("agent4");
+		expect(openAgents(1, { startWith: [assistWindow] }).frames.agent1).toEqual(
+			otherArea,
+		);
 	});
 
 	it("fills the space of a closed agent window", () => {
@@ -192,7 +145,9 @@ describe("planTiles", () => {
 			pid: 22,
 			visibleFrame: rect(6100, 100, 800, 700),
 		});
-		const { frames } = openAgents(1, [assistWindow, chrome, slack, covered]);
+		const { frames } = openAgents(1, {
+			startWith: [assistWindow, chrome, slack, covered],
+		});
 		expect(frames).toEqual({
 			assist: assistWindow.visibleFrame,
 			chrome: left,
@@ -221,19 +176,6 @@ describe("planTiles", () => {
 	});
 
 	it("uses the monitor that isn't primary when assist isn't open", () => {
-		expect(openAgents(1, []).frames.agent1).toEqual(otherArea);
-	});
-
-	it("only raises the agent window when there is one monitor", () => {
-		const desktop = fakeDesktop(
-			[agentWindow("agent1"), assistWindow, userBrowser],
-			"agent1",
-		);
-		const plan = planTiles(
-			{ ...desktop, monitors: desktop.monitors.slice(0, 1) },
-			[],
-		);
-		expect(plan).toMatchObject({ moves: [], restores: [], raise: "agent1" });
-		expect(plan.tracked.map(({ hwnd }) => hwnd)).toEqual(["agent1"]);
+		expect(openAgents(1, { startWith: [] }).frames.agent1).toEqual(otherArea);
 	});
 });
