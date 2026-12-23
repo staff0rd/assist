@@ -1,10 +1,7 @@
 import { clickElement } from "./clickElement";
 import type { RefMap } from "./createRefMap";
-import { isMainFrame } from "./isMainFrame";
 import { resolveRef } from "./resolveRef";
-import { showMouseClick } from "./scanBadge/showMouseClick";
-import { scrollToMiddle } from "./scrollToMiddle";
-import { visibleCentre } from "./visibleCentre";
+import { showMouseAt } from "./showMouseAt";
 
 function clickableAt(refs: RefMap, ref: string): Element {
 	const element = resolveRef(refs, ref);
@@ -14,10 +11,7 @@ function clickableAt(refs: RefMap, ref: string): Element {
 }
 
 export async function clickRef(refs: RefMap, ref: string): Promise<void> {
-	const element = clickableAt(refs, ref);
-	scrollToMiddle(element);
-	const point = isMainFrame() ? visibleCentre(element) : undefined;
-	if (point) await showMouseClick(point);
+	await showMouseAt(clickableAt(refs, ref), "click");
 	// why: the page may have replaced or disabled the element during the glide
 	clickElement(clickableAt(refs, ref));
 }

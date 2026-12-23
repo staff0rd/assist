@@ -61,12 +61,12 @@ export function buildScanBadge() {
 		host.style.setProperty(name, value, "important");
 	host.setAttribute("aria-hidden", "true");
 	const shadow = host.attachShadow({ mode: "closed" });
-	shadow.innerHTML = `<style>${BADGE_CSS}${mouseCss}</style><div class="stage"><div class="logo"><div class="halo"></div><div class="ring"></div><div class="puck"></div><canvas width="${BADGE_PX}" height="${BADGE_PX}"></canvas></div><div class="labels"></div></div><div class="ripples"></div>${mouseSvg}`;
+	shadow.innerHTML = `<style>${BADGE_CSS}${mouseCss}</style><div class="stage"><div class="logo"><div class="halo"></div><div class="ring"></div><div class="puck"></div><canvas width="${BADGE_PX}" height="${BADGE_PX}"></canvas></div><div class="labels"></div></div><div class="marks"></div>${mouseSvg}`;
 	return {
 		host,
 		stage: shadow.querySelector(".stage") as HTMLElement,
 		mouse: shadow.querySelector(".mouse") as SVGElement,
-		ripples: shadow.querySelector(".ripples") as HTMLElement,
+		marks: shadow.querySelector(".marks") as HTMLElement,
 		labels: shadow.querySelector(".labels") as HTMLElement,
 		halo: shadow.querySelector(".halo") as HTMLElement,
 		ring: shadow.querySelector(".ring") as HTMLElement,

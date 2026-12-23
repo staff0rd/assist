@@ -1,3 +1,4 @@
+import { addOutline } from "./addOutline";
 import { addRipples } from "./addRipples";
 import type { buildScanBadge } from "./buildScanBadge";
 import { glideMouse } from "./glideMouse";
@@ -6,6 +7,10 @@ import { prefersStill } from "./prefersStill";
 
 const PRESS_MS = 150;
 const PRESSED_SCALE = 0.8;
+
+export type MouseTarget = Point & { width: number; height: number };
+
+export type MouseGesture = "click" | "outline";
 
 type Badge = ReturnType<typeof buildScanBadge>;
 
@@ -18,7 +23,11 @@ export function createMouse() {
 	let latest = 0;
 
 	return {
-		async click({ mouse, ripples }: Badge, target: Point): Promise<void> {
+		async act(
+			{ mouse, marks }: Badge,
+			target: MouseTarget,
+			gesture: MouseGesture,
+		): Promise<void> {
 			const turn = ++latest;
 			const place = (point: Point, scale = 1): void => {
 				if (turn !== latest) return;
@@ -34,8 +43,11 @@ export function createMouse() {
 			}
 			place(target);
 			if (document.hidden) return;
-			if (!still) place(target, PRESSED_SCALE);
-			addRipples(ripples, target, still);
+			if (gesture === "outline") addOutline(marks, target, still);
+			else {
+				if (!still) place(target, PRESSED_SCALE);
+				addRipples(marks, target, still);
+			}
 			await new Promise((resolve) => setTimeout(resolve, PRESS_MS));
 			place(target);
 		},

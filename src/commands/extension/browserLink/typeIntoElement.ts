@@ -1,8 +1,6 @@
-import { scrollToMiddle } from "./scrollToMiddle";
-
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-function isField(element: Element): element is Field {
+export function isField(element: Element): element is Field {
 	return ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName);
 }
 
@@ -43,21 +41,15 @@ function pressEnter(element: Element): void {
 }
 
 export function typeIntoElement(
-	element: Element,
-	ref: string,
+	element: HTMLElement,
 	text: string,
 	submit = false,
 ): void {
-	const editable = (element as HTMLElement).isContentEditable;
-	if (!isField(element) && !editable)
-		throw new Error(`${ref} is not a text field`);
-	if ((element as Field).disabled) throw new Error(`${ref} is disabled`);
-	scrollToMiddle(element);
-	(element as HTMLElement).focus();
+	element.focus();
 	if (isField(element)) {
 		setNativeValue(element, text);
 		element.dispatchEvent(new Event("input", { bubbles: true }));
 		element.dispatchEvent(new Event("change", { bubbles: true }));
-	} else fillEditable(element as HTMLElement, text);
+	} else fillEditable(element, text);
 	if (submit) pressEnter(element);
 }

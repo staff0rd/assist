@@ -1,8 +1,11 @@
-import { createMouse } from "./createMouse";
+import {
+	createMouse,
+	type MouseGesture,
+	type MouseTarget,
+} from "./createMouse";
 import { createScanLinger } from "./createScanLinger";
 import { createShade } from "./createShade";
 import { moveStage } from "./moveStage";
-import type { Point } from "./pointOnGlide";
 import { showDoing } from "./showDoing";
 
 const LINGER_MS = 4000;
@@ -27,11 +30,11 @@ export function createScanBadge() {
 			}
 			return release;
 		},
-		async click(target: Point): Promise<void> {
+		async act(target: MouseTarget, gesture: MouseGesture): Promise<void> {
 			const badge = shade.badge();
 			if (!badge) return;
 			moveStage(badge.stage, target);
-			await mouse.click(badge, target);
+			await mouse.act(badge, target, gesture);
 		},
 	};
 }

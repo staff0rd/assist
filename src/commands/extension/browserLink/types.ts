@@ -13,14 +13,16 @@ export type ConsoleRequest = {
 
 export type ActionRequest =
 	| { op: "click"; url?: string; ref: string }
-	| {
-			op: "type";
-			url?: string;
-			ref: string;
-			text: string;
-			submit?: boolean;
-	  }
+	| TypeRequest
 	| UploadRequest;
+
+export type TypeRequest = {
+	op: "type";
+	url?: string;
+	ref: string;
+	text: string;
+	submit?: boolean;
+};
 
 export type UploadRequest = {
 	op: "upload";

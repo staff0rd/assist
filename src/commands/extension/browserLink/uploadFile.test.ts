@@ -40,7 +40,7 @@ describe("uploadFile", () => {
 			document.body.addEventListener(type, () =>
 				seen.push(`${type}:${target.files?.[0].name}`),
 			);
-		uploadFile(refs, { ...request, ref: refs.refFor(target) });
+		await uploadFile(refs, { ...request, ref: refs.refFor(target) });
 		const [file] = target.files as FileList;
 		expect(file).toMatchObject({ name: "test.pdf", type: "application/pdf" });
 		const read = await new Promise((resolve) => {
@@ -52,34 +52,36 @@ describe("uploadFile", () => {
 		expect(seen).toEqual(["input:test.pdf", "change:test.pdf"]);
 	});
 
-	it("uses the page's only file input without a ref, though hidden", () => {
+	it("uses the page's only file input without a ref, though hidden", async () => {
 		document.body.innerHTML =
 			"<input><div style='display:none'><input type=file id=a hidden></div>";
 		const target = input("a");
-		uploadFile(refs, request);
+		await uploadFile(refs, request);
 		expect(target.files).toHaveLength(1);
 	});
 
-	it("finds the only file input in a shadow root", () => {
+	it("finds the only file input in a shadow root", async () => {
 		document.body.innerHTML = "<div id=host></div>";
 		const root = document
 			.getElementById("host")
 			?.attachShadow({ mode: "open" }) as ShadowRoot;
 		root.innerHTML = "<input type=file disabled>";
-		expect(() => uploadFile(refs, request)).toThrow("ref_1 is disabled");
+		await expect(uploadFile(refs, request)).rejects.toThrow(
+			"ref_1 is disabled",
+		);
 	});
 
-	it("says so when the page has no file input", () => {
+	it("says so when the page has no file input", async () => {
 		document.body.innerHTML = "<input>";
-		expect(() => uploadFile(refs, request)).toThrow(
+		await expect(uploadFile(refs, request)).rejects.toThrow(
 			"the page has no file input",
 		);
 	});
 
-	it("lists a usable ref for each of several file inputs", () => {
+	it("lists a usable ref for each of several file inputs", async () => {
 		document.body.innerHTML =
 			"<label>Photo<input type=file id=a accept='image/*'></label><input type=file id=b name=doc hidden>";
-		expect(() => uploadFile(refs, request)).toThrow(
+		await expect(uploadFile(refs, request)).rejects.toThrow(
 			[
 				"the page has 2 file inputs; pass the ref of one:",
 				'  [ref_1] "Photo" id="a" accept="image/*"',
@@ -87,18 +89,18 @@ describe("uploadFile", () => {
 			].join("\n"),
 		);
 		const target = input("b");
-		uploadFile(refs, { ...request, ref: "ref_2" });
+		await uploadFile(refs, { ...request, ref: "ref_2" });
 		expect(target.files).toHaveLength(1);
 	});
 
-	it("refuses a ref that is not a file input, or is gone", () => {
+	it("refuses a ref that is not a file input, or is gone", async () => {
 		document.body.innerHTML = "<input id=a>";
 		const ref = refs.refFor(document.getElementById("a") as Element);
-		expect(() => uploadFile(refs, { ...request, ref })).toThrow(
+		await expect(uploadFile(refs, { ...request, ref })).rejects.toThrow(
 			`${ref} is not a file input`,
 		);
-		expect(() => uploadFile(refs, { ...request, ref: "ref_9" })).toThrow(
-			/re-run/,
-		);
+		await expect(
+			uploadFile(refs, { ...request, ref: "ref_9" }),
+		).rejects.toThrow(/re-run/);
 	});
 });

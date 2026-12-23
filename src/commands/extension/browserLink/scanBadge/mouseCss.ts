@@ -4,6 +4,7 @@ const { color } = slateDesign.dark;
 
 export const RIPPLE_MS = 600;
 export const RIPPLE_GAP_MS = 140;
+export const OUTLINE_MS = 1100;
 
 const MOUSE_PX = 36;
 const ARTWORK_UNITS = 24;
@@ -19,5 +20,8 @@ export const mouseCss = `
 .ripple { position: absolute; box-sizing: border-box; width: 64px; height: 64px; margin: -32px; border: 4px solid ${color.primary.main}; border-radius: 50%; box-shadow: 0 0 0 1px ${color.background}, inset 0 0 0 1px ${color.background}; animation: ripple ${RIPPLE_MS}ms ease-out both; }
 .ripple.late { animation-delay: ${RIPPLE_GAP_MS}ms; }
 .ripple.still { animation: none; }
+.outline { position: absolute; box-sizing: border-box; border: 3px solid ${color.primary.main}; border-radius: 8px; box-shadow: 0 0 0 1px ${color.background}, 0 0 18px ${color.primary.main}b3; animation: outline ${OUTLINE_MS}ms ease both; }
+.outline.still { animation: none; }
+@keyframes outline { from, to { opacity: 0; } 14%, 80% { opacity: 1; } }
 @keyframes ripple { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 `;
