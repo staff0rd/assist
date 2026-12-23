@@ -141,6 +141,9 @@ describe("commentIssue preview", () => {
 				prNumber: null,
 			}),
 		);
+		expect(
+			mockRequestPreviewDecision.mock.calls[0]?.[0].previousBody,
+		).toBeUndefined();
 		expect(execFileSync).toHaveBeenCalled();
 	});
 

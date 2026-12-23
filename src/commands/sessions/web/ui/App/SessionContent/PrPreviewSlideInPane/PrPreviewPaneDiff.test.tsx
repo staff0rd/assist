@@ -316,3 +316,47 @@ describe("PrPreviewPane diff of a GitHub issue edit", () => {
 		expect(sentQuotes()).toEqual(["Added guidance here."]);
 	});
 });
+
+describe("PrPreviewPane diff of a GitHub comment edit", () => {
+	const commentEdit: PrPreview = {
+		requestId: "c1",
+		title: "Amend comment on acme/widgets#7",
+		kind: "github-issue-comment",
+		prNumber: null,
+		previousBody:
+			"Fixed in the next release.\r\n\r\nAn outdated paragraph.\r\n\r\nThanks for the report.",
+		body: "Fixed in the latest release.\n\nThanks for the report.\n\nAdded guidance here.",
+	};
+
+	it("opens on Changes with the replaced comment's text marked", () => {
+		const { container } = open(commentEdit);
+		const texts = (selector: string) =>
+			Array.from(container.querySelectorAll(selector), (el) =>
+				el.textContent?.trim(),
+			);
+
+		expect(
+			screen
+				.getByRole("button", { name: "Changes" })
+				.getAttribute("aria-pressed"),
+		).toBe("true");
+		expect(screen.getByText("3 changes")).toBeTruthy();
+		expect(texts('[data-change="added"]')).toEqual(["Added guidance here."]);
+		expect(texts('[data-change="removed"]')).toEqual([
+			"An outdated paragraph.",
+		]);
+		expect(texts("del[data-change-word]")).toEqual(["next"]);
+		expect(texts("ins[data-change-word]")).toEqual(["latest"]);
+	});
+
+	it.each(["Changes", "Result"])(
+		"approves with no edited text from %s",
+		(view) => {
+			const { onDecision, press } = open(commentEdit);
+			press(view);
+			press("Approve");
+			expect(onDecision.mock.calls[0][0]).toBe("approve");
+			expect(onDecision.mock.calls[0][1]?.body).toBeUndefined();
+		},
+	);
+});

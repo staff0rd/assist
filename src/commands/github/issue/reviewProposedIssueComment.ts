@@ -5,11 +5,16 @@ import type { PreviewDecision } from "../../sessions/shared/PreviewDecision";
 import type { PreviewAttachment } from "../../sessions/shared/PreviewAttachment";
 import { stageScreenshots } from "../../prs/stageScreenshots";
 
+type AmendedComment = {
+	titleLink: PreviewTitleLink;
+	previousBody: string;
+};
+
 export async function reviewProposedIssueComment(
 	title: string,
 	body: string,
 	screenshots: PreviewAttachment[] = [],
-	titleLink?: PreviewTitleLink,
+	amended?: AmendedComment,
 ): Promise<PreviewDecision | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return undefined;
@@ -18,8 +23,9 @@ export async function reviewProposedIssueComment(
 		sessionId,
 		requestId: randomUUID(),
 		title,
-		titleLink,
+		titleLink: amended?.titleLink,
 		body,
+		previousBody: amended?.previousBody,
 		prNumber: null,
 		kind: "github-issue-comment",
 		screenshots: screenshots.length

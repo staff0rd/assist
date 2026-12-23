@@ -45,7 +45,10 @@ export async function editIssueComment(
 		`Amend comment on ${reference}`,
 		body,
 		[],
-		{ reference, url: comment.htmlUrl },
+		{
+			titleLink: { reference, url: comment.htmlUrl },
+			previousBody: comment.body,
+		},
 	);
 	if (decision?.screenshots?.length) {
 		console.error(

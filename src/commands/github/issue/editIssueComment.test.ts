@@ -28,6 +28,7 @@ const COMMENT_URL =
 const COMMENT_JSON = JSON.stringify({
 	html_url: COMMENT_URL,
 	issue_url: "https://api.github.com/repos/acme/widgets/issues/7",
+	body: "Original details",
 });
 
 function patchCalls() {
@@ -158,16 +159,22 @@ describe("editIssueComment fetch", () => {
 		expect(patchCalls()).toHaveLength(0);
 	});
 
-	it("exits non-zero when the fetched comment lacks its urls", async () => {
-		vi.spyOn(console, "error").mockImplementation(() => {});
-		exitThrows();
-		execFileSync.mockReturnValue("{}");
+	it.each([
+		["urls", "{}"],
+		["body", JSON.stringify({ ...JSON.parse(COMMENT_JSON), body: undefined })],
+	])(
+		"exits non-zero when the fetched comment lacks its %s",
+		async (_, json) => {
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			exitThrows();
+			execFileSync.mockReturnValue(json);
 
-		await expect(
-			editIssueComment("12345", { body: "Details" }),
-		).rejects.toThrow("process.exit");
-		expect(patchCalls()).toHaveLength(0);
-	});
+			await expect(
+				editIssueComment("12345", { body: "Details" }),
+			).rejects.toThrow("process.exit");
+			expect(patchCalls()).toHaveLength(0);
+		},
+	);
 });
 
 describe("editIssueComment preview", () => {
@@ -191,11 +198,14 @@ describe("editIssueComment preview", () => {
 				title: "Amend comment on acme/widgets#7",
 				titleLink: { reference: "acme/widgets#7", url: COMMENT_URL },
 				body: "Details",
+				previousBody: "Original details",
 				kind: "github-issue-comment",
 				prNumber: null,
 			}),
 		);
-		expect(execFileSync).toHaveBeenCalled();
+		expect(patchCalls().map(([, , options]) => options)).toEqual([
+			expect.objectContaining({ input: JSON.stringify({ body: "Details" }) }),
+		]);
 	});
 
 	it("exits non-zero without patching when the preview is rejected", async () => {
