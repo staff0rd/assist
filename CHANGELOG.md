@@ -1,3 +1,15 @@
+# [0.1389.0](https://github.com/staff0rd/assist/compare/v0.1388.1...v0.1389.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* fail fast when no browser is linked ([6e033f6](https://github.com/staff0rd/assist/commit/6e033f6a1d0ef8564a6932e96c18cb2f0c2c51c8))
+
+
+### Features
+
+* advise sessions to use assist browser ([d604173](https://github.com/staff0rd/assist/commit/d604173c53def18608a000211aa8ee306b213a27))
+
 ## [0.1388.1](https://github.com/staff0rd/assist/compare/v0.1388.0...v0.1388.1) (2026-12-23)
 
 
