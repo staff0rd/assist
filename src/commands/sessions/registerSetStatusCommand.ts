@@ -1,6 +1,5 @@
 import type { Command } from "commander";
 import { internalCommand } from "../../shared/internalCommand";
-import { promptContextOutput } from "./promptContextOutput";
 
 export function registerSetStatusCommand(cmd: Command): void {
 	internalCommand(
@@ -23,7 +22,9 @@ export function registerSetStatusCommand(cmd: Command): void {
 					source: options.source,
 					ack: options.ack,
 				});
-				if (context) console.log(promptContextOutput(context));
+				if (!context) return;
+				const { promptContextOutput } = await import("./promptContextOutput");
+				console.log(promptContextOutput(context));
 			}),
 		"Claude and Codex hooks",
 	);
