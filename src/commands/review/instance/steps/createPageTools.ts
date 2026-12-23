@@ -1,4 +1,4 @@
-import { tool } from "@anthropic-ai/claude-agent-sdk";
+import { defineBrowserTool } from "./defineBrowserTool";
 import type { Page } from "playwright";
 import { z } from "zod";
 import type { BrowserTool } from "./BrowserTool";
@@ -7,7 +7,7 @@ import { toolResult } from "./toolResult";
 
 export function createPageTools(page: Page, baseUrl: string): BrowserTool[] {
 	return [
-		tool(
+		defineBrowserTool(
 			"navigate",
 			"Open a URL; a path is resolved against the instance URL",
 			{ url: z.string() },
@@ -17,22 +17,26 @@ export function createPageTools(page: Page, baseUrl: string): BrowserTool[] {
 					return describePage(page);
 				}),
 		),
-		tool(
+		defineBrowserTool(
 			"snapshot",
 			"The current URL, title and accessibility tree of the page",
 			{},
 			() => toolResult(() => describePage(page)),
 		),
-		tool("screenshot", "A screenshot of the visible page", {}, () =>
-			toolResult(async () => ({
-				content: [
-					{
-						type: "image",
-						data: (await page.screenshot()).toString("base64"),
-						mimeType: "image/png",
-					},
-				],
-			})),
+		defineBrowserTool(
+			"screenshot",
+			"A screenshot of the visible page",
+			{},
+			() =>
+				toolResult(async () => ({
+					content: [
+						{
+							type: "image",
+							data: (await page.screenshot()).toString("base64"),
+							mimeType: "image/png",
+						},
+					],
+				})),
 		),
-	] as BrowserTool[];
+	];
 }

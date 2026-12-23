@@ -1,3 +1,4 @@
+import { runCodexStepAgent } from "../../commands/review/instance/steps/runCodexStepAgent";
 import { exportCodexRollout } from "./exportCodexRollout";
 import { placeCodexRollout } from "./placeCodexRollout";
 import { spawnCodex as spawnCodexPty } from "../../commands/sessions/daemon/spawnCodex";
@@ -82,6 +83,7 @@ export const codexAdapter: HarnessAdapter = {
 	oneShot: codexOneShot,
 	structured: codexStructuredRun,
 	connectorRun: rejectConnectorRun("Codex"),
+	browserStepAgent: runCodexStepAgent,
 	offerInstall: offerCodexInstall,
 	activityIdentity: (_conversationId, resumedId) =>
 		resumedId

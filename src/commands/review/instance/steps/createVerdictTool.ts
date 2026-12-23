@@ -1,6 +1,6 @@
-import { tool } from "@anthropic-ai/claude-agent-sdk";
-import { z } from "zod";
+import { defineBrowserTool } from "./defineBrowserTool";
 import type { BrowserTool } from "./BrowserTool";
+import { z } from "zod";
 import { parseStepVerdict } from "./parseStepVerdict";
 import type { Verdict } from "./StepVerdict";
 import { toolResult } from "./toolResult";
@@ -9,8 +9,8 @@ type Recorded = { verdict: Verdict; note: string };
 
 export function createVerdictTool(
 	onVerdict: (verdict: Recorded) => Promise<void>,
-) {
-	return tool(
+): BrowserTool {
+	return defineBrowserTool(
 		"record_verdict",
 		"Record this step's verdict once you have checked the expectation",
 		{
@@ -22,5 +22,5 @@ export function createVerdictTool(
 				await onVerdict(parseStepVerdict(args));
 				return "Recorded. The step is done; stop here.";
 			}),
-	) as BrowserTool;
+	);
 }

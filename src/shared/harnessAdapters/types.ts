@@ -7,6 +7,7 @@ import type { ReviewerResult } from "../../commands/review/runStreamingChild";
 import type { SpawnResult } from "../spawnInherit";
 import type { CapabilityId } from "./capabilityDefinitions";
 import type { SdkWorkflowView } from "../../commands/sessions/shared/SdkWorkflowView";
+import type { StepAgent } from "../../commands/review/instance/steps/StepAgent";
 
 export type SdkProcessInfo = {
 	command: string;
@@ -315,6 +316,7 @@ export type HarnessAdapter = HarnessCapabilitySource & {
 	oneShot: (prompt: string, options: OneShotOptions) => Promise<string>;
 	structured: (run: StructuredRun) => Promise<ReviewerResult>;
 	connectorRun: (run: ConnectorRun) => Promise<ConnectorRunResult>;
+	browserStepAgent?: StepAgent;
 	offerInstall?: () => Promise<boolean>;
 	activityIdentity: (
 		conversationId: string | undefined,

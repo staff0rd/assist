@@ -1,4 +1,4 @@
-import { tool } from "@anthropic-ai/claude-agent-sdk";
+import { defineBrowserTool } from "./defineBrowserTool";
 import type { Page } from "playwright";
 import { z } from "zod";
 import type { BrowserTool } from "./BrowserTool";
@@ -16,7 +16,7 @@ const selector = z
 export function createInputTools(page: Page): BrowserTool[] {
 	const first = (target: string) => page.locator(target).first();
 	return [
-		tool(
+		defineBrowserTool(
 			"click",
 			"Click the first element matching a selector",
 			{ selector },
@@ -26,7 +26,7 @@ export function createInputTools(page: Page): BrowserTool[] {
 					return describePage(page);
 				}),
 		),
-		tool(
+		defineBrowserTool(
 			"fill",
 			"Replace the value of the first input matching a selector",
 			{ selector, value: z.string() },
@@ -38,7 +38,7 @@ export function createInputTools(page: Page): BrowserTool[] {
 					return `Filled ${args.selector}`;
 				}),
 		),
-		tool(
+		defineBrowserTool(
 			"press",
 			"Press a key (e.g. Enter, Tab, Escape) on the focused element",
 			{ key: z.string() },
@@ -48,7 +48,7 @@ export function createInputTools(page: Page): BrowserTool[] {
 					return describePage(page);
 				}),
 		),
-		tool(
+		defineBrowserTool(
 			"wait",
 			"Wait up to 10 seconds for something to change",
 			{ ms: z.number().int().min(0).max(ACTION_TIMEOUT) },
@@ -58,5 +58,5 @@ export function createInputTools(page: Page): BrowserTool[] {
 					return describePage(page);
 				}),
 		),
-	] as BrowserTool[];
+	];
 }

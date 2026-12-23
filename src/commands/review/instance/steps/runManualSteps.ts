@@ -1,11 +1,11 @@
 import { chromium } from "playwright";
-import { resolveClaudeExecutable } from "../../../sessions/daemon/resolveClaudeExecutable";
 import { signIn } from "../auth/signIn";
 import {
 	browserContextOptions,
 	browserLaunchOptions,
 } from "./browserLaunchOptions";
 import { watchBrowserErrors } from "../logs/watchBrowserErrors";
+import { createStepAgent } from "./createStepAgent";
 import { createVideoClock } from "./createVideoClock";
 import type { ManualStepsResult } from "./ManualStepsResult";
 import type { ManualStepsInput } from "./runManualStep";
@@ -16,7 +16,7 @@ import { writeStepsReport } from "./writeStepsReport";
 export async function runManualSteps(
 	input: ManualStepsInput,
 ): Promise<ManualStepsResult> {
-	const executable = resolveClaudeExecutable();
+	const agent = createStepAgent();
 	const headed = input.headed ?? false;
 	const browser = await chromium.launch(browserLaunchOptions(headed));
 	const result: ManualStepsResult = {
@@ -34,7 +34,7 @@ export async function runManualSteps(
 			await runStepsOnPage(
 				page,
 				input,
-				executable,
+				agent,
 				createVideoClock(!headed),
 				result,
 			);

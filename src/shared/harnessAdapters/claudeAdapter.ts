@@ -1,3 +1,4 @@
+import { runStepAgent } from "../../commands/review/instance/steps/runStepAgent";
 import { exportClaudeTranscript } from "./exportClaudeTranscript";
 import { placeClaudeTranscript } from "./placeClaudeTranscript";
 import { hasTranscriptOnDisk } from "../../commands/sessions/daemon/hasTranscriptOnDisk";
@@ -82,5 +83,6 @@ export const claudeAdapter: HarnessAdapter = {
 	oneShot: claudeOneShot,
 	structured: claudeStructuredRun,
 	connectorRun: claudeConnectorRun,
+	browserStepAgent: runStepAgent,
 	activityIdentity: (conversationId) => ({ claudeSessionId: conversationId }),
 };

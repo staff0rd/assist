@@ -1,4 +1,4 @@
-type ToolResult = {
+export type ToolResult = {
 	content: (
 		| { type: "text"; text: string }
 		| { type: "image"; data: string; mimeType: string }

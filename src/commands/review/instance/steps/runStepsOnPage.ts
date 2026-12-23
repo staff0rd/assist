@@ -1,12 +1,13 @@
 import type { Page } from "playwright";
 import type { ManualStepsResult } from "./ManualStepsResult";
+import type { StepAgent } from "./StepAgent";
 import { type ManualStepsInput, runManualStep } from "./runManualStep";
 import { writeStepsReport } from "./writeStepsReport";
 
 export async function runStepsOnPage(
 	page: Page,
 	input: ManualStepsInput,
-	executable: string,
+	agent: StepAgent,
 	videoOffset: () => number | undefined,
 	result: ManualStepsResult,
 ): Promise<void> {
@@ -20,7 +21,7 @@ export async function runStepsOnPage(
 			input,
 			index,
 			result.verdicts,
-			executable,
+			agent,
 		);
 		input.errorLog.endStep();
 		result.verdicts.push({ ...verdict, videoOffsetMs });

@@ -1,5 +1,9 @@
-import type { createSdkMcpServer } from "@anthropic-ai/claude-agent-sdk";
+import type { z } from "zod";
+import type { ToolResult } from "./toolResult";
 
-export type BrowserTool = NonNullable<
-	Parameters<typeof createSdkMcpServer>[0]["tools"]
->[number];
+export type BrowserTool = {
+	name: string;
+	description: string;
+	inputSchema: z.ZodRawShape;
+	handler: (args: Record<string, unknown>) => Promise<ToolResult>;
+};

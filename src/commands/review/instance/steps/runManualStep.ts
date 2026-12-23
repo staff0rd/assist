@@ -7,7 +7,7 @@ import { buildStepPrompt } from "./buildStepPrompt";
 import { createInputTools } from "./createInputTools";
 import { createPageTools } from "./createPageTools";
 import { createVerdictTool } from "./createVerdictTool";
-import { runStepAgent } from "./runStepAgent";
+import type { StepAgent } from "./StepAgent";
 import type { StepVerdict } from "./StepVerdict";
 import { stepScreenshotPath } from "./stepScreenshotPath";
 
@@ -27,7 +27,7 @@ export async function runManualStep(
 	input: ManualStepsInput,
 	index: number,
 	earlier: StepVerdict[],
-	executable: string,
+	agent: StepAgent,
 ): Promise<StepVerdict> {
 	const { action, expect } = input.manualTesting.steps[index];
 	const step = index + 1;
@@ -37,7 +37,7 @@ export async function runManualStep(
 		await page.screenshot({ path: screenshot });
 		recorded = verdict;
 	});
-	await runStepAgent({
+	await agent({
 		prompt: buildStepPrompt(input.url, input.manualTesting, index, earlier),
 		tools: [
 			...createPageTools(page, input.url),
@@ -45,7 +45,6 @@ export async function runManualStep(
 			verdictTool,
 		],
 		cwd: input.reportDir,
-		executable,
 		abort: input.abort,
 	});
 	if (!recorded) {
