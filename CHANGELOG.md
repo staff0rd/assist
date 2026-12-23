@@ -1,3 +1,10 @@
+## [0.1389.3](https://github.com/staff0rd/assist/compare/v0.1389.2...v0.1389.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* say when the browser is closed ([878ae6a](https://github.com/staff0rd/assist/commit/878ae6a98c0ddcbaeefeffbbd391da414bae9a83))
+
 ## [0.1389.2](https://github.com/staff0rd/assist/compare/v0.1389.1...v0.1389.2) (2026-12-23)
 
 
