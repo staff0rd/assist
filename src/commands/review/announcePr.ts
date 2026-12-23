@@ -1,3 +1,4 @@
+import { loadConfig } from "../../shared/loadConfig";
 import { recordAnnounceChoice } from "../prs/recordAnnounceChoice";
 import { requestPromptSession } from "../sessions/shared/requestPromptSession";
 import { startChainedSession } from "./startChainedSession";
@@ -9,6 +10,7 @@ export function announcePr(prNumber: number): Promise<void> {
 			recordAnnounceChoice(prNumber);
 			return requestPromptSession(`/prs-slack ${prNumber}`, process.cwd(), {
 				inPlace: true,
+				harness: loadConfig().harness.engine,
 			});
 		},
 	);

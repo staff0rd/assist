@@ -9,8 +9,8 @@ type PromptLaunch = { harness: HarnessKind; model?: string };
 /** The harness and model for a prompt session, defaulting from the target repo's config as the New Session dialog does. */
 export function resolvePromptLaunch(
 	cwd: string,
-	harness: string | undefined,
-	model: string | false | undefined,
+	harness?: string,
+	model?: string | false,
 ): PromptLaunch {
 	if (harness !== undefined && !isHarnessKind(harness))
 		throw new Error(

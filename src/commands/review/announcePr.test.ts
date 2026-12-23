@@ -11,6 +11,10 @@ vi.mock("../prs/recordAnnounceChoice", () => ({
 	recordAnnounceChoice: vi.fn(),
 }));
 
+vi.mock("../../shared/loadConfig", () => ({
+	loadConfig: () => ({ harness: { engine: "codex" } }),
+}));
+
 import { announcePr } from "./announcePr";
 
 beforeEach(() => {
@@ -32,7 +36,7 @@ describe("announcePr", () => {
 		expect(mockRequestClaudeSession).toHaveBeenCalledWith(
 			"/prs-slack 42",
 			process.cwd(),
-			{ inPlace: true },
+			{ inPlace: true, harness: "codex" },
 		);
 	});
 
