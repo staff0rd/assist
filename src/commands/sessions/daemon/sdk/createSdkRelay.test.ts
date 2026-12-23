@@ -109,6 +109,17 @@ describe("createSdkRelay", () => {
 		expect(first.query.sdk.send).not.toHaveBeenCalled();
 	});
 
+	it("relays the attached query's model and keeps it when the query ends", () => {
+		const { relay, events } = relayWithEvents();
+		const { query, emit, exit } = makeQuery();
+		relay.handle.attach?.(query, false);
+		emit({ kind: "model", model: "claude-opus-5-6" });
+		exit(0);
+		expect(events.filter((event) => event.kind === "model")).toEqual([
+			{ kind: "model", model: "claude-opus-5-6" },
+		]);
+	});
+
 	it("offers stopTask only for a harness with background tasks", () => {
 		expect(relayWithEvents(false).relay.handle.stopTask).toBeUndefined();
 		const { relay } = relayWithEvents(true);

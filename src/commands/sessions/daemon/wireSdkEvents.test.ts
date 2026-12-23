@@ -102,6 +102,14 @@ describe("wireSdkEvents", () => {
 		expect(session.sdkPromptSuggestion).toBeUndefined();
 	});
 
+	it("records the reported model without touching the launch choice", () => {
+		const { control, session, notify } = sdkSession("running");
+		control.emit({ kind: "model", model: "claude-opus-5-6" });
+		expect(session.reportedModel).toBe("claude-opus-5-6");
+		expect(session.model).toBeUndefined();
+		expect(notify).toHaveBeenCalledTimes(1);
+	});
+
 	it("ignores events once the session is done", () => {
 		const { control, onStatusChange } = sdkSession("done");
 		control.emit({ kind: "status", status: "running" });

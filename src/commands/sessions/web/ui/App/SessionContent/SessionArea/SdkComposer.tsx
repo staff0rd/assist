@@ -4,9 +4,8 @@ import type { SessionInfo } from "../../../types";
 import type { InterruptSession } from "./LiveTranscriptArea";
 import { SdkComposerActions } from "./SdkComposer/SdkComposerActions";
 import { SdkComposerField } from "./SdkComposer/SdkComposerField";
-import { SdkComposerHint } from "./SdkComposer/SdkComposerHint";
+import { SdkComposerHintLine } from "./SdkComposer/SdkComposerHintLine";
 import { sdkComposerSx } from "./SdkComposer/sdkComposerSx";
-import { cwdLabel } from "./SdkComposer/cwdLabel";
 import { useSdkComposer } from "./SdkComposer/useSdkComposer";
 
 export function SdkComposer({
@@ -40,14 +39,7 @@ export function SdkComposer({
 						onSend={c.send}
 					/>
 				</Box>
-				<SdkComposerHint
-					running={c.running}
-					stopping={c.stopping}
-					suggestion={Boolean(c.suggestion)}
-					shellCwd={c.shell ? cwdLabel(session.cwd) : undefined}
-					held={c.held}
-					shellRunning={c.shellRunning}
-				/>
+				<SdkComposerHintLine c={c} session={session} />
 			</Box>
 		</Box>
 	);

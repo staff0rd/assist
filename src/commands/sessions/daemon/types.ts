@@ -132,7 +132,9 @@ export type Session = SdkViewState & {
 	divergenceEscalation?: boolean;
 	design?: boolean;
 	auto?: boolean;
+	/** The launch choice, replayed on resume; `reportedModel` is what actually runs. */
 	model?: string;
+	reportedModel?: string;
 	verifying?: boolean;
 	browserPrompt?: BrowserPrompt;
 	reviewStarted?: boolean;

@@ -83,6 +83,19 @@ describe("toSessionInfo sdk", () => {
 	});
 });
 
+describe("toSessionInfo model", () => {
+	it("ships the launch choice and the reported model separately", () => {
+		const info = toSessionInfo(
+			makeSession({ model: "opus", reportedModel: "claude-opus-5-6" }),
+		);
+
+		expect(info).toMatchObject({
+			model: "opus",
+			reportedModel: "claude-opus-5-6",
+		});
+	});
+});
+
 describe("toSessionInfo repoGroup", () => {
 	it("falls back to the bound clone's group while the worktree is not on disk yet", () => {
 		const cloneGroup = { origin: "github.com/o/repo", clone: "/git/repo" };

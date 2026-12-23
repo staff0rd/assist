@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import type { ContextBreakdown } from "../../../../../../../../../../../../shared/ContextBreakdown";
 import { ContextMeter } from "./ContextSummary/ContextMeter";
-import { modelLabel } from "./ContextSummary/modelLabel";
+import { modelLabel } from "../../../../../../../../modelLabel";
 import { shortTokens } from "./ContextSummary/shortTokens";
 
 const captionRowSx = {

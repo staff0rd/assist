@@ -2,6 +2,7 @@ import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { DrivenTurnEvent } from "../DrivenTurnEvent";
 import { claudeTurnProgress } from "./claudeTurnProgress";
 import { createSdkBackgroundTasks } from "./createSdkBackgroundTasks";
+import { createSdkModelObserver } from "./createSdkModelObserver";
 import { createSdkUsageObserver } from "./createSdkUsageObserver";
 import { createTurnCacheUsage } from "./createTurnCacheUsage";
 import { logSdkMessage } from "./logSdkMessage";
@@ -18,6 +19,7 @@ export async function* claudeTurnEvents(
 	);
 	const turnCacheUsage = createTurnCacheUsage();
 	const backgroundTasks = createSdkBackgroundTasks();
+	const observeModel = createSdkModelObserver();
 	for await (const message of messages) {
 		logSdkMessage(label, message);
 		const contextTokens = observeUsage(message);
@@ -29,6 +31,8 @@ export async function* claudeTurnEvents(
 			};
 		if (message.type === "system" && message.subtype === "init")
 			yield { kind: "conversation", id: message.session_id };
+		const model = observeModel(message);
+		if (model) yield { kind: "model", model };
 		const status = sdkTurnStatus(message);
 		if (status) yield { kind: "status", status };
 		const background = backgroundTasks(message);

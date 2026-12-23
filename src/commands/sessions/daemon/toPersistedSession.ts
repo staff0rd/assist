@@ -32,6 +32,7 @@ export function toPersistedSession(session: Session): PersistedSession {
 		design: session.design,
 		auto: session.auto,
 		model: session.model,
+		reportedModel: session.reportedModel,
 		autoAdvance: session.autoAdvance,
 		autoApprove: session.autoApprove,
 		yolo: session.yolo,

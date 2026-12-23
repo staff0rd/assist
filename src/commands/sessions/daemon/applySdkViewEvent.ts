@@ -23,6 +23,9 @@ export function applySdkViewEvent(
 		session.sdkWorkflow = event.workflow ?? undefined;
 	} else if (event.kind === "suggestion") {
 		session.sdkPromptSuggestion = event.text ?? undefined;
+	} else if (event.kind === "model") {
+		session.reportedModel = event.model;
+		daemonLog(`session ${session.id} sdk model: ${event.model}`);
 	} else if (event.kind === "resumed") {
 		session.sdkResuming = undefined;
 		daemonLog(`session ${session.id} sdk resumed: composer unlocked`);

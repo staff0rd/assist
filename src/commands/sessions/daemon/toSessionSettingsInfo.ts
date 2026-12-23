@@ -5,7 +5,14 @@ export function toSessionSettingsInfo(
 	session: Session,
 ): Pick<
 	SessionInfo,
-	"autoAdvance" | "autoApprove" | "yolo" | "starred" | "leftovers" | "wrapUp"
+	| "autoAdvance"
+	| "autoApprove"
+	| "yolo"
+	| "starred"
+	| "leftovers"
+	| "wrapUp"
+	| "model"
+	| "reportedModel"
 > {
 	return {
 		autoAdvance: session.autoAdvance,
@@ -14,5 +21,7 @@ export function toSessionSettingsInfo(
 		starred: session.starred,
 		leftovers: session.leftovers,
 		wrapUp: session.pendingWrapUp?.stage,
+		model: session.model,
+		reportedModel: session.reportedModel,
 	};
 }

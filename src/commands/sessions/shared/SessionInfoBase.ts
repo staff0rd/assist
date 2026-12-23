@@ -104,6 +104,10 @@ export type SessionInfoBase = SdkViewState & {
 	leftovers?: string[];
 	wrapUp?: WrapUpStage;
 	usedPct?: number;
+	/** The model chosen at launch. */
+	model?: string;
+	/** The model the harness last reported for the main conversation. */
+	reportedModel?: string;
 	design?: boolean;
 	/** Open decision previews, newest first. */
 	openPreviews?: PrPreview[];

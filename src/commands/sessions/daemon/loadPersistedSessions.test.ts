@@ -405,6 +405,33 @@ describe("persistLiveSessions", () => {
 		expect(restoreBase("2", design).design).toBe(true);
 	});
 
+	it("round-trips the reported model without making it the launch choice", () => {
+		persistLiveSessions(
+			new Map<string, Session>([
+				[
+					"1",
+					makeSession({
+						id: "1",
+						claudeSessionId: "abc",
+						reportedModel: "claude-opus-5-6",
+						pty: makePty().pty,
+					}),
+				],
+			]),
+		);
+
+		const [, persisted] = saveJsonMock.mock.lastCall as [
+			string,
+			PersistedSession[],
+		];
+		loadJsonMock.mockReturnValue(persisted);
+		const [parsed] = loadPersistedSessions();
+		const restored = restoreBase("1", parsed);
+
+		expect(restored.reportedModel).toBe("claude-opus-5-6");
+		expect(restored.model).toBeUndefined();
+	});
+
 	it("leaves an ordinary session's launch modes undefined after restore", () => {
 		const sessions = new Map<string, Session>([
 			[

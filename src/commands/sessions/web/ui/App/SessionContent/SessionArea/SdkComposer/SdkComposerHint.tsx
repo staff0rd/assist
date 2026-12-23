@@ -21,9 +21,9 @@ export function SdkComposerHint({
 	shellRunning: boolean;
 }) {
 	if (stopping)
-		return <Box sx={sdkComposerSx.hint}>Waiting for Claude to stop</Box>;
+		return <Box sx={sdkComposerSx.hintKeys}>Waiting for Claude to stop</Box>;
 	return (
-		<Box sx={sdkComposerSx.hint}>
+		<Box sx={sdkComposerSx.hintKeys}>
 			{shellCwd === undefined ? (
 				<MessageKeys suggestion={suggestion} />
 			) : (

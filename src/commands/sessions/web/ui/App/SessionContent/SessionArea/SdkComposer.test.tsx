@@ -207,6 +207,52 @@ describe("SdkComposer", () => {
 		expect(interruptSession).not.toHaveBeenCalled();
 	});
 
+	describe("model label", () => {
+		it.each([
+			["idle", { status: "waiting" }],
+			["running", { status: "running" }],
+			["stopping", { status: "running", sdkInterrupting: true }],
+		] as const)("shows the reported model while %s", (_, state) => {
+			setup({ ...state, model: "sonnet", reportedModel: "claude-opus-5-6" });
+			expect(screen.getByText("Opus 5.6").title).toBe("claude-opus-5-6");
+		});
+
+		it("stays in shell mode", () => {
+			render(
+				<RunShellCommandContext.Provider value={vi.fn()}>
+					<SdkComposer
+						session={makeSessionInfo({
+							sdk: true,
+							cwd: "/repo",
+							status: "waiting",
+							reportedModel: "claude-opus-5-6",
+						})}
+						sendInput={vi.fn()}
+						interruptSession={vi.fn()}
+					/>
+				</RunShellCommandContext.Provider>,
+			);
+			type(screen.getByLabelText(/^Message /), "!");
+			expect(screen.getByRole("button", { name: "Run command" })).toBeTruthy();
+			expect(screen.getByText("Opus 5.6")).toBeTruthy();
+		});
+
+		it("shows the launch choice until a model is reported", () => {
+			setup({ status: "waiting", model: "claude-sonnet-5-6" });
+			expect(screen.getByText("Sonnet 5.6").title).toBe("claude-sonnet-5-6");
+		});
+
+		it("shows an id that is not Claude's as is", () => {
+			setup({ status: "waiting", model: "gpt-6.1-sol" });
+			expect(screen.getByText("gpt-6.1-sol")).toBeTruthy();
+		});
+
+		it("falls back to Default model", () => {
+			setup({ status: "waiting" });
+			expect(screen.getByText("Default model")).toBeTruthy();
+		});
+	});
+
 	describe("slash suggestions", () => {
 		it("lists matching skills for /dr", () => {
 			setup({ status: "waiting" }, "/dr");

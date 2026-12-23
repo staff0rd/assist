@@ -26,6 +26,7 @@ export function restoreBase(id: string, persisted: PersistedSession) {
 		design: persisted.design,
 		auto: persisted.auto,
 		model: persisted.model,
+		reportedModel: persisted.reportedModel,
 		autoAdvance: restoredAutoAdvance(id, persisted),
 		autoApprove: persisted.autoApprove,
 		yolo: persisted.yolo,

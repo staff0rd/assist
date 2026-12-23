@@ -36,6 +36,7 @@ export const persistedSessionSchema = z.object({
 	design: z.boolean().optional(),
 	auto: z.boolean().optional(),
 	model: z.string().optional(),
+	reportedModel: z.string().optional(),
 	autoAdvance: z.boolean().optional(),
 	autoApprove: z.boolean().optional(),
 	yolo: z.boolean().optional(),

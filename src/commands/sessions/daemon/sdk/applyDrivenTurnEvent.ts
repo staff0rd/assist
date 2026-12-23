@@ -15,7 +15,8 @@ export function applyDrivenTurnEvent(
 		turn.setContextTokens(event.tokens, event.usage);
 	else if (event.kind === "suggestion")
 		control.emit({ kind: "suggestion", text: event.text });
-	else if (event.kind === "conversation") control.emit(event);
+	else if (event.kind === "conversation" || event.kind === "model")
+		control.emit(event);
 	else if (backgroundTasks)
 		control.emit({ kind: "background", tasks: event.tasks });
 }

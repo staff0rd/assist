@@ -6,6 +6,7 @@ export function sdkEventListeners() {
 	const listeners: Listener[] = [];
 	let resumed = false;
 	let conversation: SdkSessionEvent | undefined;
+	let model: SdkSessionEvent | undefined;
 	return {
 		onEvent: (listener: Listener) => {
 			listeners.push(listener);
@@ -13,10 +14,12 @@ export function sdkEventListeners() {
 			 * listeners, and a missed resumed event leaves the composer locked. */
 			if (resumed) listener({ kind: "resumed" });
 			if (conversation) listener(conversation);
+			if (model) listener(model);
 		},
 		emit: (event: SdkSessionEvent) => {
 			if (event.kind === "resumed") resumed = true;
 			if (event.kind === "conversation") conversation = event;
+			if (event.kind === "model") model = event;
 			for (const listener of listeners) listener(event);
 		},
 	};

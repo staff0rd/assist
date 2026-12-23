@@ -141,6 +141,32 @@ describe("claudeTurnEvents through runDrivenQuery", () => {
 		expect(events).toEqual([{ kind: "pending", texts: [] }]);
 	});
 
+	it("reports the main conversation's model only when it changes", async () => {
+		const init = (model: string) =>
+			({ type: "system", subtype: "init", model }) as unknown as SDKMessage;
+		const reply = (model: string, parent: string | null = null) =>
+			({
+				type: "assistant",
+				message: { content: [], model },
+				parent_tool_use_id: parent,
+			}) as unknown as SDKMessage;
+		const { events } = await run(
+			stream([
+				init("claude-opus-5-6[1m]"),
+				reply("claude-opus-5-6"),
+				reply("claude-haiku-5-5", "toolu_1"),
+				reply("<synthetic>"),
+				init("claude-opus-5-6[1m]"),
+				reply("claude-sonnet-5-6"),
+				reply("claude-sonnet-5-6"),
+			]),
+		);
+		expect(events.filter((event) => event.kind === "model")).toEqual([
+			{ kind: "model", model: "claude-opus-5-6[1m]" },
+			{ kind: "model", model: "claude-sonnet-5-6" },
+		]);
+	});
+
 	it("exits cleanly when a kill aborts the query", async () => {
 		const abort = new AbortController();
 		const control = createSdkSessionProcess("7", abort);

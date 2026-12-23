@@ -26,7 +26,8 @@ export type SdkSessionEvent =
 	| { kind: "workflow"; workflow: SdkWorkflowView | null }
 	| { kind: "interrupting"; pending: boolean }
 	| { kind: "resumed" }
-	| { kind: "conversation"; id: string };
+	| { kind: "conversation"; id: string }
+	| { kind: "model"; model: string };
 
 type SdkSessionHandle = {
 	onEvent: (listener: (event: SdkSessionEvent) => void) => void;
