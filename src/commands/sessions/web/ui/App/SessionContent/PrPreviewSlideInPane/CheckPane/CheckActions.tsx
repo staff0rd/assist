@@ -1,11 +1,13 @@
 import { Button, Stack } from "@mui/material";
 import { useState } from "react";
 import { usePreviewPrimaryAction } from "../../../usePreviewPrimaryAction";
+import { useReportUnsentText } from "../../useReportUnsentText";
 import type { CheckActionsProps } from "./CheckActionsProps";
 import { CheckNoteField } from "./CheckNoteField";
 
 export function CheckActions({ onResult }: CheckActionsProps) {
 	const [note, setNote] = useState("");
+	useReportUnsentText(note.trim() ? "your note" : undefined);
 	const primary = usePreviewPrimaryAction();
 	return (
 		<>

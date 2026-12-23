@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { PrPreview } from "../../../../../../shared/SessionInfoBase";
 import { closedPreviewDetails } from "../../closedPreviewDetails";
 import { miroDecisionDetails } from "../../miroDecisionDetails";
+import { useReportUnsentText } from "../../useReportUnsentText";
 import { autoSubmitAnswers } from "./autoSubmitAnswers";
 import { useAskQuestionAutoSubmit } from "./useAskQuestionAutoSubmit";
 import {
@@ -16,6 +17,8 @@ export function useQuestionPaneActions(
 ) {
 	const { questions, state } = useQuestionPreview(preview);
 	const auto = useAskQuestionAutoSubmit(cwd);
+	const typed = state.choices.some((c) => c.otherOn && c.otherText.trim());
+	useReportUnsentText(typed ? "your typed answer" : undefined);
 	const [unsent, setUnsent] = useState(false);
 	const decide: QuestionDecision = (decision, details) => {
 		const sent = onDecision(decision, details) !== false;

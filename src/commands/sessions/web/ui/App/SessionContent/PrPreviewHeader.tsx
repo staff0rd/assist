@@ -1,9 +1,11 @@
-import { Box, Chip, Link, Typography } from "@mui/material";
+import { Box, Chip } from "@mui/material";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { DiscardPrompt } from "./PrPreviewHeader/DiscardPrompt";
 import { PreviewCloseButton } from "./PrPreviewHeader/PreviewCloseButton";
+import { PreviewTitle } from "./PrPreviewHeader/PreviewTitle";
 import { PreviewWidthToggle } from "./PrPreviewHeader/PreviewWidthToggle";
 import { previewChip } from "./PrPreviewHeader/previewChip";
-import { splitPreviewTitle } from "./PrPreviewHeader/splitPreviewTitle";
+import { usePreviewCloseContext } from "./usePreviewCloseContext";
 
 export function PrPreviewHeader({
 	preview,
@@ -15,30 +17,30 @@ export function PrPreviewHeader({
 	onClose?: () => void;
 }) {
 	const chip = previewChip(preview, draft);
-	const titled = splitPreviewTitle(preview);
+	const { unsent, askingId, ask } = usePreviewCloseContext();
+	const asking = askingId === preview.requestId;
 	return (
-		<Box sx={{ p: 2, display: "flex", alignItems: "center", gap: 1 }}>
-			<Typography variant="subtitle1" sx={{ flex: 1, fontWeight: 600 }}>
-				{titled ? (
-					<>
-						{titled.before}
-						<Link
-							href={titled.url}
-							target="_blank"
-							rel="noreferrer"
-							underline="hover"
-						>
-							{titled.reference}
-						</Link>
-						{titled.after}
-					</>
-				) : (
-					preview.title
+		<>
+			<Box sx={{ p: 2, display: "flex", alignItems: "center", gap: 1 }}>
+				<PreviewTitle preview={preview} />
+				<Chip size="small" label={chip.label} color={chip.color} />
+				<PreviewWidthToggle />
+				{onClose && (
+					<PreviewCloseButton
+						onClose={() => (unsent ? ask(preview.requestId) : onClose())}
+					/>
 				)}
-			</Typography>
-			<Chip size="small" label={chip.label} color={chip.color} />
-			<PreviewWidthToggle />
-			{onClose && <PreviewCloseButton onClose={onClose} />}
-		</Box>
+			</Box>
+			{onClose && asking && unsent && (
+				<DiscardPrompt
+					unsent={unsent}
+					onKeep={() => ask(undefined)}
+					onDiscard={() => {
+						ask(undefined);
+						onClose();
+					}}
+				/>
+			)}
+		</>
 	);
 }

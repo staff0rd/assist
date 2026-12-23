@@ -1,5 +1,6 @@
 import { Button, Stack, TextField } from "@mui/material";
 import { useState } from "react";
+import { useReportUnsentText } from "../../useReportUnsentText";
 
 export function RefineNoteComposer({
 	number,
@@ -9,6 +10,7 @@ export function RefineNoteComposer({
 	onSend: (note: string) => void;
 }) {
 	const [note, setNote] = useState("");
+	useReportUnsentText(note.trim() ? "your note" : undefined);
 	return (
 		<Stack
 			direction="row"
