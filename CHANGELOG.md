@@ -1,3 +1,10 @@
+# [0.1402.0](https://github.com/staff0rd/assist/compare/v0.1401.0...v0.1402.0) (2026-12-23)
+
+
+### Features
+
+* mark criteria changes in previews ([76d9e2f](https://github.com/staff0rd/assist/commit/76d9e2ffe064a472396ac7c53ce0e5e189456407))
+
 # [0.1401.0](https://github.com/staff0rd/assist/compare/v0.1400.0...v0.1401.0) (2026-12-23)
 
 
