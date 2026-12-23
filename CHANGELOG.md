@@ -1,3 +1,10 @@
+## [0.1387.1](https://github.com/staff0rd/assist/compare/v0.1387.0...v0.1387.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* load prompt context output lazily ([0bc30d0](https://github.com/staff0rd/assist/commit/0bc30d00d6005266e8119cebe12f50cb04208940))
+
 # [0.1387.0](https://github.com/staff0rd/assist/compare/v0.1386.0...v0.1387.0) (2026-12-23)
 
 
