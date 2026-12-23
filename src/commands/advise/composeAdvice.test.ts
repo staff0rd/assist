@@ -34,7 +34,8 @@ function includedNames(context: AdviceContext): string[] {
 		.map((decision) => decision.fragment.name);
 }
 
-const alwaysNames = [
+const defaultNames = [
+	"assist-browser",
 	"assist-global",
 	"backlog-ids",
 	"backlog-prs",
@@ -56,8 +57,8 @@ describe("composeAdvice", () => {
 		expect(unknown.map((fragment) => fragment.name)).toEqual([]);
 	});
 
-	it("includes every always-on fragment with no config at all", () => {
-		expect(includedNames(contextWith({}))).toEqual(alwaysNames);
+	it("includes the default fragments with no config at all", () => {
+		expect(includedNames(contextWith({}))).toEqual(defaultNames);
 	});
 
 	it("omits the show-links fragment in an SDK session", () => {
@@ -70,6 +71,23 @@ describe("composeAdvice", () => {
 		expect(composeAdvice(contextWith({}), fragments)).toContain(
 			"Showing long links, paths and snippets",
 		);
+	});
+
+	it.each([{}, { harness: { claudeSdkChrome: false } }])(
+		"tells agents to use assist browser with config %j",
+		(raw) => {
+			const markdown = composeAdvice(contextWith(raw), fragments);
+
+			expect(markdown).toContain("## Using the browser");
+			expect(markdown).toContain("`assist browser status`");
+		},
+	);
+
+	it("omits the assist browser fragment when Claude in Chrome is on", () => {
+		const chromeOn = contextWith({ harness: { claudeSdkChrome: true } });
+
+		expect(includedNames(chromeOn)).not.toContain("assist-browser");
+		expect(composeAdvice(chromeOn, fragments)).not.toContain("assist browser");
 	});
 
 	it("adds the jira fragments only when jira is configured", () => {
@@ -156,6 +174,7 @@ describe("composeAdvice", () => {
 
 		expect(markdown.startsWith("# Instructions for this repo")).toBe(true);
 		expect(titles).toEqual([
+			"Using the browser",
 			"Using assist",
 			"Backlog item IDs",
 			"Backlog items, PRs, and commits",

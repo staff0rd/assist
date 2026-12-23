@@ -39,6 +39,11 @@ export const adviceConditions: Record<string, AdviceCondition> = {
 		whenUnmet: "the session is driven through the SDK",
 		matches: ({ sdkSession }) => !sdkSession,
 	},
+	chromeOff: {
+		whenMet: "harness.claudeSdkChrome is not true",
+		whenUnmet: "harness.claudeSdkChrome is true, so Claude in Chrome is used",
+		matches: ({ config }) => config.harness.claudeSdkChrome !== true,
+	},
 	askQuestion: {
 		whenMet:
 			"sessions.askQuestion is on in an assist-launched session whose harness wakes the agent when the answer arrives",

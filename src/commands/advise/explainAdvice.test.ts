@@ -5,18 +5,22 @@ import { loadAdviceFragments } from "./loadAdviceFragments";
 
 const fragments = loadAdviceFragments();
 
-const lines = explainAdvice(
-	{
-		config: assistConfigSchema.parse({}),
-		rootDir: "/repo",
-		sharedRules: [],
-		assistSession: false,
-		previewAnswerWait: true,
-		deferredPreview: false,
-		sdkSession: false,
-	},
-	fragments,
-).split("\n");
+function explainLines(raw: Record<string, unknown>): string[] {
+	return explainAdvice(
+		{
+			config: assistConfigSchema.parse(raw),
+			rootDir: "/repo",
+			sharedRules: [],
+			assistSession: false,
+			previewAnswerWait: true,
+			deferredPreview: false,
+			sdkSession: false,
+		},
+		fragments,
+	).split("\n");
+}
+
+const lines = explainLines({});
 
 describe("explainAdvice", () => {
 	it("lists every shipped fragment once", () => {
@@ -37,5 +41,15 @@ describe("explainAdvice", () => {
 
 		expect(line).toContain("✗");
 		expect(line).toContain("jira is not configured");
+	});
+
+	it("explains why the assist browser fragment is in or out", () => {
+		const lineFor = (raw: Record<string, unknown>) =>
+			explainLines(raw).find((entry) => entry.includes("assist-browser")) ?? "";
+
+		expect(lineFor({})).toContain("harness.claudeSdkChrome is not true");
+		expect(lineFor({ harness: { claudeSdkChrome: true } })).toMatch(
+			/✗.*harness\.claudeSdkChrome is true/,
+		);
 	});
 });
