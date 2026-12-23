@@ -1,3 +1,10 @@
+# [0.1396.0](https://github.com/staff0rd/assist/compare/v0.1395.0...v0.1396.0) (2026-12-23)
+
+
+### Features
+
+* preview hand-offs as new sessions ([3dfa712](https://github.com/staff0rd/assist/commit/3dfa712cc107d1d31f912fefb7600f8b424ed3ab))
+
 # [0.1395.0](https://github.com/staff0rd/assist/compare/v0.1394.0...v0.1395.0) (2026-12-23)
 
 
