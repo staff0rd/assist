@@ -1,3 +1,10 @@
+## [0.1406.1](https://github.com/staff0rd/assist/compare/v0.1406.0...v0.1406.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* preview rules for command files ([6fdb9fc](https://github.com/staff0rd/assist/commit/6fdb9fc68f46e06798e87ffbf2c5471fb4d6156f))
+
 # [0.1406.0](https://github.com/staff0rd/assist/compare/v0.1405.0...v0.1406.0) (2026-12-23)
 
 
