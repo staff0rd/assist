@@ -1,6 +1,6 @@
 import type { Rect } from "./types";
 
-const MAX_TILES = 4;
+export const MAX_TILES = 4;
 
 export function tileRects(area: Rect, count: number): Rect[] {
 	const leftWidth = Math.floor(area.width / 2);

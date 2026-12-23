@@ -1,4 +1,5 @@
 import { isCovered } from "./isCovered";
+import { isShowing } from "./isShowing";
 import type { Desktop, DesktopWindow } from "./types";
 
 const BROWSER_PROCESSES = new Set([
@@ -15,9 +16,6 @@ const BROWSER_PROCESSES = new Set([
 	"waterfox",
 	"zen",
 ]);
-
-const isShowing = (window: DesktopWindow) =>
-	!window.minimized && !window.onOtherVirtualDesktop && !window.overlay;
 
 const isBrowser = (window: DesktopWindow) =>
 	BROWSER_PROCESSES.has(window.process) &&

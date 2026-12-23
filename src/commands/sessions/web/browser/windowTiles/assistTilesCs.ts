@@ -6,6 +6,7 @@ public class AssistTiles : AssistWindowApi {
     const int SW_SHOWNOACTIVATE = 4;
     const int SW_SHOWMINNOACTIVE = 7;
     const int WPF_RESTORETOMAXIMIZED = 2;
+    const uint WM_CLOSE = 0x10;
     const uint SWP_NOSIZE = 0x1;
     const uint SWP_NOMOVE = 0x2;
     const uint SWP_NOZORDER = 0x4;
@@ -16,6 +17,8 @@ public class AssistTiles : AssistWindowApi {
     [DllImport("user32.dll")] static extern bool SetWindowPlacement(IntPtr h, ref Placement p);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int command);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool PostMessage(IntPtr h, uint message, IntPtr w, IntPtr l);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SetProp(IntPtr h, string name, IntPtr value);
 
     static Rect Parse(string text) {
@@ -86,6 +89,13 @@ public class AssistTiles : AssistWindowApi {
         if (!minimized && maximized) ShowWindow(h, SW_SHOWMAXIMIZED);
         else if (!minimized) ok = SetOuterAcrossScales(h, Parse(outer));
         return Report(h, ok);
+    }
+
+    public static string Close(long hwnd) {
+        var h = new IntPtr(hwnd);
+        PostMessage(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+        for (int i = 0; i < 20 && IsWindow(h); i++) System.Threading.Thread.Sleep(50);
+        return Report(h, !IsWindow(h));
     }
 
     public static string RaiseWithoutFocus(long hwnd) {

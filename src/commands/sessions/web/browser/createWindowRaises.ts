@@ -1,5 +1,9 @@
-import type { RaiseOffer } from "../../../extension/browserLink/types";
+import type {
+	RaiseOffer,
+	WindowOwner,
+} from "../../../extension/browserLink/types";
 import { errorMessage } from "./errorMessage";
+import { noteWindowUse } from "./noteWindowUse";
 import { tileOpenedWindow, type WindowTiler } from "./tileOpenedWindow";
 
 export type RaiseMarkedWindow = (marker: string) => Promise<void>;
@@ -14,6 +18,7 @@ export function createWindowRaises(
 
 	return {
 		windowMayHaveClosed: (): void => tiler?.mayHaveClosed(),
+		usedBy: (owner: WindowOwner): void => noteWindowUse(tiler, owner),
 		offer(browserId: string, id: string): RaiseOffer | undefined {
 			if (!raiseMarked) return undefined;
 			return {
@@ -26,7 +31,7 @@ export function createWindowRaises(
 			browserId: string,
 			id: string,
 			windowId: number,
-			opened = false,
+			openedFor?: WindowOwner,
 		): Promise<boolean> {
 			shown = { browserId, windowId };
 			const startedAt = Date.now();
@@ -34,7 +39,12 @@ export function createWindowRaises(
 				if (!raiseMarked) return false;
 				const marker = markerFor(id);
 				const tiled =
-					opened && (await tileOpenedWindow(tiler, marker, windowId));
+					openedFor !== undefined &&
+					(await tileOpenedWindow(tiler, {
+						marker,
+						windowId,
+						owner: openedFor,
+					}));
 				if (!tiled) await raiseMarked(marker);
 				console.log(
 					`browser link: brought window ${windowId} forward in ${Date.now() - startedAt}ms`,

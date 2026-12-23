@@ -35,7 +35,7 @@ export function askLink<S extends Socket>(
 			);
 		};
 		const reply = await replies
-			.send(link.ws, timeoutMs, write)
+			.send(link.ws, timeoutMs, write, request.owner)
 			.finally(() => grants.forget(asked));
 		return { ...reply, version: link.version, browser: link.browser, browsers };
 	};

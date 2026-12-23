@@ -15,7 +15,8 @@ export function carriedOut(
 	windows: DesktopWindow[],
 ): { windows: DesktopWindow[]; tracked: TrackedWindow[] } {
 	const moved = targets(plan);
-	const after = windows.map((window) => {
+	const open = windows.filter(({ hwnd }) => hwnd !== plan.close);
+	const after = open.map((window) => {
 		const to = moved[window.hwnd];
 		return to
 			? { ...window, maximized: false, visibleFrame: to, outer: to }
@@ -41,7 +42,11 @@ export function openAgents(
 	let plan: TilePlan | undefined;
 	for (let n = 1; n <= count; n++) {
 		windows = [agentWindow(`agent${n}`), ...windows];
-		plan = planTiles(fakeDesktop(windows, `agent${n}`, monitors), tracked);
+		plan = planTiles(fakeDesktop(windows, `agent${n}`, monitors), tracked, {
+			owner: `session${n}`,
+			at: n,
+			ended: new Set(),
+		});
 		({ windows, tracked } = carriedOut(plan, windows));
 	}
 	const frames = Object.fromEntries(

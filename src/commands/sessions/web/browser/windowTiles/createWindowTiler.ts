@@ -1,11 +1,13 @@
 import { createCloseChecks } from "./createCloseChecks";
+import { noteUse } from "./noteUse";
 import { tileDesktop } from "./tileDesktop";
-import type { TrackedWindow, WindowTilerParts } from "./types";
+import { tileIfOneClosed } from "./tileIfOneClosed";
+import type { WindowTilerParts } from "./types";
 
 const CLOSE_CHECKS_MS = [300, 2_000];
 
 export function createWindowTiler(parts: WindowTilerParts) {
-	const { readDesktop, tracked } = parts;
+	const { readDesktop, endedOwners, tracked } = parts;
 	let lastTurn: Promise<unknown> = Promise.resolve();
 
 	function inTurn<T>(work: () => Promise<T>): Promise<T> {
@@ -14,29 +16,28 @@ export function createWindowTiler(parts: WindowTilerParts) {
 		return turn;
 	}
 
-	async function tileIfOneClosed(): Promise<boolean> {
-		const windows = tracked.load();
-		if (!windows.length) return true;
-		const desktop = await readDesktop();
-		const isOpen = ({ hwnd, pid }: TrackedWindow) =>
-			desktop.windowsFrontToBack.some((w) => w.hwnd === hwnd && w.pid === pid);
-		if (windows.filter(({ assist }) => !assist).every(isOpen)) return false;
-		await tileDesktop(desktop, parts);
-		return true;
-	}
-
 	const checkForClosed = createCloseChecks(CLOSE_CHECKS_MS, () =>
-		inTurn(tileIfOneClosed),
+		inTurn(() => tileIfOneClosed(parts)),
 	);
 
+	const ownersOfOpenWindows = () =>
+		tracked.load().flatMap(({ owner }) => owner ?? []);
+
 	return {
-		opened: (marker: string): Promise<void> =>
+		opened: (marker: string, owner: string): Promise<void> =>
 			inTurn(async () => {
-				const desktop = await readDesktop(marker);
+				const [desktop, ended] = await Promise.all([
+					readDesktop(marker),
+					endedOwners(ownersOfOpenWindows()),
+				]);
 				if (!desktop.openedHwnd)
 					throw new Error("no Firefox window has the marked title");
-				await tileDesktop(desktop, parts);
+				await tileDesktop(desktop, parts, { owner, at: Date.now(), ended });
 			}),
+		used(owner: string): Promise<void> {
+			const at = Date.now();
+			return inTurn(async () => noteUse(tracked, owner, at));
+		},
 		mayHaveClosed(): void {
 			if (tracked.load().length) checkForClosed();
 		},

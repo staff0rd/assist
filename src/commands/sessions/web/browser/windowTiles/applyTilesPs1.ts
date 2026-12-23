@@ -4,7 +4,7 @@ import type { Placement, Rect } from "./types";
 const rect = ({ x, y, width, height }: Rect) =>
 	`'${x} ${y} ${width} ${height}'`;
 
-const calls = ({ moves, restores, raise }: Placement) =>
+const calls = ({ moves, restores, raise, close }: Placement) =>
 	[
 		...moves.map(
 			({ hwnd, to, temporary = false }) =>
@@ -15,6 +15,7 @@ const calls = ({ moves, restores, raise }: Placement) =>
 				`[AssistTiles]::Restore(${hwnd}, ${rect(unmaximizedOuter)}, ${rect(outer)}, $${maximized})`,
 		),
 		...(raise ? [`[AssistTiles]::RaiseWithoutFocus(${raise})`] : []),
+		...(close ? [`[AssistTiles]::Close(${close})`] : []),
 	].join("\n");
 
 export const applyTilesPs1 = (placement: Placement) => `

@@ -1,31 +1,15 @@
 import type { BrowserReply } from "../../../extension/browserLink/types";
 import { acceptAgentClaim } from "./acceptAgentClaim";
+import { answerRaise } from "./answerRaise";
 import { describeGrantProgress } from "./describeGrantProgress";
 import type { LinkParts } from "./LinkParts";
 import { logLinkHello } from "./logLinkHello";
 import { parseLinkMessage } from "./parseLinkMessage";
 
-export function linkMessageHandler<S extends { send: (data: string) => void }>({
-	state,
-	replies,
-	raises,
-	grants,
-	claims,
-}: LinkParts<S>) {
-	async function raise(
-		ws: S,
-		{
-			id,
-			windowId,
-			opened,
-		}: { id: string; windowId: number; opened?: boolean },
-	): Promise<void> {
-		const browserId = state.browserId(ws);
-		if (browserId === undefined || !replies.isPending(ws, id)) return;
-		const ok = await raises.raise(browserId, id, windowId, opened);
-		ws.send(JSON.stringify({ type: "raised", id, ok }));
-	}
-
+export function linkMessageHandler<S extends { send: (data: string) => void }>(
+	parts: LinkParts<S>,
+) {
+	const { state, replies, raises, grants, claims } = parts;
 	return (ws: S, raw: unknown): void => {
 		const message = parseLinkMessage(raw);
 		if (message?.type === "hello") {
@@ -35,7 +19,7 @@ export function linkMessageHandler<S extends { send: (data: string) => void }>({
 			raises.windowMayHaveClosed();
 		} else if (message?.type === "active") state.active(ws);
 		else if (message?.type === "raise")
-			void raise(ws, message).catch(() => undefined);
+			void answerRaise(parts, ws, message).catch(() => undefined);
 		else if (message?.type === "window-closed") raises.windowMayHaveClosed();
 		else if (message?.type === "grant" && replies.isPending(ws, message.id)) {
 			console.log(`browser link: ${describeGrantProgress(message)}`);

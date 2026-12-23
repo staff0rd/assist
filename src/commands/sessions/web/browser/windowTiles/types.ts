@@ -31,6 +31,9 @@ export type TrackedWindow = {
 	pid: number;
 	agent: boolean;
 	assist?: boolean;
+	/** The key of the session whose window it is, when an agent command opened it. */
+	owner?: string;
+	usedAt?: number;
 	earlier: EarlierPlace;
 	placedFrame?: Rect;
 	movedByUser?: boolean;
@@ -42,15 +45,20 @@ export type Placement = {
 	moves: { hwnd: string; to: Rect; temporary?: boolean }[];
 	restores: ({ hwnd: string } & EarlierPlace)[];
 	raise?: string;
+	close?: string;
 };
 
 export type TilePlan = Placement & { tracked: TrackedWindow[] };
+
+/** Who the opened window is for, and which owners' sessions have ended. */
+export type Opening = { owner: string; at: number; ended: Set<string> };
 
 export type PlacedWindow = { hwnd: string; visibleFrame: Rect; ok: boolean };
 
 export type WindowTilerParts = {
 	readDesktop: (openedMarker?: string) => Promise<Desktop>;
 	placeWindows: (placement: Placement) => Promise<PlacedWindow[]>;
+	endedOwners: (owners: string[]) => Promise<Set<string>>;
 	tracked: {
 		load: () => TrackedWindow[];
 		save: (windows: TrackedWindow[]) => void;

@@ -8,7 +8,11 @@ type Sent = {
 	raise?: { marker: string; shownWindowId?: number };
 };
 
-function browser(link: ReturnType<typeof createBrowserLink>, id: string) {
+function browser(
+	link: ReturnType<typeof createBrowserLink>,
+	id: string,
+	agentProfile?: string,
+) {
 	const events = new EventEmitter();
 	const sent: Sent[] = [];
 	const ws = Object.assign(events, {
@@ -17,7 +21,11 @@ function browser(link: ReturnType<typeof createBrowserLink>, id: string) {
 	link.attach(ws as unknown as LinkSocket);
 	const receive = (message: object) =>
 		events.emit("message", JSON.stringify(message));
-	receive({ type: "hello", version: "1", browser: { id, name: id } });
+	receive({
+		type: "hello",
+		version: "1",
+		browser: { id, name: id, agentProfile },
+	});
 	const ask = async () => {
 		link.request({ op: "read" }, 1000, id).catch(() => undefined);
 		await flush();
@@ -81,11 +89,12 @@ describe("createWindowRaises", () => {
 
 	describe("with a tiler", () => {
 		const raiseMarked = vi.fn();
-		const tiler = { opened: vi.fn(), mayHaveClosed: vi.fn() };
+		const tiler = { opened: vi.fn(), used: vi.fn(), mayHaveClosed: vi.fn() };
 		beforeEach(() => {
 			vi.spyOn(console, "log").mockImplementation(() => undefined);
 			raiseMarked.mockReset().mockResolvedValue(undefined);
 			tiler.opened.mockReset().mockResolvedValue(undefined);
+			tiler.used.mockReset().mockResolvedValue(undefined);
 			tiler.mayHaveClosed.mockReset();
 		});
 		const linked = () =>
@@ -96,7 +105,7 @@ describe("createWindowRaises", () => {
 			const first = await a.ask();
 			a.receive({ type: "raise", id: first.id, windowId: 3, opened: true });
 			await flush();
-			expect(tiler.opened).toHaveBeenCalledWith(first.raise?.marker);
+			expect(tiler.opened).toHaveBeenCalledWith(first.raise?.marker, "shared");
 			expect(raiseMarked).not.toHaveBeenCalled();
 			expect(a.sent.at(-1)).toMatchObject({ type: "raised", ok: true });
 
@@ -105,6 +114,28 @@ describe("createWindowRaises", () => {
 			await flush();
 			expect(tiler.opened).toHaveBeenCalledOnce();
 			expect(raiseMarked).toHaveBeenCalledWith(second.raise?.marker);
+		});
+
+		it("says which session a window is for, and when that session uses it", async () => {
+			const link = createBrowserLink({ raiseMarked, tiler });
+			const a = browser(link, "a", "agents");
+			link
+				.request({ op: "read" }, 1000, {
+					agentProfile: "agents",
+					session: "88-1",
+				})
+				.catch(() => undefined);
+			await flush();
+			expect(tiler.used).toHaveBeenCalledWith("88-1");
+			const { id, raise } = a.sent.at(-1) as Sent;
+			a.receive({ type: "raise", id, windowId: 3, opened: true });
+			await flush();
+			expect(tiler.opened).toHaveBeenCalledWith(raise?.marker, "88-1");
+		});
+
+		it("does not count a command that names its browser as a session's use", async () => {
+			await linked().ask();
+			expect(tiler.used).not.toHaveBeenCalled();
 		});
 
 		it("logs why a window could not be tiled, and still raises it", async () => {

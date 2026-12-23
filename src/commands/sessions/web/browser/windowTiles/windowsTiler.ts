@@ -1,6 +1,7 @@
 import { loadJson, saveJson } from "../../../../../shared/loadJson";
 import { applyTilesPs1 } from "./applyTilesPs1";
 import { createWindowTiler } from "./createWindowTiler";
+import { endedOwners } from "./endedOwners";
 import { readDesktopPs1 } from "./readDesktopPs1";
 import { runWindowScript } from "./runWindowScript";
 import type { Desktop, PlacedWindow, TrackedWindow } from "./types";
@@ -17,6 +18,7 @@ export const windowsTiler = createWindowTiler({
 			.filter(Boolean)
 			.map((line) => JSON.parse(line) as PlacedWindow);
 	},
+	endedOwners,
 	tracked: {
 		load: () =>
 			loadJson<{ windows?: TrackedWindow[] }>(TRACKED_FILE).windows ?? [],

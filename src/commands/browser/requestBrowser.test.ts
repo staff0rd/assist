@@ -45,11 +45,17 @@ describe("requestBrowser", () => {
 	it.each([
 		{ session: "", sent: { agentProfile: "my-agent" } },
 		{ session: "12", sent: { agentProfile: "my-agent", session: "88-12" } },
+		{
+			session: "12",
+			web: "",
+			sent: { agentProfile: "my-agent", session: "terminal-12" },
+		},
 		{ session: "12", browser: "ab12cd", sent: "ab12cd" },
 	])(
 		"asks for $sent when --browser is $browser in session '$session'",
-		async ({ session, browser, sent }) => {
+		async ({ session, web = "1", browser, sent }) => {
 			vi.stubEnv("ASSIST_SESSION_ID", session);
+			vi.stubEnv("ASSIST_SESSION", web);
 			let body = "";
 			const server = createServer(async (req, res) => {
 				for await (const chunk of req) body += chunk;

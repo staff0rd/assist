@@ -23,11 +23,12 @@ export function requestFromLinks<S extends { send: (data: string) => void }>({
 			? state.findNow(choice)
 			: state.find(choice));
 		const browsers = state.ranked().map(({ browser }) => browser);
+		const owner =
+			typeof choice === "string" ? undefined : { session: choice.session };
+		if (owner) raises.usedBy(owner);
 		const ask = askLink(
 			replies,
-			typeof choice === "string"
-				? request
-				: { ...request, owner: { session: choice.session } },
+			owner ? { ...request, owner } : request,
 			timeoutMs,
 			browsers,
 			raises.offer,

@@ -43,11 +43,6 @@ describe("planTiles beside assist", () => {
 		expect(targets(plan)).toEqual({ agent4: topRight, agent5: bottomRight });
 	});
 
-	it("moves nothing for a seventh browser", () => {
-		const { plan } = openAgents(6);
-		expect(plan).toMatchObject({ moves: [], restores: [], raise: "agent6" });
-	});
-
 	it("keeps assist on the left half until both browsers beside it are gone", () => {
 		const six = openAgents(5);
 		const five = planTiles(
@@ -143,14 +138,6 @@ describe("planTiles beside assist", () => {
 			const closed = without(windows, "agent1");
 			const plan = planTiles(fakeDesktop(closed, null, 1), tracked);
 			expect(plan.restores.map(({ hwnd }) => hwnd)).toEqual(["assist", "user"]);
-		});
-
-		it("moves nothing for a third browser", () => {
-			const { plan } = openAgents(2, {
-				startWith: browserInFront,
-				monitors: 1,
-			});
-			expect(plan).toMatchObject({ moves: [], raise: "agent2" });
 		});
 
 		it("does not count a browser hidden behind assist and the tiles together", () => {
