@@ -1,3 +1,10 @@
+# [0.1394.0](https://github.com/staff0rd/assist/compare/v0.1393.0...v0.1394.0) (2026-12-23)
+
+
+### Features
+
+* send browser commands to agents ([8433466](https://github.com/staff0rd/assist/commit/8433466c0c2c8ef24f4baf542bc5464990c30d36))
+
 # [0.1393.0](https://github.com/staff0rd/assist/compare/v0.1392.0...v0.1393.0) (2026-12-23)
 
 
