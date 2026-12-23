@@ -1,3 +1,10 @@
+# [0.1403.0](https://github.com/staff0rd/assist/compare/v0.1402.2...v0.1403.0) (2026-12-23)
+
+
+### Features
+
+* reuse ended agent browser tiles ([38e5aa2](https://github.com/staff0rd/assist/commit/38e5aa2c8a4e668223d0a30c4018ecf138af2dc2))
+
 ## [0.1402.2](https://github.com/staff0rd/assist/compare/v0.1402.1...v0.1402.2) (2026-12-23)
 
 
