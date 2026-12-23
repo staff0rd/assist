@@ -1,3 +1,10 @@
+# [0.1413.0](https://github.com/staff0rd/assist/compare/v0.1412.2...v0.1413.0) (2026-12-23)
+
+
+### Features
+
+* pin one-shot prompts to session ([c85ece2](https://github.com/staff0rd/assist/commit/c85ece23309e4afddc3690127279737b32140886))
+
 ## [0.1412.2](https://github.com/staff0rd/assist/compare/v0.1412.1...v0.1412.2) (2026-12-23)
 
 
