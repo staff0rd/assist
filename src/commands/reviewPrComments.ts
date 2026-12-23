@@ -1,5 +1,6 @@
 import { reviewPrCommentsFeature } from "../shared/harnessAdapters/prFeatures";
 import type { HarnessKind } from "../shared/harnesses";
+import { recordAnnounceChoice } from "./prs/recordAnnounceChoice";
 import { launchPrSkill } from "./launchPrSkill";
 
 type ReviewPrCommentsOptions = {
@@ -33,6 +34,9 @@ export async function reviewPrComments(
 ): Promise<void> {
 	const announce = options.announce === true;
 	validateAnnounce(number, announce);
+	// why: the choice outlives an interrupted session, and recording it again could announce twice
+	if (announce && !options.resumeSessionId)
+		recordAnnounceChoice(Number(number));
 	await launchPrSkill({
 		feature: reviewPrCommentsFeature,
 		skill: "review-pr-comments",

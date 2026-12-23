@@ -2,13 +2,14 @@
 description: Post a PR's title and URL to the configured Slack channel
 ---
 
-Post pull request `$ARGUMENTS` to the configured Slack channel.
+Post pull request `$ARGUMENTS` to the configured Slack channel. `assist prs announce` owns the message and its approval; you own sending it.
 
-`$ARGUMENTS` is the PR number, optionally followed by `--no-confirm`. When `--no-confirm` is present, skip the confirmation in step 4 and post straight away — every other step is unchanged. Strip the flag before using the PR number.
+`$ARGUMENTS` is the PR number.
 
-1. Resolve the channel with `assist prs slack-channel`. If it exits non-zero, stop and relay its message to the user. Do not post anything. This applies with `--no-confirm` too.
-2. Fetch the PR with `gh pr view <number> --json title,url`, then get the prefix with `assist prs slack-prefix <owner>/<name>`, taking `<owner>/<name>` from the url (`https://github.com/<owner>/<name>/pull/<number>`). It prints the prefix, or an empty line when none is configured.
-3. Build the message `PR: [<title>](<url>)` using the fetched title and url. If the prefix is non-empty, put it in front, separated by a space: `<prefix> PR: [<title>](<url>)`.
-4. Show the user the resolved channel and the exact message, and confirm via `AskUserQuestion` before posting. Skip this step when `--no-confirm` was passed, printing the channel and message instead.
-5. On confirmation (or immediately with `--no-confirm`), resolve the channel name to its ID with `mcp__claude_ai_Slack__slack_search_channels`, then post the message to that channel with `mcp__claude_ai_Slack__slack_send_message`.
-6. Capture the message permalink returned by `slack_send_message` and record it against the session's backlog item with `assist backlog record-slack "<permalink>" --title "<title>"` (using the PR title from step 2). It prints the item the link was attached to, or that nothing was recorded when there is no current backlog item. Relay a reported failure to the user.
+1. Resolve the channel with `assist prs slack-channel`. If it exits non-zero, stop and relay its message to the user. Then resolve that name to its id with `mcp__claude_ai_Slack__slack_search_channels`, passing `channel_types: "public_channel,private_channel"`. If the query returns no match, or more than one plausible match, stop and ask the user which channel to use — do not guess.
+2. Run `assist prs announce <number>` in the foreground. When the user already chose to announce this PR it approves the message at once; otherwise it opens a preview for them to approve.
+   - **Approved** — it prints the message on its last line.
+   - **Rejected** — it exits non-zero with the reason, any inline comments and the message's working file. Address every comment in that file, then preview it with the `assist slack post` command it names, and post the file that command hands back instead.
+   - **Superseded** — it was re-run while its preview was pending. Ignore the result and wait for the newer run.
+3. Post the approved message verbatim to the channel id with `mcp__claude_ai_Slack__slack_send_message`. Each approval covers one send: if the send fails, run step 2 again for a new one.
+4. Capture the message permalink returned by `slack_send_message` and record it against the session's backlog item with `assist backlog record-slack "<permalink>" --title "<title>"`, using the PR title from the message. It prints the item the link was attached to, or that nothing was recorded when there is no current backlog item. Relay a reported failure to the user.

@@ -17,6 +17,8 @@ vi.mock("./shared", () => ({
 	findCurrentPrNumber: () => mockFindCurrentPrNumber(),
 }));
 
+vi.mock("./recordAnnounceChoice", () => ({ recordAnnounceChoice: vi.fn() }));
+
 import { chainAfterRaise } from "./chainAfterRaise";
 
 beforeEach(() => {
@@ -54,7 +56,7 @@ describe("chainAfterRaise", () => {
 			await chainAfterRaise(42, { reviewAfter: false, announceAfter: true });
 
 			expect(console.log).toHaveBeenCalledWith(
-				expect.stringContaining("/prs-slack 42 --no-confirm"),
+				expect.stringContaining("/prs-slack 42"),
 			);
 			expect(mockRequestPromptSession).not.toHaveBeenCalled();
 			expect(mockChainReviewAndPost).not.toHaveBeenCalled();

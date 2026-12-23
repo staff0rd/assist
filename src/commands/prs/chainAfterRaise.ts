@@ -1,4 +1,5 @@
 import { chainReviewAndPost } from "./chainReviewAndPost";
+import { recordAnnounceChoice } from "./recordAnnounceChoice";
 import { findCurrentPrNumber } from "./shared";
 
 type ChainChoice = {
@@ -19,12 +20,15 @@ export async function chainAfterRaise(
 	if (number === null) return;
 
 	if (review) await chainReviewAndPost(number, announce);
-	else printAnnounceInstruction(number);
+	else {
+		recordAnnounceChoice(number);
+		printAnnounceInstruction(number);
+	}
 }
 
 function printAnnounceInstruction(prNumber: number): void {
 	console.log(
-		`Now run /prs-slack ${prNumber} --no-confirm in this session to post PR #${prNumber} to Slack.`,
+		`Now run /prs-slack ${prNumber} in this session to post PR #${prNumber} to Slack.`,
 	);
 }
 

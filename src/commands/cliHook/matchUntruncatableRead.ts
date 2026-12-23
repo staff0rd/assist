@@ -43,6 +43,7 @@ const APPROVAL_GATED_COMMANDS = [
 	"assist github issue comment",
 	"assist github issue edit-comment",
 	"assist slack post",
+	"assist prs announce",
 	"assist prs raise",
 	"assist prs edit",
 	"assist prs comment",

@@ -14,7 +14,7 @@ export function registerReviewPrComments(
 		)
 		.option(
 			"--announce",
-			"After every comment thread is processed, announce the PR in Slack via /prs-slack <number> --no-confirm (requires a PR number)",
+			"After every comment thread is processed, announce the PR in Slack via /prs-slack <number> (requires a PR number)",
 		)
 		.option(
 			"--auto",

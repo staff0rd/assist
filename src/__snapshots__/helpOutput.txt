@@ -1391,8 +1391,9 @@ Commands:
                                    repo
   slack-channel                    Print the Slack channel PRs are announced to (prs.slack, else
                                    slack.channel)
-  slack-prefix <repo>              Print the /prs-slack message prefix for an owner/name repo (empty
-                                   unless prs.slackPrefix is true)
+  announce <number>                Approve a PR's Slack announcement for /prs-slack to post: at once
+                                   when the user already chose to announce that PR, otherwise from a
+                                   preview
   edit [options]                   Update individual sections of the current branch's pull request
   list-comments                    List all comments on the current branch's pull request
   fixed <comment-id> <sha>         Reply with commit link and resolve thread
@@ -1576,10 +1577,11 @@ Print the Slack channel PRs are announced to (prs.slack, else slack.channel)
 Options:
   -h, --help  display help for command
 
-=== assist prs slack-prefix --help
-Usage: assist prs slack-prefix [options] <repo>
+=== assist prs announce --help
+Usage: assist prs announce [options] <number>
 
-Print the /prs-slack message prefix for an owner/name repo (empty unless prs.slackPrefix is true)
+Approve a PR's Slack announcement for /prs-slack to post: at once when the user already chose to
+announce that PR, otherwise from a preview
 
 Options:
   -h, --help  display help for command
@@ -2726,9 +2728,9 @@ Options:
                            session (assist review-pr-comments <n>) for the PR; no-op when nothing
                            was posted or the review was not submitted, and only inside an assist
                            session
-  --announce               Announce the PR in Slack (/prs-slack <n> --no-confirm) once the chain
-                           finishes: from the Address Comments session when one was started,
-                           otherwise from a session started directly; only inside an assist session
+  --announce               Announce the PR in Slack (/prs-slack <n>) once the chain finishes: from
+                           the Address Comments session when one was started, otherwise from a
+                           session started directly; only inside an assist session
   --verbose                Disable spinner UI and use per-line log output (per-tool lines,
                            starting/done lines)
   --checkout-only          Check the PR out and start an idle interactive session (on --harness) in
@@ -4911,7 +4913,7 @@ Arguments:
 
 Options:
   --announce             After every comment thread is processed, announce the PR in Slack via
-                         /prs-slack <number> --no-confirm (requires a PR number)
+                         /prs-slack <number> (requires a PR number)
   --auto                 Accept the harness's own recommendation for each thread without asking,
                          falling back to asking only for threads it cannot confidently decide
   --resume-session <id>  Resume an interrupted harness session by its conversation id (used by the

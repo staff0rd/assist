@@ -28,13 +28,11 @@ export function registerPrsStatus(prsCommand: Command): void {
 
 	internalCommand(
 		prsCommand
-			.command("slack-prefix <repo>")
+			.command("announce <number>")
 			.description(
-				"Print the /prs-slack message prefix for an owner/name repo (empty unless prs.slackPrefix is true)",
+				"Approve a PR's Slack announcement for /prs-slack to post: at once when the user already chose to announce that PR, otherwise from a preview",
 			)
-			.action(
-				lazyAction(() => import("./prs/prsSlackPrefix"), "prsSlackPrefix"),
-			),
+			.action(lazyAction(() => import("./prs/prsAnnounce"), "prsAnnounce")),
 		"/prs-slack",
 	);
 }

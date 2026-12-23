@@ -61,7 +61,6 @@ assist news list
 assist prs list-comments
 assist prs read-time
 assist prs slack-channel
-assist prs slack-prefix
 assist prs status
 assist ravendb auth list
 assist ravendb collections

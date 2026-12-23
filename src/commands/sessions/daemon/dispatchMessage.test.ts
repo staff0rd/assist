@@ -105,14 +105,14 @@ describe("dispatchMessage", () => {
 
 			dispatchMessage(client, manager, {
 				type: "create",
-				prompt: "/prs-slack 42 --no-confirm",
+				prompt: "/prs-slack 42",
 				cwd: "/git/repo",
 				inPlace: true,
 			});
 
 			expect(spawn).toHaveBeenCalledWith(
 				{
-					prompt: "/prs-slack 42 --no-confirm",
+					prompt: "/prs-slack 42",
 					cwd: "/git/repo",
 					design: false,
 					auto: false,

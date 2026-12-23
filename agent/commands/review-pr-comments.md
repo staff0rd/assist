@@ -95,7 +95,7 @@ The same `-` form works for `assist prs reply <comment-id> -`, `assist prs revie
 
 ## Announcing when done
 
-If `$ARGUMENTS` contains `--announce <number>`, then once every thread and review has been processed (addressed, wontfixed, or skipped) run `/prs-slack <number> --no-confirm` exactly once to announce the PR in Slack. Do this only at the very end, and only once, no matter how many threads there were. Without `--announce`, never announce.
+If `$ARGUMENTS` contains `--announce <number>`, then once every thread and review has been processed (addressed, wontfixed, or skipped) run `/prs-slack <number>` exactly once to announce the PR in Slack. Do this only at the very end, and only once, no matter how many threads there were. Without `--announce`, never announce.
 
 ## Important
 

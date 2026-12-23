@@ -32,7 +32,7 @@ export function addReviewRunOptions(command: Command): Command {
 		)
 		.option(
 			"--announce",
-			"Announce the PR in Slack (/prs-slack <n> --no-confirm) once the chain finishes: from the Address Comments session when one was started, otherwise from a session started directly; only inside an assist session",
+			"Announce the PR in Slack (/prs-slack <n>) once the chain finishes: from the Address Comments session when one was started, otherwise from a session started directly; only inside an assist session",
 		)
 		.option(
 			"--verbose",

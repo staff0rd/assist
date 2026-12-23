@@ -7,6 +7,10 @@ vi.mock("../sessions/shared/requestPromptSession", () => ({
 		mockRequestClaudeSession(...args),
 }));
 
+vi.mock("../prs/recordAnnounceChoice", () => ({
+	recordAnnounceChoice: vi.fn(),
+}));
+
 import { announcePr } from "./announcePr";
 
 beforeEach(() => {
@@ -26,7 +30,7 @@ describe("announcePr", () => {
 		await announcePr(42);
 
 		expect(mockRequestClaudeSession).toHaveBeenCalledWith(
-			"/prs-slack 42 --no-confirm",
+			"/prs-slack 42",
 			process.cwd(),
 			{ inPlace: true },
 		);

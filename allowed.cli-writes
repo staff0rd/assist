@@ -21,6 +21,7 @@ assist commit
 assist devlog
 assist draft --repo
 assist notify
+assist prs announce
 assist prs comment
 assist prs edit
 assist prs raise
