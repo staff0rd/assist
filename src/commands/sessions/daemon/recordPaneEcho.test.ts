@@ -70,16 +70,28 @@ describe("recordPaneEcho", () => {
 		expect(session.lastEchoAt).toBeDefined();
 	});
 
-	it("records Dismissed for a dismissed question", () => {
-		echo(paneSession("question"), {
-			answers: { "Which colour?": "Red" },
-			dismissed: true,
-		});
+	it.each([
+		["question", "ask-question"],
+		["pr", ""],
+	] as const)("records a closed %s preview as closed", (kind, command) => {
+		const session = paneSession(kind);
+		echo(session, { decision: "reject", dismissed: true });
 		expect(appendTranscriptEcho).toHaveBeenCalledWith("conv-1", {
 			at: expect.any(String),
-			command: "ask-question",
-			text: "Dismissed",
+			command,
+			text: "Closed without a decision",
+			closed: expect.objectContaining({ title: "T", kind, prNumber: null }),
 		});
+		expect(session.lastEchoAt).toBeDefined();
+	});
+
+	it("records nothing when a high-level review starts fresh", () => {
+		echo(paneSession("high-level-review"), {
+			decision: "reject",
+			dismissed: true,
+			restart: true,
+		});
+		expect(appendTranscriptEcho).not.toHaveBeenCalled();
 	});
 
 	it("records nothing for a non-SDK session", () => {

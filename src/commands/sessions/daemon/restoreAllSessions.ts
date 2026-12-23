@@ -23,6 +23,9 @@ export function restoreAllSessions(
 	resumeDiscoveredConversations(deps);
 	reopenDeferredCommands(sessions.values(), {
 		session: (id) => sessions.get(id),
+		update: (mutate) => {
+			if (mutate()) notify();
+		},
 		io: deps.io,
 	});
 	reseedRestoredWorktrees(deps);

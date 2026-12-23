@@ -1,5 +1,6 @@
 import { conversationOf } from "../shared/conversationOf";
 import type { PrPreview } from "../shared/SessionInfoBase";
+import type { TranscriptEcho } from "../shared/TranscriptEcho";
 import { appendTranscriptEcho } from "./appendTranscriptEcho";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
@@ -14,18 +15,34 @@ const replyCommands: Partial<Record<NonNullable<PrPreview["kind"]>, string>> = {
 	design: "ask-design",
 };
 
+function echoOf(
+	preview: PrPreview,
+	d: Record<string, unknown>,
+): Omit<TranscriptEcho, "at"> | undefined {
+	const command = preview.kind && replyCommands[preview.kind];
+	if (d.dismissed === true && d.restart !== true) {
+		const { title, kind, prNumber, itemType } = preview;
+		return {
+			command: command ?? "",
+			text: "Closed without a decision",
+			closed: { title, kind, prNumber, itemType },
+		};
+	}
+	const text = command ? paneEchoText(preview, d) : "";
+	return command && text ? { command, text } : undefined;
+}
+
 export function recordPaneEcho(
 	session: Session,
 	preview: PrPreview,
 	d: Record<string, unknown>,
 ): void {
 	if (!session.pty?.sdk) return;
-	const command = preview.kind && replyCommands[preview.kind];
-	const text = command ? paneEchoText(preview, d) : "";
+	const echo = echoOf(preview, d);
 	const conversationId = conversationOf(session)?.id;
-	if (!command || !text || !conversationId) return;
+	if (!echo || !conversationId) return;
 	const at = new Date().toISOString();
-	appendTranscriptEcho(conversationId, { at, command, text });
+	appendTranscriptEcho(conversationId, { at, ...echo });
 	session.lastEchoAt = at;
 	daemonLog(`session ${session.id} recorded ${preview.kind} reply text`);
 }

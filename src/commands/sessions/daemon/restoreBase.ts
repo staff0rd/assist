@@ -35,6 +35,7 @@ export function restoreBase(id: string, persisted: PersistedSession) {
 		launchedFrom: persisted.launchedFrom,
 		pendingPrompts: persisted.pendingPrompts,
 		pendingDeferredResults: persisted.pendingDeferredResults,
+		closedPreviewNotes: persisted.closedPreviewNotes,
 		deferredCommands,
 		restoredPreviewRanks: restoredPreviewRanks(persisted, deferredCommands),
 		openPreviewEntries: restoredShows(id, persisted),

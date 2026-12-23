@@ -8,11 +8,10 @@ export async function deliverSetStatus(
 	status: string,
 	payload: Record<string, unknown>,
 	attempts: number,
-): Promise<void> {
+): Promise<string | undefined> {
 	for (let attempt = 1; attempt <= attempts; attempt++) {
 		try {
-			await sendToDaemonAwaitAck(payload);
-			return;
+			return (await sendToDaemonAwaitAck(payload))?.promptContext;
 		} catch (error) {
 			if (attempt < attempts) {
 				await sleep(RETRY_DELAY_MS);
@@ -23,6 +22,7 @@ export async function deliverSetStatus(
 			);
 		}
 	}
+	return undefined;
 }
 
 function sleep(ms: number): Promise<void> {

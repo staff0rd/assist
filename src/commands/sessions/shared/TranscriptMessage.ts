@@ -1,4 +1,5 @@
 import type { ToolInputField } from "../../../shared/harnessAdapters/types";
+import type { ClosedPreview } from "./ClosedPreview";
 
 export type TranscriptMessage =
 	| {
@@ -20,4 +21,5 @@ export type TranscriptMessage =
 	  }
 	| { role: "shell"; command: string; stdout: string; stderr: string }
 	| { role: "interrupt" }
-	| { role: "restart"; killed: number };
+	| { role: "restart"; killed: number }
+	| ({ role: "closed" } & ClosedPreview);

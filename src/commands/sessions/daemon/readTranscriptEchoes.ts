@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { TranscriptEcho } from "../shared/transcriptMessages";
+import type { TranscriptEcho } from "../shared/TranscriptEcho";
 import { transcriptEchoPath } from "./transcriptEchoPath";
 
 function parseEcho(line: string): TranscriptEcho[] {
@@ -8,7 +8,14 @@ function parseEcho(line: string): TranscriptEcho[] {
 		return typeof echo.at === "string" &&
 			typeof echo.text === "string" &&
 			typeof echo.command === "string"
-			? [{ at: echo.at, command: echo.command, text: echo.text }]
+			? [
+					{
+						at: echo.at,
+						command: echo.command,
+						text: echo.text,
+						...(echo.closed && { closed: echo.closed }),
+					},
+				]
 			: [];
 	} catch {
 		return [];

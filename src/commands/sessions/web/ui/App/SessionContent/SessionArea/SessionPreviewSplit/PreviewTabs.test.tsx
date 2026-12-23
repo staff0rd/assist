@@ -48,10 +48,13 @@ describe("PreviewTabs", () => {
 		expect(onSelect).not.toHaveBeenCalled();
 	});
 
-	it("gives decision tabs no ×", () => {
-		renderTabs();
+	it("closes a decision tab with its × without selecting it", () => {
+		const { onSelect, onClose } = renderTabs();
 
-		expect(screen.queryByRole("button", { name: "Close Plan" })).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "Close Plan" }));
+
+		expect(onClose).toHaveBeenCalledWith("ask-1");
+		expect(onSelect).not.toHaveBeenCalled();
 	});
 
 	it("shows the unseen dot and the Revised marker", () => {

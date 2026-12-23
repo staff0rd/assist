@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import type { PrPreview } from "../../../../../../../../shared/SessionInfoBase";
-import { miroDecisionDetails } from "../../../../miroDecisionDetails";
+import { closedPreviewDetails } from "../../../../closedPreviewDetails";
 import { PrPreviewSlideInPane } from "../../../../PrPreviewSlideInPane";
 import { PreviewTabs } from "../../PreviewTabs";
 import type { PrPreviewSlideInProps } from "./PrPreviewSlideInProps";
@@ -29,7 +29,7 @@ export function TabbedPreviewPane({
 				<PreviewTabs
 					{...tabs}
 					onClose={(requestId) =>
-						onDecision(requestId, "reject", miroDecisionDetails())
+						onDecision(requestId, "reject", closedPreviewDetails())
 					}
 				/>
 			)}

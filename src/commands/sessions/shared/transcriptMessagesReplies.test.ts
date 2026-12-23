@@ -99,4 +99,31 @@ describe("transcriptMessages with pane replies", () => {
 			),
 		).toEqual([{ role: "user", text: delivered }]);
 	});
+
+	it("shows closed previews as their own rows where they were closed", () => {
+		const close = (at: string, title: string) => ({
+			at,
+			command: "ask-question",
+			text: "Closed without a decision",
+			closed: { title, kind: "question" as const, prNumber: null },
+		});
+		expect(
+			transcriptMessages(
+				claudeConversationReader,
+				[
+					userLine("before", "2026-11-16T09:00:00.000Z"),
+					userLine(delivered, "2026-11-16T10:00:01.000Z"),
+				],
+				[
+					close("2026-11-16T11:00:00.000Z", "Late"),
+					close("2026-11-16T09:30:00.000Z", "Early"),
+				],
+			),
+		).toEqual([
+			{ role: "user", text: "before" },
+			{ role: "closed", title: "Early", kind: "question", prNumber: null },
+			{ role: "user", text: delivered },
+			{ role: "closed", title: "Late", kind: "question", prNumber: null },
+		]);
+	});
 });

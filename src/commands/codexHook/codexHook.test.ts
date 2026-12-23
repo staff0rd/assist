@@ -403,6 +403,26 @@ describe("codexHook status reporting", () => {
 		spy.mockRestore();
 	});
 
+	it("adds the daemon's context beside a submitted prompt", async () => {
+		const spy = captureOutput();
+		mockReadStdin.mockResolvedValue(
+			JSON.stringify({ hook_event_name: "UserPromptSubmit" }),
+		);
+		mockReportCodexStatus.mockResolvedValueOnce("Plan closed");
+
+		await codexHook();
+
+		expect(spy).toHaveBeenCalledExactlyOnceWith(
+			JSON.stringify({
+				hookSpecificOutput: {
+					hookEventName: "UserPromptSubmit",
+					additionalContext: "Plan closed",
+				},
+			}),
+		);
+		spy.mockRestore();
+	});
+
 	it("tells the status driver when it auto-decided a permission request", async () => {
 		const spy = captureOutput();
 		mockReadStdin.mockResolvedValue(

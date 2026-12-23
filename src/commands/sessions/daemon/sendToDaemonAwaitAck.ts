@@ -3,22 +3,22 @@ import { readSocketLines } from "./readSocketLines";
 
 const DEFAULT_ACK_TIMEOUT_MS = 1_000;
 
-type Ack = { type?: string; error?: string };
+type Ack = { type?: string; error?: string; promptContext?: string };
 
 export function sendToDaemonAwaitAck(
 	message: Record<string, unknown>,
 	timeoutMs = DEFAULT_ACK_TIMEOUT_MS,
-): Promise<void> {
+): Promise<Ack> {
 	return new Promise((resolve, reject) => {
 		connectToDaemon().then((socket) => {
 			let settled = false;
-			const finish = (error?: Error) => {
+			const finish = (error?: Error, ack: Ack = {}) => {
 				if (settled) return;
 				settled = true;
 				clearTimeout(timer);
 				socket.destroy();
 				if (error) reject(error);
-				else resolve();
+				else resolve(ack);
 			};
 			const timer = setTimeout(
 				() => finish(new Error("timed out awaiting daemon ack")),
@@ -26,7 +26,7 @@ export function sendToDaemonAwaitAck(
 			);
 			readSocketLines(socket, (line) => {
 				const ack = parseAck(line);
-				if (ack) finish(ack.error ? new Error(ack.error) : undefined);
+				if (ack) finish(ack.error ? new Error(ack.error) : undefined, ack);
 			});
 			socket.on("error", (error) => finish(error));
 			socket.on("close", () =>

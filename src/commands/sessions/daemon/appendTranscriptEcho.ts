@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import type { TranscriptEcho } from "../shared/transcriptMessages";
+import type { TranscriptEcho } from "../shared/TranscriptEcho";
 import { daemonLog } from "./daemonLog";
 import { transcriptEchoPath } from "./transcriptEchoPath";
 

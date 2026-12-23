@@ -17,7 +17,6 @@ export function paneEchoText(
 	preview: PrPreview,
 	d: Record<string, unknown>,
 ): string {
-	if (d.dismissed === true) return "Dismissed";
 	const paneDismissed = d.decision === "reject";
 	switch (preview.kind) {
 		case "check":

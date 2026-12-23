@@ -29,7 +29,7 @@ export async function openHighLevelOverlay(
 			kind: "high-level-review",
 			metadata: highLevelPreviewMetadata(subject),
 		},
-		{ rejectIsOutcome: true },
+		{ rejectIsOutcome: true, closeIsOutcome: true },
 	);
 	if (decision.restart) {
 		discardHighLevelProgress(subject, requestId);

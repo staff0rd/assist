@@ -2,6 +2,7 @@ import type { Session } from "./createSession";
 import type { PersistedSession } from "./persistedSessionSchema";
 import { persistedOpenPreviews } from "./persistedOpenPreviews";
 import { updateOutputTail } from "./updateOutputTail";
+import { accumulatedRunningMs } from "./accumulatedRunningMs";
 
 export function toPersistedSession(session: Session): PersistedSession {
 	return {
@@ -40,6 +41,7 @@ export function toPersistedSession(session: Session): PersistedSession {
 		launchedFrom: session.launchedFrom,
 		pendingPrompts: session.pendingPrompts,
 		pendingDeferredResults: session.pendingDeferredResults,
+		closedPreviewNotes: session.closedPreviewNotes,
 		deferredCommands: session.deferredCommands,
 		openPreviews: persistedOpenPreviews(session),
 		interrupted: session.interrupted,
@@ -53,8 +55,3 @@ export function toPersistedSession(session: Session): PersistedSession {
  * its current stretch is not yet folded into runningMs. Fold the in-flight stretch
  * in here so the saved total is accurate at any moment; restore stamps a fresh
  * runningSince, so daemon-down time is never counted. */
-function accumulatedRunningMs(session: Session): number {
-	return session.runningSince != null
-		? session.runningMs + Date.now() - session.runningSince
-		: session.runningMs;
-}

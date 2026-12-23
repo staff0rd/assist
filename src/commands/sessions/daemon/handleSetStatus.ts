@@ -2,6 +2,7 @@ import { type SessionClient, sendTo } from "./broadcast";
 import type { SessionStatus } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import type { SessionManager } from "./SessionManager";
+import { takeClosedPreviewNotes } from "./takeClosedPreviewNotes";
 
 type Msg = Record<string, unknown>;
 
@@ -20,5 +21,11 @@ export function handleSetStatus(
 		source: d.source as string | undefined,
 		claudeSessionId: d.claudeSessionId as string | undefined,
 	});
-	if (d.ack) sendTo(client, { type: "ack", sessionId: d.sessionId });
+	if (!d.ack) return;
+	const promptContext =
+		d.source === "prompt"
+			? takeClosedPreviewNotes(m.session(d.sessionId as string))
+			: undefined;
+	sendTo(client, { type: "ack", sessionId: d.sessionId, promptContext });
+	if (promptContext) m.update(() => true);
 }

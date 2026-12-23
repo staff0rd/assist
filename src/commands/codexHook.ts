@@ -5,6 +5,7 @@ import { codexAdapter } from "../shared/harnessAdapters/codexAdapter";
 import { parseCodexHookInput } from "./codexHook/parseCodexHookInput";
 import { relayCodexUsage } from "./codexHook/relayCodexUsage";
 import { reportCodexStatus } from "./codexHook/reportCodexStatus";
+import { promptContextOutput } from "./sessions/promptContextOutput";
 import { decideToolOperations } from "./toolPolicy/decideToolOperations";
 import { logPolicyDeny } from "./toolPolicy/logPolicyDeny";
 import { outputFor } from "./codexHook/outputFor";
@@ -28,6 +29,7 @@ export async function codexHook({
 	if (output) console.log(JSON.stringify(output));
 	logPolicyDeny(operations, decision, identity, input.cwd);
 
-	await reportCodexStatus(input.event, decision !== undefined);
+	const context = await reportCodexStatus(input.event, decision !== undefined);
+	if (context) console.log(promptContextOutput(context));
 	await relayCodexUsage(input.event, input.transcriptPath);
 }

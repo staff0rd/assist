@@ -41,11 +41,7 @@ export function PreviewTabs({
 						<PreviewTabLabel
 							preview={preview}
 							marker={markerOf(preview)}
-							onClose={
-								preview.kind === "show"
-									? () => onClose(preview.requestId)
-									: undefined
-							}
+							onClose={() => onClose(preview.requestId)}
 						/>
 					}
 					sx={{

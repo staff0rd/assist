@@ -111,6 +111,38 @@ describe("ask", () => {
 		expect(errored).toEqual([]);
 	});
 
+	it("prints that it was closed without a decision, not a rejection", async () => {
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "reject",
+			dismissed: true,
+			body: "edited",
+		});
+
+		await expect(ask({ title: "Plan", body: "# Plan" })).rejects.toThrow(
+			"process.exit(1)",
+		);
+
+		expect(logged.join("\n")).toContain(
+			'Preview closed without a decision: "Plan". It was neither approved nor rejected: do not assume approval, and do not re-run it unless the user asks.',
+		);
+		expect(logged).not.toContain("Approved.");
+		expect(errored).toEqual([]);
+	});
+
+	it("names why the session closed the preview", async () => {
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "reject",
+			dismissed: true,
+			reason: "session restarted",
+		});
+
+		await expect(ask({ title: "Plan", body: "# Plan" })).rejects.toThrow(
+			"process.exit(1)",
+		);
+
+		expect(logged.join("\n")).toContain('"Plan" (session restarted).');
+	});
+
 	it("exits non-zero with the reason and every comment on reject", async () => {
 		mockRequestPreviewDecision.mockResolvedValue({
 			decision: "reject",

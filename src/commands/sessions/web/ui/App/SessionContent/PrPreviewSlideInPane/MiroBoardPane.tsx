@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import type { PrPreview } from "../../../../../shared/SessionInfoBase";
 import { MiroBoardActions } from "./MiroBoardPane/MiroBoardActions";
 import { MiroBoardCanvas } from "./MiroBoardPane/MiroBoardCanvas";
+import { closedPreviewDetails } from "../closedPreviewDetails";
 import { miroDecisionDetails } from "../miroDecisionDetails";
 import type { PrDecisionDetails } from "../../../PrDecisionDetails";
 import { parseMiroBoardPreview } from "./MiroBoardPane/parseMiroBoardPreview";
@@ -34,7 +35,11 @@ export function MiroBoardPane({
 
 	return (
 		<Box sx={prPreviewPaneSx}>
-			<PrPreviewHeader preview={preview} draft={false} />
+			<PrPreviewHeader
+				preview={preview}
+				draft={false}
+				onClose={() => onDecision("reject", closedPreviewDetails())}
+			/>
 			<Divider />
 			<MiroBoardCanvas boxes={boxes} selection={selection} />
 			<Divider />

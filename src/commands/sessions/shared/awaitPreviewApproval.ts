@@ -1,4 +1,5 @@
 import type { PreviewDecision } from "./PreviewDecision";
+import { closedPreviewMessage } from "./closedPreviewMessage";
 import { deferToDaemon } from "./deferToDaemon";
 import { exitNoPreview } from "./exitNoPreview";
 import { pendingPreviewMessage } from "./pendingPreviewMessage";
@@ -15,6 +16,8 @@ type PreviewApprovalOptions = {
 	saveEditedBody?: (body: string) => void;
 	rejectionAdvice?: string;
 	rejectIsOutcome?: boolean;
+	/** The caller finishes its own work after a close, instead of exiting. */
+	closeIsOutcome?: boolean;
 };
 
 export async function awaitPreviewApproval(
@@ -40,6 +43,13 @@ export async function awaitPreviewApproval(
 	if ("pendingPreview" in outcome) {
 		console.error(pendingPreviewMessage(outcome.pendingPreview));
 		process.exit(1);
+	}
+
+	if (outcome.dismissed && !outcome.restart) {
+		console.log(closedPreviewMessage(request.title, outcome.reason));
+		// why: non-zero so a command chained after this one does not run as if approved
+		if (!options.closeIsOutcome) process.exit(1);
+		return outcome;
 	}
 
 	if (outcome.body !== undefined) options.saveEditedBody?.(outcome.body);

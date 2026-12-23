@@ -1,3 +1,4 @@
+import { closedPreviewLine } from "../shared/closedPreviewMessage";
 import { supersededPreviewMessage } from "../shared/supersededPreviewMessage";
 import { daemonLog } from "./daemonLog";
 import { deferredCommandLabel } from "./deferredCommandLabel";
@@ -6,6 +7,7 @@ import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
 import type { DeferredResult } from "./runDeferredCommand";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
 import { deliverToSession } from "./deliverToSession";
+import { holdClosedPreviewNote } from "./holdClosedPreviewNote";
 import { killedByDaemonRestart } from "./SessionInterruption";
 import { untrackDeferredCommand } from "./trackDeferredCommand";
 
@@ -28,6 +30,11 @@ export function deliverDeferredResult(
 		result.output.includes(supersededPreviewMessage)
 	) {
 		daemonLog(`${label} superseded; nothing delivered`);
+		return;
+	}
+	const closed = closedPreviewLine(result.output);
+	if (closed) {
+		holdClosedPreviewNote(m, id, closed, label);
 		return;
 	}
 	deliverToSession(m, id, formatDeferredResult(name, result), label);

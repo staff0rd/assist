@@ -2,6 +2,7 @@ import { Box, Divider } from "@mui/material";
 import { CommentSentSnackbar } from "../../CommentSentSnackbar";
 import { PrPreviewContent } from "./PrPreviewPane/PrPreviewContent";
 import { PrPreviewFooter } from "./PrPreviewPane/PrPreviewFooter";
+import { closedPreviewDetails } from "../closedPreviewDetails";
 import { PrPreviewHeader } from "../PrPreviewHeader";
 import type { PrPreviewPaneProps } from "./PrPreviewPaneProps";
 import { PreviewLinks } from "./PreviewLinks";
@@ -32,7 +33,11 @@ export function PrPreviewPane({
 
 	return (
 		<Box sx={prPreviewPaneSx} onDrop={pane.onDrop} onDragOver={pane.onDragOver}>
-			<PrPreviewHeader preview={preview} draft={pane.chain.draft} />
+			<PrPreviewHeader
+				preview={preview}
+				draft={pane.chain.draft}
+				onClose={() => onDecision("reject", closedPreviewDetails())}
+			/>
 			<PreviewLinks preview={preview} />
 			<Divider />
 			<PrPreviewContent pane={pane} sender={sender} screenshots={screenshots} />

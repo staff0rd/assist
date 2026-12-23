@@ -1,0 +1,23 @@
+import Box from "@mui/material/Box";
+import type { ClosedPreview } from "../../../../../../../../shared/ClosedPreview";
+import { sessionTextSize } from "../../../../../sessionTextSize";
+import { previewChip } from "../../../../PrPreviewHeader/previewChip";
+
+export function ClosedPreviewRow({ preview }: { preview: ClosedPreview }) {
+	const chip = previewChip({ ...preview, requestId: "", body: "" }, false);
+	return (
+		<Box
+			sx={{
+				mb: 1.5,
+				pl: 1.5,
+				fontSize: sessionTextSize(12),
+				color: "text.secondary",
+			}}
+		>
+			<div>
+				{chip.label}: {preview.title}
+			</div>
+			<div>Closed without a decision</div>
+		</Box>
+	);
+}

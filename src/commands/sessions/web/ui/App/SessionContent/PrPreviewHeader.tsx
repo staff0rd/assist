@@ -1,5 +1,6 @@
 import { Box, Chip, Link, Typography } from "@mui/material";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { PreviewCloseButton } from "./PrPreviewHeader/PreviewCloseButton";
 import { PreviewWidthToggle } from "./PrPreviewHeader/PreviewWidthToggle";
 import { previewChip } from "./PrPreviewHeader/previewChip";
 import { splitPreviewTitle } from "./PrPreviewHeader/splitPreviewTitle";
@@ -7,9 +8,11 @@ import { splitPreviewTitle } from "./PrPreviewHeader/splitPreviewTitle";
 export function PrPreviewHeader({
 	preview,
 	draft,
+	onClose,
 }: {
 	preview: PrPreview;
 	draft: boolean;
+	onClose?: () => void;
 }) {
 	const chip = previewChip(preview, draft);
 	const titled = splitPreviewTitle(preview);
@@ -35,6 +38,7 @@ export function PrPreviewHeader({
 			</Typography>
 			<Chip size="small" label={chip.label} color={chip.color} />
 			<PreviewWidthToggle />
+			{onClose && <PreviewCloseButton onClose={onClose} />}
 		</Box>
 	);
 }

@@ -15,6 +15,64 @@ const show = {
 
 afterEach(cleanup);
 
+const ask = {
+	...show,
+	requestId: "ask-1",
+	title: "Plan",
+	kind: "ask" as const,
+};
+const miro = {
+	...show,
+	requestId: "miro-1",
+	title: "Boxes",
+	kind: "miro-board" as const,
+};
+const closed = expect.objectContaining({ dismissed: true, comments: [] });
+
+describe("PrPreviewSlideIn closing without a decision", () => {
+	it.each([ask, miro])(
+		"dismisses a $kind preview from its header",
+		(preview) => {
+			const onDecision = vi.fn();
+			render(<PrPreviewSlideIn rendered={preview} onDecision={onDecision} />);
+
+			fireEvent.click(
+				screen.getByRole("button", { name: "Close without deciding" }),
+			);
+
+			expect(onDecision).toHaveBeenCalledExactlyOnceWith(
+				preview.requestId,
+				"reject",
+				closed,
+			);
+		},
+	);
+
+	it("dismisses another tab's preview from that tab", () => {
+		const onDecision = vi.fn();
+		render(
+			<PrPreviewSlideIn
+				rendered={show}
+				tabs={{
+					previews: [show, ask],
+					selectedId: show.requestId,
+					onSelect: vi.fn(),
+					markerOf: () => undefined,
+				}}
+				onDecision={onDecision}
+			/>,
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: "Close Plan" }));
+
+		expect(onDecision).toHaveBeenCalledExactlyOnceWith(
+			"ask-1",
+			"reject",
+			closed,
+		);
+	});
+});
+
 describe("PrPreviewSlideIn show tab", () => {
 	it("sends a selection comment from a show pane to the session", async () => {
 		const sendInput = vi.fn();

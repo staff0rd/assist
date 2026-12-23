@@ -117,6 +117,7 @@ describe("reopenDeferredCommands", () => {
 		const typePrompt = vi.fn();
 		reopenDeferredCommands([session], {
 			session: () => session,
+			update: vi.fn(),
 			io: { typePrompt },
 		});
 

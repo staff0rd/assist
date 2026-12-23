@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { internalCommand } from "../../shared/internalCommand";
+import { promptContextOutput } from "./promptContextOutput";
 
 export function registerSetStatusCommand(cmd: Command): void {
 	internalCommand(
@@ -16,12 +17,14 @@ export function registerSetStatusCommand(cmd: Command): void {
 				"--ack",
 				"Retry delivery until the daemon acknowledges it (without it, a single attempt)",
 			)
-			.action(async (status, options) =>
-				(await import("./setSessionStatus")).setSessionStatus(status, {
+			.action(async (status, options) => {
+				const { setSessionStatus } = await import("./setSessionStatus");
+				const context = await setSessionStatus(status, {
 					source: options.source,
 					ack: options.ack,
-				}),
-			),
+				});
+				if (context) console.log(promptContextOutput(context));
+			}),
 		"Claude and Codex hooks",
 	);
 }

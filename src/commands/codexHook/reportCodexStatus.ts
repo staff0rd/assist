@@ -4,10 +4,10 @@ import { codexStatusFor } from "./codexStatusFor";
 export async function reportCodexStatus(
 	event: string,
 	autoDecided: boolean,
-): Promise<void> {
+): Promise<string | undefined> {
 	const report = codexStatusFor(event, autoDecided);
-	if (!report) return;
-	await setSessionStatus(report.status, {
+	if (!report) return undefined;
+	return setSessionStatus(report.status, {
 		source: report.source,
 		ack: true,
 		readsClaudeHookInput: false,

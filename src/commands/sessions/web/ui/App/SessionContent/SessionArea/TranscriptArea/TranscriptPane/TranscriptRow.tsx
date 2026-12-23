@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
 import type { TranscriptMessage } from "../../../../../types";
 import { SentShellRow } from "../SentShellRow";
+import { ClosedPreviewRow } from "./TranscriptRow/ClosedPreviewRow";
 import { TextRow } from "./TranscriptRow/TextRow";
 import { ToolRow } from "./TranscriptRow/ToolRow";
 import { restartLabel } from "./TranscriptRow/restartLabel";
@@ -51,6 +52,7 @@ function OtherRow({
 		return <TranscriptDivider label="Interrupted by you" />;
 	if (message.role === "restart")
 		return <TranscriptDivider label={restartLabel(message.killed)} />;
+	if (message.role === "closed") return <ClosedPreviewRow preview={message} />;
 	if (message.role === "shell") return <SentShellRow {...message} />;
 	return <ToolRow tool={message.tool} target={message.target} />;
 }

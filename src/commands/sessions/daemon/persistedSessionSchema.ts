@@ -45,6 +45,7 @@ export const persistedSessionSchema = z.object({
 	launchedFrom: z.string().optional(),
 	pendingPrompts: z.array(z.string()).optional(),
 	pendingDeferredResults: z.array(z.string()).optional(),
+	closedPreviewNotes: z.array(z.string()).optional(),
 	// why: a bare string is the legacy label-only entry, accepted so the session still loads and then dropped on restore
 	deferredCommands: z
 		.array(z.union([z.string(), pendingDeferredCommandSchema]))

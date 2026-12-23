@@ -72,16 +72,6 @@ describe("paneEchoText", () => {
 		},
 	);
 
-	it("returns Dismissed for a dismissed pane", () => {
-		expect(
-			paneEchoText(preview("ask"), {
-				decision: "reject",
-				reason: "x",
-				dismissed: true,
-			}),
-		).toBe("Dismissed");
-	});
-
 	it("returns Dismissed for a dismissed question pane", () => {
 		expect(
 			paneEchoText(preview("question", questionBody), { decision: "reject" }),

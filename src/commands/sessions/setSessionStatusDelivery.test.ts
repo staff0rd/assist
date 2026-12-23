@@ -3,6 +3,7 @@ import * as net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeSession } from "../../test/mothers/makeSession";
 import { uniqueSocketPath } from "../../test/uniqueSocketPath";
 import { handleConnection } from "./daemon/handleConnection";
 import type { SessionManager } from "./daemon/SessionManager";
@@ -19,6 +20,8 @@ vi.mock("./readHookClaudeSessionId", () => ({
 
 const SCROLLBACK_REPLAY = "x".repeat(4 * 1024 * 1024);
 
+const session = makeSession({ id: "15" });
+
 function fakeManager(statuses: Map<string, string>): SessionManager {
 	return {
 		addClient: (client: { send: (data: string) => void }) =>
@@ -28,6 +31,8 @@ function fakeManager(statuses: Map<string, string>): SessionManager {
 		links: { route: () => false },
 		setStatus: ({ id, status }: { id: string; status: string }) =>
 			statuses.set(id, status),
+		session: () => session,
+		update: () => {},
 	} as unknown as SessionManager;
 }
 
@@ -60,5 +65,14 @@ describe("setSessionStatus delivery to a daemon that greets with scrollback", ()
 		await setSessionStatus("running", { source: "pretool" });
 
 		expect(statuses.get("15")).toBe("running");
+	});
+
+	it("resolves a held closed preview note to the prompt hook once", async () => {
+		session.closedPreviewNotes = ["Plan closed"];
+
+		const submit = () => setSessionStatus("running", { source: "prompt" });
+
+		expect(await submit()).toBe("Plan closed");
+		expect(await submit()).toBeUndefined();
 	});
 });

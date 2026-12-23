@@ -116,6 +116,8 @@ export type Session = SdkViewState & {
 	pendingSubmit?: { fingerprint?: string; cancel: () => void };
 	pendingPrompts?: string[];
 	pendingDeferredResults?: string[];
+	/** Told to the agent once, beside the next message it receives. */
+	closedPreviewNotes?: string[];
 	deferredCommands?: PendingDeferredCommand[];
 	/** When the current run of SDK background tasks began. */
 	sdkBackgroundTasksSince?: number;

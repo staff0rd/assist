@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { closedPreviewMessage } from "../shared/closedPreviewMessage";
 import { supersededPreviewMessage } from "../shared/supersededPreviewMessage";
 import type { DeferredResult } from "./runDeferredCommand";
 import { createSdkSessionProcess } from "./sdk/createSdkSessionProcess";
@@ -38,6 +39,7 @@ function managerWith(sdk: { send: (text: string) => void } | undefined) {
 		sessions,
 		manager: {
 			session: (id: string) => sessions.get(id),
+			update: vi.fn(),
 			io: { typePrompt: vi.fn() },
 		} as unknown as SessionManager,
 	};
@@ -52,6 +54,7 @@ function terminalManager(status: Session["status"]) {
 	const typePrompt = vi.fn();
 	const manager = {
 		session: (id: string) => (id === "7" ? session : undefined),
+		update: vi.fn(),
 		io: { typePrompt },
 	} as unknown as SessionManager;
 	return { session, typePrompt, manager };
@@ -196,6 +199,38 @@ describe("defer-command handler", () => {
 		expect(sdk.send).not.toHaveBeenCalled();
 	});
 
+	it("starts no turn for a closed preview and holds a note naming it", () => {
+		const sdk = { send: vi.fn() };
+		const { sessions, manager } = managerWith(sdk);
+		handleDeferCommand({ send: vi.fn() }, manager, request);
+
+		finishWith({
+			output: `Awaiting your approval…\n${closedPreviewMessage("Plan")}\nProgress kept.\n`,
+			exitCode: 1,
+		});
+
+		expect(sdk.send).not.toHaveBeenCalled();
+		expect(sessions.get("7")?.closedPreviewNotes).toEqual([
+			closedPreviewMessage("Plan"),
+		]);
+		expect(sessions.get("7")?.deferredCommands).toBeUndefined();
+		expect(manager.update).toHaveBeenCalled();
+	});
+
+	it("delivers an approval whose comment quotes the closed message", () => {
+		const sdk = { send: vi.fn() };
+		const { sessions, manager } = managerWith(sdk);
+		handleDeferCommand({ send: vi.fn() }, manager, request);
+
+		finishWith({
+			output: `Approved.\n  > ${closedPreviewMessage("Plan")}\n`,
+			exitCode: 0,
+		});
+
+		expect(sdk.send).toHaveBeenCalledOnce();
+		expect(sessions.get("7")?.closedPreviewNotes).toBeUndefined();
+	});
+
 	it("drops the delivery when the session has gone", () => {
 		const sdk = { send: vi.fn() };
 		const { sessions, manager } = managerWith(sdk);
@@ -322,6 +357,17 @@ describe("defer-command handler", () => {
 			finishWith({ output: `${supersededPreviewMessage}\n`, exitCode: 0 });
 
 			expect(typePrompt).not.toHaveBeenCalled();
+		});
+
+		it("types nothing for a closed preview and holds a note", () => {
+			const { session, typePrompt, manager } = terminalManager("waiting");
+			handleDeferCommand({ send: vi.fn() }, manager, request);
+
+			finishWith({ output: `${closedPreviewMessage("Plan")}\n`, exitCode: 1 });
+
+			expect(typePrompt).not.toHaveBeenCalled();
+			expect(session.pendingDeferredResults).toBeUndefined();
+			expect(session.closedPreviewNotes).toHaveLength(1);
 		});
 
 		it("drops the decision when the session has ended", () => {

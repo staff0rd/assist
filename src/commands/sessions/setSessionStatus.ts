@@ -13,13 +13,14 @@ type SetStatusOptions = {
 // daemon greets each connection with the full scrollback replay, so a
 // fire-and-forget hook that exits right after writing closes its socket with
 // unread data, resetting the daemon's end before it has read the line.
+/** Resolves the context the daemon wants beside a submitted prompt, if any. */
 export async function setSessionStatus(
 	status: string,
 	opts: SetStatusOptions = {},
-): Promise<void> {
+): Promise<string | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	logHookFired(status, sessionId, opts.source);
-	if (!sessionId) return;
+	if (!sessionId) return undefined;
 	const payload = buildPayload(
 		sessionId,
 		status,
@@ -28,7 +29,7 @@ export async function setSessionStatus(
 			? undefined
 			: await readHookClaudeSessionId(),
 	);
-	await deliverSetStatus(
+	return deliverSetStatus(
 		sessionId,
 		status,
 		payload,
