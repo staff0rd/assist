@@ -1,3 +1,10 @@
+# [0.1406.0](https://github.com/staff0rd/assist/compare/v0.1405.0...v0.1406.0) (2026-12-23)
+
+
+### Features
+
+* fold /compact into its divider ([8d5de6d](https://github.com/staff0rd/assist/commit/8d5de6d7a16b74557e88a48d69a58a65288ba10e))
+
 # [0.1405.0](https://github.com/staff0rd/assist/compare/v0.1404.0...v0.1405.0) (2026-12-23)
 
 
