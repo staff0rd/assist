@@ -20,6 +20,7 @@ function issue(
 		title,
 		body,
 		parent: undefined,
+		blockedBy: [],
 		project: undefined,
 		labels: [],
 		assignees: [],

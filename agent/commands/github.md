@@ -101,6 +101,7 @@ Create a new issue from a free-form request (e.g. `create bug against owner/repo
   Omit `--type` when the owner has no issue types (an empty list, or an error because the owner is a user, not an organization).
 
 - **Parent** — only if the request names it.
+- **Blocked by** — each issue the request says must be done first, passed with `--blocked-by`, once per issue, rather than written in the body.
 - **Screenshots** — when you already have an image or video to include (e.g. a file the user pointed at on disk), pass it with `--screenshot '[Group/]Caption=path'`, once per file, rather than asking the user to drop it into the preview. It is attached under `## Screenshots` for you.
 
 If a named project, label or milestone doesn't match, list the available ones and ask the user which they meant (or whether to drop it). Never guess a near match or silently omit it. For a milestone, check `gh api repos/<owner>/<repo>/milestones --jq '.[].title'` before running, or relay the list the command prints when it rejects the name.
@@ -108,7 +109,7 @@ If a named project, label or milestone doesn't match, list the available ones an
 Then run the command bare, in the foreground — in a web session it opens the preview pane and creates nothing until the user approves or rejects:
 
 ```
-assist github issue create -R <owner>/<repo> --title "<title>" --body "<body>" [--label <name>]... [--project <number>] [--status <name>] [--milestone <name>] [--type <name>] [--parent <issue>] [--screenshot '[Group/]Caption=path']... 2>&1
+assist github issue create -R <owner>/<repo> --title "<title>" --body "<body>" [--label <name>]... [--project <number>] [--status <name>] [--milestone <name>] [--type <name>] [--parent <issue>] [--blocked-by <issue>]... [--screenshot '[Group/]Caption=path']... 2>&1
 ```
 
 Every option is resolved before the preview, so an unknown name creates nothing. Relay the outcome:
@@ -116,6 +117,7 @@ Every option is resolved before the preview, so an unknown name creates nothing.
 - **Created** — the issue URL it prints.
 - **Rejected** — the reason and every inline comment with the excerpt it was left on. Revise the title or body to address them and run it again.
 - **Failed resolution** — relay the error (and the available options it lists) and ask the user, as above.
+- **Created, but a later step failed** — relay the URL and the step or link it names. Never run `create` again for that issue; add a refused link with `assist github issue edit <number> --blocked-by <issue>`.
 
 ## Action: associate
 
@@ -197,7 +199,7 @@ List the available actions and their arguments:
 - `/github view <ref>` — print an issue to chat (ref optional; falls back to the session item's GitHub issue).
 - `/github <owner/repo#number>` — rework that issue in the web preview pane (see `edit`).
 - `/github edit [ref]` — rework the issue body, title (`--title`) or Blocked by links (`--blocked-by`, `--remove-blocked-by`) in the web preview pane (what a bare `/github <ref>` runs; the command prints the issue instead when there is no web session).
-- `/github create <request>` — create an issue from a free-form request naming its repo, labels, project and milestone (previewed for approval before creating).
+- `/github create <request>` — create an issue from a free-form request naming its repo, labels, project, milestone and blocking issues (previewed for approval before creating).
 - `/github associate <ref> [id]` — associate a GitHub issue with a backlog item (id optional; falls back to the session item).
 - `/github update [ref]` — post a concise session-summary comment to the issue (previewed for approval before posting).
 - `/github started [ref]` — assign the issue to yourself and move its project boards to In Progress.

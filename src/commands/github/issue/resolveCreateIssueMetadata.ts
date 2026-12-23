@@ -13,18 +13,17 @@ import {
 	resolveIssueRepoTarget,
 } from "./resolveIssueRepoTarget";
 import {
-	type CreateIssueParent,
-	resolveCreateIssueParent,
-} from "./resolveCreateIssueParent";
+	type CreateIssueLinks,
+	resolveCreateIssueLinks,
+} from "./resolveCreateIssueLinks";
 import {
 	type CreateIssueProject,
 	resolveCreateIssueProject,
 } from "./resolveCreateIssueProject";
 
-export type CreateIssueMetadata = {
+export type CreateIssueMetadata = CreateIssueLinks & {
 	target: IssueRepoTarget;
 	issueType?: IssueType;
-	parent?: CreateIssueParent;
 	project?: CreateIssueProject;
 	labels?: string[];
 	milestone?: string;
@@ -43,9 +42,7 @@ export function resolveCreateIssueMetadata(
 		issueType: options.type
 			? resolveIssueType(resolveOrgIssueTypes(target.owner), options.type)
 			: undefined,
-		parent: options.parent
-			? resolveCreateIssueParent(target, options.parent)
-			: undefined,
+		...resolveCreateIssueLinks(target, options),
 		project: options.project
 			? resolveCreateIssueProject(target.owner, options.project, options.status)
 			: undefined,

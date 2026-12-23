@@ -6,10 +6,22 @@ import { resolveCreateIssueBatch } from "./resolveCreateIssueBatch";
 import { reviewIssueBatch } from "./reviewIssueBatch";
 
 function hasSingleIssueOptions(options: CreateIssueOptions): boolean {
-	const { json: _json, label, assignee, screenshot, ...scalars } = options;
+	const {
+		json: _json,
+		label,
+		assignee,
+		blockedBy,
+		screenshot,
+		...scalars
+	} = options;
 	return (
 		Object.values(scalars).some((value) => value !== undefined) ||
-		Boolean(label?.length || assignee?.length || screenshot?.length)
+		Boolean(
+			label?.length ||
+			assignee?.length ||
+			blockedBy?.length ||
+			screenshot?.length,
+		)
 	);
 }
 

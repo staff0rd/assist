@@ -11,6 +11,7 @@ const PHRASES: Record<string, string> = {
 	Labels: "labelled",
 	Milestone: "milestone",
 	Assignees: "assigned",
+	"Add blocked by": "blocked by",
 };
 
 function linked({ value, url }: PreviewMetadata): string {
@@ -18,7 +19,8 @@ function linked({ value, url }: PreviewMetadata): string {
 }
 
 export function sharedMetadataEntry(item: PreviewMetadata): string {
-	return `**${item.label}:** ${linked(item)}`;
+	const label = item.label === "Add blocked by" ? "Blocked by" : item.label;
+	return `**${label}:** ${linked(item)}`;
 }
 
 export function batchMetadataPhrase(item: PreviewMetadata): string {

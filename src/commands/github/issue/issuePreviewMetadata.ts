@@ -1,4 +1,5 @@
 import type { PreviewMetadata } from "../../sessions/shared/SessionInfoBase";
+import { blockedByPreviewMetadata } from "./blockedByPreviewMetadata";
 import type { CreateIssueMetadata } from "./resolveCreateIssueMetadata";
 
 export function issuePreviewMetadata(
@@ -7,9 +8,8 @@ export function issuePreviewMetadata(
 	if (!resolved) return [];
 	const { target, issueType, parent, project, labels, milestone, assignees } =
 		resolved;
-	const items: PreviewMetadata[] = [
-		{ label: "Repository", value: `${target.owner}/${target.repo}` },
-	];
+	const slug = `${target.owner}/${target.repo}`;
+	const items: PreviewMetadata[] = [{ label: "Repository", value: slug }];
 	if (issueType) items.push({ label: "Type", value: issueType.name });
 	if (parent)
 		items.push({
@@ -28,5 +28,7 @@ export function issuePreviewMetadata(
 	if (milestone) items.push({ label: "Milestone", value: milestone });
 	if (assignees?.length)
 		items.push({ label: "Assignees", value: assignees.join(", ") });
+	for (const link of resolved.blockedBy ?? [])
+		items.push(blockedByPreviewMetadata(slug, { ...link, action: "add" }));
 	return items;
 }

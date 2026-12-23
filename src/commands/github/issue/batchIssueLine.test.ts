@@ -7,6 +7,7 @@ function issue(body: string): ResolvedBatchIssue {
 		title: "Test AC",
 		body,
 		parent: undefined,
+		blockedBy: [],
 		project: undefined,
 		labels: [],
 		assignees: [],

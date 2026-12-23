@@ -2,6 +2,17 @@ import { z } from "zod";
 
 const optionalText = z.string().trim().min(1).optional();
 
+const reference = z
+	.union([z.string().trim().min(1), z.number().int().positive()])
+	.transform(String);
+
+const referenceList = z
+	.union([reference, z.array(reference)])
+	.optional()
+	.transform((value) =>
+		Array.isArray(value) ? value : value === undefined ? [] : [value],
+	);
+
 const nameList = z
 	.union([z.string(), z.array(z.string())])
 	.optional()
@@ -18,14 +29,9 @@ const batchIssueSchema = z
 		body: z.string().optional().default(""),
 		repo: optionalText,
 		type: optionalText,
-		parent: z
-			.union([z.string().trim().min(1), z.number().int().positive()])
-			.optional()
-			.transform((value) => (value === undefined ? undefined : String(value))),
-		project: z
-			.union([z.string().trim().min(1), z.number().int().positive()])
-			.optional()
-			.transform((value) => (value === undefined ? undefined : String(value))),
+		parent: reference.optional(),
+		blockedBy: referenceList,
+		project: reference.optional(),
 		status: optionalText,
 		labels: nameList,
 		milestone: optionalText,

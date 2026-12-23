@@ -2,6 +2,7 @@ export type CreateIssueMetadataOptions = {
 	repo?: string;
 	type?: string;
 	parent?: string;
+	blockedBy?: string[];
 	project?: string;
 	status?: string;
 	label?: string[];
@@ -20,6 +21,7 @@ export function hasCreateIssueMetadataOptions(
 	return Boolean(
 		options.type ||
 		options.parent ||
+		options.blockedBy?.length ||
 		options.project ||
 		options.label?.length ||
 		options.milestone ||

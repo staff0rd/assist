@@ -10,7 +10,7 @@ import { reviewIssueCreation } from "./reviewIssueCreation";
 import { runGhIssueCreate } from "./runGhIssueCreate";
 
 const USAGE =
-	"Usage: assist github issue create --title <title> --body <body|-> [-R <owner>/<repo>] [--type <name>] [--parent <issue>] [--project <number>] [--status <name>] [--label <name>] [--milestone <name>] [--assignee <login>] [--screenshot '[Group/]Caption=path']\n       assist github issue create --json <file|->";
+	"Usage: assist github issue create --title <title> --body <body|-> [-R <owner>/<repo>] [--type <name>] [--parent <issue>] [--blocked-by <issue>] [--project <number>] [--status <name>] [--label <name>] [--milestone <name>] [--assignee <login>] [--screenshot '[Group/]Caption=path']\n       assist github issue create --json <file|->";
 
 export async function createIssue(options: CreateIssueOptions): Promise<void> {
 	if (options.json !== undefined)

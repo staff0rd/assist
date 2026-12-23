@@ -14,6 +14,7 @@ function resolveBatchIssue(issue: BatchIssue): ResolvedBatchIssue {
 		repo: issue.repo,
 		type: issue.type,
 		parent: issue.parent,
+		blockedBy: issue.blockedBy,
 		project: issue.project,
 		status: issue.status,
 		label: issue.labels,

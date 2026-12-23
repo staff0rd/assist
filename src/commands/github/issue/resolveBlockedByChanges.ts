@@ -1,20 +1,10 @@
 import { attemptEditIssueChange } from "./attemptEditIssueChange";
 import type { BlockedByChange, BlockedByLink } from "./BlockedByLink";
 import { fetchBlockedByIds } from "./fetchBlockedByIds";
-import { resolveBlockedByLink } from "./resolveBlockedByLink";
+import { resolveBlockedByLinks } from "./resolveBlockedByLinks";
 import type { IssueRepoTarget } from "./resolveIssueRepoTarget";
 
 type BlockedByReferences = { add: string[]; remove: string[] };
-
-function resolveUniqueLinks(
-	target: IssueRepoTarget,
-	references: string[],
-): BlockedByLink[] {
-	const links = references.map((reference) =>
-		resolveBlockedByLink(target, reference),
-	);
-	return [...new Map(links.map((link) => [link.id, link])).values()];
-}
 
 function refuseAny(problem: string, links: BlockedByLink[]): void {
 	if (links.length === 0) return;
@@ -27,8 +17,8 @@ function resolveChanges(
 	childId: string,
 	references: BlockedByReferences,
 ): BlockedByChange[] {
-	const added = resolveUniqueLinks(target, references.add);
-	const removed = resolveUniqueLinks(target, references.remove);
+	const added = resolveBlockedByLinks(target, references.add);
+	const removed = resolveBlockedByLinks(target, references.remove);
 	if (added.some(({ id }) => id === childId))
 		throw new Error(`${child} cannot block itself`);
 	const removedIds = new Set(removed.map(({ id }) => id));
