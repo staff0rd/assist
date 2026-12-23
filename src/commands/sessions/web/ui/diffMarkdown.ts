@@ -10,6 +10,8 @@ type MarkdownDiff = {
 	segments: MarkdownSegment[];
 	trailing: MarkdownSegment[];
 	count: number;
+	/** How many of the changes are in `trailing`. */
+	trailingCount: number;
 };
 
 /** Renders `current` with what changed since `previous` marked in place.
@@ -21,11 +23,15 @@ export function diffMarkdown(
 	const root = partsRoot(current);
 	diffChildren(partsRoot(previous), root);
 	const halves = splitAtDivider(root);
-	let count = 0;
-	for (const half of halves) {
+	const [contentCount, trailingCount] = halves.map((half) => {
 		setChangeIndents(half);
-		count += half.querySelectorAll("[data-change]").length;
-	}
+		return half.querySelectorAll("[data-change]").length;
+	});
 	const [segments, trailing] = halves.map(rootSegments);
-	return { segments, trailing, count };
+	return {
+		segments,
+		trailing,
+		count: contentCount + trailingCount,
+		trailingCount,
+	};
 }

@@ -19,6 +19,10 @@ export function useCriterionCollapse() {
 		remap: (edit: CriteriaEdit) =>
 			setCollapsed((current) => remapCollapsed(current, edit)),
 		collapseAll: (parents: number[]) => setCollapsed(new Set(parents)),
+		expandRows: (rows: number[]) =>
+			setCollapsed(
+				(current) => new Set([...current].filter((i) => !rows.includes(i))),
+			),
 		expandAll: () => setCollapsed(new Set()),
 		onToggle: (index: number) => setRowCollapsed(index, !collapsed.has(index)),
 	};

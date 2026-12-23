@@ -10,5 +10,12 @@ export function criterionSelection(
 	if (quote.trim() === "") return null;
 	const rect = field.getBoundingClientRect();
 	const left = Math.min(Math.max(clientX, rect.left), rect.right);
-	return { quote, number, field, top: rect.bottom, left };
+	return {
+		quote,
+		number,
+		top: rect.bottom,
+		left,
+		clear: () =>
+			field.setSelectionRange(field.selectionEnd, field.selectionEnd),
+	};
 }

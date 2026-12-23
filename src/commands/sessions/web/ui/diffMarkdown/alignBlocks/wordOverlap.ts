@@ -22,3 +22,6 @@ export function wordOverlap(a: string, b: string): number {
 	}
 	return (2 * shared) / (before.length + after.length);
 }
+
+/** The overlap from which a text counts as reworded rather than replaced. */
+export const REWORDED = 0.4;

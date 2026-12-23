@@ -1,10 +1,9 @@
 import { PreviewBody } from "./PrPreviewContent/PreviewBody";
 import { PreviewDiffBar } from "./PrPreviewContent/PreviewDiffBar";
-import { usePreviewDiff } from "./PrPreviewContent/usePreviewDiff";
-import { usePreviousParts } from "./PrPreviewContent/usePreviousParts";
+import { usePaneDiff } from "./PrPreviewContent/usePaneDiff";
 import { ScreenshotsSection } from "./PrPreviewContent/ScreenshotsSection";
 import type { usePrPane } from "./usePrPane";
-import { criteriaParts } from "./PrPreviewContent/criteriaParts";
+import { criteriaControl } from "./PrPreviewContent/criteriaControl";
 import type { CriterionCommentSender } from "./PrPreviewContent/CriterionCommentSender";
 
 export function PrPreviewContent({
@@ -16,17 +15,13 @@ export function PrPreviewContent({
 	sender?: CriterionCommentSender;
 	screenshots: boolean;
 }) {
-	const parts = criteriaParts(pane, sender);
-	const diff = usePreviewDiff(
-		usePreviousParts(pane.previousBody, pane.criteria?.kind === "outline"),
-		parts,
-		pane.contentRef,
-	);
+	const { text, diff, outlineDiff } = usePaneDiff(pane);
 	return (
 		<>
 			{diff && <PreviewDiffBar diff={diff} />}
 			<PreviewBody
-				{...parts}
+				{...text}
+				control={criteriaControl(pane, sender, outlineDiff)}
 				diff={diff}
 				ranges={pane.ranges}
 				wrapperRef={pane.wrapperRef}

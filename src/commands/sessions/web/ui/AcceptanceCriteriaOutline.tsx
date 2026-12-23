@@ -19,10 +19,11 @@ export function AcceptanceCriteriaOutline({
 	rowExtra,
 	onComment,
 	commentUnavailable,
+	diff,
 }: AcceptanceCriteriaOutlineProps) {
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const rows = items.length > 0 ? items : EMPTY_ROW;
-	const outline = useCriteriaOutline(rows, onChange);
+	const outline = useCriteriaOutline(rows, onChange, diff);
 	const { drag, onGrip } = useCriterionDrag(rows, listRef, outline.onDrop);
 	const comment = useCriterionComment(onComment);
 
@@ -46,6 +47,7 @@ export function AcceptanceCriteriaOutline({
 				onGrip={onGrip}
 				rowExtra={rowExtra}
 				comment={comment.handlers}
+				diff={diff?.shown ? diff : undefined}
 			/>
 			<CriterionDropLine drag={drag} />
 			{onComment && (

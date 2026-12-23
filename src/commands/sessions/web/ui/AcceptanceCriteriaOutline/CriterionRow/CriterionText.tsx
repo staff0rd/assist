@@ -1,52 +1,31 @@
-import { InputBase } from "@mui/material";
-import type { MouseEvent } from "react";
-import { criterionTextSx } from "../../criterionRowSx";
 import type { CriterionCommentHandlers } from "../CriterionComment";
-import { criterionSelection } from "./criterionSelection";
 import type { CriterionRowProps } from "./CriterionRowProps";
-import { useCriterionFocus } from "./useCriterionFocus";
+import { CriterionField } from "./CriterionText/CriterionField";
+import { RewordedCriterion } from "./CriterionText/RewordedCriterion";
+import { useCriterionEditing } from "./CriterionText/useCriterionEditing";
 
 export function CriterionText({
-	index,
-	number,
-	text,
-	outline,
-	comment,
+	was,
+	...field
 }: {
 	index: number;
 	number: string;
 	text: string;
+	was: string | undefined;
 	outline: CriterionRowProps["outline"];
 	comment?: CriterionCommentHandlers | undefined;
 }) {
-	const fieldRef = useCriterionFocus(
-		outline.focus?.index === index ? outline.focus : null,
-	);
-	return (
-		<InputBase
-			multiline
-			value={text}
-			sx={criterionTextSx}
-			inputRef={fieldRef}
-			inputProps={{
-				"aria-label": `Criterion ${number}`,
-				onMouseUp: (event: MouseEvent<HTMLTextAreaElement>) => {
-					const selection = criterionSelection(
-						event.currentTarget,
-						number,
-						event.clientX,
-					);
-					if (selection) comment?.onSelect(selection);
-				},
-			}}
-			onChange={(e) => {
-				comment?.onDismiss();
-				outline.onText(index, e.target.value);
-			}}
-			onKeyDown={(event) => {
-				if (event.key === "Escape") comment?.onDismiss();
-				outline.onKeyDown(index, event);
-			}}
-		/>
-	);
+	const { index, number, text, outline, comment } = field;
+	const { editing, ...focus } = useCriterionEditing(outline, index);
+	if (was !== undefined && !editing)
+		return (
+			<RewordedCriterion
+				number={number}
+				text={text}
+				was={was}
+				onEdit={() => outline.setFocus({ index, caret: "end" })}
+				comment={comment}
+			/>
+		);
+	return <CriterionField {...field} {...focus} />;
 }

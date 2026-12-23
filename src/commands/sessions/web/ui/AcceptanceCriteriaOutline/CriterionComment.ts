@@ -4,7 +4,7 @@ export type CriterionComment = { quote: string; number: string; note: string };
 
 export type CriterionSelection = SelectionAnchor & {
 	number: string;
-	field: HTMLTextAreaElement;
+	clear: () => void;
 };
 
 export type CriterionCommentHandlers = {

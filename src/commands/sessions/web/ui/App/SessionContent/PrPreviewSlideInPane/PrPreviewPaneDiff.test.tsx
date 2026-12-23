@@ -278,7 +278,7 @@ describe("PrPreviewPane diff of a GitHub issue edit", () => {
 		expect(screen.queryByRole("button", { name: "Collapse" })).toBeNull();
 	});
 
-	it("marks only the heading when a criteria section is added in the pane", () => {
+	it("marks the heading and its blank criterion when a criteria section is added in the pane", () => {
 		const text = "## Background\n\nTeams export by hand.";
 		const { container, press, onDecision } = open({
 			...issueEdit,
@@ -292,10 +292,21 @@ describe("PrPreviewPane diff of a GitHub issue edit", () => {
 			removed: [],
 			words: [],
 		});
-		expect(screen.getByText("1 change")).toBeTruthy();
+		expect(screen.getByText("2 changes")).toBeTruthy();
 		expect(approvedBody(onDecision)).toBe(
 			`${text}\n\n## Acceptance criteria\n\n1.`,
 		);
+	});
+
+	it("leaves the criteria out of a quote that crosses them", () => {
+		const { container, sentQuotes } = open({
+			...issueEdit,
+			body: issueEdit.body.replace("exports work", "exports always work"),
+		});
+		comment(container, "script", "the current", "why");
+		const [quote] = sentQuotes();
+		expect(quote).toContain("Keep the current");
+		expect(quote).not.toMatch(/exports|always|1\./);
 	});
 
 	it("quotes and highlights text after the criteria", () => {

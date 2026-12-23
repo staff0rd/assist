@@ -1,8 +1,9 @@
-import { type RefObject, useLayoutEffect, useMemo, useState } from "react";
+import { type RefObject, useMemo, useState } from "react";
 import { diffMarkdown } from "../../../../../diffMarkdown";
 import type { MarkdownParts } from "../../../../../diffMarkdown/MarkdownParts";
 import type { PreviewDiffView } from "./PreviewBody/PreviewDiffView";
-import { revealChange } from "./usePreviewDiff/revealChange";
+import type { useCriteriaDiff } from "./useCriteriaDiff";
+import { useChangeSteps } from "./usePreviewDiff/useChangeSteps";
 
 export type PreviewDiff = PreviewDiffView & {
 	count: number;
@@ -11,37 +12,17 @@ export type PreviewDiff = PreviewDiffView & {
 	setView: (view: PreviewDiffView["view"]) => void;
 };
 
-const changesIn = (content: HTMLElement | null) =>
-	Array.from(content?.querySelectorAll<HTMLElement>("[data-change]") ?? []);
-
 export function usePreviewDiff(
 	previous: MarkdownParts | undefined,
-	current: MarkdownParts,
+	{ content, trailing }: MarkdownParts,
 	contentRef: RefObject<HTMLElement | null>,
+	criteria: ReturnType<typeof useCriteriaDiff>,
 ): PreviewDiff | undefined {
-	const { content, trailing } = current;
 	const [view, setView] = useState<PreviewDiffView["view"]>("changes");
-	const [chosen, setChosen] = useState<number>();
 	const diff = useMemo(
 		() => previous && diffMarkdown(previous, { content, trailing }),
 		[previous, content, trailing],
 	);
-	const count = diff?.count ?? 0;
-	const shown = chosen !== undefined && chosen < count ? chosen : undefined;
-
-	useLayoutEffect(() => {
-		changesIn(contentRef.current).forEach((change, i) =>
-			change.toggleAttribute("data-change-current", i === shown),
-		);
-	}, [contentRef, shown, diff]);
-
-	if (!diff) return undefined;
-	const step = (by: 1 | -1) => {
-		if (count === 0) return;
-		const from = shown ?? (by === 1 ? -1 : count);
-		const next = (from + by + count) % count;
-		setChosen(next);
-		revealChange(changesIn(contentRef.current)[next]);
-	};
-	return { ...diff, view, setView, current: shown, step };
+	const steps = useChangeSteps(contentRef, diff, criteria);
+	return diff && { ...diff, ...steps, view, setView };
 }

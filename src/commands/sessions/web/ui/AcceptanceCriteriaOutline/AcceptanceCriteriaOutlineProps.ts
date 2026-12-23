@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { AcceptanceCriterion } from "../splitAcceptanceCriteria";
+import type { CriteriaOutlineDiff } from "./CriteriaOutlineDiff";
 import type { CriterionComment } from "./CriterionComment";
 
 export type AcceptanceCriteriaOutlineProps = {
@@ -8,4 +9,5 @@ export type AcceptanceCriteriaOutlineProps = {
 	rowExtra?: (item: AcceptanceCriterion, index: number) => ReactNode;
 	onComment?: (comment: CriterionComment) => void;
 	commentUnavailable?: string | undefined;
+	diff?: CriteriaOutlineDiff | undefined;
 };

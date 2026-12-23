@@ -1,7 +1,6 @@
 import { childBlocks, type MarkdownBlock } from "../childBlocks";
-import { wordOverlap } from "./wordOverlap";
+import { REWORDED, wordOverlap } from "./wordOverlap";
 
-const REWORDED = 0.4;
 const ALWAYS_PAIRED = new Set(["UL", "OL", "SUMMARY"]);
 
 const textOf = (block: MarkdownBlock | undefined) =>

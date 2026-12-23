@@ -9,8 +9,10 @@ function isInsideRemoved({ commonAncestorContainer: node }: Range): boolean {
  * quote reads as the current text; a selection of only removed text keeps it. */
 export function rangeQuote(range: Range): { quote: string; removed: boolean } {
 	const selected = range.cloneContents();
-	for (const removed of selected.querySelectorAll(removedMarkSelector))
-		removed.remove();
+	for (const left of selected.querySelectorAll(
+		`[data-preview-skip], ${removedMarkSelector}`,
+	))
+		left.remove();
 	const kept = (selected.textContent ?? "").trim();
 	return {
 		quote: kept || range.toString().trim(),

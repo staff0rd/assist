@@ -5,10 +5,6 @@ import type {
 	CriterionSelection,
 } from "./CriterionComment";
 
-function collapseSelection(field: HTMLTextAreaElement) {
-	field.setSelectionRange(field.selectionEnd, field.selectionEnd);
-}
-
 export function useCriterionComment(
 	onComment: ((comment: CriterionComment) => void) | undefined,
 ) {
@@ -25,7 +21,7 @@ export function useCriterionComment(
 		onSend: (note: string) => {
 			if (!pending || !onComment) return;
 			onComment({ quote: pending.quote, number: pending.number, note });
-			collapseSelection(pending.field);
+			pending.clear();
 			setPending(null);
 		},
 	};
