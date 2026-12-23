@@ -3,7 +3,7 @@ import type { ConfigHelpEntry } from "../../shared/configHelp";
 const launches = {
 	draft: "draft sessions (assist draft, New Session dialog)",
 	bug: "bug sessions (assist bug, New Session dialog)",
-	prompt: "prompt sessions in the New Session dialog",
+	prompt: "prompt sessions (assist prompt, New Session dialog)",
 	design: "design sessions in the New Session dialog",
 	run: "backlog runs (assist backlog run, web Start buttons)",
 };

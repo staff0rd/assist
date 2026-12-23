@@ -33,6 +33,17 @@ describe("spawnPi", () => {
 		);
 	});
 
+	it("delivers a prompt opening with a dash as text", () => {
+		spawnPi({ prompt: "- one", cwd: "/repo", sessionId: "7" });
+
+		expect(spawnPtyMock).toHaveBeenCalledWith(
+			["pi", ...REGULAR_TUI, "--", "- one"],
+			"/repo",
+			"7",
+			{ ASSIST_HARNESS: "pi" },
+		);
+	});
+
 	it("launches on the chosen model", () => {
 		spawnPi({ prompt: "go", model: "anthropic/opus" });
 

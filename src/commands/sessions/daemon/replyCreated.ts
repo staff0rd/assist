@@ -11,7 +11,12 @@ export function replyCreated(
 ): void {
 	const traceId = typeof d.traceId === "string" ? d.traceId : undefined;
 	if (typeof result !== "string") {
-		sendTo(client, { type: "error", message: result.error, traceId });
+		sendTo(client, {
+			type: "error",
+			message: result.error,
+			requestType: d.type,
+			traceId,
+		});
 		return;
 	}
 	sendTo(client, { type: "created", sessionId: result, isNew, traceId });

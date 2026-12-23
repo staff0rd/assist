@@ -7,6 +7,7 @@ import { registerRefineLaunch } from "./backlog/registerRefineLaunch";
 import { registerFixConflict } from "./registerFixConflict";
 import { registerReviewPrComments } from "./registerReviewPrComments";
 import { registerDescriptionLaunch } from "./registerDescriptionLaunch";
+import { registerPrompt } from "./registerPrompt";
 
 const RESUME_SESSION_FLAG =
 	"Resume an interrupted harness session by its conversation id (used by the sessions daemon on restart)";
@@ -44,6 +45,7 @@ export function registerLaunch(program: Command): void {
 		bugFeature,
 		RESUME_SESSION_FLAG,
 	);
+	registerPrompt(program);
 	registerReviewPrComments(program, RESUME_SESSION_FLAG);
 	registerFixConflict(program, RESUME_SESSION_FLAG);
 	registerRefineLaunch(program, RESUME_SESSION_FLAG);

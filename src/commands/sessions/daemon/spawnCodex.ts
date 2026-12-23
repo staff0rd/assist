@@ -2,6 +2,7 @@ import { buildHarnessCodexArgs } from "../../../shared/buildHarnessCodexArgs";
 import { codexIsolatedHookArgs } from "../../../shared/codexIsolatedHookArgs";
 import { codexSandboxArgs } from "../../../shared/codexSandboxArgs";
 import { codexSessionEnvArgs } from "../../../shared/codexSessionEnvArgs";
+import { promptArgs } from "../../../shared/promptArgs";
 import { codexDeveloperInstructionsArgs } from "./codexDeveloperInstructionsArgs";
 import { prepareCodexLaunch } from "./prepareCodexLaunch";
 import { spawnPty } from "./spawnPty";
@@ -42,7 +43,7 @@ export function spawnCodex(opts: SpawnOpts = {}) {
 }
 
 function codexArgs(opts: SpawnOpts): string[] {
-	const prompt = opts.prompt ? [opts.prompt] : [];
+	const prompt = promptArgs(opts.prompt);
 	if (opts.resumeSessionId) return ["resume", opts.resumeSessionId, ...prompt];
 	return prompt;
 }

@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
-import type { GithubAssistMode } from "../../shared/githubAssistModes";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
 import { printApprovedComments } from "../sessions/shared/printApprovedComments";
 import { appendPreviewTarget } from "../sessions/shared/previewCommandKey";
 import { confirmHandoffInChat } from "./confirmHandoffInChat";
 import { handoffApprovals } from "./handoffApprovals";
+import type { HandoffMode } from "./planHandoffLaunch";
 
 type HandoffPrompt = {
-	mode: GithubAssistMode;
+	mode: HandoffMode;
 	cwd: string;
 	prompt: string;
 	confirmed?: boolean;

@@ -1,15 +1,14 @@
 import chalk from "chalk";
 import { expandTilde } from "../shared/expandTilde";
-import {
-	type GithubAssistMode,
-	githubAssistModes,
-} from "../shared/githubAssistModes";
 import { loadConfig } from "../shared/loadConfig";
 import { assertHandoffPromptLength } from "./launchInRepo/assertHandoffPromptLength";
+import {
+	type HandoffMode,
+	planHandoffLaunch,
+} from "./launchInRepo/planHandoffLaunch";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
 import { reviewHandoffPrompt } from "./launchInRepo/reviewHandoffPrompt";
 import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
-import { requestAssistSession } from "./sessions/shared/requestAssistSession";
 import { readDescription } from "./launchInRepo/readDescription";
 
 type LaunchInRepoOptions = {
@@ -20,18 +19,17 @@ type LaunchInRepoOptions = {
 	confirmed?: boolean;
 };
 
-function modelArgs(model: string | false | undefined): string[] {
-	if (model === false) return ["--no-model"];
-	return model ? ["--model", model] : [];
-}
-
 async function startInRepo(
-	mode: GithubAssistMode,
+	mode: HandoffMode,
 	{ repo, description, harness, model, confirmed }: LaunchInRepoOptions,
 ): Promise<void> {
 	const cwd = resolveTargetRepo(repo, expandTilde(loadConfig().clone.baseDir));
-	const draft = await readDescription(description);
+	const draft = await readDescription(
+		description,
+		mode === "prompt" ? "prompt" : "description",
+	);
 	assertHandoffPromptLength(draft);
+	const start = planHandoffLaunch({ mode, cwd, harness, model });
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
 	const prompt = await reviewHandoffPrompt({
@@ -41,23 +39,13 @@ async function startInRepo(
 		confirmed,
 	});
 	if (prompt === undefined) return;
-	const sessionId = await requestAssistSession(
-		[
-			...githubAssistModes[mode],
-			...(harness ? ["--harness", harness] : []),
-			...modelArgs(model),
-			// why: the CLI would parse a prompt opening with a dash (a markdown list) as an option
-			...(prompt.startsWith("-") ? ["--"] : []),
-			prompt,
-		],
-		cwd,
-	);
+	const sessionId = await start(prompt);
 	console.log(`Started ${mode} session ${sessionId} in ${cwd} with prompt:\n`);
 	console.log(prompt);
 }
 
 export async function launchInRepo(
-	mode: GithubAssistMode,
+	mode: HandoffMode,
 	options: LaunchInRepoOptions,
 ): Promise<void> {
 	try {

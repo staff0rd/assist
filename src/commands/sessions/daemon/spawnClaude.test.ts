@@ -71,6 +71,22 @@ describe("spawnClaude", () => {
 		);
 	});
 
+	it.each([
+		["a fresh session", {}, []],
+		["a resumed session", { resumeSessionId: "c1" }, ["--resume", "c1"]],
+	])(
+		"delivers a prompt opening with a dash as text to %s",
+		(_n, opts, args) => {
+			spawnClaude({ prompt: "- one", ...opts });
+
+			expect(spawnPtyMock).toHaveBeenLastCalledWith(
+				["claude", "--settings", "/hooks.json", ...args, "--", "- one"],
+				undefined,
+				undefined,
+			);
+		},
+	);
+
 	it("starts a bare session with no options", () => {
 		spawnClaude();
 

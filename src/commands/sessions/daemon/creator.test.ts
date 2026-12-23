@@ -39,6 +39,18 @@ describe("creator", () => {
 		]);
 	});
 
+	it("names the refused request so a waiting CLI recognises the error", () => {
+		const { client, manager, sent } = harness();
+
+		creator(true, () => ({ error: "pi is not installed" }))(client, manager, {
+			type: "create",
+		});
+
+		expect(sent()).toEqual([
+			{ type: "error", message: "pi is not installed", requestType: "create" },
+		]);
+	});
+
 	it("replies once an async spawn resolves", async () => {
 		const { client, manager, sent } = harness();
 

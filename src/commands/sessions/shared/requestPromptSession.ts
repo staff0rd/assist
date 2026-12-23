@@ -1,17 +1,29 @@
+import type { HarnessKind } from "../../../shared/harnesses";
 import { loadConfig } from "../../../shared/loadConfig";
 import { requestSession } from "./requestSession";
 
 export function requestPromptSession(
 	prompt: string,
 	cwd?: string,
-	options?: { inPlace?: boolean; launchedFrom?: string },
+	options: {
+		inPlace?: boolean;
+		launchedFrom?: string;
+		harness?: HarnessKind;
+		model?: string;
+		auto?: boolean;
+		inheritAutopilot?: boolean;
+	} = {},
 ): Promise<string> {
+	const parentId = process.env.ASSIST_SESSION_ID;
 	return requestSession({
 		type: "create",
 		prompt,
 		cwd,
-		harness: loadConfig().harness.engine,
-		inPlace: options?.inPlace === true,
-		launchedFrom: options?.launchedFrom ?? process.env.ASSIST_SESSION_ID,
+		harness: options.harness ?? loadConfig().harness.engine,
+		...(options.model && { model: options.model }),
+		...(options.auto && { auto: true }),
+		...(options.inheritAutopilot && parentId && { autopilotFrom: parentId }),
+		inPlace: options.inPlace === true,
+		launchedFrom: options.launchedFrom ?? parentId,
 	});
 }

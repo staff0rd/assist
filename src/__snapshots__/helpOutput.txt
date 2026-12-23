@@ -145,6 +145,9 @@ Commands:
                                          /next signal
   bug [options] [description]            Launch a coding harness in /bug mode, chain into next on
                                          /next signal
+  prompt [options] [prompt]              Start a session with a prompt in another repo through the
+                                         sessions daemon. In a web session the prompt is previewed
+                                         first and the session starts on approval
   review-pr-comments [options] [number]  Launch a coding harness in /review-pr-comments mode (single
                                          session)
   fix-conflict [options] [number]        Launch a coding harness in /fix-conflict mode (single
@@ -1921,7 +1924,7 @@ Config:
   assist config set backlog.parallelPhases true                              # experimental: let 'backlog run' start independent phases at once, each in its own worktree session (default: off; off runs phases one at a time and hides parallel run state)
   assist config set backlog.maxParallelPhases 3                              # with backlog.parallelPhases on, how many independent phases 'backlog run' runs at once, each in its own worktree (default: 3; 1 runs phases one at a time)
   assist config set backlog.requirePrediction.registry docs/predictions.json # path (from the repo root) to a JSON array of { id } predictions; when set, 'backlog propose' refuses a story unless it names a registry id in "prediction" or gives a one-line "noPrediction" reason (default: unset, no check)
-  assist config set clone.baseDir ~/git                                      # base directory 'backlog clone' clones repos into, and where 'draft --repo' and 'bug --repo' look up a clone by folder name (default: ~/git)
+  assist config set clone.baseDir ~/git                                      # base directory 'backlog clone' clones repos into, and where 'draft --repo', 'bug --repo' and 'prompt --repo' look up a clone by folder name (default: ~/git)
   assist config set docs.refreshAfter 5                                      # queue a 'Refresh docs' item once this many done stories are unswept (unset: Refresh docs is off — no button, no refresh-docs, no docs locking)
 
 === assist backlog list --help
@@ -2234,8 +2237,8 @@ Config:
   assist config set harness.defaults.draft.model <model>                  # model for draft sessions (assist draft, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.bug.harness <claude|codex|pi>        # harness for bug sessions (assist bug, New Session dialog) when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.bug.model <model>                    # model for bug sessions (assist bug, New Session dialog) on the type's harness; unset uses the harness's own default
-  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions in the New Session dialog when none is picked; unset falls back to harness.engine
-  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions in the New Session dialog on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions (assist prompt, New Session dialog) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions (assist prompt, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.design.harness <claude|codex|pi>     # harness for design sessions in the New Session dialog when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.design.model <model>                 # model for design sessions in the New Session dialog on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.run.harness <claude|codex|pi>        # harness for backlog runs (assist backlog run, web Start buttons) when none is picked; unset falls back to harness.engine
@@ -4267,8 +4270,8 @@ Config:
   assist config set harness.defaults.draft.model <model>                  # model for draft sessions (assist draft, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.bug.harness <claude|codex|pi>        # harness for bug sessions (assist bug, New Session dialog) when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.bug.model <model>                    # model for bug sessions (assist bug, New Session dialog) on the type's harness; unset uses the harness's own default
-  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions in the New Session dialog when none is picked; unset falls back to harness.engine
-  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions in the New Session dialog on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions (assist prompt, New Session dialog) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions (assist prompt, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.design.harness <claude|codex|pi>     # harness for design sessions in the New Session dialog when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.design.model <model>                 # model for design sessions in the New Session dialog on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.run.harness <claude|codex|pi>        # harness for backlog runs (assist backlog run, web Start buttons) when none is picked; unset falls back to harness.engine
@@ -4708,7 +4711,7 @@ Options:
   -h, --help             display help for command
 
 Config:
-  assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo' and 'bug --repo' look up a clone by folder name (default: ~/git)
+  assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo', 'bug --repo' and 'prompt --repo' look up a clone by folder name (default: ~/git)
   assist config set harness.engine <claude|claude-sdk|codex|codex-sdk|pi> # default coding harness launched by refine and other flows; claude-sdk (Claude (SDK)) drives your logged-in claude through the Agent SDK, and signed in with a Claude plan its usage draws from the same plan usage limits as Claude Code (Anthropic's monthly API credits cover the Agent SDK only with an API key); codex-sdk (Codex (SDK)) drives your logged-in codex through the Codex SDK
   assist config set harness.exposeCodexActions <true|false>               # force the web UI 'with Codex' actions off even when codex is on PATH
   assist config set harness.exposePiActions <true|false>                  # force the web UI 'with pi' actions off even when pi is on PATH
@@ -4718,8 +4721,8 @@ Config:
   assist config set harness.defaults.draft.model <model>                  # model for draft sessions (assist draft, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.bug.harness <claude|codex|pi>        # harness for bug sessions (assist bug, New Session dialog) when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.bug.model <model>                    # model for bug sessions (assist bug, New Session dialog) on the type's harness; unset uses the harness's own default
-  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions in the New Session dialog when none is picked; unset falls back to harness.engine
-  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions in the New Session dialog on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions (assist prompt, New Session dialog) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions (assist prompt, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.design.harness <claude|codex|pi>     # harness for design sessions in the New Session dialog when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.design.model <model>                 # model for design sessions in the New Session dialog on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.run.harness <claude|codex|pi>        # harness for backlog runs (assist backlog run, web Start buttons) when none is picked; unset falls back to harness.engine
@@ -4754,7 +4757,7 @@ Options:
   -h, --help             display help for command
 
 Config:
-  assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo' and 'bug --repo' look up a clone by folder name (default: ~/git)
+  assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo', 'bug --repo' and 'prompt --repo' look up a clone by folder name (default: ~/git)
   assist config set harness.engine <claude|claude-sdk|codex|codex-sdk|pi> # default coding harness launched by refine and other flows; claude-sdk (Claude (SDK)) drives your logged-in claude through the Agent SDK, and signed in with a Claude plan its usage draws from the same plan usage limits as Claude Code (Anthropic's monthly API credits cover the Agent SDK only with an API key); codex-sdk (Codex (SDK)) drives your logged-in codex through the Codex SDK
   assist config set harness.exposeCodexActions <true|false>               # force the web UI 'with Codex' actions off even when codex is on PATH
   assist config set harness.exposePiActions <true|false>                  # force the web UI 'with pi' actions off even when pi is on PATH
@@ -4764,8 +4767,49 @@ Config:
   assist config set harness.defaults.draft.model <model>                  # model for draft sessions (assist draft, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.bug.harness <claude|codex|pi>        # harness for bug sessions (assist bug, New Session dialog) when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.bug.model <model>                    # model for bug sessions (assist bug, New Session dialog) on the type's harness; unset uses the harness's own default
-  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions in the New Session dialog when none is picked; unset falls back to harness.engine
-  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions in the New Session dialog on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions (assist prompt, New Session dialog) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions (assist prompt, New Session dialog) on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.design.harness <claude|codex|pi>     # harness for design sessions in the New Session dialog when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.design.model <model>                 # model for design sessions in the New Session dialog on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.run.harness <claude|codex|pi>        # harness for backlog runs (assist backlog run, web Start buttons) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.run.model <model>                    # model for backlog runs (assist backlog run, web Start buttons) on the type's harness; unset uses the harness's own default
+
+=== assist prompt --help
+Usage: assist prompt [options] [prompt]
+
+Start a session with a prompt in another repo through the sessions daemon. In a web session the
+prompt is previewed first and the session starts on approval
+
+Arguments:
+  prompt            Prompt to start the session with, at most 1000 characters; - reads it from
+                    stdin. One starting with / runs as a slash command
+
+Options:
+  --repo <repo>     Repo to start the session in: a path, or the folder name of a clone under
+                    clone.baseDir
+  --confirmed       Start the session without a preview: after the user confirmed the prompt in chat
+                    (agents outside a web session), or once the comments from a commented approval
+                    are applied to it (web session)
+  --harness <kind>  Coding harness to launch (claude|claude-sdk|codex|codex-sdk|pi); defaults to the
+                    target repo's harness.defaults.prompt.harness, then harness.engine
+  --model <model>   Model to launch the harness with; defaults to harness.defaults.prompt.model
+                    while the prompt type's harness is used
+  --no-model        Launch with the harness's own default model
+  -h, --help        display help for command
+
+Config:
+  assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo', 'bug --repo' and 'prompt --repo' look up a clone by folder name (default: ~/git)
+  assist config set harness.engine <claude|claude-sdk|codex|codex-sdk|pi> # default coding harness launched by refine and other flows; claude-sdk (Claude (SDK)) drives your logged-in claude through the Agent SDK, and signed in with a Claude plan its usage draws from the same plan usage limits as Claude Code (Anthropic's monthly API credits cover the Agent SDK only with an API key); codex-sdk (Codex (SDK)) drives your logged-in codex through the Codex SDK
+  assist config set harness.exposeCodexActions <true|false>               # force the web UI 'with Codex' actions off even when codex is on PATH
+  assist config set harness.exposePiActions <true|false>                  # force the web UI 'with pi' actions off even when pi is on PATH
+  assist config set harness.claudeSdkChrome <true|false>                  # launch claude-sdk sessions with --chrome (Claude in Chrome); defaults to false
+  assist config set harness.codexModel <model>                            # a value routes non-review Codex launches through the LiteLLM proxy with that model (needs litellm.baseUrl and litellm.apiKey); unset, empty or codex-default uses codex's own configured provider and model, and codex-default overrides a value inherited from user or global config
+  assist config set harness.defaults.draft.harness <claude|codex|pi>      # harness for draft sessions (assist draft, New Session dialog) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.draft.model <model>                  # model for draft sessions (assist draft, New Session dialog) on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.bug.harness <claude|codex|pi>        # harness for bug sessions (assist bug, New Session dialog) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.bug.model <model>                    # model for bug sessions (assist bug, New Session dialog) on the type's harness; unset uses the harness's own default
+  assist config set harness.defaults.prompt.harness <claude|codex|pi>     # harness for prompt sessions (assist prompt, New Session dialog) when none is picked; unset falls back to harness.engine
+  assist config set harness.defaults.prompt.model <model>                 # model for prompt sessions (assist prompt, New Session dialog) on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.design.harness <claude|codex|pi>     # harness for design sessions in the New Session dialog when none is picked; unset falls back to harness.engine
   assist config set harness.defaults.design.model <model>                 # model for design sessions in the New Session dialog on the type's harness; unset uses the harness's own default
   assist config set harness.defaults.run.harness <claude|codex|pi>        # harness for backlog runs (assist backlog run, web Start buttons) when none is picked; unset falls back to harness.engine

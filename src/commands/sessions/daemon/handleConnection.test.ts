@@ -66,6 +66,7 @@ describe("handleConnection", () => {
 				`${JSON.stringify({
 					type: "error",
 					message: "create-assist failed: posix_spawnp failed.",
+					requestType: "create-assist",
 				})}\n`,
 			);
 		});

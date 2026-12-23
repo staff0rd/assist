@@ -113,6 +113,23 @@ describe("spawnCodex", () => {
 		);
 	});
 
+	it.each([
+		["a fresh session", {}, []],
+		["a resumed session", { resumeSessionId: "c1" }, ["resume", "c1"]],
+	])(
+		"delivers a prompt opening with a dash as text to %s",
+		(_n, opts, args) => {
+			spawnCodex({ prompt: "- one", cwd: "/repo", sessionId: "7", ...opts });
+
+			expect(spawnPtyMock).toHaveBeenCalledWith(
+				["codex", "--no-daemon", ENV, ...SANDBOX, ...args, "--", "- one"],
+				"/repo",
+				"7",
+				{},
+			);
+		},
+	);
+
 	it("pins the session's own id into codex's shell env", () => {
 		spawnCodex({ cwd: "/repo", sessionId: "7" });
 
