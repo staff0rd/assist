@@ -64,6 +64,18 @@ describe("writeAcceptanceCriteria", () => {
 		);
 	});
 
+	it("leaves a collapsed section after the criteria as it was", () => {
+		const collapsed =
+			"\n\n<details>\n<summary><h2>History</h2></summary>\n\n## The problem\n\n1. Some text.\n\n</details>\n";
+
+		expect(
+			writeAcceptanceCriteria(
+				`## Acceptance criteria\n\n1. first\n1. second${collapsed}`,
+				[{ text: "first edited", depth: 0 }],
+			),
+		).toBe(`## Acceptance criteria\n\n1. first edited${collapsed}`);
+	});
+
 	it("writes a bare marker for an empty criterion", () => {
 		expect(
 			writeAcceptanceCriteria("## Acceptance criteria\n\n1. first", [

@@ -260,6 +260,36 @@ describe("PrPreviewPane criteria diff", () => {
 		expect(sendInput.mock.calls[0][1]).not.toContain("Export");
 	});
 
+	it("marks only the removed criterion above an unchanged collapsed section", () => {
+		const collapsed =
+			"\n\n<details>\n<summary><h2>History</h2></summary>\n\n## The problem\n\nSome text.\n\n</details>";
+		const { rows, press, approvedBody } = open({
+			...preview,
+			previousBody: `## Acceptance Criteria\n1. First\n1. Second${collapsed}`,
+			body: `## Acceptance Criteria\n1. First${collapsed}`,
+		});
+		const details = () => document.querySelector("details");
+
+		expect(rows()).toEqual(["First", "* Second [Removed]"]);
+		expect(screen.getByText("1 change")).toBeTruthy();
+		expect(
+			document.querySelector("[data-change], [data-change-word]"),
+		).toBeNull();
+		expect(
+			screen.queryByRole("button", { name: "Convert to outline" }),
+		).toBeNull();
+		for (const view of ["Changes", "Result"]) {
+			press(view);
+			expect(details()?.open).toBe(false);
+			expect(details()?.querySelector("summary h2")?.textContent).toBe(
+				"History",
+			);
+			expect(details()?.contains(screen.getByText("The problem"))).toBe(true);
+			expect(details()?.contains(screen.getByText("Some text."))).toBe(true);
+		}
+		expect(approvedBody()).toBe(`## Acceptance Criteria\n1. First${collapsed}`);
+	});
+
 	it("shows no marks, bar or Restore without old text", () => {
 		const { rows } = open({ ...preview, previousBody: undefined });
 		expect(rows()[0]).toBe("Reports have an Import button");

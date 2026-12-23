@@ -89,4 +89,15 @@ describe("convertAcceptanceCriteria", () => {
 			"## Acceptance criteria\n\n1. \\<a>\n1. \\<b>",
 		);
 	});
+
+	it("leaves a collapsed section after the criteria as it was", () => {
+		const collapsed =
+			"\n\n<details>\n<summary><h2>History</h2></summary>\n\n## The problem\n\n- Some text.\n\n</details>\n";
+
+		expect(
+			convertAcceptanceCriteria(
+				`## Acceptance criteria\n\n- first${collapsed}`,
+			),
+		).toBe(`## Acceptance criteria\n\n1. first${collapsed}`);
+	});
 });

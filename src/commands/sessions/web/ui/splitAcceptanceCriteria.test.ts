@@ -92,4 +92,28 @@ describe("splitAcceptanceCriteria", () => {
 		expect(section?.before).toEqual(["## Acceptance criteria"]);
 		expect(section?.after).toEqual(["", "## Notes", "", "tail"]);
 	});
+
+	it.each(["<details>", "<details open>", "<DETAILS>", "  <details>"])(
+		"ends the section at %s, keeping the block whole",
+		(opening) => {
+			const after = [
+				opening,
+				"<summary><h2>History</h2></summary>",
+				"",
+				"## The problem",
+				"",
+				"Some text.",
+				"",
+				"</details>",
+			];
+			for (const gap of [[], [""]]) {
+				const section = splitAcceptanceCriteria(
+					["## Acceptance criteria", "1. first", ...gap, ...after].join("\n"),
+				);
+
+				expect(section?.items).toEqual([{ text: "first", depth: 0 }]);
+				expect(section?.after).toEqual([...gap, ...after]);
+			}
+		},
+	);
 });

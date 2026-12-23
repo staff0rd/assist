@@ -1,5 +1,5 @@
 const ACCEPTANCE_HEADING = /^ {0,3}#{1,6}[ \t]+acceptance criteria[ \t]*$/i;
-const ANY_HEADING = /^ {0,3}#{1,6}[ \t]/;
+const SECTION_END = /^ {0,3}(?:#{1,6}[ \t]|<details(?:[\s>]|$))/i;
 
 type AcceptanceSectionSlice = {
 	before: string[];
@@ -15,7 +15,7 @@ export function acceptanceSectionSlice(
 	if (heading === -1) return null;
 
 	let end = heading + 1;
-	while (end < lines.length && !ANY_HEADING.test(lines[end])) end += 1;
+	while (end < lines.length && !SECTION_END.test(lines[end])) end += 1;
 
 	let start = heading + 1;
 	while (start < end && lines[start].trim() === "") start += 1;

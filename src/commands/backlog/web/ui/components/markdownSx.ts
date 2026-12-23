@@ -17,6 +17,7 @@ const staticSx = {
 		mt: 2.5,
 		mb: 1,
 	},
+	"& summary :is(h1, h2, h3, h4, h5, h6)": { display: "inline" },
 	"& h1": { fontSize: sessionTextSize("1.6rem") },
 	"& h2": { fontSize: sessionTextSize("1.35rem") },
 	"& h3": { fontSize: sessionTextSize("1.15rem") },
