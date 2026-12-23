@@ -1,3 +1,10 @@
+# [0.1390.0](https://github.com/staff0rd/assist/compare/v0.1389.3...v0.1390.0) (2026-12-23)
+
+
+### Features
+
+* configure which Firefox opens ([ff0fd43](https://github.com/staff0rd/assist/commit/ff0fd435dfd1a7cc1f77c507a16f6d78f802a927))
+
 ## [0.1389.3](https://github.com/staff0rd/assist/compare/v0.1389.2...v0.1389.3) (2026-12-23)
 
 
