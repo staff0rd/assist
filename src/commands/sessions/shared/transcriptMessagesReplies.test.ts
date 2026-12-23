@@ -44,6 +44,20 @@ describe("transcriptMessages with pane replies", () => {
 		expect(unseenPendingTexts([delivered], rows)).toEqual([]);
 	});
 
+	it("carries every question of a declined form", () => {
+		const sent =
+			"`assist ask-question` finished with exit code 1:\n\nThe user declined to answer the questions.";
+		const text = "Declined to answer";
+		const replies = [{ questions: ["Which?", "How many?"], answer: text }];
+		expect(
+			transcriptMessages(
+				claudeConversationReader,
+				[userLine(sent, "2026-11-16T10:00:01.000Z")],
+				[{ ...reply, text, replies }],
+			),
+		).toEqual([{ role: "user", text, replies, sent }]);
+	});
+
 	it("never inserts a reply as its own row", () => {
 		expect(
 			transcriptMessages(

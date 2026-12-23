@@ -71,6 +71,16 @@ describe("recordPaneEcho", () => {
 		expect(session.lastEchoAt).toBeDefined();
 	});
 
+	it("records a declined form with its questions", () => {
+		echo(paneSession("question"), { decision: "reject" });
+		expect(appendTranscriptEcho).toHaveBeenCalledWith("conv-1", {
+			at: expect.any(String),
+			command: "ask-question",
+			text: "Declined to answer",
+			replies: [{ questions: ["Which colour?"], answer: "Declined to answer" }],
+		});
+	});
+
 	it.each([
 		["question", "ask-question"],
 		["pr", ""],
