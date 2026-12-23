@@ -60,7 +60,7 @@ export function PhoneReviewCommentList({
 					))}
 				</Box>
 				<Typography variant="caption" color="text.secondary">
-					Sent with Approve or Reject
+					Sent with {decisions.approveText} or Reject
 				</Typography>
 				<PhonePreviewDecisions {...decisions} />
 			</Box>

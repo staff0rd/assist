@@ -1,7 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
+import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
+import type { NewSessionDetails } from "../sessions/shared/newSessionDetailsSchema";
 import type { PreviewRequest } from "../sessions/shared/requestPreviewDecision";
 import type { HandoffMode } from "./planHandoffLaunch";
+
+function branchDetails(
+	name: string | undefined,
+	start: NodeBranchStart | undefined,
+): NewSessionDetails["branch"] {
+	if (name === undefined || !start) return undefined;
+	return {
+		name,
+		start: start.kind,
+		ref: start.kind === "default" ? start.ref : undefined,
+		node: start.node,
+	};
+}
 
 export function handoffPreview(
 	sessionId: string,
@@ -9,15 +24,27 @@ export function handoffPreview(
 		mode,
 		cwd,
 		prompt,
-		startsAt,
-	}: { mode: HandoffMode; cwd: string; prompt: string; startsAt?: string },
+		branch,
+		start,
+	}: {
+		mode: HandoffMode;
+		cwd: string;
+		prompt: string;
+		branch?: string;
+		start?: NodeBranchStart;
+	},
 ): PreviewRequest {
 	return {
 		sessionId,
 		requestId: randomUUID(),
-		title: `Start a ${mode} session in ${basename(cwd)}`,
-		body: startsAt ? `${startsAt}\n\n---\n\n${prompt}` : prompt,
+		title: "New session",
+		body: prompt,
 		prNumber: null,
-		kind: "ask",
+		kind: "new-session",
+		newSession: {
+			type: mode,
+			repo: basename(cwd),
+			branch: branchDetails(branch, start),
+		},
 	};
 }

@@ -77,6 +77,7 @@ function renderButtons(
 			>
 				<RepoSelectionContext.Provider value={repoSelection}>
 					<PrPreviewApproveButtons
+						approveText="Approve"
 						canStart={canStart}
 						startOrigin={startOrigin}
 						cwd="/git/repo"

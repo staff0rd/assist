@@ -1,5 +1,6 @@
 import { askCheckInputSchema } from "../shared/askCheckInputSchema";
 import type { PrPreview } from "../shared/SessionInfoBase";
+import { previewName } from "../shared/previewName";
 import { parseQuestions } from "../shared/parseQuestions";
 
 function questionLines(body: string): string[] | undefined {
@@ -37,10 +38,20 @@ function bodyLines(preview: PrPreview): string[] {
 	return [preview.body];
 }
 
+function newSessionLines({ newSession }: PrPreview): string[] {
+	if (!newSession) return [];
+	const { type, branch } = newSession;
+	return [
+		`Session type: ${type}`,
+		...(branch ? [`Branch: ${branch.name} (${branch.start})`] : []),
+	];
+}
+
 export function formatPreview(preview: PrPreview): string[] {
 	return [
 		`Kind: ${preview.kind ?? "pr"}`,
-		`Title: ${preview.title}`,
+		`Title: ${previewName(preview)}`,
+		...newSessionLines(preview),
 		"",
 		...bodyLines(preview),
 	];

@@ -1,7 +1,9 @@
 import Box from "@mui/material/Box";
+import { previewName } from "../../../../../../../shared/previewName";
 import type { PrPreview } from "../../../../../../../shared/SessionInfoBase";
 import { previewChip } from "../../../PrPreviewHeader/previewChip";
 import { PreviewTabClose } from "./PreviewTabClose";
+import { PreviewTabDot } from "./PreviewTabLabel/PreviewTabDot";
 import { PreviewTabMarkerBadge } from "./PreviewTabMarkerBadge";
 import type { PreviewTabMarker } from "./previewTabMarkers";
 
@@ -14,9 +16,8 @@ export function PreviewTabLabel({
 	marker?: PreviewTabMarker | undefined;
 	onClose?: (() => void) | undefined;
 }) {
+	const name = previewName(preview);
 	const chip = previewChip(preview, preview.draft === true);
-	const dot =
-		chip.color === "default" ? "text.secondary" : `${chip.color}.main`;
 	return (
 		<Box
 			component="span"
@@ -28,17 +29,7 @@ export function PreviewTabLabel({
 				width: "100%",
 			}}
 		>
-			<Box
-				component="span"
-				aria-hidden
-				sx={{
-					flexShrink: 0,
-					width: (t) => t.spacing(1),
-					height: (t) => t.spacing(1),
-					borderRadius: "50%",
-					bgcolor: dot,
-				}}
-			/>
+			<PreviewTabDot color={chip.color} />
 			<Box component="span" sx={{ flexShrink: 0, fontWeight: 600 }}>
 				{chip.label}
 			</Box>
@@ -52,10 +43,10 @@ export function PreviewTabLabel({
 					color: "text.secondary",
 				}}
 			>
-				{preview.title}
+				{name}
 			</Box>
 			<PreviewTabMarkerBadge marker={marker} />
-			{onClose && <PreviewTabClose title={preview.title} onClose={onClose} />}
+			{onClose && <PreviewTabClose title={name} onClose={onClose} />}
 		</Box>
 	);
 }

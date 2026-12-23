@@ -1,3 +1,4 @@
+import { previewName } from "../shared/previewName";
 import { sendTo } from "./broadcast";
 import { daemonLog } from "./daemonLog";
 import { deferredCommandEnv } from "./deferredCommandEnv";
@@ -41,6 +42,6 @@ export const handleDeferCommand: Handler = (client, m, d) => {
 	sendTo(client, {
 		type: "defer-command-result",
 		accepted: true,
-		replacedPreview: replaced?.preview.title,
+		replacedPreview: replaced && previewName(replaced.preview),
 	});
 };

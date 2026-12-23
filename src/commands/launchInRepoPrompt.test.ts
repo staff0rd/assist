@@ -110,8 +110,10 @@ describe("assist prompt --repo", () => {
 			expect.any(String),
 			expect.objectContaining({
 				sessionId: "s1",
-				title: "Start a prompt session in target",
+				kind: "new-session",
+				title: "New session",
 				body: state.stdin,
+				newSession: { type: "prompt", repo: "target" },
 			}),
 			expect.anything(),
 		);
@@ -201,7 +203,7 @@ describe("assist prompt --repo", () => {
 		const resolve = vi.mocked(requestBranchStart);
 		const onBranch = (branch: string, ...args: string[]) =>
 			handOff("--branch", branch, ...args);
-		const previewed = () => preview.mock.calls[0]?.[1].body;
+		const previewed = () => preview.mock.calls[0]?.[1];
 
 		beforeEach(() => {
 			resolve.mockResolvedValue({ kind: "new" });
@@ -224,29 +226,36 @@ describe("assist prompt --repo", () => {
 
 		it("previews a new worktree", async () => {
 			await onBranch("feat/x");
-			expect(previewed()).toBe(
-				`Starts in a new worktree with branch \`feat/x\` checked out.\n\n---\n\n${state.stdin}`,
-			);
+			expect(previewed()?.body).toBe(state.stdin);
+			expect(previewed()?.newSession?.branch).toEqual({
+				name: "feat/x",
+				start: "new",
+			});
 		});
 
-		it("previews the path of the worktree holding the branch, and its node", async () => {
+		it("previews that a worktree already holds the branch, and its node, without its path", async () => {
 			resolve.mockResolvedValue({
 				kind: "held",
 				path: "/git/t-4",
 				node: "mac",
 			});
 			await onBranch("feat/x");
-			expect(previewed()).toContain(
-				"Starts on branch `feat/x` in the existing worktree `/git/t-4` on mac",
-			);
+			expect(previewed()?.newSession?.branch).toEqual({
+				name: "feat/x",
+				start: "held",
+				node: "mac",
+			});
+			expect(JSON.stringify(previewed())).not.toContain("/git/t-4");
 		});
 
 		it("previews what the default branch starts from", async () => {
 			resolve.mockResolvedValue({ kind: "default", ref: "origin/main" });
 			await onBranch("main");
-			expect(previewed()).toContain(
-				"Starts in a new worktree off `origin/main`",
-			);
+			expect(previewed()?.newSession?.branch).toEqual({
+				name: "main",
+				start: "default",
+				ref: "origin/main",
+			});
 		});
 
 		it("refuses with the reason before previewing", async () => {

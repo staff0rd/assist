@@ -2,6 +2,7 @@ import type { RefineCriterionUpdate } from "./RefineCriterionUpdate";
 import type { Activity } from "../../../shared/emitActivity";
 import type { HarnessKind } from "../../../shared/harnesses";
 import type { SessionType } from "./deriveHistoryFields";
+import type { NewSessionDetails } from "./newSessionDetailsSchema";
 import type { PreviewAttachment } from "./PreviewAttachment";
 import type { RepoGroup } from "./RepoGroup";
 import type { SdkViewState } from "./SdkViewState";
@@ -31,6 +32,7 @@ export type PreviewKind =
 	| "high-level-review"
 	| "show"
 	| "ask"
+	| "new-session"
 	| "question"
 	| "check"
 	| "design"
@@ -58,6 +60,8 @@ export type PrPreview = {
 	prNumber: number | null;
 	kind?: PreviewKind;
 	itemType?: PreviewItemType;
+	/** Set only on a `new-session` preview. */
+	newSession?: NewSessionDetails;
 	canStart?: boolean;
 	startOrigin?: string;
 	draft?: boolean;

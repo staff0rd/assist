@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { ClosedPreview } from "../../../../../../../../shared/ClosedPreview";
+import { previewName } from "../../../../../../../../shared/previewName";
 import { sessionTextSize } from "../../../../../sessionTextSize";
 import { previewChip } from "../../../../PrPreviewHeader/previewChip";
 
@@ -15,7 +16,7 @@ export function ClosedPreviewRow({ preview }: { preview: ClosedPreview }) {
 			}}
 		>
 			<div>
-				{chip.label}: {preview.title}
+				{chip.label}: {previewName(preview)}
 			</div>
 			<div>Closed without a decision</div>
 		</Box>

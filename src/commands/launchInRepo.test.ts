@@ -189,28 +189,33 @@ describe("launchInRepo", () => {
 			vi.stubEnv("ASSIST_SESSION_ID", "s1");
 		});
 
-		it("previews the exact prompt and starts only once it is approved", async () => {
-			preview.mockImplementation(async () => {
-				expect(request).not.toHaveBeenCalled();
-				return { decision: "approve" };
-			});
+		it.each(["draft", "bug"] as const)(
+			"previews the exact %s prompt and starts only once it is approved",
+			async (mode) => {
+				preview.mockImplementation(async () => {
+					expect(request).not.toHaveBeenCalled();
+					return { decision: "approve" };
+				});
 
-			await launchInRepo("draft", handoff);
+				await launchInRepo(mode, handoff);
 
-			expect(preview).toHaveBeenCalledWith(
-				expect.any(String),
-				expect.objectContaining({
-					sessionId: "s1",
-					title: "Start a draft session in target",
-					body: "a thing",
-				}),
-				expect.anything(),
-			);
-			expect(request).toHaveBeenCalledWith(
-				["draft", "--once", "a thing"],
-				clone,
-			);
-		});
+				expect(preview).toHaveBeenCalledWith(
+					expect.any(String),
+					expect.objectContaining({
+						sessionId: "s1",
+						kind: "new-session",
+						title: "New session",
+						body: "a thing",
+						newSession: { type: mode, repo: "target" },
+					}),
+					expect.anything(),
+				);
+				expect(request).toHaveBeenCalledWith(
+					[mode, "--once", "a thing"],
+					clone,
+				);
+			},
+		);
 
 		describe("approved with comments", () => {
 			const revised = {

@@ -15,6 +15,7 @@ describe("isPreviewKind", () => {
 			"high-level-review",
 			"show",
 			"ask",
+			"new-session",
 		]) {
 			expect(isPreviewKind(kind)).toBe(true);
 		}

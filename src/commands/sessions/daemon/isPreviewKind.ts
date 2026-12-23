@@ -13,6 +13,7 @@ const PREVIEW_KINDS: PreviewKind[] = [
 	"high-level-review",
 	"show",
 	"ask",
+	"new-session",
 	"question",
 	"check",
 	"design",

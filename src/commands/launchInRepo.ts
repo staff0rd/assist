@@ -1,13 +1,13 @@
 import chalk from "chalk";
 import { expandTilde } from "../shared/expandTilde";
 import { loadConfig } from "../shared/loadConfig";
-import { branchStartNote } from "./launchInRepo/branchStartNote";
 import { assertHandoffPromptLength } from "./launchInRepo/assertHandoffPromptLength";
 import {
 	type HandoffMode,
 	planHandoffLaunch,
 } from "./launchInRepo/planHandoffLaunch";
 import { reportHandoffStarted } from "./launchInRepo/reportHandoffStarted";
+import { resolveBranchStart } from "./launchInRepo/resolveBranchStart";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
 import { reviewHandoffPrompt } from "./launchInRepo/reviewHandoffPrompt";
 import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
@@ -32,20 +32,20 @@ async function startInRepo(
 		mode === "prompt" ? "prompt" : "description",
 	);
 	assertHandoffPromptLength(draft);
-	const start = planHandoffLaunch({ mode, cwd, harness, model, branch });
+	const launch = planHandoffLaunch({ mode, cwd, harness, model, branch });
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
-	const startsAt = await branchStartNote(cwd, branch);
+	const start = await resolveBranchStart(cwd, branch);
 	const prompt = await reviewHandoffPrompt({
 		mode,
 		cwd,
 		prompt: draft,
 		branch,
-		startsAt,
+		start,
 		confirmed,
 	});
 	if (prompt === undefined) return;
-	reportHandoffStarted({ mode, cwd, branch }, await start(prompt), prompt);
+	reportHandoffStarted({ mode, cwd, branch }, await launch(prompt), prompt);
 }
 
 export async function launchInRepo(

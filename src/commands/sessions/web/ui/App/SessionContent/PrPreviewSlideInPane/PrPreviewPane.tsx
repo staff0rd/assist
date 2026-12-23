@@ -1,9 +1,10 @@
-import { Box, Divider } from "@mui/material";
+import { Box } from "@mui/material";
 import { CommentSentSnackbar } from "../../CommentSentSnackbar";
 import { PrPreviewContent } from "./PrPreviewPane/PrPreviewContent";
 import { PrPreviewFooter } from "./PrPreviewPane/PrPreviewFooter";
 import { PrPreviewHeader } from "../PrPreviewHeader";
 import type { PrPreviewPaneProps } from "./PrPreviewPaneProps";
+import { PreviewLead } from "../PreviewLead";
 import { PreviewLinks } from "./PreviewLinks";
 import { prPreviewPaneSx } from "../prPreviewPaneSx";
 import { usePrPreviewPane } from "./PrPreviewPane/usePrPreviewPane";
@@ -19,8 +20,9 @@ export function PrPreviewPane(props: PrPreviewPaneProps) {
 				draft={pane.chain.draft}
 				onClose={close}
 			/>
-			<PreviewLinks preview={preview} />
-			<Divider />
+			<PreviewLead newSession={preview.newSession}>
+				<PreviewLinks preview={preview} />
+			</PreviewLead>
 			<PrPreviewContent pane={pane} sender={sender} screenshots={screenshots} />
 			<PrPreviewFooter {...footer} />
 			<CommentSentSnackbar

@@ -8,6 +8,7 @@ const buttonSx = { borderRadius: "12px", flex: 1, fontWeight: 600 } as const;
 const startSx = { ...buttonSx, flex: 1.3 } as const;
 
 export function PhonePreviewDecisions({
+	approveText,
 	canStart,
 	startOrigin,
 	cwd,
@@ -16,6 +17,7 @@ export function PhonePreviewDecisions({
 	onApprove,
 	onApproveAndStart,
 }: {
+	approveText: string;
 	canStart: boolean;
 	startOrigin?: string | undefined;
 	cwd?: string | undefined;
@@ -45,7 +47,7 @@ export function PhonePreviewDecisions({
 					disabled={sending}
 					onClick={onApprove}
 				>
-					Approve
+					{approveText}
 				</Button>
 				{canStart && (
 					<Button

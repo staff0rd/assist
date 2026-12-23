@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
+import { NewSessionBand } from "../../App/SessionContent/PreviewLead/NewSessionBand";
 import { PhoneCardHead } from "../PhoneCardHead";
 import { previewKindColor } from "./previewKindColor";
 import { previewKindLabel } from "./previewKindLabel";
@@ -46,6 +47,9 @@ export function PhonePreviewCardHeading({
 				</Box>
 			</PhoneCardHead>
 			<Box sx={titleSx}>{preview.title}</Box>
+			{preview.newSession && (
+				<NewSessionBand newSession={preview.newSession} card />
+			)}
 			{summary && <Box sx={summarySx}>{summary}</Box>}
 		</>
 	);

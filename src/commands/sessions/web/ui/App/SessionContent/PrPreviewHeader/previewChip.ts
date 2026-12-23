@@ -1,46 +1,20 @@
 import type { PrPreview } from "../../../../../shared/SessionInfoBase";
+import { type ChipSpec, kindChips } from "./previewChip/kindChips";
 
-type ChipSpec = {
-	label: string;
-	color: "success" | "info" | "warning" | "check" | "default";
-};
+const newSessionChips = {
+	draft: { label: "Draft", color: "info" },
+	bug: { label: "Bug", color: "warning" },
+	prompt: { label: "Prompt", color: "success" },
+} as const;
 
 export function previewChip(preview: PrPreview, draft: boolean): ChipSpec {
-	if (preview.kind === "pr-comment")
-		return { label: "PR comment", color: "default" };
+	const fixed = preview.kind && kindChips[preview.kind];
+	if (fixed) return fixed;
 
-	if (preview.kind === "github-issue-comment")
-		return { label: "GitHub issue comment", color: "default" };
-
-	if (preview.kind === "github-issue-edit")
-		return { label: "Edit GitHub issue", color: "warning" };
-
-	if (preview.kind === "github-issue-refine")
-		return { label: "Refine stories", color: "warning" };
-
-	if (preview.kind === "miro-board")
-		return { label: "Miro boxes", color: "info" };
-
-	if (preview.kind === "slack-post")
-		return { label: "Slack post", color: "success" };
-
-	if (preview.kind === "show") return { label: "Show", color: "default" };
-
-	if (preview.kind === "ask") return { label: "Ask", color: "info" };
-
-	if (preview.kind === "rule") return { label: "Rule", color: "warning" };
-
-	if (preview.kind === "question") return { label: "Question", color: "info" };
-
-	if (preview.kind === "check") return { label: "Check", color: "check" };
-
-	if (preview.kind === "design") return { label: "Design", color: "check" };
-
-	if (preview.kind === "high-level-review")
-		return { label: "Checklist", color: "info" };
-
-	if (preview.kind === "github-issue")
-		return { label: "New GitHub issue", color: "success" };
+	if (preview.kind === "new-session")
+		return preview.newSession
+			? newSessionChips[preview.newSession.type]
+			: { label: "New session", color: "info" };
 
 	if (preview.kind === "backlog-item")
 		return preview.itemType === "bug"

@@ -1,9 +1,11 @@
+import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
-import { printApprovedComments } from "../sessions/shared/printApprovedComments";
 import { appendPreviewTarget } from "../sessions/shared/previewCommandKey";
 import { confirmHandoffInChat } from "./confirmHandoffInChat";
+import { describeBranchStart } from "./describeBranchStart";
 import { handoffApprovals } from "./handoffApprovals";
 import { handoffPreview } from "./handoffPreview";
+import { returnApprovalComments } from "./returnApprovalComments";
 import type { HandoffMode } from "./planHandoffLaunch";
 
 type HandoffPrompt = {
@@ -11,8 +13,8 @@ type HandoffPrompt = {
 	cwd: string;
 	prompt: string;
 	branch?: string;
-	/** Where a named branch starts, shown above the prompt. */
-	startsAt?: string;
+	/** Where the named branch starts. */
+	start?: NodeBranchStart;
 	confirmed?: boolean;
 };
 
@@ -22,12 +24,17 @@ export async function reviewHandoffPrompt({
 	cwd,
 	prompt,
 	branch,
-	startsAt,
+	start,
 	confirmed,
 }: HandoffPrompt): Promise<string | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId)
-		return confirmHandoffInChat(mode, prompt, confirmed, startsAt);
+		return confirmHandoffInChat(
+			mode,
+			prompt,
+			confirmed,
+			branch && start && describeBranchStart(branch, start),
+		);
 
 	const target = { sessionId, mode, cwd, branch };
 	const approved = handoffApprovals.take(target);
@@ -41,7 +48,7 @@ export async function reviewHandoffPrompt({
 	appendPreviewTarget(branch ? `${cwd} ${branch}` : cwd);
 	const decision = await awaitPreviewApproval(
 		"Session prompt preview",
-		handoffPreview(sessionId, { mode, cwd, prompt, startsAt }),
+		handoffPreview(sessionId, { mode, cwd, prompt, branch, start }),
 		{
 			rejectionAdvice:
 				"No session was started. Revise the prompt to address every point above, then re-run the same command to preview the revision.",
@@ -49,9 +56,6 @@ export async function reviewHandoffPrompt({
 	);
 	if (!decision.comments?.length) return prompt;
 	handoffApprovals.record(target);
-	printApprovedComments(decision);
-	console.log(
-		`No ${mode} session was started yet. Edit the prompt to apply every comment, changing nothing else, then re-run the same command with the edited prompt and --confirmed. That starts the session without another preview. Only the prompt is sent, so do not quote or mention the comments in it.`,
-	);
+	returnApprovalComments(mode, decision);
 	return undefined;
 }

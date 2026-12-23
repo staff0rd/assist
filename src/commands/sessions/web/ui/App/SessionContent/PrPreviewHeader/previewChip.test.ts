@@ -53,6 +53,17 @@ describe("previewChip", () => {
 		});
 	});
 
+	it.each([
+		["draft", { label: "Draft", color: "info" }],
+		["bug", { label: "Bug", color: "warning" }],
+		["prompt", { label: "Prompt", color: "success" }],
+	] as const)("labels a new %s session by its type", (type, chip) => {
+		const newSession = { type, repo: "target" };
+		expect(
+			previewChip(preview({ kind: "new-session", newSession }), false),
+		).toEqual(chip);
+	});
+
 	it("labels a high-level review as a checklist", () => {
 		expect(previewChip(preview({ kind: "high-level-review" }), false)).toEqual({
 			label: "Checklist",

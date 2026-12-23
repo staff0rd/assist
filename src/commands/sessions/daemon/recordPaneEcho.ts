@@ -19,13 +19,14 @@ function echoOf(
 	preview: PrPreview,
 	d: Record<string, unknown>,
 ): Omit<TranscriptEcho, "at"> | undefined {
-	const command = preview.kind && replyCommands[preview.kind];
+	const command =
+		preview.newSession?.type ?? (preview.kind && replyCommands[preview.kind]);
 	if (d.dismissed === true && d.restart !== true) {
-		const { title, kind, prNumber, itemType } = preview;
+		const { title, kind, prNumber, itemType, newSession } = preview;
 		return {
 			command: command ?? "",
 			text: "Closed without a decision",
-			closed: { title, kind, prNumber, itemType },
+			closed: { title, kind, prNumber, itemType, newSession },
 		};
 	}
 	const text = command ? paneEchoText(preview, d) : "";

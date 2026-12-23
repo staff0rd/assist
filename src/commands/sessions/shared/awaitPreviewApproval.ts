@@ -4,6 +4,7 @@ import { deferToDaemon } from "./deferToDaemon";
 import { exitNoPreview } from "./exitNoPreview";
 import { pendingPreviewMessage } from "./pendingPreviewMessage";
 import { previewAwaitingMessage } from "./previewAwaitingMessage";
+import { previewName } from "./previewName";
 import { reportPreviewRejection } from "./reportPreviewRejection";
 import { supersededPreviewMessage } from "./supersededPreviewMessage";
 import {
@@ -46,7 +47,7 @@ export async function awaitPreviewApproval(
 	}
 
 	if (outcome.dismissed && !outcome.restart) {
-		console.log(closedPreviewMessage(request.title, outcome.reason));
+		console.log(closedPreviewMessage(previewName(request), outcome.reason));
 		// why: non-zero so a command chained after this one does not run as if approved
 		if (!options.closeIsOutcome) process.exit(1);
 		return outcome;

@@ -36,8 +36,9 @@ describe("autopilotDecision", () => {
 		});
 	});
 
-	it("approves ask sign-offs and design reviews", () => {
+	it("approves ask sign-offs, new sessions and design reviews", () => {
 		expect(autopilotDecision(preview({ kind: "ask" }))).toEqual({});
+		expect(autopilotDecision(preview({ kind: "new-session" }))).toEqual({});
 		expect(autopilotDecision(preview({ kind: "design" }))).toEqual({});
 	});
 

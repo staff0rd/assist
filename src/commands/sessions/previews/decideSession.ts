@@ -1,3 +1,4 @@
+import { previewName } from "../shared/previewName";
 import { sessionDecisionPreviews } from "../shared/sessionDecisionPreviews";
 import { sendToDaemon } from "../daemon/sendToDaemon";
 import type { DecideOptions } from "./DecideOptions";
@@ -23,7 +24,7 @@ export async function decideSession(
 			...decision,
 		});
 		console.log(
-			`${decision.decision === "approve" ? "Approved" : "Rejected"} "${preview.title}" in session ${sessionId}.`,
+			`${decision.decision === "approve" ? "Approved" : "Rejected"} "${previewName(preview)}" in session ${sessionId}.`,
 		);
 	} catch (error) {
 		failWith(error);

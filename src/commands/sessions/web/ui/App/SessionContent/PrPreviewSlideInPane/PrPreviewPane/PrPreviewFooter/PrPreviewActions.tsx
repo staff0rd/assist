@@ -8,6 +8,7 @@ import {
 
 export function PrPreviewActions({
 	commentCount,
+	approveText,
 	canStart,
 	startOrigin,
 	onApprove,
@@ -18,6 +19,7 @@ export function PrPreviewActions({
 	...toggles
 }: PreviewTogglesProps & {
 	commentCount: number;
+	approveText: string;
 	canStart: boolean;
 	startOrigin?: string | undefined;
 	onApprove: () => void;
@@ -47,6 +49,7 @@ export function PrPreviewActions({
 				</Button>
 			)}
 			<PrPreviewApproveButtons
+				approveText={approveText}
 				canStart={canStart}
 				startOrigin={startOrigin}
 				cwd={cwd}

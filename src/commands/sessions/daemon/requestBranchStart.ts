@@ -6,7 +6,7 @@ const TIMEOUT_MS = 100_000;
 const TYPE = "resolve-branch";
 
 /** `node` names the linked node a pinned repo's session starts on. */
-type NodeBranchStart = BranchStart & { node?: string };
+export type NodeBranchStart = BranchStart & { node?: string };
 
 type Reply = { start: NodeBranchStart } | { error: string };
 

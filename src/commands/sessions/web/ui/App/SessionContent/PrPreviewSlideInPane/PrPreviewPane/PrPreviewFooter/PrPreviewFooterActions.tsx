@@ -8,6 +8,7 @@ export function PrPreviewFooterActions({
 	onDecision,
 	chain,
 	newPr,
+	approveText,
 	canStart,
 	startOrigin,
 	onChainChange,
@@ -20,6 +21,7 @@ export function PrPreviewFooterActions({
 	| "onDecision"
 	| "chain"
 	| "newPr"
+	| "approveText"
 	| "canStart"
 	| "startOrigin"
 	| "onChainChange"
@@ -32,6 +34,7 @@ export function PrPreviewFooterActions({
 			commentCount={comments.length}
 			chain={chain}
 			newPr={newPr}
+			approveText={approveText}
 			canStart={canStart}
 			startOrigin={startOrigin}
 			onChainChange={onChainChange}

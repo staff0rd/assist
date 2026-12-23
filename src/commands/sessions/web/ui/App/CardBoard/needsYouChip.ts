@@ -11,6 +11,7 @@ type NeedsYouChip = {
 
 const PREVIEW_LABELS: Record<string, string> = {
 	ask: "Plan",
+	"new-session": "New session",
 	design: "Design",
 	pr: "Review",
 	"high-level-review": "Review",

@@ -133,6 +133,41 @@ describe("PhoneSessionPreview", () => {
 		).not.toContain("Approve + start");
 	});
 
+	it("shows what a new session is, where it starts and its prompt, on the card and in the sheet", () => {
+		const onDecision = renderPreview({
+			requestId: "r1",
+			title: "New session",
+			body: "Fix the thing",
+			prNumber: null,
+			kind: "new-session",
+			newSession: {
+				type: "prompt",
+				repo: "target",
+				branch: { name: "feat/x", start: "held" },
+			},
+		});
+		const expectSession = (view: ReturnType<typeof card>) => {
+			expect(view.getByText("Prompt")).toBeTruthy();
+			expect(view.getByText("New session")).toBeTruthy();
+			const band = within(view.getByTestId("new-session-band"));
+			expect(band.getByText("target")).toBeTruthy();
+			expect(band.getByText("feat/x")).toBeTruthy();
+			expect(band.getByText(/another session may be using/)).toBeTruthy();
+			expect(view.getByText("Fix the thing")).toBeTruthy();
+			expect(view.queryByRole("button", { name: "Approve" })).toBeNull();
+			return view.getByRole("button", { name: "Start session" });
+		};
+
+		expectSession(card());
+		fireEvent.click(card().getByRole("button", { name: "Read prompt" }));
+		fireEvent.click(expectSession(sheet()));
+
+		expect(onDecision).toHaveBeenCalledExactlyOnceWith(
+			"approve",
+			expect.objectContaining({ comments: [] }),
+		);
+	});
+
 	it("opens the review sheet with the rendered body and rejects with a reason", () => {
 		const onDecision = renderPreview(backlogItem);
 		fireEvent.click(card().getByRole("button", { name: "Review full item" }));

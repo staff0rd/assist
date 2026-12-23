@@ -29,6 +29,7 @@ export type PrPreviewFooterProps = {
 	onAlsoToChannelChange: (alsoToChannel: boolean) => void;
 	editable: boolean;
 	newPr: boolean;
+	approveText: string;
 	canStart: boolean;
 	startOrigin?: string | undefined;
 	onChainChange: (chain: PrPreviewChain) => void;

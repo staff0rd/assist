@@ -89,6 +89,7 @@ function Regions({ tab, collapsed }: { tab: SidebarTab; collapsed: boolean }) {
 					preview
 					{preview !== "show" && (
 						<PrPreviewActions
+							approveText="Approve"
 							commentCount={0}
 							newPr={false}
 							canStart={preview === "draft"}

@@ -1,8 +1,9 @@
-import type { requestBranchStart } from "../sessions/daemon/requestBranchStart";
+import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
 
-type Start = Awaited<ReturnType<typeof requestBranchStart>>;
-
-export function describeBranchStart(branch: string, start: Start): string {
+export function describeBranchStart(
+	branch: string,
+	start: NodeBranchStart,
+): string {
 	const node = start.node ? ` on ${start.node}` : "";
 	if (start.kind === "held")
 		return `Starts on branch \`${branch}\` in the existing worktree \`${start.path}\`${node}, which another session may be using.`;

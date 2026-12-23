@@ -44,6 +44,12 @@ describe("previewTargetLabel", () => {
 		expect(previewTargetLabel("ask", "story", null, false)).toBe("ask");
 	});
 
+	it("labels a new session", () => {
+		expect(previewTargetLabel("new-session", "story", null, false)).toBe(
+			"new session",
+		);
+	});
+
 	it("labels a high-level review", () => {
 		expect(previewTargetLabel("high-level-review", "story", 42, false)).toBe(
 			"high-level review",

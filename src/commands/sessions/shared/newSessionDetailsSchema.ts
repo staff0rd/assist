@@ -1,0 +1,20 @@
+import { z } from "zod";
+
+/** What a `new-session` preview says about the session that approving it starts. */
+export const newSessionDetailsSchema = z.object({
+	type: z.enum(["draft", "bug", "prompt"]),
+	/** The target repo's folder name. */
+	repo: z.string(),
+	/** Set only when the session was asked to start on a named branch. */
+	branch: z
+		.object({
+			name: z.string(),
+			/** held: an existing worktree has it checked out; default: a new branch is made off `ref`. */
+			start: z.enum(["held", "new", "default"]),
+			ref: z.string().optional(),
+			node: z.string().optional(),
+		})
+		.optional(),
+});
+
+export type NewSessionDetails = z.infer<typeof newSessionDetailsSchema>;

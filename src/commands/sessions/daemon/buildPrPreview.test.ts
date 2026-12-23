@@ -21,4 +21,21 @@ describe("buildPrPreview", () => {
 
 		expect(preview.screenshots).toEqual([{ path: "/staged/a.png", alt: "a" }]);
 	});
+
+	it("keeps where a new session starts, dropping details it cannot read", () => {
+		const newSession = {
+			type: "prompt",
+			repo: "target",
+			branch: { name: "feat/x", start: "held" },
+		};
+		const build = (value: unknown) =>
+			buildPrPreview(
+				{ requestId: "r1", title: "t", body: "b", newSession: value },
+				"new-session",
+				null,
+			).newSession;
+
+		expect(build(newSession)).toEqual(newSession);
+		expect(build({ type: "nope", repo: "target" })).toBeUndefined();
+	});
 });

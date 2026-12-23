@@ -25,6 +25,7 @@ export function paneEchoText(
 				? "Declined to answer"
 				: questionAnswerText(preview.body, answersOf(d));
 		case "ask":
+		case "new-session":
 		case "backlog-item":
 		case "rule":
 		case "design":

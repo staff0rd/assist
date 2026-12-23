@@ -16,6 +16,7 @@ export function previewTargetLabel(
 	if (kind === "high-level-review") return "high-level review";
 	if (kind === "show") return "show";
 	if (kind === "ask") return "ask";
+	if (kind === "new-session") return "new session";
 	if (kind === "question") return "question";
 	if (kind === "check") return "check";
 	if (kind === "design") return "design";

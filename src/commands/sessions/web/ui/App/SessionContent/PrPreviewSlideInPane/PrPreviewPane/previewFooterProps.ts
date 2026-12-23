@@ -1,5 +1,6 @@
 import type { ScopedRule } from "../../../../../../../rules/types";
 import type { PrPreview } from "../../../../../../shared/SessionInfoBase";
+import { previewApproveText } from "../../previewApproveText";
 import type { PrPreviewFooterProps } from "./PrPreviewFooterProps";
 import type { usePrPane } from "./usePrPane";
 import type { usePreviewCommentSender } from "./usePreviewCommentSender";
@@ -42,6 +43,7 @@ export function previewFooterProps({
 		onAlsoToChannelChange: pane.setAlsoToChannel,
 		editable,
 		newPr: isPr && preview.prNumber === null,
+		approveText: previewApproveText(preview),
 		canStart: preview.kind === "backlog-item" && preview.canStart === true,
 		startOrigin: preview.startOrigin,
 		onChainChange: pane.setChain,

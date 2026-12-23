@@ -1,3 +1,4 @@
+import { newSessionDetailsSchema } from "../shared/newSessionDetailsSchema";
 import type { PrPreview, PreviewKind } from "../shared/SessionInfoBase";
 import { toAttachments } from "../shared/toAttachments";
 import { parsePreviewMetadata } from "./parsePreviewMetadata";
@@ -21,6 +22,10 @@ export function buildPrPreview(
 				? d.itemType === "bug"
 					? "bug"
 					: "story"
+				: undefined,
+		newSession:
+			kind === "new-session"
+				? newSessionDetailsSchema.safeParse(d.newSession).data
 				: undefined,
 		canStart: kind === "backlog-item" && d.canStart === true ? true : undefined,
 		startOrigin:

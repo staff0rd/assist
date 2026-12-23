@@ -1,3 +1,4 @@
+import { previewName } from "../shared/previewName";
 import type { PrPreview } from "../shared/SessionInfoBase";
 import { type SessionClient, sendTo } from "./broadcast";
 import type { Session } from "./createSession";
@@ -26,7 +27,7 @@ export function holdBlockingPreview(
 		sendTo(client, {
 			type: "pr-preview-replaced",
 			requestId: preview.requestId,
-			title: replaced.preview.title,
+			title: previewName(replaced.preview),
 		});
 	const entry: OpenPreview = {
 		preview: supersedes ? { ...preview, supersedes } : preview,

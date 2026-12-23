@@ -85,6 +85,18 @@ describe("recordPaneEcho", () => {
 		expect(session.lastEchoAt).toBeDefined();
 	});
 
+	it("ties a new session reply to the command that raised it", () => {
+		const session = paneSession("new-session", true, "");
+		const preview = session.openPreviewEntries?.[0]?.preview as PrPreview;
+		preview.newSession = { type: "draft", repo: "target" };
+		echo(session, { decision: "approve" });
+		expect(appendTranscriptEcho).toHaveBeenCalledWith("conv-1", {
+			at: expect.any(String),
+			command: "draft",
+			text: "Approved",
+		});
+	});
+
 	it("records nothing when a high-level review starts fresh", () => {
 		echo(paneSession("high-level-review"), {
 			decision: "reject",

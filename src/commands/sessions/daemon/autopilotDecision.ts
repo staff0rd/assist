@@ -16,6 +16,7 @@ export function autopilotDecision(
 		case "check":
 			return { answers: { [CHECK_RESULT_KEY]: "works" } };
 		case "ask":
+		case "new-session":
 		case "design":
 			return {};
 		case "question": {

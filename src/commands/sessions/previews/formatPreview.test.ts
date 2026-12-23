@@ -58,4 +58,28 @@ describe("formatPreview", () => {
 			formatPreview({ requestId: "r", title: "T", body: "md", prNumber: null }),
 		).toEqual(["Kind: pr", "Title: T", "", "md"]);
 	});
+
+	it("names a new session's type, repo and branch", () => {
+		expect(
+			formatPreview({
+				requestId: "r",
+				title: "New session",
+				body: "/verify",
+				prNumber: null,
+				kind: "new-session",
+				newSession: {
+					type: "prompt",
+					repo: "target",
+					branch: { name: "feat/x", start: "held" },
+				},
+			}),
+		).toEqual([
+			"Kind: new-session",
+			"Title: New session in target",
+			"Session type: prompt",
+			"Branch: feat/x (held)",
+			"",
+			"/verify",
+		]);
+	});
 });

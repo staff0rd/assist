@@ -1,3 +1,4 @@
+import { previewName } from "../../../../shared/previewName";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
 import { previewChip } from "../../App/SessionContent/PrPreviewHeader/previewChip";
 import { previewKindColor } from "../PhonePreviewCard/previewKindColor";
@@ -12,6 +13,6 @@ export function previewFooter(preview: PrPreview): AskFooter {
 	return {
 		caption: `${kindName(preview)} · needs you`,
 		color: previewKindColor(preview),
-		title: preview.title,
+		title: previewName(preview),
 	};
 }

@@ -9,6 +9,7 @@ import { PhoneReviewSheetBody } from "./PhoneReviewSheetBody";
 import { usePhoneReviewPane } from "./usePhoneReviewPane";
 
 function reviewLabel(preview: PrPreview) {
+	if (preview.kind === "new-session") return "Read prompt";
 	return preview.kind === "backlog-item" ? "Review full item" : "Review";
 }
 
