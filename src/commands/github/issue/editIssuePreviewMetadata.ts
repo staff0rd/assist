@@ -23,7 +23,7 @@ export function editIssuePreviewMetadata(
 		});
 	}
 	const slug = metadata?.child.split("#")[0] ?? "";
-	for (const link of metadata?.blockedBy ?? [])
-		rows.push(blockedByPreviewMetadata(slug, link));
+	for (const change of metadata?.blockedBy ?? [])
+		rows.push(blockedByPreviewMetadata(slug, change));
 	return rows;
 }

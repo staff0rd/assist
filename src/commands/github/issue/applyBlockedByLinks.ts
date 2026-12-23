@@ -1,21 +1,32 @@
 import { addBlockedBy } from "./addBlockedBy";
-import type { BlockedByLink } from "./BlockedByLink";
+import type { BlockedByChange } from "./BlockedByLink";
+import { removeBlockedBy } from "./removeBlockedBy";
+
+const ACTIONS = {
+	add: { apply: addBlockedBy, done: "is now", failing: "Adding" },
+	remove: {
+		apply: removeBlockedBy,
+		done: "is no longer",
+		failing: "Removing",
+	},
+};
 
 export function applyBlockedByLinks(
 	child: string,
 	childId: string,
-	links: BlockedByLink[],
+	changes: BlockedByChange[],
 ): void {
 	let failed = false;
-	for (const link of links) {
+	for (const { action, id, label } of changes) {
+		const { apply, done, failing } = ACTIONS[action];
 		try {
-			addBlockedBy(childId, link.id);
-			console.log(`${child} is now blocked by ${link.label}`);
+			apply(childId, id);
+			console.log(`${child} ${done} blocked by ${label}`);
 		} catch (error) {
 			failed = true;
 			const message = error instanceof Error ? error.message : String(error);
 			console.error(
-				`Adding the Blocked by link from ${child} to ${link.label} failed: ${message.trim()}`,
+				`${failing} the Blocked by link from ${child} to ${label} failed: ${message.trim()}`,
 			);
 		}
 	}

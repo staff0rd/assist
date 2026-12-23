@@ -10,6 +10,7 @@ export function parsePreviewMetadata(
 			value: text,
 			url,
 			icon,
+			struck,
 		} = (entry ?? {}) as Record<string, unknown>;
 		if (typeof label !== "string" || typeof text !== "string") return [];
 		return [
@@ -18,6 +19,7 @@ export function parsePreviewMetadata(
 				value: text,
 				...(typeof url === "string" && { url }),
 				...(icon === "blocked" && { icon }),
+				...(struck === true && { struck }),
 			},
 		];
 	});

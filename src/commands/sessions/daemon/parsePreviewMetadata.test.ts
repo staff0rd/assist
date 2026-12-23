@@ -30,6 +30,16 @@ describe("parsePreviewMetadata", () => {
 		).toEqual([{ ...entry, icon: "blocked" }, entry]);
 	});
 
+	it("keeps a struck entry and drops a malformed mark", () => {
+		const entry = { label: "Remove blocked by", value: "#14 Sign-up form" };
+		expect(
+			parsePreviewMetadata([
+				{ ...entry, struck: true },
+				{ ...entry, struck: "yes" },
+			]),
+		).toEqual([{ ...entry, struck: true }, entry]);
+	});
+
 	it("drops entries that are not a label and a value", () => {
 		expect(
 			parsePreviewMetadata([{ label: "Type" }, "Epic", null, { value: "x" }]),

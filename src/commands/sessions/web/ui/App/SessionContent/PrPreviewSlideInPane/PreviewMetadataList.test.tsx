@@ -72,4 +72,27 @@ describe("PreviewMetadataList", () => {
 			"Add blocked by",
 		);
 	});
+
+	it("strikes through only the link being removed", () => {
+		const entry = { url: "https://github.com/x", icon: "blocked" } as const;
+		render(
+			<PreviewMetadataList
+				items={[
+					{ ...entry, label: "Add blocked by", value: "#41 Configure" },
+					{
+						...entry,
+						label: "Remove blocked by",
+						value: "#14 Sign-up form",
+						struck: true,
+					},
+				]}
+			/>,
+		);
+
+		expect(screen.getByRole("img", { name: "Remove blocked by" })).toBeTruthy();
+		const decoration = (name: string) =>
+			getComputedStyle(screen.getByRole("link", { name })).textDecoration;
+		expect(decoration("#14 Sign-up form")).toContain("line-through");
+		expect(decoration("#41 Configure")).not.toContain("line-through");
+	});
 });

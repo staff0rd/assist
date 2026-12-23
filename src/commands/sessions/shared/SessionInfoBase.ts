@@ -46,6 +46,8 @@ export type PreviewMetadata = {
 	url?: string;
 	/** Shown in place of the label, which becomes its tooltip and accessible name. */
 	icon?: "blocked";
+	/** Strikes the value through, marking it as being removed. */
+	struck?: boolean;
 };
 
 export type PreviewTitleLink = {

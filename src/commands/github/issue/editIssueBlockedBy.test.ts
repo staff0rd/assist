@@ -61,9 +61,9 @@ function graphqlReply(query: string, variables: Record<string, unknown> = {}) {
 	return JSON.stringify({ data: {} });
 }
 
-function linkCalls() {
+function linkCalls(mutation = "addBlockedBy") {
 	return runGhGraphqlJson.mock.calls
-		.filter(([query]) => String(query).includes("addBlockedBy"))
+		.filter(([query]) => String(query).includes(mutation))
 		.map(([, variables]) => variables);
 }
 
@@ -251,5 +251,120 @@ describe("editIssue --blocked-by", () => {
 
 		expect(text(errorSpy)).toContain("Usage:");
 		expect(linkCalls()).toEqual([]);
+	});
+});
+
+describe("editIssue --remove-blocked-by", () => {
+	it("previews additions then struck-through removals, and applies both on one approval", async () => {
+		webSession("approve");
+
+		await editIssue("42", {
+			title: "Access",
+			blockedBy: ["41"],
+			removeBlockedBy: ["14"],
+		});
+
+		expect(mockRequestPreviewDecision).toHaveBeenCalledTimes(1);
+		expect(mockRequestPreviewDecision).toHaveBeenCalledWith(
+			expect.objectContaining({
+				metadata: [
+					{
+						label: "Add blocked by",
+						value: "#41 Configure features",
+						url: "https://github.com/acme/widgets/issues/41",
+						icon: "blocked",
+					},
+					{
+						label: "Remove blocked by",
+						value: "#14 Sign-up form",
+						url: "https://github.com/acme/widgets/issues/14",
+						icon: "blocked",
+						struck: true,
+					},
+				],
+			}),
+		);
+		expect(ghCalls("edit")).toHaveLength(1);
+		expect(linkCalls()).toEqual([
+			{ issueId: "acme/widgets#42", blockingIssueId: "acme/widgets#41" },
+		]);
+		expect(linkCalls("removeBlockedBy")).toEqual([
+			{ issueId: "acme/widgets#42", blockingIssueId: "acme/widgets#14" },
+		]);
+		expect(text(logSpy)).toContain(
+			"acme/widgets#42 is no longer blocked by acme/widgets#14",
+		);
+	});
+
+	it("removes no link when the preview is rejected", async () => {
+		webSession("reject");
+
+		await expect(editIssue("42", { removeBlockedBy: ["14"] })).rejects.toThrow(
+			"process.exit",
+		);
+
+		expect(linkCalls("removeBlockedBy")).toEqual([]);
+	});
+
+	it.each([
+		[
+			"a link that does not exist",
+			{ removeBlockedBy: ["14", "41"] },
+			"acme/widgets#42 is not blocked by acme/widgets#41",
+		],
+		[
+			"an unreadable issue",
+			{ removeBlockedBy: ["99"] },
+			"acme/widgets#99 could not be read",
+		],
+		[
+			"a link both added and removed",
+			{ blockedBy: ["14"], removeBlockedBy: ["acme/widgets#14"] },
+			"the same link cannot be both added and removed: acme/widgets#14",
+		],
+	])("fails before previewing on %s", async (_name, links, message) => {
+		webSession("approve");
+
+		await expect(
+			editIssue("42", { title: "Access", ...links }),
+		).rejects.toThrow("process.exit");
+
+		expect(text(errorSpy)).toContain(message);
+		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+		expect(ghCalls("edit")).toEqual([]);
+		expect(linkCalls()).toEqual([]);
+		expect(linkCalls("removeBlockedBy")).toEqual([]);
+	});
+
+	it("reports the added link and the refused removal, then exits non-zero", async () => {
+		webSession("approve");
+		refusedId = "acme/widgets#14";
+
+		await expect(
+			editIssue("42", { blockedBy: ["41"], removeBlockedBy: ["14"] }),
+		).rejects.toThrow("process.exit");
+
+		expect(process.exit).toHaveBeenCalledWith(1);
+		expect(text(logSpy)).toContain(
+			"acme/widgets#42 is now blocked by acme/widgets#41",
+		);
+		expect(text(errorSpy)).toContain(
+			"Removing the Blocked by link from acme/widgets#42 to acme/widgets#14 failed: HTTP 403",
+		);
+	});
+
+	it("removes the link directly outside a web session", async () => {
+		await editIssue("42", { removeBlockedBy: ["14"] });
+
+		expect(mockRequestPreviewDecision).not.toHaveBeenCalled();
+		expect(linkCalls("removeBlockedBy")).toHaveLength(1);
+	});
+
+	it("prints the usage when combined with --fetch", async () => {
+		await expect(
+			editIssue("42", { fetch: true, removeBlockedBy: ["14"] }),
+		).rejects.toThrow("process.exit");
+
+		expect(text(errorSpy)).toContain("Usage:");
 	});
 });

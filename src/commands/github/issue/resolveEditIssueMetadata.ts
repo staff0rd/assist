@@ -1,6 +1,6 @@
-import type { BlockedByLink } from "./BlockedByLink";
+import type { BlockedByChange } from "./BlockedByLink";
 import type { IssueType } from "./fixStructure/types";
-import { resolveAddedBlockedBy } from "./resolveAddedBlockedBy";
+import { resolveBlockedByChanges } from "./resolveBlockedByChanges";
 import { resolveEditIssueId } from "./resolveEditIssueId";
 import {
 	type EditIssueParent,
@@ -14,13 +14,14 @@ export type EditIssueMetadata = {
 	childId: string;
 	issueType?: IssueType;
 	parent?: EditIssueParent;
-	blockedBy?: BlockedByLink[];
+	blockedBy?: BlockedByChange[];
 };
 
 type EditIssueMetadataArgs = {
 	parent?: string;
 	type?: string;
 	blockedBy?: string[];
+	removeBlockedBy?: string[];
 };
 
 export function resolveEditIssueMetadata(
@@ -28,8 +29,14 @@ export function resolveEditIssueMetadata(
 	repo: string | undefined,
 	args: EditIssueMetadataArgs,
 ): EditIssueMetadata | undefined {
-	const { parent, type, blockedBy = [] } = args;
-	if (!parent && !type && blockedBy.length === 0) return undefined;
+	const {
+		parent,
+		type,
+		blockedBy: add = [],
+		removeBlockedBy: remove = [],
+	} = args;
+	const linksGiven = add.length + remove.length > 0;
+	if (!parent && !type && !linksGiven) return undefined;
 	const target = resolveIssueRepoTarget(repo);
 	const child = `${target.owner}/${target.repo}#${number}`;
 
@@ -42,8 +49,8 @@ export function resolveEditIssueMetadata(
 		childId,
 		issueType,
 		parent: parent ? resolveEditIssueParent(target, child, parent) : undefined,
-		blockedBy: blockedBy.length
-			? resolveAddedBlockedBy(target, child, childId, blockedBy)
+		blockedBy: linksGiven
+			? resolveBlockedByChanges(target, child, childId, { add, remove })
 			: undefined,
 	};
 }

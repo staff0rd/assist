@@ -319,11 +319,15 @@ describe("findBuiltinDeny Blocked by links", () => {
 	it.each([
 		"gh issue edit 42 --body x",
 		'gh api graphql -f query=\'mutation { addBlockedBy(input: {issueId: "I_1", blockingIssueId: "I_2"}) { issue { id } } }\'',
-	])("names --blocked-by when refusing %s", (command) => {
+		'gh api graphql -f query=\'mutation { removeBlockedBy(input: {issueId: "I_1", blockingIssueId: "I_2"}) { issue { id } } }\'',
+	])("names the Blocked by options when refusing %s", (command) => {
 		const decision = findBuiltinDeny([command]);
 		expect(decision?.permissionDecision).toBe("deny");
 		expect(decision?.permissionDecisionReason).toContain(
 			"assist github issue edit <number> --blocked-by <issue>",
+		);
+		expect(decision?.permissionDecisionReason).toContain(
+			"assist github issue edit <number> --remove-blocked-by <issue>",
 		);
 	});
 });

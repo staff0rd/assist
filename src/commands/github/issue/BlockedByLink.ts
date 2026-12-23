@@ -5,3 +5,5 @@ export type BlockedByLink = FixStructureTarget & {
 	title: string;
 	label: string;
 };
+
+export type BlockedByChange = BlockedByLink & { action: "add" | "remove" };
