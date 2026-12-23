@@ -1,3 +1,10 @@
+# [0.1388.0](https://github.com/staff0rd/assist/compare/v0.1387.1...v0.1388.0) (2026-12-23)
+
+
+### Features
+
+* glide a mouse into embedded pages ([b42bb80](https://github.com/staff0rd/assist/commit/b42bb805d365637c24d8afc675b0f93b26a6aae0))
+
 ## [0.1387.1](https://github.com/staff0rd/assist/compare/v0.1387.0...v0.1387.1) (2026-12-23)
 
 
