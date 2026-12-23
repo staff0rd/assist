@@ -1,3 +1,11 @@
+# [0.1400.0](https://github.com/staff0rd/assist/compare/v0.1399.0...v0.1400.0) (2026-12-23)
+
+
+### Features
+
+* keep hand-off preview settings ([a1c2ffc](https://github.com/staff0rd/assist/commit/a1c2ffcf884aba3109a755e21de31b5d81b18671))
+* tile agent browser windows ([72aa476](https://github.com/staff0rd/assist/commit/72aa476c8afc18968c153a5b81a1b361b21d59d1))
+
 # [0.1399.0](https://github.com/staff0rd/assist/compare/v0.1398.0...v0.1399.0) (2026-12-23)
 
 
