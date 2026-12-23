@@ -1,3 +1,10 @@
+## [0.1388.1](https://github.com/staff0rd/assist/compare/v0.1388.0...v0.1388.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* turn Chrome off in SDK sessions ([a62ad40](https://github.com/staff0rd/assist/commit/a62ad4014443d156a72e74e39e77971d126a1fad))
+
 # [0.1388.0](https://github.com/staff0rd/assist/compare/v0.1387.1...v0.1388.0) (2026-12-23)
 
 
