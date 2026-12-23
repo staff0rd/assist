@@ -1,3 +1,12 @@
+# [0.1409.0](https://github.com/staff0rd/assist/compare/v0.1408.0...v0.1409.0) (2026-12-23)
+
+
+### Features
+
+* create issues with Blocked by links ([56d3b00](https://github.com/staff0rd/assist/commit/56d3b008162a61a9c4b45b351d120b0a2e062754))
+* keep comments changed in review ([4799330](https://github.com/staff0rd/assist/commit/47993300b4cdf1452a375743dc9b3891ccf9d760))
+* show diff in comment edit preview ([c71fe44](https://github.com/staff0rd/assist/commit/c71fe4430aa7e7059100f7c52c5c60bbc0bd5a1c))
+
 # [0.1408.0](https://github.com/staff0rd/assist/compare/v0.1407.0...v0.1408.0) (2026-12-23)
 
 
