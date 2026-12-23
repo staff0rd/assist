@@ -1,6 +1,6 @@
 import type { browserApi } from "./browserApi";
 import { pickTargetTab } from "./pickTargetTab";
-import { type BrowserReply, NO_MATCHING_TAB } from "./types";
+import type { BrowserReply } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
@@ -19,7 +19,9 @@ export async function findTargetTab(
 	if (!tab || tab.id === undefined)
 		return {
 			ok: false,
-			error: url ? `${NO_MATCHING_TAB} "${url}"` : "no active tab found",
+			error: url
+				? `no open tab has a URL containing "${url}"`
+				: "no active tab found",
 		};
 	return {
 		id: tab.id,

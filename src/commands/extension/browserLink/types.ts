@@ -189,6 +189,9 @@ export type BrowserIdentity = {
 	agentProfile?: string;
 };
 
+/** The browser a command is for: one named with `--browser`, or else the agent profile. */
+export type BrowserChoice = string | { agentProfile: string };
+
 /** Tells the extension that its claim was accepted, for it to remember. */
 export type AgentProfileMessage = { type: "agent"; profile: string };
 
@@ -217,8 +220,6 @@ export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =
 		browser?: BrowserIdentity;
 		browsers?: BrowserIdentity[];
 	};
-
-export const NO_MATCHING_TAB = "no open tab has a URL containing";
 
 export const BROWSER_PROBE_TYPE = "assist-browser-probe";
 

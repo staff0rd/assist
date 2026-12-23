@@ -5,6 +5,7 @@ import {
 } from "../../../extension/browserLink/types";
 import { browserLink } from "./browserLink";
 import { cliOnly } from "./cliOnly";
+import { parseBrowserChoice } from "./parseBrowserChoice";
 import { parseBrowserRequest } from "./parseBrowserRequest";
 import { relayResponder } from "./relayResponder";
 
@@ -13,8 +14,8 @@ const RUN_RELAY_TIMEOUT_MS = RELAY_TIMEOUT_MS + RUN_APPROVAL_TIMEOUT_MS;
 
 export const browserRelay = cliOnly(async (body, req, res) => {
 	const request = parseBrowserRequest(body);
-	const choice = (body as { browser?: unknown } | undefined)?.browser;
-	if (!request || (choice !== undefined && typeof choice !== "string")) {
+	const choice = parseBrowserChoice(body);
+	if (!request || !choice) {
 		respondJson(res, 400, { error: "Invalid browser request" });
 		return;
 	}

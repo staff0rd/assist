@@ -1,3 +1,4 @@
+import { loadConfig } from "../../shared/loadConfig";
 import type {
 	BrowserOp,
 	BrowserRelayReply,
@@ -12,14 +13,21 @@ export async function requestBrowser<O extends BrowserOp>(
 	{ server, browser }: BrowserTarget,
 	request: BrowserRequest & { op: O },
 ): Promise<BrowserRelayReply<O>> {
+	const choice = browser ?? {
+		agentProfile: loadConfig().browser.agentProfile,
+	};
 	let answer: Awaited<ReturnType<typeof postBrowserRequest>>;
 	try {
-		answer = await postBrowserRequest(server, { ...request, browser });
+		answer = await postBrowserRequest(server, { ...request, browser: choice });
 	} catch (error) {
 		if (error instanceof Error && error.name === "TimeoutError")
 			throw new Error(`the assist web server at ${server} did not answer`);
 		throw serverUnreachable(server);
 	}
+	if (answer.status === 400)
+		throw new Error(
+			`the assist web server at ${server} refused the request; restart it if it was started before assist was last updated`,
+		);
 	const data = answer.body as BrowserRelayReply | { error?: string };
 	if (answer.status !== 200)
 		throw Object.assign(

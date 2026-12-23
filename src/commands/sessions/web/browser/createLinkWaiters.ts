@@ -1,22 +1,37 @@
-export function createLinkWaiters<T>() {
-	const waiters = new Set<(link: T) => void>();
+export function createLinkWaiters() {
+	const waiters = new Set<() => void>();
 	return {
-		wait(timeoutMs: number, onTimeout: () => Promise<Error>): Promise<T> {
+		/** Resolves to the first link `pick` returns as browsers connect. */
+		wait<T>(
+			pick: () => T | undefined,
+			timeoutMs: number,
+			onTimeout: () => Promise<Error>,
+		): Promise<T> {
 			return new Promise((resolve, reject) => {
-				const onLink = (link: T) => {
+				const stop = () => {
 					clearTimeout(timer);
 					waiters.delete(onLink);
-					resolve(link);
+				};
+				const onLink = () => {
+					try {
+						const link = pick();
+						if (link === undefined) return;
+						stop();
+						resolve(link);
+					} catch (error) {
+						stop();
+						reject(error);
+					}
 				};
 				const timer = setTimeout(async () => {
-					waiters.delete(onLink);
+					stop();
 					reject(await onTimeout());
 				}, timeoutMs);
 				waiters.add(onLink);
 			});
 		},
-		notify(link: T): void {
-			for (const waiter of waiters) waiter(link);
+		notify(): void {
+			for (const waiter of waiters) waiter();
 		},
 	};
 }

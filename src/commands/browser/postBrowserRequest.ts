@@ -1,4 +1,5 @@
 import {
+	type BrowserChoice,
 	type BrowserRequest,
 	RELAY_STREAM_TYPE,
 	RUN_APPROVAL_TIMEOUT_MS,
@@ -19,7 +20,7 @@ function printWaiting(wants: string): void {
 
 export async function postBrowserRequest(
 	server: string,
-	request: BrowserRequest & { browser?: string },
+	request: BrowserRequest & { browser: BrowserChoice },
 ): ReturnType<typeof readRelayResponse> {
 	let release: (() => void) | undefined;
 	const onAnswered = () => {

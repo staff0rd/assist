@@ -11,6 +11,10 @@ vi.mock("../sessions/signalBrowserPrompt", () => ({
 
 type Relay = ReturnType<typeof relayResponder>;
 
+vi.mock("../../shared/loadConfig", () => ({
+	loadConfig: () => ({ browser: { agentProfile: "my-agent" } }),
+}));
+
 async function serve(answer: (relay: Relay) => void) {
 	const server = createServer((req, res) => answer(relayResponder(req, res)));
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -32,6 +36,33 @@ describe("requestBrowser", () => {
 		close = () => void server.close();
 		return requestBrowser({ server: url }, { op: "read" });
 	}
+
+	it.each([
+		{ browser: undefined, sent: { agentProfile: "my-agent" } },
+		{ browser: "ab12cd", sent: "ab12cd" },
+	])("asks for $sent when --browser is $browser", async ({ browser, sent }) => {
+		let body = "";
+		const server = createServer(async (req, res) => {
+			for await (const chunk of req) body += chunk;
+			relayResponder(req, res).respond(200, reply);
+		});
+		await new Promise<void>((resolve) =>
+			server.listen(0, "127.0.0.1", resolve),
+		);
+		close = () => void server.close();
+		const { port } = server.address() as AddressInfo;
+		await requestBrowser(
+			{ server: `http://127.0.0.1:${port}`, browser },
+			{ op: "read" },
+		);
+		expect(JSON.parse(body)).toEqual({ op: "read", browser: sent });
+	});
+
+	it("says to restart a web server too old to know the agent profile", async () => {
+		await expect(
+			ask(({ respond }) => respond(400, { error: "Invalid browser request" })),
+		).rejects.toThrow(/refused the request; restart it/);
+	});
 
 	it("prints that it is waiting before the reply arrives", async () => {
 		const print = vi.spyOn(console, "error").mockImplementation(() => {});

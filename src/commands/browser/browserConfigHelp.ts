@@ -9,6 +9,6 @@ export const browserConfigHelp: ConfigHelpEntry[] = [
 	{
 		key: "browser.agentProfile",
 		setter: "assist config set browser.agentProfile <name>",
-		note: "the Firefox profile kept for agents, which `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)",
+		note: "the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)",
 	},
 ];

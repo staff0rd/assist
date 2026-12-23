@@ -114,7 +114,7 @@ describe("withDoingOption", () => {
 				from: "user",
 			},
 		);
-		expect(JSON.parse(String(fetched.mock.calls[0][1]?.body))).toEqual({
+		expect(JSON.parse(String(fetched.mock.calls[0][1]?.body))).toMatchObject({
 			op: "tabs",
 			...action,
 			doing: "Testing",

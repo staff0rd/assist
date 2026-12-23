@@ -1,5 +1,10 @@
+import type {
+	BrowserChoice,
+	BrowserIdentity,
+} from "../../../extension/browserLink/types";
+import { createDisconnects } from "./createDisconnects";
 import { createLinkWaiters } from "./createLinkWaiters";
-import { type FirefoxState, noExtensionError } from "./noExtensionError";
+import { type FirefoxState, missingBrowserError } from "./missingBrowserError";
 
 export type LinkPresenceOptions = {
 	recentLinkMs?: number;
@@ -8,7 +13,7 @@ export type LinkPresenceOptions = {
 	firefoxState?: () => Promise<FirefoxState | undefined>;
 };
 
-/** Remembers when a browser was last linked, for when none is. */
+/** Remembers when browsers were last linked, for when the wanted one isn't. */
 export function createLinkPresence({
 	recentLinkMs = 90_000,
 	reconnectWaitMs = 1_000,
@@ -16,13 +21,21 @@ export function createLinkPresence({
 	firefoxState = async () => undefined,
 }: LinkPresenceOptions) {
 	let lastSeen = now();
-	let disconnectedAt: number | undefined;
-	const waiters = createLinkWaiters<void>();
-	const missingError = async (): Promise<Error> =>
-		noExtensionError(
-			await firefoxState().catch(() => undefined),
-			disconnectedAt === undefined ? undefined : now() - disconnectedAt,
-		);
+	const disconnects = createDisconnects(now);
+	const waiters = createLinkWaiters();
+
+	async function missingError(
+		choice: BrowserChoice,
+		others: BrowserIdentity[],
+	): Promise<Error> {
+		const firefox = await firefoxState().catch(() => undefined);
+		return missingBrowserError({
+			choice,
+			firefox,
+			disconnectedAgoMs: disconnects.agoMs(choice),
+			others,
+		});
+	}
 
 	return {
 		now,
@@ -31,15 +44,19 @@ export function createLinkPresence({
 			return lastSeen;
 		},
 		linked: (): void => waiters.notify(),
-		disconnected(): void {
+		disconnected(browser: BrowserIdentity): void {
 			lastSeen = now();
-			disconnectedAt = lastSeen;
+			disconnects.record(browser);
 		},
-		/** Waits for a recently dropped browser to link again, or fails saying why none is. */
-		async awaitLink(awaitReconnect: boolean): Promise<void> {
-			if (!awaitReconnect || now() - lastSeen > recentLinkMs)
-				throw await missingError();
-			await waiters.wait(reconnectWaitMs, missingError);
+		missingError,
+		/** Waits for a recently dropped browser to link again, or fails saying why it isn't. */
+		async awaitLink<T>(
+			choice: BrowserChoice,
+			pick: () => T | undefined,
+		): Promise<T> {
+			const missing = () => missingError(choice, []);
+			if (now() - lastSeen > recentLinkMs) throw await missing();
+			return waiters.wait(pick, reconnectWaitMs, missing);
 		},
 	};
 }

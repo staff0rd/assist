@@ -1,4 +1,6 @@
 import type { Command } from "commander";
+import { configHelp } from "../shared/configHelp";
+import { browserConfigHelp } from "./browser/browserConfigHelp";
 import { registerBrowserActions } from "./browser/registerBrowserActions";
 import { registerBrowserConsole } from "./browser/registerBrowserConsole";
 import { registerBrowserProbes } from "./browser/registerBrowserProbes";
@@ -11,8 +13,10 @@ export function registerBrowser(program: Command): void {
 	const browser = program
 		.command("browser")
 		.description(
-			"Probe the live browser tab through the assist extension, relayed by the assist web server",
+			"Drive the Firefox profile kept for agents through the assist extension, relayed by the assist web server. `assist browser open` starts it; other connected browsers are reached only with --browser",
 		);
+
+	configHelp(browser, browserConfigHelp);
 
 	registerBrowserProbes(browser);
 

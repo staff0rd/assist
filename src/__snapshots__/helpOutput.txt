@@ -108,8 +108,10 @@ Commands:
   extension [options]                    Print the directory to load the assist browser extension
                                          from (load unpacked) and pack the Firefox xpi into
                                          ~/.assist/extension
-  browser                                Probe the live browser tab through the assist extension,
-                                         relayed by the assist web server
+  browser                                Drive the Firefox profile kept for agents through the
+                                         assist extension, relayed by the assist web server. `assist
+                                         browser open` starts it; other connected browsers are
+                                         reached only with --browser
   litellm                                LiteLLM proxy utilities
   ravendb                                RavenDB query utilities
   seq                                    Seq log query utilities
@@ -3399,7 +3401,8 @@ Options:
 === assist browser --help
 Usage: assist browser [options] [command]
 
-Probe the live browser tab through the assist extension, relayed by the assist web server
+Drive the Firefox profile kept for agents through the assist extension, relayed by the assist web
+server. `assist browser open` starts it; other connected browsers are reached only with --browser
 
 Options:
   -h, --help                     display help for command
@@ -3450,6 +3453,10 @@ Commands:
                                  is opt-in on the extension's options page
   help [command]                 display help for command
 
+Config:
+  assist config set browser.firefoxPath <path> --node # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
+  assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+
 === assist browser status --help
 Usage: assist browser status [options]
 
@@ -3460,7 +3467,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   -h, --help         display help for command
 
@@ -3477,7 +3486,7 @@ Options:
 
 Config:
   assist config set browser.firefoxPath <path> --node # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
-  assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+  assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
 
 === assist browser snapshot --help
 Usage: assist browser snapshot [options]
@@ -3488,7 +3497,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3505,7 +3516,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3520,7 +3533,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3540,7 +3555,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3556,7 +3573,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3572,7 +3591,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3589,7 +3610,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3606,7 +3629,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3622,7 +3647,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3640,7 +3667,9 @@ Options:
   --focus <id>    Make the tab with this id active and bring its window forward, without taking
                   keyboard focus
   --browser <id>  Send the command to this connected browser (its id or name, as `assist browser
-                  status` prints them) instead of the one used most recently
+                  status` prints them) instead of the profile kept for agents
+                  (`browser.agentProfile`). Only for when the user asks for help on a page they have
+                  open, or a rule names another profile
   --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>  Required with --open or --focus. Say what you are doing in plain words, such as
                   "Opening order 1042"; the user sees it on the page (1 to 60 characters)
@@ -3659,7 +3688,9 @@ Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      focused window's active tab
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
-                     status` prints them) instead of the one used most recently
+                     status` prints them) instead of the profile kept for agents
+                     (`browser.agentProfile`). Only for when the user asks for help on a page they
+                     have open, or a rule names another profile
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
@@ -3679,7 +3710,9 @@ Options:
   --url <substring>   Target the most recently active tab whose URL contains this, instead of the
                       focused window's active tab
   --browser <id>      Send the command to this connected browser (its id or name, as `assist browser
-                      status` prints them) instead of the one used most recently
+                      status` prints them) instead of the profile kept for agents
+                      (`browser.agentProfile`). Only for when the user asks for help on a page they
+                      have open, or a rule names another profile
   --server <url>      assist web server the extension connects to (default: "http://localhost:3100")
   --doing <text>      Required unless --all. Say what you are doing in plain words, such as "Opening
                       order 1042"; the user sees it on the page (1 to 60 characters)
