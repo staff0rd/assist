@@ -7,6 +7,7 @@ import {
 	broadcastToViewers,
 	type LinkRelayState,
 } from "./LinkRelayState";
+import { relayBranchResolved } from "./relayBranchResolved";
 import { relayHistory } from "./relayHistory";
 import { relayLinkSessions } from "./relayLinkSessions";
 import { relayNotice } from "./relayNotice";
@@ -34,6 +35,7 @@ const relays: Record<string, Relay> = {
 	clear: relayWithNodeSessionId,
 	created: relayToCreator("created session"),
 	error: relayToCreator("peer error:"),
+	"branch-resolved": relayBranchResolved,
 	notice: relayNotice,
 	inbox: (state, msg) => broadcastToViewers(state, msg),
 	"run-conflict": relayRunConflict,

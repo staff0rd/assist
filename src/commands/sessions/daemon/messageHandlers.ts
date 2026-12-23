@@ -24,6 +24,7 @@ import { handleCreateRun } from "./handleCreateRun";
 import { handleDismiss } from "./handleDismiss";
 import { handleOutputRequest } from "./handleOutputRequest";
 import { handleReloadLinks } from "./handleReloadLinks";
+import { handleResolveBranch } from "./handleResolveBranch";
 import { handleRestartWebServer } from "./handleRestartWebServer";
 import { handleSessionQueued } from "./handleSessionQueued";
 import { handleSessionYolo } from "./handleSessionYolo";
@@ -60,6 +61,7 @@ export const messageHandlers: Record<string, Handler> = {
 	...autopilotHandlers,
 	"reload-links": handleReloadLinks,
 	create: creator(true, spawnCreate),
+	"resolve-branch": handleResolveBranch,
 	"create-run": handleCreateRun,
 	"create-assist": creator(true, spawnAssistCreate),
 	resume: creator(false, (m, d) =>

@@ -10,6 +10,7 @@ export function requestPromptSession(
 		launchedFrom?: string;
 		harness?: HarnessKind;
 		model?: string;
+		branch?: string;
 		auto?: boolean;
 		inheritAutopilot?: boolean;
 	} = {},
@@ -21,6 +22,7 @@ export function requestPromptSession(
 		cwd,
 		harness: options.harness ?? loadConfig().harness.engine,
 		...(options.model && { model: options.model }),
+		...(options.branch && { branch: options.branch }),
 		...(options.auto && { auto: true }),
 		...(options.inheritAutopilot && parentId && { autopilotFrom: parentId }),
 		inPlace: options.inPlace === true,

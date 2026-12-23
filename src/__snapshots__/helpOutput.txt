@@ -4781,21 +4781,25 @@ Start a session with a prompt in another repo through the sessions daemon. In a 
 prompt is previewed first and the session starts on approval
 
 Arguments:
-  prompt            Prompt to start the session with, at most 1000 characters; - reads it from
-                    stdin. One starting with / runs as a slash command
+  prompt             Prompt to start the session with, at most 1000 characters; - reads it from
+                     stdin. One starting with / runs as a slash command
 
 Options:
-  --repo <repo>     Repo to start the session in: a path, or the folder name of a clone under
-                    clone.baseDir
-  --confirmed       Start the session without a preview: after the user confirmed the prompt in chat
-                    (agents outside a web session), or once the comments from a commented approval
-                    are applied to it (web session)
-  --harness <kind>  Coding harness to launch (claude|claude-sdk|codex|codex-sdk|pi); defaults to the
-                    target repo's harness.defaults.prompt.harness, then harness.engine
-  --model <model>   Model to launch the harness with; defaults to harness.defaults.prompt.model
-                    while the prompt type's harness is used
-  --no-model        Launch with the harness's own default model
-  -h, --help        display help for command
+  --repo <repo>      Repo to start the session in: a path, or the folder name of a clone under
+                     clone.baseDir
+  --branch <branch>  Branch to start on, local or on origin: in the worktree that has it checked
+                     out, else in a new worktree with it checked out. Defaults to a new branch off
+                     the repo's default branch; needs worktree.enabled unless the branch is already
+                     checked out
+  --confirmed        Start the session without a preview: after the user confirmed the prompt in
+                     chat (agents outside a web session), or once the comments from a commented
+                     approval are applied to it (web session)
+  --harness <kind>   Coding harness to launch (claude|claude-sdk|codex|codex-sdk|pi); defaults to
+                     the target repo's harness.defaults.prompt.harness, then harness.engine
+  --model <model>    Model to launch the harness with; defaults to harness.defaults.prompt.model
+                     while the prompt type's harness is used
+  --no-model         Launch with the harness's own default model
+  -h, --help         display help for command
 
 Config:
   assist config set clone.baseDir ~/git                                   # base directory 'backlog clone' clones repos into, and where 'draft --repo', 'bug --repo' and 'prompt --repo' look up a clone by folder name (default: ~/git)

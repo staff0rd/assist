@@ -34,6 +34,9 @@ vi.mock("../lib/isAgentHarness", () => ({ isAgentHarness: vi.fn() }));
 vi.mock("./sessions/daemon/connectToDaemon", () => ({
 	isDaemonRunning: vi.fn(async () => true),
 }));
+vi.mock("./sessions/daemon/requestBranchStart", () => ({
+	requestBranchStart: vi.fn(),
+}));
 vi.mock("./sessions/shared/requestSession", () => ({
 	requestSession: vi.fn(),
 }));
@@ -41,6 +44,8 @@ vi.mock("./sessions/shared/requestSession", () => ({
 import { isAgentHarness } from "../lib/isAgentHarness";
 import { loadMergedRawConfig } from "../shared/loadConfigFrom";
 import { registerPrompt } from "./registerPrompt";
+import { requestBranchStart } from "./sessions/daemon/requestBranchStart";
+import { previewCommandKey } from "./sessions/shared/previewCommandKey";
 import { awaitPreviewApproval } from "./sessions/shared/awaitPreviewApproval";
 import { requestSession } from "./sessions/shared/requestSession";
 
@@ -190,6 +195,117 @@ describe("assist prompt --repo", () => {
 	it("refuses an unknown harness before previewing", async () => {
 		await handOff("--harness", "nope");
 		expectRefused('Unknown harness "nope"');
+	});
+
+	describe("--branch", () => {
+		const resolve = vi.mocked(requestBranchStart);
+		const onBranch = (branch: string, ...args: string[]) =>
+			handOff("--branch", branch, ...args);
+		const previewed = () => preview.mock.calls[0]?.[1].body;
+
+		beforeEach(() => {
+			resolve.mockResolvedValue({ kind: "new" });
+			previewCommandKey.value = undefined;
+		});
+
+		it("sends the branch with exactly the approved prompt", async () => {
+			await onBranch("feat/x");
+
+			expect(resolve).toHaveBeenCalledWith(clone, "feat/x");
+			expect(request).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({
+					cwd: clone,
+					branch: "feat/x",
+					prompt: state.stdin,
+				}),
+			);
+			expect(printed.join("\n")).toContain("on branch feat/x");
+		});
+
+		it("previews a new worktree", async () => {
+			await onBranch("feat/x");
+			expect(previewed()).toBe(
+				`Starts in a new worktree with branch \`feat/x\` checked out.\n\n---\n\n${state.stdin}`,
+			);
+		});
+
+		it("previews the path of the worktree holding the branch, and its node", async () => {
+			resolve.mockResolvedValue({
+				kind: "held",
+				path: "/git/t-4",
+				node: "mac",
+			});
+			await onBranch("feat/x");
+			expect(previewed()).toContain(
+				"Starts on branch `feat/x` in the existing worktree `/git/t-4` on mac",
+			);
+		});
+
+		it("previews what the default branch starts from", async () => {
+			resolve.mockResolvedValue({ kind: "default", ref: "origin/main" });
+			await onBranch("main");
+			expect(previewed()).toContain(
+				"Starts in a new worktree off `origin/main`",
+			);
+		});
+
+		it("refuses with the reason before previewing", async () => {
+			resolve.mockRejectedValue(new Error('Unknown branch "nope"'));
+			await onBranch("nope");
+			expectRefused('Unknown branch "nope"');
+		});
+
+		it("refuses an empty branch", async () => {
+			await onBranch("");
+			expectRefused("--branch needs a branch name");
+		});
+
+		it.each([["feat/y"], [undefined]])(
+			"does not let an approval with comments for one branch start %s",
+			async (other) => {
+				preview.mockResolvedValue({
+					decision: "approve",
+					comments: [{ quote: "My", note: "why" }],
+				});
+				await onBranch("feat/x");
+				await handOff(...(other ? ["--branch", other] : []), "--confirmed");
+
+				expect(request).not.toHaveBeenCalled();
+				expect(process.exitCode).toBe(1);
+			},
+		);
+
+		it("starts the approved branch with --confirmed", async () => {
+			preview.mockResolvedValue({
+				decision: "approve",
+				comments: [{ quote: "My", note: "why" }],
+			});
+			await onBranch("feat/x");
+			await onBranch("feat/x", "--confirmed");
+
+			expect(request).toHaveBeenCalledOnce();
+		});
+
+		it("keys the pending preview by branch", async () => {
+			const keys: (string | undefined)[] = [];
+			preview.mockImplementation(async () => {
+				keys.push(previewCommandKey.value);
+				previewCommandKey.value = undefined;
+				return { decision: "approve" };
+			});
+			await onBranch("feat/x");
+			await onBranch("feat/y");
+			await handOff();
+
+			expect(keys).toEqual([`${clone} feat/x`, `${clone} feat/y`, clone]);
+		});
+
+		it("tells an agent outside a web session where it starts", async () => {
+			vi.stubEnv("ASSIST_SESSION", "");
+			await onBranch("feat/x");
+			expect(printed.join("\n")).toContain("Starts in a new worktree");
+			expect(request).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("harness and model", () => {

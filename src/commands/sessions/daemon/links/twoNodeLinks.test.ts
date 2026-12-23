@@ -49,6 +49,21 @@ vi.mock("../daemonLog", () => ({
 	recentDaemonLogLines: () => [],
 }));
 
+vi.mock("./readSessionPin", () => ({
+	readSessionPin: (cwd: string) =>
+		cwd === "/git/pinned" ? "pc-windows" : undefined,
+}));
+vi.mock("../../../backlog/getCurrentOrigin", () => ({
+	getCurrentOrigin: () => "github.com/me/app",
+}));
+vi.mock("../../../backlog/resolveRepoLocation", () => ({
+	resolveRepoLocation: () => ({ cwd: "C:/git/app" }),
+}));
+const branchStart = vi.hoisted(() => vi.fn());
+vi.mock("../worktree/resolveBranchStart", () => ({
+	resolveBranchStart: branchStart,
+}));
+
 type Msg = Record<string, unknown>;
 
 function viewer() {
@@ -319,6 +334,82 @@ describe("two linked nodes", () => {
 		expect(forwarded.node).toBeUndefined();
 		expect(forwarded.autoApprove).toBe(true);
 		create.mockRestore();
+	});
+
+	describe("a branch in a repo pinned to the peer", () => {
+		async function linked() {
+			const wsl = node("pc-wsl", [WINDOWS]);
+			const windows = node("pc-windows");
+			const view = viewer();
+			wsl.addClient(view.client);
+			wsl.links.reload();
+			await vi.waitFor(() =>
+				expect(wsl.links.nodes().links[0].state).toBe("connected"),
+			);
+			const send = (data: Msg) =>
+				dispatchMessage(view.client, wsl, {
+					cwd: "/git/pinned",
+					branch: "feat/x",
+					...data,
+				});
+			return { windows, view, send };
+		}
+
+		it("is resolved in the peer's clone", async () => {
+			branchStart.mockResolvedValue({ kind: "held", path: "C:/git/app-3" });
+			const { view, send } = await linked();
+
+			send({ type: "resolve-branch" });
+
+			await vi.waitFor(() =>
+				expect(view.received).toContainEqual(
+					expect.objectContaining({
+						type: "branch-resolved",
+						start: { kind: "held", path: "C:/git/app-3" },
+						node: "pc-windows",
+					}),
+				),
+			);
+			expect(branchStart).toHaveBeenCalledWith("C:/git/app", "feat/x", {
+				fetch: true,
+			});
+		});
+
+		it("returns the peer's refusal", async () => {
+			branchStart.mockRejectedValue(new Error("Unknown branch"));
+			const { view, send } = await linked();
+
+			send({ type: "resolve-branch" });
+
+			await vi.waitFor(() =>
+				expect(view.received).toContainEqual(
+					expect.objectContaining({
+						type: "error",
+						message: "Unknown branch",
+						requestType: "resolve-branch",
+					}),
+				),
+			);
+		});
+
+		it("starts in the peer's worktree holding it", async () => {
+			branchStart.mockResolvedValue({ kind: "held", path: "C:/git/app-3" });
+			const { windows, send } = await linked();
+			const spawn = vi.spyOn(windows, "spawn").mockReturnValue("5");
+
+			send({ type: "create", prompt: "go" });
+
+			await vi.waitFor(() =>
+				expect(spawn).toHaveBeenCalledWith(
+					expect.objectContaining({
+						prompt: "go",
+						cwd: "C:/git/app-3",
+						inPlace: true,
+					}),
+					expect.anything(),
+				),
+			);
+		});
 	});
 
 	it("reads a linked session's scrollback over the link", async () => {
@@ -621,6 +712,7 @@ describe("two linked nodes", () => {
 			});
 			expect(view.received.at(-1)).toEqual({
 				type: "error",
+				requestType: "create",
 				message: expect.stringContaining(advice),
 			});
 		},

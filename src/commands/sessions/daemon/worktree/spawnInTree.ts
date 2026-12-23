@@ -17,27 +17,25 @@ export type CreateSpawnRequest = {
 	harness?: HarnessKind;
 	model?: string;
 	inPlace?: boolean;
+	branch?: string;
 };
 
 export function spawnInTree(
 	ctx: TreeSpawnContext,
-	{ prompt, cwd, design, auto, harness, model, inPlace }: CreateSpawnRequest,
+	request: CreateSpawnRequest,
 	context?: SpawnContext,
 ): string {
+	const { cwd, inPlace, branch, ...session } = request;
 	return allocateAndBind(
 		ctx,
 		cwd,
 		(sid, resolvedCwd, holdUntilSeeded) =>
 			createSession(sid, {
-				prompt,
+				...session,
 				cwd: resolvedCwd,
-				design,
-				auto,
-				harness,
-				model,
 				holdPty: holdUntilSeeded,
 			}),
-		{ inPlace },
+		{ inPlace, branch },
 		context,
 	);
 }

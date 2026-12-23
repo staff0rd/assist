@@ -44,6 +44,7 @@ const defaultNames = [
 	"fixing-commands",
 	"link-urls",
 	"markdown",
+	"prompt-session",
 	"session-ids",
 	"show-links",
 ];
@@ -88,6 +89,13 @@ describe("composeAdvice", () => {
 
 		expect(includedNames(chromeOn)).not.toContain("assist-browser");
 		expect(composeAdvice(chromeOn, fragments)).not.toContain("assist browser");
+	});
+
+	it("tells agents how to start a prompt session, with and without a branch", () => {
+		const markdown = composeAdvice(contextWith({}), fragments);
+
+		expect(markdown).toContain("| assist prompt --repo <repo> -");
+		expect(markdown).toContain("Add `--branch <branch>`");
 	});
 
 	it("adds the jira fragments only when jira is configured", () => {
@@ -185,6 +193,7 @@ describe("composeAdvice", () => {
 			"Editing Jira issues with Smart Links",
 			"Linking to web pages and settings",
 			"Writing markdown",
+			"Starting a session with a prompt",
 			"Session IDs",
 			"Showing long links, paths and snippets",
 		]);

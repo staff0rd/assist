@@ -18,6 +18,8 @@ export type AllocateOptions = {
 	inPlace?: boolean;
 	replacesTree?: string;
 	startPoint?: string;
+	/** Existing branch to check out in the new worktree, instead of branching off a start point. */
+	branch?: string;
 };
 
 export function allocateTree(
@@ -45,7 +47,12 @@ export function allocateTree(
 	const clone = canonicalTreePath(mainWorktree(repoRoot) ?? repoRoot);
 	const { path, ready } = createWorktree(
 		clone,
-		{ root: cfg.root, trunk: cfg.trunk, startPoint: options.startPoint },
+		{
+			root: cfg.root,
+			trunk: cfg.trunk,
+			startPoint: options.startPoint,
+			branch: options.branch,
+		},
 		boundTreeRoots,
 		options.replacesTree,
 	);

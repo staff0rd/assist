@@ -14,6 +14,7 @@ type HandoffLaunch = {
 	cwd: string;
 	harness?: string;
 	model?: string | false;
+	branch?: string;
 };
 
 function modelArgs(model: string | false | undefined): string[] {
@@ -27,12 +28,14 @@ export function planHandoffLaunch({
 	cwd,
 	harness,
 	model,
+	branch,
 }: HandoffLaunch): (prompt: string) => Promise<string> {
 	if (mode === "prompt") {
 		const launch = resolvePromptLaunch(cwd, harness, model);
 		return (prompt) =>
 			requestPromptSession(prompt, cwd, {
 				...launch,
+				branch,
 				auto: true,
 				inheritAutopilot: true,
 			});

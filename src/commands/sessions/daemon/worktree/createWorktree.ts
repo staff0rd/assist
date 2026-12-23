@@ -3,19 +3,21 @@ import { basename, dirname } from "node:path";
 import { expandTilde } from "../../../../shared/expandTilde";
 import { listLocalBranches, listWorktreePaths } from "./listWorktreePaths";
 import { nextWorktreePath } from "./nextWorktreePath";
-import { addWorktree } from "./addWorktree";
+import { addWorktree, type WorktreeStrategy } from "./addWorktree";
 
 type CreatedWorktree = { path: string; ready: Promise<void> };
 
 export function createWorktree(
 	clone: string,
-	strategy: { root: string | undefined; trunk: boolean; startPoint?: string },
+	strategy: WorktreeStrategy & { root: string | undefined },
 	boundTreeRoots: Set<string>,
 	preferredPath?: string,
 ): CreatedWorktree {
 	const base = strategy.root ? expandTilde(strategy.root) : dirname(clone);
 	const registered = new Set(listWorktreePaths(clone));
 	const branches = new Set(listLocalBranches(clone));
+	// why: reaping a tree deletes the branch named after its folder, so a tree must not share its checked-out branch's name
+	if (strategy.branch) branches.add(strategy.branch);
 	const isTaken = (candidate: string) =>
 		registered.has(candidate) ||
 		existsSync(candidate) ||
@@ -25,7 +27,7 @@ export function createWorktree(
 		preferredPath && !isTaken(preferredPath)
 			? preferredPath
 			: nextWorktreePath(clone, base, isTaken);
-	const ready = addWorktree(clone, path, strategy.trunk, strategy.startPoint);
+	const ready = addWorktree(clone, path, strategy);
 	ready.catch(() => {});
 	return { path, ready };
 }

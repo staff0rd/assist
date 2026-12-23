@@ -11,6 +11,7 @@ type PendingCreator = {
 	client: SessionClient;
 	timer: ReturnType<typeof setTimeout>;
 	traceId?: string;
+	requestType?: unknown;
 };
 
 export type LinkRelayState = {
@@ -59,9 +60,9 @@ export function broadcastToViewers(state: LinkRelayState, msg: object): void {
 }
 
 function failPendingCreators(state: LinkRelayState, message: string): void {
-	for (const { client, timer } of state.pendingCreators) {
+	for (const { client, timer, traceId, requestType } of state.pendingCreators) {
 		clearTimeout(timer);
-		sendTo(client, { type: "error", message });
+		sendTo(client, { type: "error", message, requestType, traceId });
 	}
 	state.pendingCreators = [];
 }

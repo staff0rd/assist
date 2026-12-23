@@ -6,40 +6,9 @@ import type { LinkContext } from "./LinkContext";
 import { pinnedSuffix } from "./pinCreate";
 import { sendToLink } from "./setLinkState";
 import { toPeerMessage } from "./toPeerMessage";
+import { armCreateTimeout } from "./armCreateTimeout";
 
 type Msg = Record<string, unknown>;
-
-const TRANSFER_CREATE_TIMEOUT_MS = 600_000;
-
-function createTimeoutMs(ctx: LinkContext, data: Msg): number {
-	const base = ctx.deps.createTimeoutMs;
-	return data.transfer ? Math.max(base, TRANSFER_CREATE_TIMEOUT_MS) : base;
-}
-
-function armCreateTimeout(
-	ctx: LinkContext,
-	client: SessionClient,
-	data: Msg,
-	traceId: string,
-) {
-	const node = ctx.spec.name;
-	const timer = setTimeout(
-		() => {
-			const pending = ctx.relay.pendingCreators;
-			const index = pending.findIndex((p) => p.timer === timer);
-			if (index === -1) return;
-			pending.splice(index, 1);
-			daemonLog(`link ${node} ws: ${data.type} timed out (cwd=${data.cwd})`);
-			sendTo(client, {
-				type: "error",
-				message: `Session on ${node} did not start: the peer did not respond.`,
-			});
-		},
-		createTimeoutMs(ctx, data),
-	);
-	timer.unref?.();
-	ctx.relay.pendingCreators.push({ client, timer, traceId });
-}
 
 export function forwardLinkCreate(
 	ctx: LinkContext,
@@ -55,6 +24,7 @@ export function forwardLinkCreate(
 		sendTo(client, {
 			type: "error",
 			message: `${node} unavailable: ${reason}${pinned}`,
+			requestType: data.type,
 			traceId: data.traceId,
 		});
 		return;

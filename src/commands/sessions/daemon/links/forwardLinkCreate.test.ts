@@ -30,6 +30,7 @@ describe("forwardLinkCreate on an ungreeted link", () => {
 				type: "error",
 				message:
 					"mac unavailable: mac is disconnected: socket closed. This repo only runs on mac.",
+				requestType: "create",
 				traceId: "t1",
 			},
 		]);

@@ -1,21 +1,21 @@
-import type { HarnessKind } from "../../../shared/harnesses";
+import { createRequestFrom } from "./createRequestFrom";
 import { daemonLog } from "./daemonLog";
+import { joinStream } from "./joinStream";
+import type { SpawnResult } from "./replyCreated";
 import type { SessionManager } from "./SessionManager";
 import { spawnContextFrom } from "./spawnContextFrom";
 import { sessionBlocker } from "./sessionBlocker";
 import { spawnTransferredPrompt } from "./transfer/spawnTransferredPrompt";
+import { spawnOnBranch } from "./worktree/spawnOnBranch";
 
 export function spawnCreate(
 	m: SessionManager,
 	d: Record<string, unknown>,
-): string | { error: string } | Promise<string> {
+): SpawnResult | Promise<SpawnResult> {
 	const transferred = spawnTransferredPrompt(m, d);
 	if (transferred) return transferred;
-	const design = d.design === true;
-	const harness = d.harness as HarnessKind | undefined;
-	const prompt = d.prompt as string | undefined;
-	const auto = d.auto === true;
-	const model = typeof d.model === "string" && d.model ? d.model : undefined;
+	const request = createRequestFrom(d);
+	const { prompt, design, auto, harness, model } = request;
 	if (design)
 		daemonLog(`create: design session (cwd=${(d.cwd as string) ?? ""})`);
 	if (harness)
@@ -25,26 +25,23 @@ export function spawnCreate(
 	const joinSessionId = design
 		? undefined
 		: (d.joinSessionId as string | undefined);
-	if (joinSessionId) {
-		const joined = m.addAgent(joinSessionId, { prompt, harness, auto });
-		if ("sessionId" in joined) return joined.sessionId;
-		return { error: `Can't add an agent: ${joined.reason}.` };
-	}
-	const blocker = sessionBlocker(harness, design);
+	if (joinSessionId)
+		return joinStream(m, joinSessionId, {
+			prompt,
+			harness,
+			auto: auto === true,
+		});
+	const blocker = sessionBlocker(harness, design === true);
 	if (blocker) {
 		daemonLog(`create: refused, ${blocker.replaceAll("\n", " ")}`);
 		return { error: blocker };
 	}
-	return m.spawn(
-		{
-			prompt,
-			cwd: d.cwd as string | undefined,
-			design,
-			auto,
-			harness,
-			model,
-			inPlace: d.inPlace === true,
-		},
-		spawnContextFrom(d),
-	);
+	const context = spawnContextFrom(d);
+	if (typeof d.branch === "string" && d.branch)
+		return spawnOnBranch(
+			(placed) => m.spawn(placed, context),
+			request,
+			d.branch,
+		);
+	return m.spawn(request, context);
 }

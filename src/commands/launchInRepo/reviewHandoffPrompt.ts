@@ -1,16 +1,18 @@
-import { randomUUID } from "node:crypto";
-import { basename } from "node:path";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
 import { printApprovedComments } from "../sessions/shared/printApprovedComments";
 import { appendPreviewTarget } from "../sessions/shared/previewCommandKey";
 import { confirmHandoffInChat } from "./confirmHandoffInChat";
 import { handoffApprovals } from "./handoffApprovals";
+import { handoffPreview } from "./handoffPreview";
 import type { HandoffMode } from "./planHandoffLaunch";
 
 type HandoffPrompt = {
 	mode: HandoffMode;
 	cwd: string;
 	prompt: string;
+	branch?: string;
+	/** Where a named branch starts, shown above the prompt. */
+	startsAt?: string;
 	confirmed?: boolean;
 };
 
@@ -19,13 +21,15 @@ export async function reviewHandoffPrompt({
 	mode,
 	cwd,
 	prompt,
+	branch,
+	startsAt,
 	confirmed,
 }: HandoffPrompt): Promise<string | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId)
-		return confirmHandoffInChat(mode, prompt, confirmed);
+		return confirmHandoffInChat(mode, prompt, confirmed, startsAt);
 
-	const target = { sessionId, mode, cwd };
+	const target = { sessionId, mode, cwd, branch };
 	const approved = handoffApprovals.take(target);
 	if (confirmed) {
 		if (approved) return prompt;
@@ -34,17 +38,10 @@ export async function reviewHandoffPrompt({
 		);
 	}
 
-	appendPreviewTarget(cwd);
+	appendPreviewTarget(branch ? `${cwd} ${branch}` : cwd);
 	const decision = await awaitPreviewApproval(
 		"Session prompt preview",
-		{
-			sessionId,
-			requestId: randomUUID(),
-			title: `Start a ${mode} session in ${basename(cwd)}`,
-			body: prompt,
-			prNumber: null,
-			kind: "ask",
-		},
+		handoffPreview(sessionId, { mode, cwd, prompt, startsAt }),
 		{
 			rejectionAdvice:
 				"No session was started. Revise the prompt to address every point above, then re-run the same command to preview the revision.",

@@ -1,11 +1,13 @@
 import chalk from "chalk";
 import { expandTilde } from "../shared/expandTilde";
 import { loadConfig } from "../shared/loadConfig";
+import { branchStartNote } from "./launchInRepo/branchStartNote";
 import { assertHandoffPromptLength } from "./launchInRepo/assertHandoffPromptLength";
 import {
 	type HandoffMode,
 	planHandoffLaunch,
 } from "./launchInRepo/planHandoffLaunch";
+import { reportHandoffStarted } from "./launchInRepo/reportHandoffStarted";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
 import { reviewHandoffPrompt } from "./launchInRepo/reviewHandoffPrompt";
 import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
@@ -17,11 +19,12 @@ type LaunchInRepoOptions = {
 	harness?: string;
 	model?: string | false;
 	confirmed?: boolean;
+	branch?: string;
 };
 
 async function startInRepo(
 	mode: HandoffMode,
-	{ repo, description, harness, model, confirmed }: LaunchInRepoOptions,
+	{ repo, description, harness, model, confirmed, branch }: LaunchInRepoOptions,
 ): Promise<void> {
 	const cwd = resolveTargetRepo(repo, expandTilde(loadConfig().clone.baseDir));
 	const draft = await readDescription(
@@ -29,19 +32,20 @@ async function startInRepo(
 		mode === "prompt" ? "prompt" : "description",
 	);
 	assertHandoffPromptLength(draft);
-	const start = planHandoffLaunch({ mode, cwd, harness, model });
+	const start = planHandoffLaunch({ mode, cwd, harness, model, branch });
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
+	const startsAt = await branchStartNote(cwd, branch);
 	const prompt = await reviewHandoffPrompt({
 		mode,
 		cwd,
 		prompt: draft,
+		branch,
+		startsAt,
 		confirmed,
 	});
 	if (prompt === undefined) return;
-	const sessionId = await start(prompt);
-	console.log(`Started ${mode} session ${sessionId} in ${cwd} with prompt:\n`);
-	console.log(prompt);
+	reportHandoffStarted({ mode, cwd, branch }, await start(prompt), prompt);
 }
 
 export async function launchInRepo(

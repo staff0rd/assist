@@ -4,14 +4,20 @@ import { daemonLog } from "../daemonLog";
 import { git, gitResult } from "./git";
 import { recordWorktree } from "./readWorktreeRegistry";
 import { worktreeStartPoint } from "./worktreeStartPoint";
+import { checkOutBranch } from "./checkOutBranch";
 
 const FETCH_TIMEOUT_MS = 60_000;
+
+export type WorktreeStrategy = {
+	trunk: boolean;
+	startPoint?: string;
+	branch?: string;
+};
 
 export async function addWorktree(
 	clone: string,
 	path: string,
-	trunk: boolean,
-	startPoint?: string,
+	{ trunk, startPoint, branch }: WorktreeStrategy,
 ): Promise<void> {
 	const fetched = await gitResult(
 		clone,
@@ -22,6 +28,7 @@ export async function addWorktree(
 		daemonLog(
 			`fetch before allocating a worktree for clone ${clone} failed, branching off local refs: ${fetched.error}`,
 		);
+	if (branch) return checkOutBranch(clone, path, branch);
 	const start = startPoint
 		? { ref: startPoint, track: false }
 		: await worktreeStartPoint(clone, trunk);

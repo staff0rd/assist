@@ -3,6 +3,7 @@ const CREATE_TYPES = new Set([
 	"create-assist",
 	"create-run",
 	"resume",
+	"resolve-branch",
 ]);
 
 const SESSION_REF_KEYS = ["sessionId", "joinSessionId", "launchedFrom"];
