@@ -18,6 +18,7 @@ export function autoApprovePreview(
 		requestId: preview.requestId,
 		decision: "approve",
 		autostart: true,
+		startYolo: session.yolo,
 	});
 	return true;
 }

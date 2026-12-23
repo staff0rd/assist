@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
+import { daemonLog } from "./daemonLog";
 import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
 
 vi.mock("./yoloEnabled", () => ({ yoloEnabled: () => true }));
@@ -10,6 +11,8 @@ const reportFailure = vi.hoisted(() => vi.fn());
 vi.mock("./autopilot/autopilotScheduler", () => ({
 	autopilotScheduler: { reportFailure },
 }));
+
+beforeEach(() => vi.clearAllMocks());
 
 type Waiter = SessionClient & { sent: Record<string, unknown>[] };
 
@@ -116,4 +119,49 @@ describe("auto-deciding with several previews open", () => {
 		expect(openIds()).toEqual(["pr"]);
 		expect(reportFailure).toHaveBeenCalledTimes(1);
 	});
+});
+
+describe.each([
+	["auto-approve", { autoApprove: true }],
+	["autopilot", { autopilot: "root" }],
+])("the run started by an %s approval", (_label, automatic) => {
+	const startable = { kind: "backlog-item", canStart: true };
+
+	it.each([true, false])("carries the session's yolo when it is %s", (yolo) => {
+		const { open } = setup({ ...automatic, yolo });
+
+		const [decision] = open("b1", startable).sent;
+
+		expect(decision).toMatchObject({ autostart: true, startYolo: yolo });
+		expect(daemonLog).toHaveBeenCalledWith(
+			expect.stringContaining(` startYolo=${yolo} `),
+		);
+	});
+
+	it("leaves yolo to the repo config when the session never set it", () => {
+		const { open } = setup(automatic);
+
+		const [decision] = open("b1", startable).sent;
+
+		expect(decision).toMatchObject({ autostart: true });
+		expect(decision).not.toHaveProperty("startYolo");
+		expect(daemonLog).toHaveBeenCalledWith(
+			expect.stringContaining(" startYolo=- "),
+		);
+	});
+});
+
+it("does not add the session's yolo to an approval by hand", () => {
+	const { coord, open } = setup({ yolo: true });
+	const waiter = open("b1", { kind: "backlog-item", canStart: true });
+
+	coord.decide({
+		sessionId: "1",
+		requestId: "b1",
+		decision: "approve",
+		autostart: true,
+	});
+
+	expect(waiter.sent).toHaveLength(1);
+	expect(waiter.sent[0]).not.toHaveProperty("startYolo");
 });

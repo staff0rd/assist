@@ -313,6 +313,24 @@ describe("propose inside a web session", () => {
 		);
 	});
 
+	it("starts the run with yolo off when the approval turns it off", async () => {
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			autostart: true,
+			startYolo: false,
+		});
+		mockRequestAssistSession.mockResolvedValue("8");
+
+		await propose({ json: writePayload(bug) });
+
+		const [item] = await allItems();
+		expect(mockRequestAssistSession).toHaveBeenCalledWith(
+			["backlog", "run", `a${item.id}`],
+			process.cwd(),
+			{ yolo: false },
+		);
+	});
+
 	it("starts the run in yolo on the picked node", async () => {
 		mockRequestPreviewDecision.mockResolvedValue({
 			decision: "approve",

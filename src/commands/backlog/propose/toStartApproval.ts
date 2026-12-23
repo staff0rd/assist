@@ -14,6 +14,7 @@ export function toStartApproval(decision: PreviewDecision): StartApproval {
 	return {
 		autostart,
 		...(autostart && decision.startOn && { startOn: decision.startOn }),
-		...(autostart && decision.startYolo === true && { yolo: true }),
+		...(autostart &&
+			decision.startYolo !== undefined && { yolo: decision.startYolo }),
 	};
 }

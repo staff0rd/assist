@@ -46,6 +46,7 @@ export type PreviewDecisionFields = {
 	alsoToChannel?: boolean;
 	autostart?: boolean;
 	startOn?: PreviewStartTarget;
+	/** Set either way, it overrides the repo's `sessions.yolo` config for the started run. */
 	startYolo?: boolean;
 	newSession?: NewSessionSettings;
 	selection?: PreviewSelection;

@@ -11,8 +11,11 @@ export function startProposedRun(
 	const itemId = formatItemId(id);
 	const args = ["backlog", "run", itemId];
 	const options =
-		startOn || yolo
-			? { ...(startOn && { node: startOn.node }), ...(yolo && { yolo }) }
+		startOn || yolo !== undefined
+			? {
+					...(startOn && { node: startOn.node }),
+					...(yolo !== undefined && { yolo }),
+				}
 			: undefined;
 	return startChainedSession(`a backlog run session for ${itemId}`, () =>
 		requestAssistSession(args, startOn?.cwd ?? cwd, options),

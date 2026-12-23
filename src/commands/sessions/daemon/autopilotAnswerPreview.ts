@@ -21,6 +21,7 @@ export function autopilotAnswerPreview(
 		requestId: preview.requestId,
 		decision: "approve",
 		...decision,
+		...(decision.autostart && { startYolo: session.yolo }),
 		autopilot: true,
 	});
 	return true;

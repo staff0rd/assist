@@ -89,6 +89,16 @@ describe("parsePreviewDecision", () => {
 		expect(parsed().autostart).toBe(false);
 	});
 
+	it("keeps an explicit startYolo false distinct from an absent one", () => {
+		const started = (startYolo?: unknown) =>
+			parsed({ autostart: true, startYolo }).startYolo;
+		expect(started(true)).toBe(true);
+		expect(started(false)).toBe(false);
+		expect(started()).toBeUndefined();
+		expect(started("yes")).toBeUndefined();
+		expect(parsed({ startYolo: true }).startYolo).toBeUndefined();
+	});
+
 	it("reads dismissed only when it is exactly true", () => {
 		expect(parsed({ dismissed: true }).dismissed).toBe(true);
 		expect(parsed({ dismissed: "yes" }).dismissed).toBe(false);

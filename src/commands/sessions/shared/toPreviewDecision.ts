@@ -9,7 +9,7 @@ import { toAttachments } from "./toAttachments";
 import { toChecklist } from "./toChecklist";
 import { toPreviewToggles } from "./toPreviewToggles";
 import { toReviewComments } from "./toReviewComments";
-import { toStartTarget } from "./toStartTarget";
+import { toStartFields } from "./toStartFields";
 import { toSelection } from "./toSelection";
 
 const REVIEW_EVENTS: PreviewReviewEvent[] = [
@@ -36,9 +36,7 @@ export function toPreviewDecision(
 		screenshots: toAttachments(msg.screenshots),
 		body: typeof msg.body === "string" ? msg.body : undefined,
 		...toPreviewToggles(msg),
-		autostart: msg.autostart === true,
-		startOn: msg.autostart === true ? toStartTarget(msg.startOn) : undefined,
-		startYolo: msg.autostart === true && msg.startYolo === true,
+		...toStartFields(msg),
 		newSession: newSessionSettingsSchema.safeParse(msg.newSession).data,
 		selection: toSelection(msg.selection),
 		checklist: toChecklist(msg.checklist),

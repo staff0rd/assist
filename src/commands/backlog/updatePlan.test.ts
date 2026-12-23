@@ -288,6 +288,24 @@ describe("update-plan inside a web session", () => {
 		);
 	});
 
+	it("starts the run with yolo off when the approval turns it off", async () => {
+		await seedItem();
+		mockRequestPreviewDecision.mockResolvedValue({
+			decision: "approve",
+			autostart: true,
+			startYolo: false,
+		});
+		mockRequestAssistSession.mockResolvedValue("8");
+
+		await updatePlan("a1", { json: writePayload(restructured) });
+
+		expect(mockRequestAssistSession).toHaveBeenCalledWith(
+			["backlog", "run", "a1"],
+			process.cwd(),
+			{ yolo: false },
+		);
+	});
+
 	it("starts an item from another repo in that repo's clone", async () => {
 		await seedItem(undefined, "github.com/me/other");
 		mockRequestPreviewDecision.mockResolvedValue({
