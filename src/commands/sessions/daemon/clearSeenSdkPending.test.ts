@@ -48,4 +48,33 @@ describe("clearSeenSdkPending", () => {
 		);
 		expect(session.sdkPending).toEqual(["gimme url"]);
 	});
+
+	it.each(["/compact", "/compact keep the  API notes"])(
+		"clears a sent %j once its row follows the summary, not before",
+		(sent) => {
+			const args = sent.replace("/compact", "").trim();
+			const summary = {
+				type: "user",
+				isCompactSummary: true,
+				message: { role: "user", content: `Summary: the user ran ${sent}` },
+			};
+			const command = {
+				type: "user",
+				message: {
+					role: "user",
+					content: `<command-name>/compact</command-name>\n<command-args>${args}</command-args>`,
+				},
+			};
+			const session = { id: "6", sdkPending: [sent] } as Session;
+
+			clearSeenSdkPending(session, claudeConversationReader.events([summary]));
+			expect(session.sdkPending).toEqual([sent]);
+
+			clearSeenSdkPending(
+				session,
+				claudeConversationReader.events([summary, command]),
+			);
+			expect(session.sdkPending).toBeUndefined();
+		},
+	);
 });

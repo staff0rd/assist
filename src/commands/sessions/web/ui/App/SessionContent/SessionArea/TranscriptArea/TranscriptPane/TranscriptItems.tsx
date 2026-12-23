@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { TranscriptMessage } from "../../../../../types";
+import { foldCompactCommands } from "./foldCompactCommands";
 import { groupToolRuns } from "./groupToolRuns";
 import { type OnRewind, useRewindConfirm } from "./rewind/useRewindConfirm";
 import { ToolRunRow } from "./ToolRunRow";
@@ -19,7 +20,7 @@ export function TranscriptItems({
 	onTooVerbose?: OnTooVerbose;
 	onRewind?: OnRewind;
 }) {
-	const items = groupToolRuns(messages);
+	const items = groupToolRuns(foldCompactCommands(messages));
 	const replyActions = useReplyActions(items, onTooVerbose);
 	const rewind = useRewindConfirm(items, onRewind);
 	const rows = items.map((item, index) => {
