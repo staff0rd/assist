@@ -1,3 +1,10 @@
+## [0.1412.1](https://github.com/staff0rd/assist/compare/v0.1412.0...v0.1412.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* use target repo's prompt harness ([5a923c8](https://github.com/staff0rd/assist/commit/5a923c845a17932278eeacd81b6296ae4eb30c6c))
+
 # [0.1412.0](https://github.com/staff0rd/assist/compare/v0.1411.0...v0.1412.0) (2026-12-23)
 
 
