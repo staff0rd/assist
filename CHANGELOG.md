@@ -1,3 +1,10 @@
+# [0.1385.0](https://github.com/staff0rd/assist/compare/v0.1384.0...v0.1385.0) (2026-12-23)
+
+
+### Features
+
+* ask before discarding comments ([87cdecb](https://github.com/staff0rd/assist/commit/87cdecb8e79eec8b32f36a339def612f93e4ba8a))
+
 # [0.1384.0](https://github.com/staff0rd/assist/compare/v0.1383.0...v0.1384.0) (2026-12-23)
 
 
