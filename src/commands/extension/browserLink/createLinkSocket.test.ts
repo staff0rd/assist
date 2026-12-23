@@ -95,7 +95,7 @@ describe("createLinkSocket", () => {
 		);
 		await vi.advanceTimersByTimeAsync(20_000);
 		expect(probedAt.length).toBeGreaterThanOrEqual(20);
-		expect(largestGap(probedAt)).toBeLessThanOrEqual(1_000);
+		expect(largestGap(probedAt)).toBeLessThanOrEqual(900);
 	});
 
 	it("starts over with a fast retry after a link that came back drops again", async () => {

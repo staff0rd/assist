@@ -1,5 +1,5 @@
 const FIRST_RETRY_MS = 250;
-const FAST_RETRY_MS = 500;
+const FAST_RETRY_MS = 400;
 const SLOW_RETRY_MS = 5_000;
 const FAST_FOR_MS = 30_000;
 
@@ -14,7 +14,7 @@ export function createLinkRetry(retry: () => void) {
 			: SLOW_RETRY_MS;
 
 	return {
-		/** How long an attempt may look for the server, so that with the wait after it fast attempts start within a second of each other. */
+		/** How long an attempt may look for the server, so that with the wait after it fast attempts start well within a second of each other. */
 		probeMs: waitMs,
 		connected(): void {
 			downSince = undefined;
