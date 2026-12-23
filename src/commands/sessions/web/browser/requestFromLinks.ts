@@ -19,7 +19,9 @@ export function requestFromLinks<S extends { send: (data: string) => void }>({
 		choice?: string,
 		onGrant?: OnGrant,
 	): Promise<BrowserRelayReply> => {
-		const links = await state.connected(choice);
+		const links = await state.connected(choice, {
+			awaitReconnect: request.op !== "status",
+		});
 		const browsers = state.ranked().map((link) => link.browser);
 		const ask = askLink(
 			replies,

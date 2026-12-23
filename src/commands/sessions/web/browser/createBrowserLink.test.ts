@@ -61,23 +61,49 @@ describe("createBrowserLink", () => {
 		});
 	});
 
-	it("waits for a recently seen extension to reconnect", async () => {
-		const link = createBrowserLink({ reconnectWaitMs: 5000 });
-		const reply = link.request({ op: "status" }, 1000);
-		await vi.advanceTimersByTimeAsync(100);
-		const ws = connect(link);
-		await vi.advanceTimersByTimeAsync(0);
-		const { id } = ws.sent[0] as { id: string };
-		ws.receive({ type: "response", id, ok: false, error: "nope" });
-		await expect(reply).resolves.toMatchObject({ ok: false, error: "nope" });
+	it("answers status without waiting, even just after a disconnect", async () => {
+		const link = createBrowserLink();
+		connect(link).emit("close");
+		vi.advanceTimersByTime(12_000);
+		await expect(link.request({ op: "status" }, 1000)).rejects.toMatchObject({
+			status: 503,
+			message:
+				"no assist extension is connected to this web server; the last one disconnected 12s ago",
+		});
 	});
 
-	it("gives up when the extension does not reconnect in time", async () => {
-		const link = createBrowserLink({ reconnectWaitMs: 5000 });
-		const reply = link.request({ op: "status" }, 1000);
-		const assertion = expect(reply).rejects.toMatchObject({ status: 503 });
-		await vi.advanceTimersByTimeAsync(5000);
-		await assertion;
+	it("sends a command once a dropped extension reconnects within a second", async () => {
+		const link = createBrowserLink();
+		connect(link).emit("close");
+		const reply = link.request({ op: "read" }, 1000);
+		await vi.advanceTimersByTimeAsync(900);
+		const ws = connect(link);
+		await vi.advanceTimersByTimeAsync(0);
+		answer(ws, { ok: true, result: { tabUrl: "", tree: "" } });
+		await expect(reply).resolves.toMatchObject({ ok: true });
+	});
+
+	it("fails other commands after waiting a second for a reconnect", async () => {
+		const link = createBrowserLink();
+		connect(link).emit("close");
+		const settled = vi.fn();
+		link.request({ op: "read" }, 1000).catch(settled);
+		await vi.advanceTimersByTimeAsync(999);
+		expect(settled).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync(1);
+		expect(settled).toHaveBeenCalledWith(
+			expect.objectContaining({
+				status: 503,
+				message: expect.stringContaining("disconnected 1s ago"),
+			}),
+		);
+	});
+
+	it("does not mention a disconnect when no extension ever connected", async () => {
+		const link = createBrowserLink();
+		await expect(link.request({ op: "status" }, 1000)).rejects.toMatchObject({
+			message: "no assist extension is connected to this web server",
+		});
 	});
 
 	it("times out when the extension does not reply", async () => {

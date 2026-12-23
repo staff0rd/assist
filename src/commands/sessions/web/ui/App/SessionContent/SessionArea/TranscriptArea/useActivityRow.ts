@@ -1,5 +1,5 @@
 import type { SessionInfo } from "../../../../types";
-import { formatToolElapsed } from "./formatToolElapsed";
+import { formatToolElapsed } from "../../../../../../../../shared/formatToolElapsed";
 import { useTickingSeconds } from "./useTickingSeconds";
 
 function activityText(session: SessionInfo): string | undefined {

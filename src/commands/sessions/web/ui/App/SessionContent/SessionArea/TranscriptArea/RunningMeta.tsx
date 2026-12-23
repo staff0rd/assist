@@ -1,4 +1,4 @@
-import { formatToolElapsed } from "./formatToolElapsed";
+import { formatToolElapsed } from "../../../../../../../../shared/formatToolElapsed";
 import { useTickingSeconds } from "./useTickingSeconds";
 
 export function RunningMeta({ startedAt }: { startedAt: number }) {
