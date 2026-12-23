@@ -18,6 +18,7 @@ describe("PhoneInputDock", () => {
 			<PhoneInputDock
 				harness={"future-harness" as HarnessKind}
 				cwd="/repo"
+				draftSessionId="s1"
 				waiting={false}
 				keyboardOpen={false}
 				onSend={() => {}}

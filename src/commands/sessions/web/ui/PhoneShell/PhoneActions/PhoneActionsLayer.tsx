@@ -1,4 +1,10 @@
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import { useStarredSessions } from "../../App/useStarredSessions";
 import type { SessionInfo } from "../../types";
 import type { SessionSocket } from "../../useSessionSocket";
@@ -20,6 +26,10 @@ export function PhoneActionsLayer({
 }) {
 	const { isStarred, toggleStar } = useStarredSessions();
 	const [target, setTarget] = useState<Target | null>(null);
+	const { switchRequest } = socket;
+	useEffect(() => {
+		if (switchRequest) setTarget(null);
+	}, [switchRequest]);
 	const ended = useEndedToast();
 	const { markDismissed, announceEnded } = ended;
 

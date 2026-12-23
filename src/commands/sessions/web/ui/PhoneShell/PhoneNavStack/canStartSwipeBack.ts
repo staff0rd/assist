@@ -1,9 +1,9 @@
 import type { SwipeBackSources } from "./swipeBackDriver";
 
 function isModalOpen(): boolean {
-	return (
-		document.querySelector(".MuiModal-root:not(.MuiModal-hidden)") !== null
-	);
+	return [
+		...document.querySelectorAll(".MuiModal-root:not(.MuiModal-hidden)"),
+	].some((modal) => !modal.closest("[inert]"));
 }
 
 export function canStartSwipeBack({ state, target }: SwipeBackSources) {

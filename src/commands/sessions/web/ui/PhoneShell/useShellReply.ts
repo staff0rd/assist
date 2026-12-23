@@ -13,7 +13,7 @@ type ReplyTargets = {
 
 export function useShellReply(
 	commands: SlashCommand[],
-	draftSessionId: string | undefined,
+	draftSessionId: string,
 	{ onSend, onRunShell, locked, suggestion }: ReplyTargets,
 ) {
 	const shell = useShellMode(Boolean(onRunShell));

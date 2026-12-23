@@ -103,8 +103,7 @@ function swipe(toX: number) {
 	touch("touchEnd", toX, 2000);
 }
 
-const onSession = () =>
-	screen.queryByRole("button", { name: "Back to a1", hidden: true }) !== null;
+const onSession = () => screen.queryByLabelText("Back to a1") !== null;
 
 const socket = { sessions: [], history: [] } as unknown as SessionSocket;
 
@@ -186,7 +185,7 @@ describe("PhoneNavStack", () => {
 		tap("open /backlog/a1");
 		tap("open /session/s1");
 		swipe(300);
-		await new Promise((r) => setTimeout(r, 0));
+		await new Promise((r) => setTimeout(r, 100));
 		expect(onSession()).toBe(true);
 	});
 

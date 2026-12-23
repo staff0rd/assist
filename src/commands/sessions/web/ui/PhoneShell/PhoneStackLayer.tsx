@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import { useTheme } from "@mui/material/styles";
 import { useForkRef } from "@mui/material/utils";
 import { ErrorBoundary } from "../App/AppShell/AppRoutes/AppLayout/ErrorBoundary";
+import { PhoneLayerModals } from "./PhoneLayerModals";
 import type { NavStackLayer } from "./PhoneNavStack/navStackLayers";
 import { phonePageLabel } from "./PhoneNavStack/phonePageLabel";
 import { PhoneStackPageContext } from "./PhoneNavStack/usePhoneStackPage";
@@ -54,9 +55,11 @@ export function PhoneStackLayer({
 					beneathLabel: below && phonePageLabel(below, routes.socket),
 				}}
 			>
-				<ErrorBoundary>
-					<PhoneRoutes {...routes} location={location} restore={restore} />
-				</ErrorBoundary>
+				<PhoneLayerModals>
+					<ErrorBoundary>
+						<PhoneRoutes {...routes} location={location} restore={restore} />
+					</ErrorBoundary>
+				</PhoneLayerModals>
 			</PhoneStackPageContext.Provider>
 		</Box>
 	);

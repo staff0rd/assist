@@ -17,7 +17,7 @@ type Props = {
 	stop?: ReplyStop;
 	locked?: string;
 	suggestion?: string;
-	draftSessionId?: string;
+	draftSessionId: string;
 };
 
 export function PhoneInputDock({

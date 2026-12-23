@@ -27,7 +27,7 @@ export function PhoneReplyBar({
 	stop?: ReplyStop;
 	locked?: string;
 	suggestion?: string;
-	draftSessionId?: string;
+	draftSessionId: string;
 }) {
 	const { reply, shell, send, pendingSuggestion } = useShellReply(
 		commands,

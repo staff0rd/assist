@@ -5,19 +5,17 @@ import { PhoneActionsLayer } from "./PhoneShell/PhoneActions/PhoneActionsLayer";
 import { PhoneNodesSheet } from "./PhoneShell/PhoneNodesSheet";
 import { usePhoneNodeUpdates } from "./PhoneShell/PhoneNodeUpdates/usePhoneNodeUpdates";
 import { PhoneNewSessionSheet } from "./PhoneShell/PhoneNewSession/PhoneNewSessionSheet";
-import { useNewSessionSheet } from "./PhoneShell/PhoneNewSession/useNewSessionSheet";
 import { phoneShellSx } from "./PhoneShell/phoneShellSx";
 import { PhoneNavStack } from "./PhoneShell/PhoneNavStack";
 import { useHealthRecheck } from "./PhoneShell/useHealthRecheck";
 import { useKeyboardViewport } from "./PhoneShell/useKeyboardViewport";
-import { usePhoneNodesSheet } from "./PhoneShell/usePhoneNodesSheet";
+import { usePhoneShellSheets } from "./PhoneShell/usePhoneShellSheets";
 import { useSessionSocket } from "./useSessionSocket";
 
 export function PhoneShell() {
 	const socket = useSessionSocket();
 	const viewport = useKeyboardViewport();
-	const sheet = usePhoneNodesSheet();
-	const newSession = useNewSessionSheet();
+	const { nodes, newSession } = usePhoneShellSheets(socket);
 	useHealthRecheck(socket.reconnecting);
 	const updates = usePhoneNodeUpdates(
 		socket.nodeSelection,
@@ -39,7 +37,7 @@ export function PhoneShell() {
 						<PhoneNavStack
 							socket={socket}
 							keyboardOpen={viewport.keyboardOpen}
-							onOpenNodes={sheet.openList}
+							onOpenNodes={nodes.openList}
 							onNewSession={newSession.show}
 						/>
 					</PhoneAutopilotProvider>
@@ -52,8 +50,8 @@ export function PhoneShell() {
 				socket={socket}
 			/>
 			<PhoneNodesSheet
-				view={sheet.view}
-				onView={sheet.setView}
+				view={nodes.view}
+				onView={nodes.setView}
 				status={socket}
 				updates={updates}
 			/>
