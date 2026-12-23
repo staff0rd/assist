@@ -1,3 +1,10 @@
+# [0.1399.0](https://github.com/staff0rd/assist/compare/v0.1398.0...v0.1399.0) (2026-12-23)
+
+
+### Features
+
+* mark edits in issue and PR previews ([f4d032e](https://github.com/staff0rd/assist/commit/f4d032eeefa2c8b5451e4ed6984f436e3c8d5dde))
+
 # [0.1398.0](https://github.com/staff0rd/assist/compare/v0.1397.0...v0.1398.0) (2026-12-23)
 
 
