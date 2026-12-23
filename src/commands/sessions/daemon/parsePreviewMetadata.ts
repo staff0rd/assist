@@ -9,12 +9,16 @@ export function parsePreviewMetadata(
 			label,
 			value: text,
 			url,
+			icon,
 		} = (entry ?? {}) as Record<string, unknown>;
 		if (typeof label !== "string" || typeof text !== "string") return [];
 		return [
-			typeof url === "string"
-				? { label, value: text, url }
-				: { label, value: text },
+			{
+				label,
+				value: text,
+				...(typeof url === "string" && { url }),
+				...(icon === "blocked" && { icon }),
+			},
 		];
 	});
 	return items.length > 0 ? items : undefined;

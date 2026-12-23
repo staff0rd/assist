@@ -1,4 +1,5 @@
 import type { PreviewMetadata } from "../../sessions/shared/SessionInfoBase";
+import { blockedByPreviewMetadata } from "./blockedByPreviewMetadata";
 import type { CurrentIssueMetadata } from "./prepareIssueEdit";
 import type { EditIssueMetadata } from "./resolveEditIssueMetadata";
 
@@ -21,5 +22,8 @@ export function editIssuePreviewMetadata(
 			url: `https://github.com/${owner}/${repo}/issues/${number}`,
 		});
 	}
+	const slug = metadata?.child.split("#")[0] ?? "";
+	for (const link of metadata?.blockedBy ?? [])
+		rows.push(blockedByPreviewMetadata(slug, link));
 	return rows;
 }

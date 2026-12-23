@@ -20,6 +20,16 @@ describe("parsePreviewMetadata", () => {
 		]);
 	});
 
+	it("keeps the blocked icon and drops an unknown one", () => {
+		const entry = { label: "Add blocked by", value: "#41 Configure" };
+		expect(
+			parsePreviewMetadata([
+				{ ...entry, icon: "blocked" },
+				{ ...entry, icon: "skull" },
+			]),
+		).toEqual([{ ...entry, icon: "blocked" }, entry]);
+	});
+
 	it("drops entries that are not a label and a value", () => {
 		expect(
 			parsePreviewMetadata([{ label: "Type" }, "Epic", null, { value: "x" }]),

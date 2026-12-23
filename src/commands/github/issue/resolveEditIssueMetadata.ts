@@ -1,24 +1,26 @@
-import { failEditIssueChange } from "./failEditIssueChange";
-import { fetchIssueNodeId } from "./fetchIssueNodeId";
-import { resolveIssueType } from "./fixStructure/resolveIssueType";
-import { resolveOrgIssueTypes } from "./fixStructure/resolveOrgIssueTypes";
+import type { BlockedByLink } from "./BlockedByLink";
 import type { IssueType } from "./fixStructure/types";
+import { resolveAddedBlockedBy } from "./resolveAddedBlockedBy";
+import { resolveEditIssueId } from "./resolveEditIssueId";
 import {
-	type CreateIssueParent,
-	resolveCreateIssueParent,
-} from "./resolveCreateIssueParent";
+	type EditIssueParent,
+	resolveEditIssueParent,
+} from "./resolveEditIssueParent";
+import { resolveEditIssueType } from "./resolveEditIssueType";
 import { resolveIssueRepoTarget } from "./resolveIssueRepoTarget";
 
 export type EditIssueMetadata = {
 	child: string;
 	childId: string;
 	issueType?: IssueType;
-	parent?: CreateIssueParent & { label: string };
+	parent?: EditIssueParent;
+	blockedBy?: BlockedByLink[];
 };
 
 type EditIssueMetadataArgs = {
 	parent?: string;
 	type?: string;
+	blockedBy?: string[];
 };
 
 export function resolveEditIssueMetadata(
@@ -26,39 +28,22 @@ export function resolveEditIssueMetadata(
 	repo: string | undefined,
 	args: EditIssueMetadataArgs,
 ): EditIssueMetadata | undefined {
-	if (!args.parent && !args.type) return undefined;
+	const { parent, type, blockedBy = [] } = args;
+	if (!parent && !type && blockedBy.length === 0) return undefined;
 	const target = resolveIssueRepoTarget(repo);
 	const child = `${target.owner}/${target.repo}#${number}`;
 
-	let issueType: IssueType | undefined;
-	if (args.type) {
-		try {
-			issueType = resolveIssueType(
-				resolveOrgIssueTypes(target.owner),
-				args.type,
-			);
-		} catch (error) {
-			failEditIssueChange(`the issue type of ${child}`, error);
-		}
-	}
-
-	const change = args.parent
-		? `the parent of ${child}`
-		: `the issue type of ${child}`;
-	try {
-		const childId = fetchIssueNodeId({ ...target, number });
-		if (!args.parent) return { child, childId, issueType };
-		const parent = resolveCreateIssueParent(target, args.parent);
-		return {
-			child,
-			childId,
-			issueType,
-			parent: {
-				...parent,
-				label: `${parent.owner}/${parent.repo}#${parent.number}`,
-			},
-		};
-	} catch (error) {
-		failEditIssueChange(change, error);
-	}
+	const issueType = type
+		? resolveEditIssueType(target.owner, child, type)
+		: undefined;
+	const childId = resolveEditIssueId({ ...target, number }, child, args);
+	return {
+		child,
+		childId,
+		issueType,
+		parent: parent ? resolveEditIssueParent(target, child, parent) : undefined,
+		blockedBy: blockedBy.length
+			? resolveAddedBlockedBy(target, child, childId, blockedBy)
+			: undefined,
+	};
 }

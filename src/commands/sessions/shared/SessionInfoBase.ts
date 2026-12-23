@@ -44,6 +44,8 @@ export type PreviewMetadata = {
 	label: string;
 	value: string;
 	url?: string;
+	/** Shown in place of the label, which becomes its tooltip and accessible name. */
+	icon?: "blocked";
 };
 
 export type PreviewTitleLink = {

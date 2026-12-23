@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PreviewMetadataList } from "./PreviewMetadataList";
 
 afterEach(cleanup);
@@ -36,5 +36,40 @@ describe("PreviewMetadataList", () => {
 
 		expect(screen.getByText("acme/widgets")).toBeTruthy();
 		expect(screen.queryByRole("link")).toBeNull();
+	});
+
+	it("shows entries sharing a label, each behind a focusable icon named by it", async () => {
+		const errorSpy = vi.spyOn(console, "error");
+		render(
+			<PreviewMetadataList
+				items={[
+					{
+						label: "Add blocked by",
+						value: "#41 Configure features",
+						url: "https://github.com/acme/widgets/issues/41",
+						icon: "blocked",
+					},
+					{
+						label: "Add blocked by",
+						value: "acme/platform#7 Region settings",
+						url: "https://github.com/acme/platform/issues/7",
+						icon: "blocked",
+					},
+				]}
+			/>,
+		);
+
+		const icons = screen.getAllByRole("img", { name: "Add blocked by" });
+		expect(icons.map((icon) => icon.tabIndex)).toEqual([0, 0]);
+		expect(screen.queryByText(/Add blocked by/)).toBeNull();
+		expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+			["#41 Configure features", "acme/platform#7 Region settings"],
+		);
+		expect(errorSpy).not.toHaveBeenCalled();
+
+		fireEvent.mouseOver(icons[0]);
+		expect((await screen.findByRole("tooltip")).textContent).toBe(
+			"Add blocked by",
+		);
 	});
 });

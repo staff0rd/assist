@@ -45,21 +45,23 @@ Display the result to the user.
 
 ## Action: edit
 
-Rework the issue's body or title in the assist web preview pane. This is what a bare issue reference runs. Run it and nothing else:
+Rework the issue's body, title or Blocked by links in the assist web preview pane. This is what a bare issue reference runs. Run it and nothing else:
 
 ```
-assist github issue edit <number> -R <owner>/<repo> [--screenshot '[Group/]Caption=path']... 2>&1
+assist github issue edit <number> -R <owner>/<repo> [--blocked-by <issue>]... [--screenshot '[Group/]Caption=path']... 2>&1
 ```
 
 If you already know the body you want (e.g. the user asked for a specific rewrite), read the current body with `gh issue view`, compose the revision, and pass it with `--body -` on stdin so the first preview shows your proposal rather than the unchanged body.
 
 To rename the issue (e.g. splitting a sub-task), pass `--title <title>`; the preview header shows `old → new` above the current body (or `--body`), and approval pushes both. Never rename with `gh issue edit` or `gh api`.
 
+To record that another issue blocks this one, pass `--blocked-by <issue>`, once per issue, rather than writing the dependency in the body. It combines with `--title` and `--body` in one preview, so a single approval can swap a "Depends on" sentence for a link.
+
 When you already have an image or video to add to the issue (e.g. a file the user pointed at on disk), pass it with `--screenshot '[Group/]Caption=path'`, once per file, rather than asking the user to drop it into the preview. It is attached under the body's `## Screenshots` section for you; never author that section yourself.
 
 For a targeted change to the current body (strike items out, tick a box), run `assist github issue edit <number> -R <owner>/<repo> --fetch` first: it writes the current body to the working file and prints its path without opening a preview. Edit that file in place, then run the command without `--fetch` so the first preview shows your revision. Never run it without `--fetch` just to get the body.
 
-Do not check for a web session yourself — the command already knows. In a web session it fetches the issue's current body, opens it in the preview pane, and pushes the pane's markdown back on approval; outside one it just prints the issue, or with `--title` / `--screenshot` applies the rename / attaches the files directly. Only the body and title are ever touched — labels are left to the label command below, and assignees and state are left alone.
+Do not check for a web session yourself — the command already knows. In a web session it fetches the issue's current body, opens it in the preview pane, and pushes the pane's markdown back on approval; outside one it just prints the issue, or with `--title` / `--blocked-by` / `--screenshot` applies the rename / adds the links / attaches the files directly. Only what you pass is touched — labels are left to the label command below, and assignees and state are left alone.
 
 To add or remove labels, run the label command. It applies directly with no preview and prints one line per issue changed; it touches only labels, never the body or title. Never change labels with `gh issue edit` or `gh api`.
 
@@ -194,7 +196,7 @@ List the available actions and their arguments:
 
 - `/github view <ref>` — print an issue to chat (ref optional; falls back to the session item's GitHub issue).
 - `/github <owner/repo#number>` — rework that issue in the web preview pane (see `edit`).
-- `/github edit [ref]` — rework the issue body or title (`--title`) in the web preview pane (what a bare `/github <ref>` runs; the command prints the issue instead when there is no web session).
+- `/github edit [ref]` — rework the issue body, title (`--title`) or Blocked by links (`--blocked-by`) in the web preview pane (what a bare `/github <ref>` runs; the command prints the issue instead when there is no web session).
 - `/github create <request>` — create an issue from a free-form request naming its repo, labels, project and milestone (previewed for approval before creating).
 - `/github associate <ref> [id]` — associate a GitHub issue with a backlog item (id optional; falls back to the session item).
 - `/github update [ref]` — post a concise session-summary comment to the issue (previewed for approval before posting).
