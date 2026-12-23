@@ -4,9 +4,28 @@ import { join } from "node:path";
 import { getStoreDir, loadJson, saveJson } from "../../shared/loadJson";
 import { slackSessionDir } from "./slackSessionDir";
 
-type SlackSendApproval = { text?: string };
+export type SlackSend = {
+	text: string;
+	channelId: string;
+	threadTs?: string;
+	alsoToChannel: boolean;
+};
+
+/** `inNewThread` is a reply to a thread whose ts was unknown at approval, so any ts matches. */
+export type SlackSendApproval = SlackSend & { inNewThread?: boolean };
 
 const normalise = (text: string) => text.replace(/\r\n?/g, "\n").trim();
+
+function covers(approval: Partial<SlackSendApproval>, send: SlackSend) {
+	return (
+		approval.text === normalise(send.text) &&
+		approval.channelId === send.channelId &&
+		approval.alsoToChannel === send.alsoToChannel &&
+		(approval.inNewThread
+			? send.threadTs !== undefined
+			: approval.threadTs === send.threadTs)
+	);
+}
 
 export function slackSendApprovals(sessionId: string) {
 	const relativeDir = join(slackSessionDir(sessionId), "sends");
@@ -30,19 +49,21 @@ export function slackSendApprovals(sessionId: string) {
 	};
 
 	return {
-		record(texts: string[]): void {
+		record(approvals: SlackSendApproval[]): void {
 			mkdirSync(dir, { recursive: true });
-			for (const text of texts)
+			for (const approval of approvals)
 				saveJson<SlackSendApproval>(join(relativeDir, `${randomUUID()}.json`), {
-					text: normalise(text),
+					...approval,
+					text: normalise(approval.text),
 				});
 		},
-		consume(text: string): boolean {
-			const wanted = normalise(text);
+		consume(send: SlackSend): boolean {
 			return approvalFiles().some(
 				(name) =>
-					loadJson<SlackSendApproval>(join(relativeDir, name)).text ===
-						wanted && claim(name),
+					covers(
+						loadJson<Partial<SlackSendApproval>>(join(relativeDir, name)),
+						send,
+					) && claim(name),
 			);
 		},
 	};

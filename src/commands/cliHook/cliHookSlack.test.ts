@@ -24,6 +24,8 @@ import { cliHook } from "../cliHook";
 import { clearSlackSession } from "../slack/clearSlackSession";
 import { postSlackMessage } from "../slack/postSlackMessage";
 
+const ID = "C012AB3CD";
+const THREAD = "1798000135.499089";
 const TEXT = "Fixed in **v2**.\n\nSee [the PR](https://x/1).";
 const APPROVED = { decision: "approve" };
 const log = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -41,7 +43,7 @@ async function send(
 		JSON.stringify({
 			hook_event_name: "PreToolUse",
 			tool_name: `mcp__claude_ai_Slack__${tool}`,
-			tool_input: { channel_id: "C1", message, ...extra },
+			tool_input: { channel_id: ID, message, ...extra },
 		}),
 	);
 	log.mockClear();
@@ -83,25 +85,78 @@ afterEach(() => {
 
 describe("cli-hook Slack sends in a web session", () => {
 	it("denies a direct send, then allows the same text once after approval", async () => {
-		const denied = await send(TEXT, { thread_ts: "1798000135.499089" });
+		const denied = await send(TEXT, { thread_ts: THREAD });
 		expect(denied?.permissionDecision).toBe("deny");
 		expect(denied?.permissionDecisionReason).toContain("assist slack post");
 
-		await postSlackMessage("#eng", { body: TEXT });
+		await postSlackMessage("#eng", { channelId: ID, body: TEXT });
 
 		expect(await send(TEXT)).toBeUndefined();
 		expect(await decision(TEXT)).toBe("deny");
 	});
 
+	it.each([
+		["channel", { channel_id: "C0OTHER01" }],
+		["thread", { thread_ts: "1798000999.000001" }],
+		["missing thread", { thread_ts: undefined }],
+		["also-send-to-channel choice", { reply_broadcast: false }],
+		["missing also-send-to-channel choice", { reply_broadcast: undefined }],
+	])(
+		"denies a reply with a changed %s, keeping the approval",
+		async (_, change) => {
+			awaitPreviewApproval.mockResolvedValue({
+				...APPROVED,
+				alsoToChannel: true,
+			});
+			await postSlackMessage("#eng", {
+				channelId: ID,
+				body: TEXT,
+				thread: { ts: THREAD },
+			});
+			const approved = { thread_ts: THREAD, reply_broadcast: true };
+
+			expect(await decision(TEXT, { ...approved, ...change })).toBe("deny");
+			expect(await decision(TEXT, approved)).toBeUndefined();
+		},
+	);
+
+	it.each([
+		["a thread", { thread_ts: THREAD }],
+		["reply_broadcast", { reply_broadcast: true }],
+	])("denies a channel post sent with %s", async (_, extra) => {
+		await postSlackMessage("#eng", { channelId: ID, body: TEXT });
+
+		expect(await decision(TEXT, extra)).toBe("deny");
+		expect(await decision(TEXT)).toBeUndefined();
+	});
+
+	it("sends each part of a batch with its own also-send-to-channel choice", async () => {
+		awaitPreviewApproval
+			.mockResolvedValueOnce({ ...APPROVED, alsoToChannel: true })
+			.mockResolvedValueOnce({ ...APPROVED, alsoToChannel: false });
+		await postSlackMessage("#eng", {
+			channelId: ID,
+			parts: parts("one", "two"),
+			thread: { ts: THREAD },
+		});
+		const reply = (text: string, reply_broadcast: boolean) =>
+			decision(text, { thread_ts: THREAD, reply_broadcast });
+
+		expect(await reply("one", false)).toBe("deny");
+		expect(await reply("two", true)).toBe("deny");
+		expect(await reply("one", true)).toBeUndefined();
+		expect(await reply("two", false)).toBeUndefined();
+	});
+
 	it("applies to scheduled messages", async () => {
 		const schedule = () => decision(TEXT, {}, "slack_schedule_message");
 		expect(await schedule()).toBe("deny");
-		await postSlackMessage("#eng", { body: TEXT });
+		await postSlackMessage("#eng", { channelId: ID, body: TEXT });
 		expect(await schedule()).toBeUndefined();
 	});
 
 	it("ignores line endings and surrounding whitespace, but not other changes", async () => {
-		await postSlackMessage("#eng", { body: TEXT });
+		await postSlackMessage("#eng", { channelId: ID, body: TEXT });
 		expect(await decision(TEXT.replace("v2", "v3"))).toBe("deny");
 		expect(
 			await decision(`\n${TEXT.replaceAll("\n", "\r\n")}\r\n`),
@@ -113,25 +168,27 @@ describe("cli-hook Slack sends in a web session", () => {
 	});
 
 	it("does not carry an approval to another session", async () => {
-		await postSlackMessage("#eng", { body: TEXT });
+		await postSlackMessage("#eng", { channelId: ID, body: TEXT });
 		vi.stubEnv("ASSIST_SESSION_ID", "s2");
 		expect(await decision(TEXT)).toBe("deny");
 	});
 
 	it("drops approvals left under a reused session id", async () => {
-		await postSlackMessage("#eng", { body: TEXT });
+		await postSlackMessage("#eng", { channelId: ID, body: TEXT });
 		clearSlackSession("s1");
 		expect(await decision(TEXT)).toBe("deny");
 	});
 
 	it("allows nothing after a rejected or superseded preview", async () => {
 		awaitPreviewApproval.mockImplementation(rejects);
-		await expect(postSlackMessage("#eng", { body: TEXT })).rejects.toThrow();
+		await expect(
+			postSlackMessage("#eng", { channelId: ID, body: TEXT }),
+		).rejects.toThrow();
 		expect(await decision(TEXT)).toBe("deny");
 	});
 
 	it("denies link previews without using up the approval", async () => {
-		await postSlackMessage("#eng", { body: TEXT });
+		await postSlackMessage("#eng", { channelId: ID, body: TEXT });
 		expect(await decision(TEXT, { unfurl_app_links: true })).toBe("deny");
 		expect(await decision(TEXT)).toBeUndefined();
 	});
@@ -147,14 +204,25 @@ describe("cli-hook Slack sends in a web session", () => {
 			.mockResolvedValueOnce(APPROVED)
 			.mockImplementationOnce(rejects);
 		await expect(
-			postSlackMessage("#eng", { parts: parts("one", "same", "same") }),
+			postSlackMessage("#eng", {
+				channelId: ID,
+				parts: parts("one", "same", "same"),
+			}),
 		).rejects.toThrow();
 		expect(await decision("one")).toBe("deny");
 
-		await postSlackMessage("#eng", { parts: parts("one", "same", "same") });
+		await postSlackMessage("#eng", {
+			channelId: ID,
+			parts: parts("one", "same", "same"),
+		});
 
-		expect(await decision("one")).toBeUndefined();
 		const reply = { thread_ts: "1.2" };
+		expect(await decision("one", reply)).toBe("deny");
+		expect(await decision("one")).toBeUndefined();
+		expect(await decision("same")).toBe("deny");
+		expect(await decision("same", { ...reply, reply_broadcast: true })).toBe(
+			"deny",
+		);
 		expect(await decision("same", reply)).toBeUndefined();
 		expect(await decision("same", reply)).toBeUndefined();
 		expect(await decision("same", reply)).toBe("deny");
@@ -165,12 +233,15 @@ describe("cli-hook Slack sends in a web session", () => {
 			.mockResolvedValueOnce(APPROVED)
 			.mockImplementationOnce(rejects);
 		await expect(
-			postSlackMessage("#eng", { parts: parts("one", "two") }),
+			postSlackMessage("#eng", { channelId: ID, parts: parts("one", "two") }),
 		).rejects.toThrow();
 		awaitPreviewApproval.mockClear();
 
 		vi.stubEnv("ASSIST_SESSION_ID", "s2");
-		await postSlackMessage("#eng", { parts: parts("one", "two") });
+		await postSlackMessage("#eng", {
+			channelId: ID,
+			parts: parts("one", "two"),
+		});
 
 		expect(awaitPreviewApproval).toHaveBeenCalledTimes(2);
 	});

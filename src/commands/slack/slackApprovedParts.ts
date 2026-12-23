@@ -5,7 +5,7 @@ import { slackSessionDir } from "./slackSessionDir";
 import { webSessionId } from "./webSessionId";
 
 type ApprovedPart = {
-	channel: string;
+	channelId: string;
 	thread: string | null;
 	position: number;
 	body: string;
@@ -14,7 +14,7 @@ type ApprovedPart = {
 
 type ApprovedPartsFile = { approvals?: ApprovedPart[] };
 
-export function slackApprovedParts(channel: string, threadTs?: string) {
+export function slackApprovedParts(channelId: string, threadTs?: string) {
 	const thread = threadTs ?? null;
 	const sessionId = webSessionId();
 	const file = join(
@@ -22,7 +22,7 @@ export function slackApprovedParts(channel: string, threadTs?: string) {
 		"approved-parts.json",
 	);
 	const forTarget = (approval: ApprovedPart) =>
-		approval.channel === channel && approval.thread === thread;
+		approval.channelId === channelId && approval.thread === thread;
 	const load = () => loadJson<ApprovedPartsFile>(file).approvals ?? [];
 	const save = (approvals: ApprovedPart[]) => {
 		mkdirSync(dirname(join(getStoreDir(), file)), { recursive: true });
@@ -43,7 +43,7 @@ export function slackApprovedParts(channel: string, threadTs?: string) {
 					(approval) =>
 						!(forTarget(approval) && approval.position === position),
 				),
-				{ channel, thread, position, body, alsoToChannel },
+				{ channelId, thread, position, body, alsoToChannel },
 			]),
 		clear: () => save(load().filter((approval) => !forTarget(approval))),
 	};

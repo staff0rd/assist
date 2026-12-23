@@ -1,7 +1,10 @@
-import { slackSendApprovals } from "./slackSendApprovals";
+import {
+	type SlackSendApproval,
+	slackSendApprovals,
+} from "./slackSendApprovals";
 import { webSessionId } from "./webSessionId";
 
-export function recordSlackApproval(texts: string[]): void {
+export function recordSlackApproval(approvals: SlackSendApproval[]): void {
 	const sessionId = webSessionId();
-	if (sessionId) slackSendApprovals(sessionId).record(texts);
+	if (sessionId) slackSendApprovals(sessionId).record(approvals);
 }

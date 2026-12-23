@@ -84,10 +84,10 @@ If a week follows `--slack-post`, post that week. Otherwise choose one first:
 
 Then:
 
-1. Run `assist devlog slack <week>`. It renders the entry as a short parent message plus a threaded reply holding the Added / Changed / Fixed lists, and previews them for approval. If it exits non-zero (no channel configured, no entry, already posted, or a preview rejected), stop and relay its message; post nothing. On a rejection, revise the named working file in place and re-run `assist slack post '<channel>' --parts <working files...>` as `/slack-post` describes.
-2. On approval it prints `Approved for <channel>` and the approved working file paths, `1/2 <path>` for the parent and `2/2 <path>` for the reply (a single path when the entry has no list items). Read those files; post their contents verbatim.
-3. Resolve the channel to its id with `mcp__claude_ai_Slack__slack_search_channels` (`channel_types: "public_channel,private_channel"`). If there is no match, or more than one plausible match, ask the user which channel to use.
-4. Post the parent with `mcp__claude_ai_Slack__slack_send_message` and no `thread_ts`. Then post the reply, if any, with `thread_ts` set to the `ts` the parent returned.
+1. Find the channel with `assist config get devlog.slack`, or `assist config get slack.channel` when that is not set. If neither is set, relay the setters they name and stop. Unless the channel is already an id, resolve it to one with `mcp__claude_ai_Slack__slack_search_channels` (`channel_types: "public_channel,private_channel"`). If there is no match, or more than one plausible match, ask the user which channel to use.
+2. Run `assist devlog slack <week> --channel-id <id>`. It renders the entry as a short parent message plus a threaded reply holding the Added / Changed / Fixed lists, and previews them for approval. If it exits non-zero (no entry, already posted, or a preview rejected), stop and relay its message; post nothing. On a rejection, revise the named working file in place and re-run `assist slack post '<channel>' --channel-id <id> --parts <working files...>` as `/slack-post` describes.
+3. On approval it prints `Approved for <channel> (<id>)` and the approved working file paths, `1/2 <path>` for the parent and `2/2 <path>` for the reply (a single path when the entry has no list items). Read those files; post their contents verbatim.
+4. Post the parent with `mcp__claude_ai_Slack__slack_send_message`, that channel id and no `thread_ts`. Then post the reply, if any, with `thread_ts` set to the `ts` the parent returned.
 5. Run `assist devlog posted <week> <parent permalink>` with the permalink `slack_send_message` returned for the parent, then report that permalink.
 
 ## Important

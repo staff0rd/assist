@@ -1,7 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { loadConfig } from "../../shared/loadConfig";
 import { recordSlackApproval } from "../slack/recordSlackApproval";
+import { resolveSlackChannelId } from "../slack/resolveSlackChannelId";
 import { reviewProposedSlackMessage } from "../slack/reviewProposedSlackMessage";
+import { slackChannelLabel } from "../slack/slackChannelLabel";
 import { slackWorkingFile } from "../slack/slackWorkingFile";
 import { announceChannel } from "./announceChannel";
 import { announceChoices } from "./announceChoices";
@@ -30,7 +32,7 @@ function announcement({ repo, title, url }: PrLink): string {
 }
 
 async function preview(
-	channel: string,
+	{ channel, channelId }: { channel: string; channelId: string },
 	pr: PrLink,
 	body: string,
 ): Promise<void> {
@@ -38,19 +40,26 @@ async function preview(
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(bodyPath, `${body}\n`);
 	await reviewProposedSlackMessage(
-		{ channel },
+		{ channel, channelId },
 		body,
 		bodyPath,
-		`preview the revision with: assist slack post '${channel}' --body - < '${bodyPath}'`,
+		`preview the revision with: assist slack post '${channel}' --channel-id ${channelId} --body - < '${bodyPath}'`,
 	);
 }
 
-export async function prsAnnounce(number: string): Promise<void> {
+export async function prsAnnounce(
+	number: string,
+	options: { channelId?: string } = {},
+): Promise<void> {
 	const channel = announceChannel();
+	const channelId = resolveSlackChannelId({ channel, ...options });
 	const pr = readPr(number);
 	const body = announcement(pr);
-	if (!announceChoices.take(pr)) await preview(channel, pr, body);
-	recordSlackApproval([body]);
-	console.log(`Approved for ${channel}. Post this message verbatim:`);
+	if (!announceChoices.take(pr))
+		await preview({ channel, channelId }, pr, body);
+	recordSlackApproval([{ text: body, channelId, alsoToChannel: false }]);
+	console.log(
+		`Approved for ${slackChannelLabel(channel, channelId)}. Post this message verbatim:`,
+	);
 	console.log(body);
 }

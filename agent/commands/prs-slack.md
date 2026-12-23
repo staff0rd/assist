@@ -6,8 +6,8 @@ Post pull request `$ARGUMENTS` to the configured Slack channel. `assist prs anno
 
 `$ARGUMENTS` is the PR number.
 
-1. Resolve the channel with `assist prs slack-channel`. If it exits non-zero, stop and relay its message to the user. Then resolve that name to its id with `mcp__claude_ai_Slack__slack_search_channels`, passing `channel_types: "public_channel,private_channel"`. If the query returns no match, or more than one plausible match, stop and ask the user which channel to use — do not guess.
-2. Run `assist prs announce <number>` in the foreground. When the user already chose to announce this PR it approves the message at once; otherwise it opens a preview for them to approve.
+1. Resolve the channel with `assist prs slack-channel`. If it exits non-zero, stop and relay its message to the user. Unless it prints an id, resolve that name to its id with `mcp__claude_ai_Slack__slack_search_channels`, passing `channel_types: "public_channel,private_channel"`. If the query returns no match, or more than one plausible match, stop and ask the user which channel to use — do not guess.
+2. Run `assist prs announce <number> --channel-id <id>` in the foreground. When the user already chose to announce this PR it approves the message at once; otherwise it opens a preview for them to approve.
    - **Approved** — it prints the message on its last line.
    - **Rejected** — it exits non-zero with the reason, any inline comments and the message's working file. Address every comment in that file, then preview it with the `assist slack post` command it names, and post the file that command hands back instead.
    - **Superseded** — it was re-run while its preview was pending. Ignore the result and wait for the newer run.

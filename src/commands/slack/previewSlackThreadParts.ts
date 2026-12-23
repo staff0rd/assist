@@ -1,14 +1,14 @@
-import { mkdirSync, writeFileSync } from "node:fs";
 import { approveSlackPart } from "./approveSlackPart";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
 import { printApprovedSlackParts } from "./printApprovedSlackParts";
 import { readSlackParts } from "./readSlackParts";
 import { recordSlackApproval } from "./recordSlackApproval";
 import { slackApprovedParts } from "./slackApprovedParts";
-import { slackWorkingFile } from "./slackWorkingFile";
+import { writeSlackParts } from "./writeSlackParts";
 
 type SlackThreadParts = {
 	channel: string;
+	channelId: string;
 	thread?: SlackThreadRef;
 	target: string;
 	partFiles: string[];
@@ -17,27 +17,23 @@ type SlackThreadParts = {
 
 export async function previewSlackThreadParts({
 	channel,
+	channelId,
 	thread,
 	target,
 	partFiles,
 	alsoToChannel: requested,
 }: SlackThreadParts): Promise<void> {
 	const bodies = readSlackParts(partFiles);
-	const { dir } = slackWorkingFile(channel);
-	mkdirSync(dir, { recursive: true });
-	const paths = bodies.map((body, index) => {
-		const { bodyPath } = slackWorkingFile(channel, index + 1);
-		writeFileSync(bodyPath, `${body}\n`);
-		return bodyPath;
-	});
+	const paths = writeSlackParts(channel, bodies);
 
-	const approved = slackApprovedParts(channel, thread?.ts);
+	const approved = slackApprovedParts(channelId, thread?.ts);
 	const parts: { path: string; alsoToChannel: boolean }[] = [];
 	for (const [index, body] of bodies.entries()) {
 		const path = paths[index];
 		const alsoToChannel = await approveSlackPart({
 			target: {
 				channel,
+				channelId,
 				thread,
 				part: { index: index + 1, total: bodies.length },
 				alsoToChannel: thread ? requested : undefined,
@@ -49,7 +45,15 @@ export async function previewSlackThreadParts({
 		parts.push({ path, alsoToChannel });
 	}
 
-	recordSlackApproval(bodies);
-	printApprovedSlackParts({ channel, thread, target, parts });
+	recordSlackApproval(
+		bodies.map((text, index) => ({
+			text,
+			channelId,
+			threadTs: thread?.ts,
+			alsoToChannel: parts[index].alsoToChannel,
+			inNewThread: !thread && index > 0,
+		})),
+	);
+	printApprovedSlackParts({ thread, target, parts });
 	approved.clear();
 }

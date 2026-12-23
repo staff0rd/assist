@@ -7,7 +7,7 @@ Report what is still pending merge across the repos in `$ARGUMENTS`.
 
 ## Step 1: Resolve the arguments
 
-Every argument containing a `/` is an `owner/repo`. An argument without one — `#name`, a bare name or a channel id — is the Slack channel to post to. With no repo arguments, ask the user which repos to report on and stop — do not guess, and do not fall back to the current repo. With no channel argument, omit the channel and let `assist slack post` fall back to the `slack.channel` config key.
+Every argument containing a `/` is an `owner/repo`. An argument without one — `#name`, a bare name or a channel id — is the Slack channel to post to. With no repo arguments, ask the user which repos to report on and stop — do not guess, and do not fall back to the current repo. With no channel argument, use the `slack.channel` config key, which `assist config get slack.channel` prints; if it is not set, relay the setter it names and stop.
 
 ## Step 2: Collect the facts
 
@@ -69,10 +69,12 @@ Omit any section with nothing in it. The stale section re-lists every non-exclud
 
 ## Step 4: Preview the thread
 
+Unless the channel is already an id, resolve it to one with `mcp__claude_ai_Slack__slack_search_channels`, passing `channel_types: "public_channel,private_channel"`. If the query returns no match, or more than one plausible match, stop and ask the user which channel to use — do not guess.
+
 Preview both messages as one batch, in thread order, so nothing posts until the whole thread is approved:
 
 ```bash
-assist slack post '<channel>' --parts <summary scratch file> <reply scratch file>
+assist slack post '<channel>' --channel-id <id> --parts <summary scratch file> <reply scratch file>
 ```
 
 The panes pop in sequence and no path is handed back until both parts are approved.
@@ -83,9 +85,8 @@ The panes pop in sequence and no path is handed back until both parts are approv
 
 ## Step 5: Post the thread
 
-1. Resolve the channel named on the `Approved for ...` line to its id with `mcp__claude_ai_Slack__slack_search_channels`, passing `channel_types: "public_channel,private_channel"`. If the query returns no match, or more than one plausible match, stop and ask the user which channel to use — do not guess.
-2. Post part `1/2` verbatim with `mcp__claude_ai_Slack__slack_send_message` (`channel_id`, `message`).
-3. Post part `2/2` the same way, adding `thread_ts` set to the `ts` the first response returned.
-4. Report the summary's permalink.
+1. Post part `1/2` verbatim with `mcp__claude_ai_Slack__slack_send_message` (`channel_id`, `message`), using the channel id on the `Approved for ...` line.
+2. Post part `2/2` the same way, adding `thread_ts` set to the `ts` the first response returned.
+3. Report the summary's permalink.
 
 If the reply fails to post, say so plainly — the channel now holds a 🧵 with nothing under it. Revise that body and re-preview it with `--thread '<summary permalink>'`, which previews it as a reply under the live thread.

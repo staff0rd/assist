@@ -7,6 +7,7 @@ import { slackWorkingFile } from "./slackWorkingFile";
 
 type SlackMessage = {
 	channel: string;
+	channelId: string;
 	thread?: SlackThreadRef;
 	target: string;
 	body: string;
@@ -15,6 +16,7 @@ type SlackMessage = {
 
 export async function previewSlackMessage({
 	channel,
+	channelId,
 	thread,
 	target,
 	body,
@@ -25,17 +27,22 @@ export async function previewSlackMessage({
 	writeFileSync(bodyPath, `${body}\n`);
 
 	const decision = await reviewProposedSlackMessage(
-		{ channel, thread, alsoToChannel: thread ? requested : undefined },
+		{
+			channel,
+			channelId,
+			thread,
+			alsoToChannel: thread ? requested : undefined,
+		},
 		body,
 		bodyPath,
 	);
 
-	recordSlackApproval([body]);
+	const alsoToChannel = decision?.alsoToChannel ?? requested;
+	recordSlackApproval([
+		{ text: body, channelId, threadTs: thread?.ts, alsoToChannel },
+	]);
 
-	if (thread) {
-		const alsoToChannel = decision?.alsoToChannel ?? requested;
-		console.log(`${alsoToChannelText(alsoToChannel)}.`);
-	}
+	if (thread) console.log(`${alsoToChannelText(alsoToChannel)}.`);
 	console.log(`Approved for ${target}. The body to post is at:`);
 	console.log(bodyPath);
 }

@@ -38,6 +38,7 @@ import { reviewPrComments } from "../reviewPrComments";
 import { chainAfterRaise } from "./chainAfterRaise";
 import { prsAnnounce } from "./prsAnnounce";
 
+const ID = "C012AB3CD";
 const MESSAGE = "PR: [Add widgets](https://github.com/Acme/widgets/pull/42)";
 const log = vi.spyOn(console, "log").mockImplementation(() => {});
 const error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -45,12 +46,15 @@ vi.spyOn(process, "exit").mockImplementation(() => {
 	throw new Error("process.exit");
 });
 
-async function decision(message: string): Promise<string | undefined> {
+async function decision(
+	message: string,
+	channel_id = ID,
+): Promise<string | undefined> {
 	mockReadStdin.mockResolvedValue(
 		JSON.stringify({
 			hook_event_name: "PreToolUse",
 			tool_name: "mcp__claude_ai_Slack__slack_send_message",
-			tool_input: { channel_id: "C1", message },
+			tool_input: { channel_id, message },
 		}),
 	);
 	log.mockClear();
@@ -98,7 +102,7 @@ describe("prsAnnounce for a PR the user chose to announce", () => {
 	])("posts once without a preview after %s", async (_name, choose) => {
 		await choose();
 		useSession("s2");
-		await prsAnnounce("42");
+		await prsAnnounce("42", { channelId: ID });
 
 		expect(awaitPreviewApproval).not.toHaveBeenCalled();
 		expect(log).toHaveBeenLastCalledWith(MESSAGE);
@@ -108,17 +112,46 @@ describe("prsAnnounce for a PR the user chose to announce", () => {
 
 	it("previews a second announcement of the same choice", async () => {
 		await announcePr(42);
-		await prsAnnounce("42");
-		await prsAnnounce("42");
+		await prsAnnounce("42", { channelId: ID });
+		await prsAnnounce("42", { channelId: ID });
 
 		expect(awaitPreviewApproval).toHaveBeenCalledTimes(1);
 	});
 
 	it("denies a send whose text the agent changed", async () => {
 		await announcePr(42);
-		await prsAnnounce("42");
+		await prsAnnounce("42", { channelId: ID });
 
 		expect(await decision(`${MESSAGE} please review`)).toBe("deny");
+		expect(await decision(MESSAGE)).toBeUndefined();
+	});
+
+	it("denies a send to another channel", async () => {
+		await announcePr(42);
+		await prsAnnounce("42", { channelId: ID });
+
+		expect(await decision(MESSAGE, "C0OTHER01")).toBe("deny");
+		expect(await decision(MESSAGE)).toBeUndefined();
+	});
+
+	it("keeps the choice when the channel id is missing", async () => {
+		await announcePr(42);
+		await expect(prsAnnounce("42")).rejects.toThrow("process.exit");
+		expect(error).toHaveBeenLastCalledWith(
+			expect.stringContaining("#prs needs its Slack id"),
+		);
+
+		await prsAnnounce("42", { channelId: ID });
+		expect(awaitPreviewApproval).not.toHaveBeenCalled();
+	});
+
+	it("needs no --channel-id when the configured channel is an id", async () => {
+		vi.mocked(loadConfig).mockReturnValue(
+			makeAssistConfig({ prs: { slack: ID } }),
+		);
+		await announcePr(42);
+		await prsAnnounce("42");
+
 		expect(await decision(MESSAGE)).toBeUndefined();
 	});
 
@@ -127,7 +160,7 @@ describe("prsAnnounce for a PR the user chose to announce", () => {
 			makeAssistConfig({ prs: { slack: "#prs", slackPrefix: true } }),
 		);
 		await announcePr(42);
-		await prsAnnounce("42");
+		await prsAnnounce("42", { channelId: ID });
 
 		expect(await decision(`\`Acme/widgets\` ${MESSAGE}`)).toBeUndefined();
 	});
@@ -140,12 +173,12 @@ describe("prsAnnounce for a PR the user did not choose to announce", () => {
 		});
 
 	it("previews the message, then allows it once approved", async () => {
-		await prsAnnounce("42");
+		await prsAnnounce("42", { channelId: ID });
 
 		expect(awaitPreviewApproval).toHaveBeenCalledWith(
 			expect.any(String),
 			expect.objectContaining({
-				title: "Post to #prs",
+				title: "Post to #prs (C012AB3CD)",
 				body: MESSAGE,
 				kind: "slack-post",
 			}),
@@ -156,13 +189,15 @@ describe("prsAnnounce for a PR the user did not choose to announce", () => {
 
 	it("allows nothing when rejected, and says how to preview a revision", async () => {
 		reject();
-		await expect(prsAnnounce("42")).rejects.toThrow("process.exit");
+		await expect(prsAnnounce("42", { channelId: ID })).rejects.toThrow(
+			"process.exit",
+		);
 
 		expect(await decision(MESSAGE)).toBe("deny");
 		const path = join(dir, "slack", "acme-widgets-42.md");
 		expect(readFileSync(path, "utf8")).toBe(`${MESSAGE}\n`);
 		expect(awaitPreviewApproval.mock.calls[0][2].rejectionAdvice).toContain(
-			`assist slack post '#prs' --body - < '${path}'`,
+			`assist slack post '#prs' --channel-id C012AB3CD --body - < '${path}'`,
 		);
 	});
 
@@ -170,12 +205,14 @@ describe("prsAnnounce for a PR the user did not choose to announce", () => {
 		await announcePr(41);
 		reject();
 
-		await expect(prsAnnounce("42")).rejects.toThrow("process.exit");
+		await expect(prsAnnounce("42", { channelId: ID })).rejects.toThrow(
+			"process.exit",
+		);
 	});
 
 	it("does not renew the choice when a comments pass is resumed", async () => {
 		await reviewPrComments("42", { announce: true, resumeSessionId: "c1" });
-		await prsAnnounce("42");
+		await prsAnnounce("42", { channelId: ID });
 
 		expect(awaitPreviewApproval).toHaveBeenCalledTimes(1);
 	});

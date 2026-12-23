@@ -48,7 +48,7 @@ function decideOperation(
 		case "slackPost":
 			return (
 				findSlackUnfurlDeny(operation.unfurlFlags) ??
-				(operation.draft ? undefined : decideSlackSend(operation.text))
+				(operation.draft ? undefined : decideSlackSend(operation))
 			);
 	}
 }

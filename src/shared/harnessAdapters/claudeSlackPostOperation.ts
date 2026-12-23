@@ -18,6 +18,9 @@ export function claudeSlackPostOperation({
 		kind: "slackPost",
 		tool: toolName,
 		text: typeof toolInput.message === "string" ? toolInput.message : "",
+		channelId: String(toolInput.channel_id ?? ""),
+		threadTs: toolInput.thread_ts ? String(toolInput.thread_ts) : undefined,
+		alsoToChannel: toolInput.reply_broadcast === true,
 		draft: toolName === DRAFT_TOOL,
 		unfurlFlags: UNFURL_FIELDS.filter((field) => toolInput[field] === true),
 	};

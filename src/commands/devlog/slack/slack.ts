@@ -1,8 +1,7 @@
-import { mkdirSync, writeFileSync } from "node:fs";
 import chalk from "chalk";
 import { loadConfig } from "../../../shared/loadConfig";
 import { postSlackMessage } from "../../slack/postSlackMessage";
-import { slackWorkingFile } from "../../slack/slackWorkingFile";
+import { writeSlackParts } from "../../slack/writeSlackParts";
 import { devEntryPath } from "../devEntryPath";
 import { isValidWeek } from "../isoWeek";
 import { resolveDevDir } from "../resolveDevDir";
@@ -17,15 +16,6 @@ function fail(message: string): never {
 	process.exit(1);
 }
 
-function writeParts(channel: string, parts: string[]): string[] {
-	mkdirSync(slackWorkingFile(channel).dir, { recursive: true });
-	return parts.map((part, index) => {
-		const { bodyPath } = slackWorkingFile(channel, index + 1);
-		writeFileSync(bodyPath, `${part}\n`);
-		return bodyPath;
-	});
-}
-
 function listUnposted(repoName: string, devDir: string): void {
 	const weeks = unpostedWeeks(repoName, devDir);
 	if (weeks.length === 0) {
@@ -36,7 +26,10 @@ function listUnposted(repoName: string, devDir: string): void {
 	for (const week of weeks) console.log(week);
 }
 
-export async function slack(week?: string): Promise<void> {
+export async function slack(
+	week?: string,
+	{ channelId }: { channelId?: string } = {},
+): Promise<void> {
 	const repoName = getRepoName();
 	const devDir = resolveDevDir();
 	if (!week) {
@@ -57,8 +50,11 @@ export async function slack(week?: string): Promise<void> {
 		loadConfig().devlog?.url?.trim() || undefined,
 	);
 	if (parts.length === 1) {
-		await postSlackMessage(channel, { body: parts[0] });
+		await postSlackMessage(channel, { channelId, body: parts[0] });
 		return;
 	}
-	await postSlackMessage(channel, { parts: writeParts(channel, parts) });
+	await postSlackMessage(channel, {
+		channelId,
+		parts: writeSlackParts(channel, parts),
+	});
 }

@@ -1,19 +1,19 @@
-import { loadConfig } from "../../shared/loadConfig";
 import { previewSlackMessage } from "./previewSlackMessage";
 import { previewSlackThreadParts } from "./previewSlackThreadParts";
 import {
 	type PostSlackMessageOptions,
 	slackOptionConflict,
 } from "./slackOptionConflict";
+import { slackPostChannel, slackPostTarget } from "./slackPostTarget";
 
 const USAGE =
-	"Usage: assist slack post [channel] [--thread <ts-or-permalink> [--also-to-channel]] --body <body|-> | --parts <file>...";
+	"Usage: assist slack post [channel] [--channel-id <id>] [--thread <ts-or-permalink> [--also-to-channel]] --body <body|-> | --parts <file>...";
 
 export async function postSlackMessage(
 	channelArg: string | undefined,
 	options: PostSlackMessageOptions,
 ): Promise<void> {
-	const channel = (channelArg ?? loadConfig().slack?.channel ?? "").trim();
+	const channel = slackPostChannel(channelArg, options);
 	const body = options.body?.trim();
 	const partFiles = options.parts ?? [];
 	if (!channel) {
@@ -30,31 +30,12 @@ export async function postSlackMessage(
 		process.exit(1);
 	}
 
-	const { thread } = options;
-	const alsoToChannel = options.alsoToChannel === true;
-	const target = thread ? `${channel} (thread_ts ${thread.ts})` : channel;
-
-	if (partFiles.length > 0) {
-		await previewSlackThreadParts({
-			channel,
-			thread,
-			target,
-			partFiles,
-			alsoToChannel,
-		});
-		return;
-	}
-
-	if (!body) {
+	if (partFiles.length === 0 && !body) {
 		console.error(USAGE);
 		process.exit(1);
 	}
 
-	await previewSlackMessage({
-		channel,
-		thread,
-		target,
-		body,
-		alsoToChannel,
-	});
+	const target = slackPostTarget(channel, options);
+	if (body) await previewSlackMessage({ ...target, body });
+	else await previewSlackThreadParts({ ...target, partFiles });
 }

@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { internalCommand } from "../../shared/internalCommand";
 import { lazyAction } from "../../shared/lazyAction";
+import { parseSlackChannelId } from "../slack/parseSlackChannelId";
 
 export function registerDevlogEntryCommands(devlogCommand: Command): void {
 	devlogCommand
@@ -34,9 +35,12 @@ export function registerDevlogEntryCommands(devlogCommand: Command): void {
 			.description(
 				"List un-posted dev entries oldest first, or preview one week as a Slack parent message plus a threaded Added/Changed/Fixed reply, printing the channel and approved paths",
 			)
-			.action(async (week?: string) =>
-				(await import("./slack/slack")).slack(week),
-			),
+			.option(
+				"--channel-id <id>",
+				"The devlog channel's Slack id, needed to preview a week unless the configured channel is an id",
+				parseSlackChannelId,
+			)
+			.action(lazyAction(() => import("./slack/slack"), "slack")),
 		"/devlog",
 	);
 

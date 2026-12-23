@@ -3,6 +3,7 @@ import { previewTitleLink } from "../prs/previewTitleLink";
 import type { PreviewDecision } from "../sessions/shared/PreviewDecision";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
+import { slackChannelLabel } from "./slackChannelLabel";
 import { webSessionId } from "./webSessionId";
 
 type SlackPart = {
@@ -12,14 +13,16 @@ type SlackPart = {
 
 export type SlackTarget = {
 	channel: string;
+	channelId: string;
 	thread?: SlackThreadRef;
 	part?: SlackPart;
 	alsoToChannel?: boolean;
 };
 
-function slackDestination(channel: string, thread?: SlackThreadRef): string {
-	if (!thread) return `Post to ${channel}`;
-	const reply = `Reply in ${channel} thread`;
+function slackDestination({ channel, channelId, thread }: SlackTarget): string {
+	const label = slackChannelLabel(channel, channelId);
+	if (!thread) return `Post to ${label}`;
+	const reply = `Reply in ${label} thread`;
 	return thread.permalink ? reply : `${reply} ${thread.ts}`;
 }
 
@@ -33,7 +36,7 @@ export async function reviewProposedSlackMessage(
 	if (!sessionId) return undefined;
 
 	const { channel, thread, part, alsoToChannel } = target;
-	const destination = slackDestination(channel, thread);
+	const destination = slackDestination(target);
 	return awaitPreviewApproval(
 		part
 			? `Slack message ${part.index} of ${part.total}`

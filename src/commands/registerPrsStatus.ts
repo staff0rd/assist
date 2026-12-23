@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { internalCommand } from "../shared/internalCommand";
 import { lazyAction } from "../shared/lazyAction";
+import { parseSlackChannelId } from "./slack/parseSlackChannelId";
 
 export function registerPrsStatus(prsCommand: Command): void {
 	internalCommand(
@@ -31,6 +32,11 @@ export function registerPrsStatus(prsCommand: Command): void {
 			.command("announce <number>")
 			.description(
 				"Approve a PR's Slack announcement for /prs-slack to post: at once when the user already chose to announce that PR, otherwise from a preview",
+			)
+			.option(
+				"--channel-id <id>",
+				"The announce channel's Slack id, needed unless the configured channel is an id",
+				parseSlackChannelId,
 			)
 			.action(lazyAction(() => import("./prs/prsAnnounce"), "prsAnnounce")),
 		"/prs-slack",

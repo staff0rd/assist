@@ -2,14 +2,12 @@ import { alsoToChannelText } from "./alsoToChannelText";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
 
 type ApprovedSlackParts = {
-	channel: string;
 	thread?: SlackThreadRef;
 	target: string;
 	parts: { path: string; alsoToChannel: boolean }[];
 };
 
 export function printApprovedSlackParts({
-	channel,
 	thread,
 	target,
 	parts,
@@ -27,6 +25,6 @@ export function printApprovedSlackParts({
 	console.log(
 		thread
 			? `Post every part as a reply with thread_ts ${thread.ts}, and the reply_broadcast beside its path.`
-			: `Post 1/${total} to ${channel}, then the rest with the thread_ts it returns.`,
+			: `Post 1/${total} to ${target}, then the rest with the thread_ts it returns.`,
 	);
 }

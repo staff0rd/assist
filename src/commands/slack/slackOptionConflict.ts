@@ -3,6 +3,7 @@ import type { SlackThreadRef } from "./parseSlackThreadRef";
 export type PostSlackMessageOptions = {
 	body?: string;
 	parts?: string[];
+	channelId?: string;
 	thread?: SlackThreadRef;
 	alsoToChannel?: boolean;
 };

@@ -257,6 +257,9 @@ export type ToolOperation =
 			kind: "slackPost";
 			tool: string;
 			text: string;
+			channelId: string;
+			threadTs?: string;
+			alsoToChannel: boolean;
 			draft: boolean;
 			unfurlFlags: string[];
 	  };

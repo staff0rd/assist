@@ -1,16 +1,13 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-	afterAll,
-	beforeAll,
-	beforeEach,
-	describe,
-	expect,
-	it,
-	vi,
-} from "vitest";
+import { InvalidArgumentError } from "commander";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadConfig } from "../../shared/loadConfig";
 import type * as loadConfigMockModule from "../../test/mocks/loadConfigMock";
+import { makeAssistConfig } from "../../test/mothers/makeAssistConfig";
+import { parseSlackChannelId } from "./parseSlackChannelId";
+import { parseSlackThreadRef } from "./parseSlackThreadRef";
 import { postSlackMessage } from "./postSlackMessage";
 import { reviewProposedSlackMessage } from "./reviewProposedSlackMessage";
 
@@ -36,17 +33,14 @@ const mockLog = vi.spyOn(console, "log").mockImplementation(() => {});
 let dir: string;
 const storeDir = process.env.ASSIST_STORE_DIR;
 
-beforeAll(() => {
-	dir = mkdtempSync(join(tmpdir(), "slack-post-"));
-	process.env.ASSIST_STORE_DIR = dir;
-});
-
-afterAll(() => {
+afterEach(() => {
 	process.env.ASSIST_STORE_DIR = storeDir;
 	rmSync(dir, { recursive: true, force: true });
 });
 
 beforeEach(() => {
+	dir = mkdtempSync(join(tmpdir(), "slack-post-"));
+	process.env.ASSIST_STORE_DIR = dir;
 	vi.clearAllMocks();
 	review.mockResolvedValue(undefined);
 });
@@ -57,11 +51,13 @@ function part(name: string, contents: string): string {
 	return path;
 }
 
+const ID = "C012AB3CD";
 const slackDir = () => join(dir, "slack");
 
 describe("postSlackMessage with --parts", () => {
 	it("previews each part in thread order, then prints every working file", async () => {
 		await postSlackMessage("#eng", {
+			channelId: ID,
 			parts: [part("a.md", "one"), part("b.md", "two"), part("c.md", "three")],
 		});
 
@@ -73,17 +69,18 @@ describe("postSlackMessage with --parts", () => {
 			[{ index: 3, total: 3 }, "three"],
 		]);
 		expect(mockLog.mock.calls.map(([line]) => line)).toEqual([
-			"Approved for #eng. The 3 bodies to post, in thread order, are at:",
+			"Approved for #eng (C012AB3CD). The 3 bodies to post, in thread order, are at:",
 			`1/3 ${join(slackDir(), "eng-1.md")}`,
 			`2/3 ${join(slackDir(), "eng-2.md")}`,
 			`3/3 ${join(slackDir(), "eng-3.md")}`,
-			"Post 1/3 to #eng, then the rest with the thread_ts it returns.",
+			"Post 1/3 to #eng (C012AB3CD), then the rest with the thread_ts it returns.",
 		]);
 		expect(readFileSync(join(slackDir(), "eng-2.md"), "utf8")).toBe("two\n");
 	});
 
 	it("applies the resolved thread_ts to every part and names it in the approved output", async () => {
 		await postSlackMessage("#eng", {
+			channelId: ID,
 			parts: [part("a.md", "one"), part("b.md", "two")],
 			thread: { ts: "1712345678.123456" },
 		});
@@ -93,7 +90,7 @@ describe("postSlackMessage with --parts", () => {
 			"1712345678.123456",
 		]);
 		expect(mockLog.mock.calls.map(([line]) => line)).toEqual([
-			"Approved for #eng (thread_ts 1712345678.123456). The 2 bodies to post, in thread order, are at:",
+			"Approved for #eng (C012AB3CD) (thread_ts 1712345678.123456). The 2 bodies to post, in thread order, are at:",
 			`1/2 ${join(slackDir(), "eng-1.md")} — Also send to channel: no (reply_broadcast false)`,
 			`2/2 ${join(slackDir(), "eng-2.md")} — Also send to channel: no (reply_broadcast false)`,
 			"Post every part as a reply with thread_ts 1712345678.123456, and the reply_broadcast beside its path.",
@@ -107,6 +104,7 @@ describe("postSlackMessage with --parts", () => {
 
 		await expect(
 			postSlackMessage("#eng", {
+				channelId: ID,
 				parts: [
 					part("a.md", "one"),
 					part("b.md", "two"),
@@ -121,7 +119,11 @@ describe("postSlackMessage with --parts", () => {
 
 	it("rejects --parts combined with --body before any pane opens", async () => {
 		await expect(
-			postSlackMessage("#eng", { body: "hi", parts: [part("a.md", "one")] }),
+			postSlackMessage("#eng", {
+				channelId: ID,
+				body: "hi",
+				parts: [part("a.md", "one")],
+			}),
 		).rejects.toThrow("process.exit");
 
 		expect(review).not.toHaveBeenCalled();
@@ -133,6 +135,7 @@ describe("postSlackMessage with --parts", () => {
 	it("rejects a missing part file before any pane opens", async () => {
 		await expect(
 			postSlackMessage("#eng", {
+				channelId: ID,
 				parts: [part("a.md", "one"), join(dir, "missing.md")],
 			}),
 		).rejects.toThrow("process.exit");
@@ -143,15 +146,19 @@ describe("postSlackMessage with --parts", () => {
 
 describe("postSlackMessage with --body", () => {
 	it("previews the single body and prints its working file", async () => {
-		await postSlackMessage("#eng", { body: "hello" });
+		await postSlackMessage("#eng", {
+			channelId: ID,
+			body: "hello",
+		});
 
 		expect(review).toHaveBeenCalledTimes(1);
 		expect(review.mock.calls[0][0]).toEqual({
 			channel: "#eng",
+			channelId: ID,
 			thread: undefined,
 		});
 		expect(mockLog.mock.calls.map(([line]) => line)).toEqual([
-			"Approved for #eng. The body to post is at:",
+			"Approved for #eng (C012AB3CD). The body to post is at:",
 			join(slackDir(), "eng.md"),
 		]);
 	});
@@ -168,7 +175,12 @@ describe("postSlackMessage with --also-to-channel", () => {
 	])(
 		"requests %s as %s on a thread reply's preview",
 		async (alsoToChannel, requested) => {
-			await postSlackMessage("#eng", { body: "hi", thread, alsoToChannel });
+			await postSlackMessage("#eng", {
+				channelId: ID,
+				body: "hi",
+				thread,
+				alsoToChannel,
+			});
 
 			expect(review.mock.calls[0][0].alsoToChannel).toBe(requested);
 		},
@@ -185,6 +197,7 @@ describe("postSlackMessage with --also-to-channel", () => {
 			review.mockResolvedValue({ decision: "approve", alsoToChannel: decided });
 
 			await postSlackMessage("#eng", {
+				channelId: ID,
 				body: "hi",
 				thread,
 				alsoToChannel: requested,
@@ -192,21 +205,30 @@ describe("postSlackMessage with --also-to-channel", () => {
 
 			expect(mockLog.mock.calls.map(([logged]) => logged)).toEqual([
 				line,
-				"Approved for #eng (thread_ts 1712345678.123456). The body to post is at:",
+				"Approved for #eng (C012AB3CD) (thread_ts 1712345678.123456). The body to post is at:",
 				join(slackDir(), "eng.md"),
 			]);
 		},
 	);
 
 	it("takes the requested value when there is no preview", async () => {
-		await postSlackMessage("#eng", { body: "hi", thread, alsoToChannel: true });
+		await postSlackMessage("#eng", {
+			channelId: ID,
+			body: "hi",
+			thread,
+			alsoToChannel: true,
+		});
 
 		expect(mockLog.mock.calls[0][0]).toBe(YES);
 	});
 
 	it("is rejected without --thread before any pane opens", async () => {
 		await expect(
-			postSlackMessage("#eng", { body: "hi", alsoToChannel: true }),
+			postSlackMessage("#eng", {
+				channelId: ID,
+				body: "hi",
+				alsoToChannel: true,
+			}),
 		).rejects.toThrow("process.exit");
 
 		expect(review).not.toHaveBeenCalled();
@@ -221,6 +243,7 @@ describe("postSlackMessage with --also-to-channel", () => {
 			.mockResolvedValueOnce({ decision: "approve", alsoToChannel: true });
 
 		await postSlackMessage("#eng", {
+			channelId: ID,
 			parts: [part("a.md", "one"), part("b.md", "two")],
 			thread,
 			alsoToChannel: true,
@@ -237,7 +260,10 @@ describe("postSlackMessage with --also-to-channel", () => {
 	});
 
 	it("offers no choice on parts that start a new thread", async () => {
-		await postSlackMessage("#fresh", { parts: [part("a.md", "one")] });
+		await postSlackMessage("#fresh", {
+			channelId: ID,
+			parts: [part("a.md", "one")],
+		});
 
 		expect(review.mock.calls[0][0].alsoToChannel).toBeUndefined();
 	});
@@ -255,6 +281,7 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 		rejectSecond();
 		await expect(
 			postSlackMessage("#skip", {
+				channelId: ID,
 				parts: [
 					part("a.md", "one"),
 					part("b.md", "two"),
@@ -265,6 +292,7 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 		vi.clearAllMocks();
 
 		await postSlackMessage("#skip", {
+			channelId: ID,
 			parts: [
 				part("a.md", "one"),
 				part("b.md", "two v2"),
@@ -297,6 +325,7 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 				});
 			await expect(
 				postSlackMessage("#choice", {
+					channelId: ID,
 					parts: [part("a.md", "one"), part("b.md", "two")],
 					thread,
 				}),
@@ -304,6 +333,7 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 			vi.clearAllMocks();
 
 			await postSlackMessage("#choice", {
+				channelId: ID,
 				parts: [part("a.md", "one"), part("b.md", "two v2")],
 				thread,
 				alsoToChannel: requested,
@@ -320,12 +350,14 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 		rejectSecond();
 		await expect(
 			postSlackMessage("#change", {
+				channelId: ID,
 				parts: [part("a.md", "one"), part("b.md", "two")],
 			}),
 		).rejects.toThrow("process.exit");
 		vi.clearAllMocks();
 
 		await postSlackMessage("#change", {
+			channelId: ID,
 			parts: [part("a.md", "one v2"), part("b.md", "two v2")],
 		});
 
@@ -339,15 +371,18 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 		rejectSecond();
 		await expect(
 			postSlackMessage("#iso", {
+				channelId: ID,
 				parts: [part("a.md", "one"), part("b.md", "two")],
 			}),
 		).rejects.toThrow("process.exit");
 		vi.clearAllMocks();
 
-		await postSlackMessage("#iso-other", {
+		await postSlackMessage("#iso", {
+			channelId: "C0OTHER01",
 			parts: [part("a.md", "one"), part("b.md", "two")],
 		});
 		await postSlackMessage("#iso", {
+			channelId: ID,
 			parts: [part("a.md", "one"), part("b.md", "two")],
 			thread: { ts: "1712345678.123456" },
 		});
@@ -362,14 +397,70 @@ describe("postSlackMessage --parts re-run after a rejection", () => {
 
 	it("previews every part again once the whole batch was approved", async () => {
 		const parts = () => [part("a.md", "one"), part("b.md", "two")];
-		await postSlackMessage("#again", { parts: parts() });
+		await postSlackMessage("#again", {
+			channelId: ID,
+			parts: parts(),
+		});
 		vi.clearAllMocks();
 
-		await postSlackMessage("#again", { parts: parts() });
+		await postSlackMessage("#again", {
+			channelId: ID,
+			parts: parts(),
+		});
 
 		expect(previewed()).toEqual([
 			[1, "one"],
 			[2, "two"],
 		]);
+	});
+});
+
+describe("postSlackMessage channel id", () => {
+	const permalink = parseSlackThreadRef(
+		"https://example.slack.com/archives/C012AB3CD/p1712345678123456",
+	);
+	const target = () => {
+		const { channel, channelId } = review.mock.calls[0][0];
+		return { channel, channelId };
+	};
+
+	it.each([
+		["--channel-id", "#eng", { channelId: ID }, "#eng"],
+		["a channel argument that is an id", ID, {}, ID],
+		["a thread permalink", "#eng", { thread: permalink }, "#eng"],
+		["a permalink with no channel", undefined, { thread: permalink }, ID],
+		["--channel-id with no channel", undefined, { channelId: ID }, ID],
+	])("takes it from %s", async (_name, channelArg, options, channel) => {
+		vi.mocked(loadConfig).mockReturnValue(
+			makeAssistConfig({ slack: { channel: "#general" } }),
+		);
+		await postSlackMessage(channelArg, { body: "hi", ...options });
+
+		expect(target()).toEqual({ channel, channelId: ID });
+	});
+
+	it.each([
+		["#eng", {}, "#eng needs its Slack id"],
+		["#eng", { thread: { ts: "1712345678.123456" } }, "#eng needs"],
+		[undefined, {}, "#general needs its Slack id"],
+		["#eng", { channelId: "C0OTHER01", thread: permalink }, "C0OTHER01, C012"],
+		["C0OTHER01", { channelId: ID }, "C012AB3CD, C0OTHER01"],
+	])(
+		"exits before previewing for %s with %j",
+		async (arg, options, message) => {
+			vi.mocked(loadConfig).mockReturnValue(
+				makeAssistConfig({ slack: { channel: "#general" } }),
+			);
+			await expect(
+				postSlackMessage(arg, { body: "hi", ...options }),
+			).rejects.toThrow("process.exit");
+
+			expect(review).not.toHaveBeenCalled();
+			expect(mockError).toHaveBeenCalledWith(expect.stringContaining(message));
+		},
+	);
+
+	it.each(["#eng", "general", "C1"])("rejects %s as an id", (value) => {
+		expect(() => parseSlackChannelId(value)).toThrow(InvalidArgumentError);
 	});
 });

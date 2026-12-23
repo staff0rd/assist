@@ -24,6 +24,7 @@ describe("parseSlackThreadRef", () => {
 			ts: "1712345678.123456",
 			permalink:
 				"https://example.slack.com/archives/C012AB3CD/p1712345678123456",
+			channelId: "C012AB3CD",
 		});
 	});
 
@@ -36,6 +37,7 @@ describe("parseSlackThreadRef", () => {
 			ts: "1712345678.123456",
 			permalink:
 				"https://example.slack.com/archives/C012AB3CD/p1712345999123456?thread_ts=1712345678.123456&cid=C012AB3CD",
+			channelId: "C012AB3CD",
 		});
 	});
 
@@ -44,7 +46,11 @@ describe("parseSlackThreadRef", () => {
 			parseSlackThreadRef(
 				"http://example.slack.com/archives/C012AB3CD/p1712345678123456",
 			),
-		).toEqual({ ts: "1712345678.123456", permalink: undefined });
+		).toEqual({
+			ts: "1712345678.123456",
+			permalink: undefined,
+			channelId: "C012AB3CD",
+		});
 	});
 
 	it("rejects a permalink whose ts is not 16 digits", () => {
