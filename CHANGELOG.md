@@ -1,3 +1,10 @@
+## [0.1390.1](https://github.com/staff0rd/assist/compare/v0.1390.0...v0.1390.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* survive a failed Firefox lookup ([e03348b](https://github.com/staff0rd/assist/commit/e03348b8ea29a3b8e9aef120ce269e6e41c263e5))
+
 # [0.1390.0](https://github.com/staff0rd/assist/compare/v0.1389.3...v0.1390.0) (2026-12-23)
 
 
