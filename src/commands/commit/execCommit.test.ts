@@ -39,6 +39,7 @@ const config = { commit: { push: true } } as AssistConfig;
 describe("execCommit", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		vi.stubEnv("ASSIST_PHASE_LAND_TREE", undefined);
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		vi.spyOn(process, "exit").mockImplementation((() => {}) as never);
