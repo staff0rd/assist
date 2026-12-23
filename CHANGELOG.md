@@ -1,3 +1,10 @@
+# [0.1407.0](https://github.com/staff0rd/assist/compare/v0.1406.2...v0.1407.0) (2026-12-23)
+
+
+### Features
+
+* add Blocked by links to issues ([cfc7b42](https://github.com/staff0rd/assist/commit/cfc7b42de61174fc5c2374e197537606afc0295d))
+
 ## [0.1406.2](https://github.com/staff0rd/assist/compare/v0.1406.1...v0.1406.2) (2026-12-23)
 
 
