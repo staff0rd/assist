@@ -3,7 +3,7 @@ import { resolveFileInput } from "./resolveFileInput";
 import { showMouseAt } from "./showMouseAt";
 import type { UploadRequest } from "./types";
 
-function enabledInput(refs: RefMap, ref?: string): HTMLInputElement {
+export function enabledInput(refs: RefMap, ref?: string): HTMLInputElement {
 	const input = resolveFileInput(refs, ref);
 	if (input.matches(":disabled"))
 		throw new Error(`${refs.refFor(input)} is disabled`);

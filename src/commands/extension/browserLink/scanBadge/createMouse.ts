@@ -2,15 +2,12 @@ import { addOutline } from "./addOutline";
 import { addRipples } from "./addRipples";
 import type { buildScanBadge } from "./buildScanBadge";
 import { glideMouse } from "./glideMouse";
+import type { MouseGesture, MouseTarget } from "./MouseTarget";
 import type { Point } from "./pointOnGlide";
 import { prefersStill } from "./prefersStill";
 
 const PRESS_MS = 150;
 const PRESSED_SCALE = 0.8;
-
-export type MouseTarget = Point & { width: number; height: number };
-
-export type MouseGesture = "click" | "outline";
 
 type Badge = ReturnType<typeof buildScanBadge>;
 

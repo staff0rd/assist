@@ -1,4 +1,4 @@
-import type { MouseTarget } from "./createMouse";
+import type { MouseTarget } from "./MouseTarget";
 import { OUTLINE_MS } from "./mouseCss";
 
 const OUTSET_PX = 5;

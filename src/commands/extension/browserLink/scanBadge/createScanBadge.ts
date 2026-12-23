@@ -1,10 +1,7 @@
-import {
-	createMouse,
-	type MouseGesture,
-	type MouseTarget,
-} from "./createMouse";
+import { createMouse } from "./createMouse";
 import { createScanLinger } from "./createScanLinger";
 import { createShade } from "./createShade";
+import type { MouseGesture, MouseTarget } from "./MouseTarget";
 import { moveStage } from "./moveStage";
 import { showDoing } from "./showDoing";
 

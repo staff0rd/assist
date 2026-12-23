@@ -1,5 +1,7 @@
 import type { browserApi } from "./browserApi";
 import { frameAccess } from "./frameAccess";
+import { glideIntoFrame } from "./glideIntoFrame";
+import { isActionRequest } from "./isActionRequest";
 import { locateRefFrame } from "./locateRefFrame";
 import { probeTab } from "./probeTab";
 import { sendBadge } from "./sendBadge";
@@ -25,5 +27,7 @@ export async function probeRefFrame(
 			error: `assist is not allowed to act on the embedded page ${ref} is in`,
 		};
 	await sendBadge(api, tabId, "act", request.doing, uploadedFileName(request));
+	if (isActionRequest(request))
+		await glideIntoFrame(api, tabId, frameId, request);
 	return (await probeTab(api, tabId, request, frameId)) ?? stale;
 }

@@ -4,7 +4,7 @@ import { showMouseAt } from "./showMouseAt";
 import { isField, typeIntoElement } from "./typeIntoElement";
 import type { TypeRequest } from "./types";
 
-function typeableAt(refs: RefMap, ref: string): HTMLElement {
+export function typeableAt(refs: RefMap, ref: string): HTMLElement {
 	const element = resolveRef(refs, ref) as HTMLElement;
 	if (!isField(element) && !element.isContentEditable)
 		throw new Error(`${ref} is not a text field`);

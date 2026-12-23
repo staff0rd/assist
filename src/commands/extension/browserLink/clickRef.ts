@@ -3,7 +3,7 @@ import type { RefMap } from "./createRefMap";
 import { resolveRef } from "./resolveRef";
 import { showMouseAt } from "./showMouseAt";
 
-function clickableAt(refs: RefMap, ref: string): Element {
+export function clickableAt(refs: RefMap, ref: string): Element {
 	const element = resolveRef(refs, ref);
 	if ((element as HTMLButtonElement).disabled)
 		throw new Error(`${ref} is disabled`);

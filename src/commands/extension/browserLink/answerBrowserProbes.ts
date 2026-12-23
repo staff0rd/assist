@@ -5,6 +5,7 @@ import {
 	type BrowserRequest,
 } from "./types";
 import { answerBadgeMessage } from "./answerBadgeMessage";
+import { answerMouseMessage } from "./answerMouseMessage";
 import { answerProbe } from "./answerProbe";
 import { isActionRequest } from "./isActionRequest";
 import { isMainFrame } from "./isMainFrame";
@@ -21,8 +22,8 @@ export function answerBrowserProbes(): void {
 						extensionRuntime()?.getFrameId?.(document.defaultView),
 					)
 				: undefined;
-		const badge = answerBadgeMessage(message);
-		if (badge) return badge;
+		const drawn = answerBadgeMessage(message) ?? answerMouseMessage(message);
+		if (drawn) return drawn;
 		const probe = message as ({ type?: unknown } & BrowserRequest) | undefined;
 		if (probe?.type !== BROWSER_PROBE_TYPE) return undefined;
 		if (probe.op === "status" || !isMainFrame()) return answerProbe(probe);

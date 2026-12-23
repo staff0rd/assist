@@ -6,7 +6,12 @@ import { listenForSiteGrants } from "../siteGrant/listenForSiteGrants";
 import { MAX_TREE_LINES } from "./pushTreeLine";
 import { runBrowserRequest } from "./runBrowserRequest";
 import { SCAN_BADGE_TAG } from "./scanBadge/buildScanBadge";
-import { BROWSER_BADGE_TYPE, type BrowserRequest } from "./types";
+import {
+	BROWSER_AIM_TYPE,
+	BROWSER_BADGE_TYPE,
+	BROWSER_MOUSE_TYPE,
+	type BrowserRequest,
+} from "./types";
 
 type Listener = (message: unknown) => unknown;
 type Frame = { url: string; document: Document; listener?: Listener };
@@ -90,7 +95,15 @@ async function executeScript(injection: {
 }
 
 async function run(request: BrowserRequest) {
-	vi.useFakeTimers({ toFake: ["setTimeout"] });
+	vi.useFakeTimers({
+		toFake: [
+			"setTimeout",
+			"clearTimeout",
+			"performance",
+			"requestAnimationFrame",
+			"cancelAnimationFrame",
+		],
+	});
 	const reply = runBrowserRequest(request);
 	await vi.runAllTimersAsync();
 	const settled = await reply;
@@ -450,6 +463,147 @@ describe("runBrowserRequest in embedded pages", () => {
 		);
 		expect(onShop).not.toHaveBeenCalled();
 		expect(onPay).not.toHaveBeenCalled();
+	});
+
+	describe("with the mouse", () => {
+		let shades: ReturnType<typeof vi.spyOn>;
+		let ref: string;
+		let mouseAtClick: string[];
+		let shadesAtClick: number[];
+
+		const placeOnScreen = (page: Document, x: number, y: number) =>
+			Object.assign(page.defaultView as Window, {
+				mozInnerScreenX: x,
+				mozInnerScreenY: y,
+			});
+		const payButton = () => pay.document.querySelector("button") as Element;
+		const shownMouse = () => {
+			const shade = shades.mock.results.at(-1)?.value as ShadowRoot;
+			const mouse = shade.querySelector<SVGElement>(".mouse.shown");
+			return mouse?.style.transform ?? "none";
+		};
+		const clickPay = () => run({ op: "click", ref });
+		const messagesOfType = (type: string) =>
+			sendMessage.mock.calls.filter(
+				([, message]) => (message as { type: string }).type === type,
+			);
+		const breakMessage = (type: string, answer: () => Promise<unknown>) => {
+			const api = (globalThis as unknown as { browser: { tabs: object } })
+				.browser;
+			const send = sendMessage;
+			vi.stubGlobal("browser", {
+				...api,
+				tabs: {
+					...api.tabs,
+					sendMessage: (...args: Parameters<typeof send>) =>
+						(args[1] as { type: string }).type === type
+							? answer()
+							: send(...args),
+				},
+			});
+		};
+
+		beforeEach(async () => {
+			shades = vi.spyOn(Element.prototype, "attachShadow");
+			placeOnScreen(document, 100, 80);
+			placeOnScreen(shop.document, 182, 187);
+			placeOnScreen(pay.document, 215, 290);
+			payButton().getBoundingClientRect = () =>
+				({ left: 20, top: 10, width: 80, height: 30 }) as DOMRect;
+			mouseAtClick = [];
+			payButton().addEventListener("click", () => {
+				mouseAtClick.push(shownMouse());
+				shadesAtClick = [mainDocument, shop.document, pay.document].map(
+					(page) => page.querySelectorAll(SCAN_BADGE_TAG).length,
+				);
+			});
+			ref = refIn(await readLines(), "Pay");
+		});
+		afterEach(() => {
+			for (const key of ["mozInnerScreenX", "mozInnerScreenY"])
+				delete (globalThis as unknown as Record<string, unknown>)[key];
+		});
+
+		it("glides one mouse, drawn by the main page, to an element in a nested page before the click", async () => {
+			await expect(clickPay()).resolves.toMatchObject({ ok: true });
+			expect(mouseAtClick).toEqual(["translate(175px, 235px) scale(1)"]);
+			expect(shadesAtClick).toEqual([1, 0, 0]);
+			expect(messagesOfType(BROWSER_MOUSE_TYPE)).toEqual([
+				[TAB.id, expect.anything(), { frameId: 0 }],
+			]);
+		});
+
+		it("waits for Firefox to report where the page is after the scroll", async () => {
+			placeOnScreen(pay.document, 215, 900);
+			payButton().scrollIntoView = () =>
+				setTimeout(() => placeOnScreen(pay.document, 215, 290), 70);
+			await clickPay();
+			expect(mouseAtClick).toEqual(["translate(175px, 235px) scale(1)"]);
+		});
+
+		it("does not send the file to the page when aiming an upload", async () => {
+			await run({
+				op: "upload",
+				ref,
+				name: "a.txt",
+				mime: "text/plain",
+				base64: "AAEC",
+			});
+			expect(messagesOfType(BROWSER_AIM_TYPE)).toEqual([
+				[
+					TAB.id,
+					{ type: BROWSER_AIM_TYPE, op: "upload", ref },
+					{ frameId: PAY },
+				],
+			]);
+		});
+
+		it.each<[string, () => void]>([
+			[
+				"Firefox hides every position",
+				() => {
+					for (const page of [document, shop.document, pay.document])
+						placeOnScreen(page, 0, 0);
+				},
+			],
+			[
+				"the element is outside the main page's viewport",
+				() => placeOnScreen(pay.document, 215, 5_000),
+			],
+			[
+				"the element has no box",
+				() => {
+					payButton().getBoundingClientRect = () =>
+						({ left: 0, top: 0, width: 0, height: 0 }) as DOMRect;
+				},
+			],
+			[
+				"the tab is in the background",
+				() => vi.spyOn(pay.document, "hidden", "get").mockReturnValue(true),
+			],
+			[
+				"the embedded page cannot be asked",
+				() =>
+					breakMessage(BROWSER_AIM_TYPE, () => Promise.reject(new Error("no"))),
+			],
+			[
+				"the main page never answers",
+				() => breakMessage(BROWSER_MOUSE_TYPE, () => new Promise(() => {})),
+			],
+		])("still clicks, with no mouse, when %s", async (_why, arrange) => {
+			arrange();
+			await expect(clickPay()).resolves.toMatchObject({ ok: true });
+			expect(mouseAtClick).toEqual(["none"]);
+		});
+
+		it("fails a disabled element with the same error, and no mouse", async () => {
+			(payButton() as HTMLButtonElement).disabled = true;
+			await expect(clickPay()).resolves.toMatchObject({
+				ok: false,
+				error: `${ref} is disabled`,
+			});
+			expect(messagesOfType(BROWSER_MOUSE_TYPE)).toEqual([]);
+		});
 	});
 
 	it("caps the whole read, not each page", async () => {

@@ -1,5 +1,5 @@
 import { isMainFrame } from "./isMainFrame";
-import type { MouseGesture } from "./scanBadge/createMouse";
+import type { MouseGesture } from "./scanBadge/MouseTarget";
 import { showMouse } from "./scanBadge/showMouse";
 import { scrollToMiddle } from "./scrollToMiddle";
 import { visibleTarget } from "./visibleTarget";

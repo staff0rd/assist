@@ -1,4 +1,6 @@
 import type { ConsoleEntry } from "../consoleCapture/types";
+import type { MouseGesture, MouseTarget } from "./scanBadge/MouseTarget";
+import type { Point } from "./scanBadge/pointOnGlide";
 
 export type InspectQuery = { selector: string } | { text: string };
 
@@ -15,6 +17,11 @@ export type ActionRequest =
 	| { op: "click"; url?: string; ref: string }
 	| TypeRequest
 	| UploadRequest;
+
+export type AimRequest = { op: ActionRequest["op"]; ref: string };
+
+/** Where an action in an embedded page lands: `target` is within that page, whose top left corner is at `origin` on the screen. */
+export type Aim = { origin: Point; target: MouseTarget; gesture: MouseGesture };
 
 export type TypeRequest = {
 	op: "type";
@@ -234,6 +241,10 @@ export const BROWSER_LINK_ALARM = "assist-browser-link";
 export const BROWSER_LINK_ACTIVE_AT_KEY = "browserLinkActiveAt";
 
 export const BROWSER_BADGE_TYPE = "assist-browser-badge";
+
+export const BROWSER_AIM_TYPE = "assist-browser-aim";
+
+export const BROWSER_MOUSE_TYPE = "assist-browser-mouse";
 
 export const BROWSER_LOCATE_TYPE = "assist-browser-locate";
 

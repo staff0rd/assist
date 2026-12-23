@@ -1,4 +1,4 @@
-import type { MouseGesture, MouseTarget } from "./createMouse";
+import type { MouseGesture, MouseTarget } from "./MouseTarget";
 import { sharedScanBadge } from "./sharedScanBadge";
 
 export async function showMouse(
