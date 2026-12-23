@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
 
-type IssueComment = {
+export type IssueComment = {
 	htmlUrl: string;
 	issueNumber: number;
 	body: string;
+	updatedAt: string;
 };
 
 export function fetchIssueComment(
@@ -22,10 +23,11 @@ export function fetchIssueComment(
 		return undefined;
 	}
 	try {
-		const { html_url, issue_url, body } = JSON.parse(raw) as {
+		const { html_url, issue_url, body, updated_at } = JSON.parse(raw) as {
 			html_url?: unknown;
 			issue_url?: unknown;
 			body?: unknown;
+			updated_at?: unknown;
 		};
 		const issueNumber = Number(
 			typeof issue_url === "string"
@@ -35,10 +37,11 @@ export function fetchIssueComment(
 		if (
 			typeof html_url !== "string" ||
 			typeof body !== "string" ||
+			typeof updated_at !== "string" ||
 			!Number.isInteger(issueNumber)
 		)
 			return undefined;
-		return { htmlUrl: html_url, issueNumber, body };
+		return { htmlUrl: html_url, issueNumber, body, updatedAt: updated_at };
 	} catch {
 		return undefined;
 	}

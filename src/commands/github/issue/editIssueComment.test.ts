@@ -29,6 +29,7 @@ const COMMENT_JSON = JSON.stringify({
 	html_url: COMMENT_URL,
 	issue_url: "https://api.github.com/repos/acme/widgets/issues/7",
 	body: "Original details",
+	updated_at: "2026-08-01T00:00:00Z",
 });
 
 function patchCalls() {
@@ -161,6 +162,10 @@ describe("editIssueComment fetch", () => {
 
 	it.each([
 		["urls", "{}"],
+		[
+			"updated time",
+			JSON.stringify({ ...JSON.parse(COMMENT_JSON), updated_at: undefined }),
+		],
 		["body", JSON.stringify({ ...JSON.parse(COMMENT_JSON), body: undefined })],
 	])(
 		"exits non-zero when the fetched comment lacks its %s",
@@ -243,5 +248,68 @@ describe("editIssueComment preview", () => {
 
 		expect(errorSpy.mock.calls[0]?.[0]).toContain("left unchanged");
 		expect(patchCalls()).toHaveLength(0);
+	});
+});
+
+describe("editIssueComment changed during review", () => {
+	function approveAfter(change: () => void) {
+		process.env.ASSIST_SESSION = "1";
+		process.env.ASSIST_SESSION_ID = "s1";
+		mockRequestPreviewDecision.mockImplementation(async () => {
+			change();
+			return { decision: "approve" };
+		});
+	}
+
+	it.each([
+		["updated time moved", { updated_at: "2026-08-01T00:05:00Z" }],
+		["body changed within the same second", { body: "Someone else's edit" }],
+	])("saves nothing when the %s", async (_, change) => {
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		approveAfter(() =>
+			execFileSync.mockReturnValue(
+				JSON.stringify({ ...JSON.parse(COMMENT_JSON), ...change }),
+			),
+		);
+
+		await expect(
+			editIssueComment("12345", { body: "Details" }),
+		).rejects.toThrow("process.exit");
+
+		expect(process.exit).toHaveBeenCalledWith(1);
+		expect(errorSpy.mock.calls[0]?.[0]).toContain(
+			"acme/widgets comment 12345 was updated on GitHub after it was fetched",
+		);
+		expect(patchCalls()).toHaveLength(0);
+	});
+
+	it("saves nothing when the comment can no longer be fetched", async () => {
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		exitThrows();
+		approveAfter(() =>
+			execFileSync.mockImplementation(() => {
+				throw new Error("HTTP 404");
+			}),
+		);
+
+		await expect(
+			editIssueComment("12345", { body: "Details" }),
+		).rejects.toThrow("process.exit");
+
+		expect(process.exit).toHaveBeenCalledWith(1);
+		expect(errorSpy.mock.calls[0]?.[0]).toContain("Nothing was saved");
+		expect(patchCalls()).toHaveLength(0);
+	});
+
+	it("saves an unchanged comment after checking it again", async () => {
+		approveAfter(() => execFileSync.mockClear());
+
+		await editIssueComment("12345", { body: "Details" });
+
+		expect(execFileSync.mock.calls.map(([, args]) => args)).toEqual([
+			["api", "repos/acme/widgets/issues/comments/12345"],
+			expect.arrayContaining(["PATCH"]),
+		]);
 	});
 });

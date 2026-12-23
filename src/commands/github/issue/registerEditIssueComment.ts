@@ -14,7 +14,7 @@ export function registerEditIssueComment(issueCommand: Command): void {
 		)
 		.addHelpText(
 			"after",
-			"\nThe comment id is the numeric id from the comment's API url or the #issuecomment-<id> anchor on github.com, not the issue number.\nThe replacement is outward-facing: write it for the repo's readers, not the team. It is rejected if it references Claude or an assist backlog item.\nIn an assist web session the replacement is previewed for approve/reject first (with inline comments); the published comment is left alone until it is approved. The replacement is the whole body — what is there now is overwritten, so fetch it first if it should be built on.",
+			"\nThe comment id is the numeric id from the comment's API url or the #issuecomment-<id> anchor on github.com, not the issue number.\nThe replacement is outward-facing: write it for the repo's readers, not the team. It is rejected if it references Claude or an assist backlog item.\nIn an assist web session the replacement is previewed for approve/reject first (with inline comments); the preview shows what changed against the comment as it is on GitHub now, and the published comment is left alone until it is approved. A comment changed on GitHub during review is not overwritten: nothing is saved and the command exits non-zero, so preview again against the new text. The replacement is the whole body — what is there now is overwritten, so fetch it first if it should be built on.",
 		)
 		.action(
 			async (commentId: string, options: { body?: string; repo?: string }) => {

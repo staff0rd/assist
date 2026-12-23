@@ -1,7 +1,7 @@
 import { validateProposedContent } from "../../../shared/validateProposedContent";
 import { resolveIssueRepoTarget } from "./resolveIssueRepoTarget";
 import { reviewProposedIssueComment } from "./reviewProposedIssueComment";
-import { patchIssueComment } from "./patchIssueComment";
+import { patchUnchangedIssueComment } from "./patchUnchangedIssueComment";
 import { fetchIssueComment } from "./fetchIssueComment";
 
 type EditIssueCommentOptions = {
@@ -57,6 +57,6 @@ export async function editIssueComment(
 		process.exit(1);
 	}
 
-	const url = patchIssueComment(owner, repo, commentId, body);
+	const url = patchUnchangedIssueComment(owner, repo, commentId, comment, body);
 	console.log(`Comment updated: ${url ?? target}`);
 }
