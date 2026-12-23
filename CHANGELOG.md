@@ -1,3 +1,10 @@
+# [0.1387.0](https://github.com/staff0rd/assist/compare/v0.1386.0...v0.1387.0) (2026-12-23)
+
+
+### Features
+
+* report Codex rollout model ([8ee9f85](https://github.com/staff0rd/assist/commit/8ee9f855e9ea96365256b57a86f61ff77ae59705))
+
 # [0.1386.0](https://github.com/staff0rd/assist/compare/v0.1385.0...v0.1386.0) (2026-12-23)
 
 
