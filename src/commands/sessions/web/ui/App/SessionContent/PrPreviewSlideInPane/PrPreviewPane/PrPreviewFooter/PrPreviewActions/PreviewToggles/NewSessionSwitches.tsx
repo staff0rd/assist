@@ -18,7 +18,7 @@ export function NewSessionSwitches({
 	onChange: (settings: NewSessionSettings) => void;
 }) {
 	return (
-		<Stack direction="row" spacing={2} sx={{ mr: "auto" }}>
+		<Stack direction="row" spacing={2} useFlexGap sx={{ mr: "auto" }}>
 			{newSessionSwitches(settings).map(({ key, label, hint, checked }) => (
 				<FormControlLabel
 					key={key}
