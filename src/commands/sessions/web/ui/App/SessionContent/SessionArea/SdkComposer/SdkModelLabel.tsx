@@ -1,10 +1,11 @@
 import Box from "@mui/material/Box";
 import { modelLabel } from "../../../../modelLabel";
+import { sessionModel } from "../../../../sessionModel";
 import type { SessionInfo } from "../../../../types";
 import { sdkComposerSx } from "./sdkComposerSx";
 
 export function SdkModelLabel({ session }: { session: SessionInfo }) {
-	const model = session.reportedModel ?? session.model;
+	const model = sessionModel(session);
 	return (
 		<Box
 			component="span"

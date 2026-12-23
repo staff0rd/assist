@@ -7,6 +7,7 @@ import { DisplayStatusGlyph } from "../DisplayStatusGlyph";
 import { SdkBadge } from "../SdkBadge";
 import type { SessionInfo } from "../types";
 import { PhoneBadges } from "./PhoneBadges";
+import { PhoneModelBadge } from "./PhoneModelBadge";
 import { PhoneStripOrigin } from "./PhoneStripOrigin";
 import { phaseLabel } from "./phaseLabel";
 
@@ -56,6 +57,7 @@ export function PhoneStatusStrip({
 				{status[0].toUpperCase() + status.slice(1)}
 			</Box>
 			{session.sdk && <SdkBadge label="SDK" />}
+			<PhoneModelBadge session={session} />
 			<PhoneStripOrigin session={session} localNode={localNode} />
 			<PhoneBadges session={session} localNode={localNode} hideNode />
 			{phase && <span>phase {phase}</span>}
