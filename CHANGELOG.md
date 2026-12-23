@@ -1,3 +1,10 @@
+## [0.1402.1](https://github.com/staff0rd/assist/compare/v0.1402.0...v0.1402.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* comment across several criteria ([da2e458](https://github.com/staff0rd/assist/commit/da2e4581f190eb1daeb71b8275c3e43651797532))
+
 # [0.1402.0](https://github.com/staff0rd/assist/compare/v0.1401.0...v0.1402.0) (2026-12-23)
 
 
