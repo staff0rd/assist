@@ -1,3 +1,10 @@
+# [0.1384.0](https://github.com/staff0rd/assist/compare/v0.1383.0...v0.1384.0) (2026-12-23)
+
+
+### Features
+
+* replace Dismiss and Close with the X ([04316e4](https://github.com/staff0rd/assist/commit/04316e4c606a5c81e592613aa504086cb1136891))
+
 # [0.1383.0](https://github.com/staff0rd/assist/compare/v0.1382.1...v0.1383.0) (2026-12-23)
 
 
