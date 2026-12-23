@@ -23,7 +23,6 @@ export function CriteriaOutlineRows({
 						key={`removed-${entry.removed.old}`}
 						removed={entry.removed}
 						onRestore={outline.onRestore}
-						comment={comment}
 					/>
 				);
 			const { index } = entry;

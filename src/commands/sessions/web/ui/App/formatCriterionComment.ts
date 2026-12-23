@@ -1,10 +1,11 @@
 import type { CriterionComment } from "../AcceptanceCriteriaOutline/CriterionComment";
+import { criteriaReference } from "./criteriaReference";
 import { formatBlockquoteComment } from "./formatBlockquoteComment";
 
 export function formatCriterionComment({
 	quote,
-	number,
+	numbers,
 	note,
 }: CriterionComment): string {
-	return `On acceptance criterion ${number}:\n\n${formatBlockquoteComment(quote, note)}`;
+	return `On ${criteriaReference(numbers)}:\n\n${formatBlockquoteComment(quote, note)}`;
 }

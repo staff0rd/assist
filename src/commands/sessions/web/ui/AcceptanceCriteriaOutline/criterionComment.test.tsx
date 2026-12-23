@@ -60,7 +60,7 @@ describe("AcceptanceCriteriaOutline comments", () => {
 
 		expect(onComment).toHaveBeenCalledWith({
 			quote: "criterion",
-			number: "1.1",
+			numbers: ["1.1"],
 			note: "reword",
 		});
 		expect(field.selectionStart).toBe(field.selectionEnd);

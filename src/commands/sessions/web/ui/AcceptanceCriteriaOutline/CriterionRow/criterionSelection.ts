@@ -12,7 +12,7 @@ export function criterionSelection(
 	const left = Math.min(Math.max(clientX, rect.left), rect.right);
 	return {
 		quote,
-		number,
+		numbers: [number],
 		top: rect.bottom,
 		left,
 		clear: () =>

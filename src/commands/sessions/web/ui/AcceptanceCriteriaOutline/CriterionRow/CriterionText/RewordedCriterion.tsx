@@ -1,21 +1,18 @@
 import { Box } from "@mui/material";
 import { shownCriterionTextSx } from "../../../shownCriterionTextSx";
 import { criterionWords } from "../../../diffCriteria/criterionWords";
-import type { CriterionCommentHandlers } from "../../CriterionComment";
-import { shownCriterionSelection } from "../../shownCriterionSelection";
+import { selectedRangeIn } from "../../selectedRangeIn";
 
 export function RewordedCriterion({
 	number,
 	text,
 	was,
 	onEdit,
-	comment,
 }: {
 	number: string;
 	text: string;
 	was: string;
 	onEdit: () => void;
-	comment: CriterionCommentHandlers | undefined;
 }) {
 	return (
 		<Box
@@ -23,14 +20,9 @@ export function RewordedCriterion({
 			tabIndex={0}
 			sx={shownCriterionTextSx}
 			aria-label={`Edit criterion ${number}: ${text}`}
+			data-shown-criterion={number}
 			onClick={(event) => {
-				const selection = shownCriterionSelection(
-					event.currentTarget,
-					number,
-					event.clientX,
-				);
-				if (selection) comment?.onSelect(selection);
-				else onEdit();
+				if (!selectedRangeIn(event.currentTarget)) onEdit();
 			}}
 			onKeyDown={(event) => {
 				if (event.key !== "Enter" && event.key !== " ") return;

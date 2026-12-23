@@ -33,6 +33,7 @@ export function AcceptanceCriteriaOutline({
 			ref={listRef}
 			data-preview-skip
 			aria-label="Acceptance criteria"
+			onClick={comment.onClick}
 		>
 			<CriteriaOutlineHeader
 				items={rows}

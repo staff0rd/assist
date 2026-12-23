@@ -1,3 +1,4 @@
+import { criteriaReference } from "../../../criteriaReference";
 import type { HighLevelDiffComments } from "../HighLevelDiffComments";
 import type { RefineCriterionComments } from "./RefineCriterionComments";
 import type { RefineStoryDraft } from "./RefineStoryDraft";
@@ -8,12 +9,12 @@ export function criterionCommentsFor(
 	comments: HighLevelDiffComments,
 ): RefineCriterionComments {
 	return {
-		onComment: ({ quote, number, note }) =>
+		onComment: ({ quote, numbers, note }) =>
 			comments.onComment?.(
 				refineCommentFrom(
 					story,
 					quote,
-					`On acceptance criterion ${number}: ${note}`,
+					`On ${criteriaReference(numbers)}: ${note}`,
 				),
 			),
 		unavailable: comments.unavailable,

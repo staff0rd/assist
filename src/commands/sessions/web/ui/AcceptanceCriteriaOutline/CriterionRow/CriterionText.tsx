@@ -15,7 +15,7 @@ export function CriterionText({
 	outline: CriterionRowProps["outline"];
 	comment?: CriterionCommentHandlers | undefined;
 }) {
-	const { index, number, text, outline, comment } = field;
+	const { index, number, text, outline } = field;
 	const { editing, ...focus } = useCriterionEditing(outline, index);
 	if (was !== undefined && !editing)
 		return (
@@ -24,7 +24,6 @@ export function CriterionText({
 				text={text}
 				was={was}
 				onEdit={() => outline.setFocus({ index, caret: "end" })}
-				comment={comment}
 			/>
 		);
 	return <CriterionField {...field} {...focus} />;
