@@ -4,6 +4,8 @@ export type UserRuleOptions = {
 	user?: boolean;
 	node?: boolean;
 	repo?: boolean | string;
+	command?: string;
+	after?: string;
 };
 
 export function userRuleOptionsError(

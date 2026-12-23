@@ -202,7 +202,7 @@ describe("rulesAdd", () => {
 			expect(requestPreviewDecision).not.toHaveBeenCalled();
 			expect(process.exitCode).toBe(1);
 			expect(errors.join("\n")).toContain(
-				join(".claude", "commands", "milestone.md"),
+				`--command ${join(".claude", "commands", "milestone.md")} --after`,
 			);
 			expect(NOTHING).toContainEqual(await target.written());
 		},

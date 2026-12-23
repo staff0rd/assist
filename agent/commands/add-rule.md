@@ -47,7 +47,7 @@ Ask the user only when two scopes are genuinely defensible and the choice change
 
 ## Step 4: Write it
 
-For a command or skill file scope, do not run `assist rules add` (it refuses a rule scoped to a repo command). Edit the file directly: put the rule as an instruction in the step it governs (e.g. "Wait for the user's approval of the proposal before editing or publishing anything" in the step that makes the proposal), worded to fit the file rather than as an R-coded bullet. Then tell the user in one line what you added and to which file, and go to Step 5.
+For a `CLAUDE.md` scope:
 
 ```
 assist rules add '<rule text>' --title '<title>' --scope <path> 2>&1
@@ -63,6 +63,14 @@ assist rules add '<rule text>' --title '<title>' --user 2>&1
 
 It appends the rule to `advice.rules` in `user (db)` with no R-code. For `user (node)`, pass `--node` instead of `--user`. For `repo (db)`, pass `--repo` (or `--repo <name>` when the flag named a repo) instead; it appends to `advice.rules` in that repo's `repo (db)` block.
 
+For a command or skill file scope, pass `--command` with the file and `--after` with text that appears in exactly one line of it, the line the rule should follow in the step it governs:
+
+```
+assist rules add '<rule text>' --command <file> --after '<text from that line>' 2>&1
+```
+
+Word the text as an instruction that fits that step (e.g. "Wait for the user's approval of the proposal before editing or publishing anything" in the step that makes the proposal), and add nothing the user did not ask for. It takes no `--title` and no R-code: the command inserts the text after that line, as a list item when the line is a bullet and as its own paragraph otherwise. Never edit the file yourself to add the rule.
+
 For a shared rule, the text can be several paragraphs of markdown (Step 2's single-line limit does not apply, and headings inside it start at `###`, since the title becomes a `##` section). Write the text to a scratch file and pass it on stdin:
 
 ```
@@ -73,10 +81,10 @@ assist rules shared add '<title>' --text - --repo <repo> <repo> < <file> 2>&1
 
 Use single quotes around the rule text to avoid shell escaping issues.
 
-Otherwise, run `assist rules add` in the foreground. In a web session it opens the rule, its title and where it will land in the preview pane, and writes nothing until the user decides: it returns at once, so end your turn and do nothing else — the command's output and exit code arrive as your next message, and a superseded run delivers nothing.
+For every scope except a shared rule, run `assist rules add` in the foreground. In a web session it opens the rule, its title (if it takes one) and where it will land in the preview pane, and writes nothing until the user decides: it returns at once, so end your turn and do nothing else — the command's output and exit code arrive as your next message, and a superseded run delivers nothing.
 
-- **Approved** — it exits 0 having written the rule. Show the command output — it names the allocated code (or, for an `advice.rules` rule, the title) and where it went — then tell the user in one line which rule was added and where.
-- **Rejected** — it exits non-zero having written nothing, printing the reason and every inline comment. Revise the wording, title or scope to address each one, then re-run `assist rules add` with the revision again, the same way. Do not move on to Step 5 until a version is approved.
+- **Approved** — it exits 0 having written the rule. Show the command output — it names the allocated code (or, for an `advice.rules` rule, the title; a command or skill file rule has neither) and where it went — then tell the user in one line which rule was added and where.
+- **Rejected** — it exits non-zero having written nothing, printing the reason and every inline comment. Revise the wording, title, scope or place to address each one, then re-run `assist rules add` with the revision again, the same way. Do not move on to Step 5 until a version is approved.
 - **Superseded** — an earlier run whose preview a re-run replaced exits 0 saying so; ignore its result.
 
 Outside a web session it writes immediately and exits 0.

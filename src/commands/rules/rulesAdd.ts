@@ -1,4 +1,5 @@
 import { getGlobalConfigPath } from "../../shared/loadConfigFrom";
+import { addCommandRule } from "./addCommandRule";
 import { addRule } from "./addRule";
 import { addUserRule } from "./addUserRule";
 import { adviceRuleError } from "./adviceRuleError";
@@ -14,6 +15,8 @@ export async function rulesAdd(
 	globalConfigPath: string = getGlobalConfigPath(),
 	cwd: string = process.cwd(),
 ): Promise<void> {
+	if (options.command !== undefined || options.after !== undefined)
+		return addCommandRule(text, options, cwd);
 	const toAdvice = options.user || options.node || options.repo !== undefined;
 	const error = toAdvice
 		? adviceRuleError(text, options)
@@ -24,7 +27,7 @@ export async function rulesAdd(
 	const commandFile = governedCommandFile(text, cwd);
 	if (commandFile)
 		return failRule(
-			`This rule governs the command in ${commandFile}; write it into that file instead of a CLAUDE.md or advice.rules`,
+			`This rule governs the command in ${commandFile}; re-run with --command ${commandFile} --after '<text from the line it follows>' instead of a CLAUDE.md or advice.rules target`,
 		);
 
 	await reviewProposedRule(
