@@ -3,7 +3,12 @@ import { lexMarkdown, renderMarkdownTokens } from "./renderMarkdown";
 
 export type MarkdownSegment =
 	| { type: "html"; key: string; html: string }
-	| { type: "mermaid"; key: string; source: string };
+	| {
+			type: "mermaid";
+			key: string;
+			source: string;
+			change?: "added" | "removed";
+	  };
 
 export function splitMarkdownSegments(content: string): MarkdownSegment[] {
 	const tokens = lexMarkdown(content);

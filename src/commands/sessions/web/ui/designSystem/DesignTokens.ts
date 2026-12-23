@@ -38,6 +38,7 @@ type ColorTokens = {
 	track: string;
 	codeWash: string;
 	mark: { background: string; text: string };
+	diffWord: { added: string; removed: string };
 	overlay: { background: string; text: string };
 	scrim: string;
 	pushDim: string;

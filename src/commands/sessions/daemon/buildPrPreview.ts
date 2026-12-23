@@ -15,6 +15,8 @@ export function buildPrPreview(
 		title: d.title as string,
 		titleLink: parsePreviewTitleLink(d.titleLink),
 		body: d.body as string,
+		previousBody:
+			typeof d.previousBody === "string" ? d.previousBody : undefined,
 		prNumber,
 		kind,
 		itemType:

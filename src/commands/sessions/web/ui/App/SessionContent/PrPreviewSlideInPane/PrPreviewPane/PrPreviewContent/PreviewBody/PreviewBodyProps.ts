@@ -3,10 +3,12 @@ import type {
 	ReactNode,
 	RefObject,
 } from "react";
+import type { PreviewDiffView } from "./PreviewDiffView";
 import type { OverlayRect } from "../../../../../caretFromPoint";
 
 export type PreviewBodyProps = {
 	content: string;
+	diff?: PreviewDiffView | undefined;
 	control?: ReactNode;
 	trailing?: string;
 	ranges: { start: number; end: number; color: string }[];

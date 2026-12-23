@@ -1,4 +1,6 @@
 import { PreviewBody } from "./PrPreviewContent/PreviewBody";
+import { PreviewDiffBar } from "./PrPreviewContent/PreviewDiffBar";
+import { usePreviewDiff } from "./PrPreviewContent/usePreviewDiff";
 import { ScreenshotsSection } from "./PrPreviewContent/ScreenshotsSection";
 import type { usePrPane } from "./usePrPane";
 import { criteriaParts } from "./PrPreviewContent/criteriaParts";
@@ -13,25 +15,35 @@ export function PrPreviewContent({
 	sender?: CriterionCommentSender;
 	screenshots: boolean;
 }) {
+	const parts = criteriaParts(pane, sender);
+	const diff = usePreviewDiff(
+		pane.criteria ? undefined : pane.previousBody,
+		parts.content,
+		pane.contentRef,
+	);
 	return (
-		<PreviewBody
-			{...criteriaParts(pane, sender)}
-			ranges={pane.ranges}
-			wrapperRef={pane.wrapperRef}
-			contentRef={pane.contentRef}
-			dragRects={pane.dragRects}
-			dragColor={pane.dragColor}
-			onMouseDown={pane.onMouseDown}
-			footer={
-				screenshots ? (
-					<ScreenshotsSection
-						screenshots={pane.screenshots}
-						uploads={pane.uploads}
-						onRemove={pane.removeScreenshot}
-						onUpdate={pane.updateScreenshot}
-					/>
-				) : undefined
-			}
-		/>
+		<>
+			{diff && <PreviewDiffBar diff={diff} />}
+			<PreviewBody
+				{...parts}
+				diff={diff}
+				ranges={pane.ranges}
+				wrapperRef={pane.wrapperRef}
+				contentRef={pane.contentRef}
+				dragRects={pane.dragRects}
+				dragColor={pane.dragColor}
+				onMouseDown={pane.onMouseDown}
+				footer={
+					screenshots ? (
+						<ScreenshotsSection
+							screenshots={pane.screenshots}
+							uploads={pane.uploads}
+							onRemove={pane.removeScreenshot}
+							onUpdate={pane.updateScreenshot}
+						/>
+					) : undefined
+				}
+			/>
+		</>
 	);
 }

@@ -1,5 +1,6 @@
 import type { Theme } from "@mui/material";
 import { markdownContentSx } from "../../../../../../../../../backlog/web/ui/components/markdownSx";
+import { diffMarksSx } from "./previewBodySx/diffMarksSx";
 import { slateDocSx } from "../../../../../../designSystem/slateDocSx";
 
 export const previewBodySx = (theme: Theme) => ({
@@ -16,4 +17,5 @@ export const previewBodySx = (theme: Theme) => ({
 		borderRadius: "2px",
 	},
 	...slateDocSx(theme),
+	...diffMarksSx(theme),
 });

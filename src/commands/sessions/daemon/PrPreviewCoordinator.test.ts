@@ -148,6 +148,20 @@ describe("PrPreviewCoordinator", () => {
 		expect(client.sent.at(-1)).toMatchObject({ alsoToChannel: true });
 	});
 
+	it("carries the text a preview replaces to the pane", () => {
+		const sessions = makeSessions("1", "2");
+		const coord = new PrPreviewCoordinator(sessions, vi.fn());
+
+		coord.set(makeClient(), {
+			...previewMsg("1", "r1"),
+			previousBody: "old text",
+		});
+		coord.set(makeClient(), previewMsg("2", "r2"));
+
+		expect(pendingOf(sessions, "1")?.previousBody).toBe("old text");
+		expect(pendingOf(sessions, "2")?.previousBody).toBeUndefined();
+	});
+
 	it("keeps the canStart marker only on a backlog-item preview", () => {
 		const sessions = makeSessions("1", "2");
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());

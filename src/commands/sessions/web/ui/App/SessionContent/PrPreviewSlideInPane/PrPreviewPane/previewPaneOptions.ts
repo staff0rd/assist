@@ -28,6 +28,7 @@ export function previewPaneOptions(
 		},
 		alsoToChannel: preview.alsoToChannel,
 		initialBody: preview.body,
+		previousBody: preview.previousBody,
 		locateComments: preview.locateComments === true,
 	};
 }

@@ -1,8 +1,15 @@
+import type { SharedRule } from "../../../shared/types";
 import { changedRule } from "./changedRule";
 import { repoChanges } from "./repoChanges";
 import type { SharedRuleChange } from "./SharedRuleChange";
 
-type SharedRulePreview = { title: string; body: string };
+type SharedRulePreview = {
+	title: string;
+	/** Describes the change in words, for where a diff can't be shown. */
+	summary: string;
+	body: string;
+	previousBody?: string;
+};
 
 function repoList(repos: string[], suffix = ""): string {
 	return repos.map((repo) => `- \`${repo}\`${suffix}`).join("\n");
@@ -30,21 +37,40 @@ function textLabel({ before, after }: SharedRuleChange): string {
 	return before.text === after.text ? "Text (unchanged)" : "New text";
 }
 
-export function sharedRulePreview(change: SharedRuleChange): SharedRulePreview {
+function changeSummary(change: SharedRuleChange): string {
 	const { before, after } = change;
 	const rule = changedRule(change);
-	const verb = !before ? "Add" : after ? "Change" : "Delete";
 	const renamed =
 		before && after && before.title !== after.title
 			? ` (was: ${before.title})`
 			: "";
+	return [
+		`**Title:** ${rule.title}${renamed}`,
+		...repoBlocks(change),
+		`**${textLabel(change)}:**`,
+		rule.text,
+	].join("\n\n");
+}
+
+function ruleBody({ title, text, repos }: SharedRule): string {
+	return [
+		`**Title:** ${title}`,
+		`**Applies to:**\n\n${repoList(repos)}`,
+		"**Text:**",
+		text,
+	].join("\n\n");
+}
+
+export function sharedRulePreview(change: SharedRuleChange): SharedRulePreview {
+	const { before, after } = change;
+	const verb = !before ? "Add" : after ? "Change" : "Delete";
+	const title = `${verb} shared rule: ${changedRule(change).title}`;
+	const summary = changeSummary(change);
+	if (!before || !after) return { title, summary, body: summary };
 	return {
-		title: `${verb} shared rule: ${rule.title}`,
-		body: [
-			`**Title:** ${rule.title}${renamed}`,
-			...repoBlocks(change),
-			`**${textLabel(change)}:**`,
-			rule.text,
-		].join("\n\n"),
+		title,
+		summary,
+		body: ruleBody(after),
+		previousBody: ruleBody(before),
 	};
 }

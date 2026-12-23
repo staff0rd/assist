@@ -23,6 +23,8 @@ export function MarkdownSegments({
 					<Box
 						key={segment.key}
 						data-preview-skip={skipDiagramText ? "" : undefined}
+						data-change={segment.change}
+						data-diagram={segment.change && ""}
 					>
 						<MermaidDiagram
 							source={segment.source}

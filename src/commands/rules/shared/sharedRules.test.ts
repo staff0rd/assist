@@ -28,6 +28,9 @@ vi.mock("../../sessions/shared/requestPreviewDecision", () => ({
 	requestPreviewDecision,
 }));
 
+const promptConfirm = vi.hoisted(() => vi.fn());
+vi.mock("../../../shared/promptConfirm", () => ({ promptConfirm }));
+
 const api = "github.com/org/apm-api";
 const web = "github.com/org/apm-web";
 const existing = {
@@ -81,6 +84,7 @@ describe("shared rule commands", () => {
 			repos: [web, "github.com/org/here"],
 		};
 		expect(preview().kind).toBe("rule");
+		expect(preview().previousBody).toBeUndefined();
 		expect(preview().body).toContain("Run seeds.");
 		expect(preview().body).toContain(`- \`${web}\`\n- \`github.com/org/here\``);
 		expect(await readUserConfig(orm)).toEqual({
@@ -90,7 +94,7 @@ describe("shared rule commands", () => {
 		expect(readUserConfigCache().sharedRules).toEqual([existing, added]);
 	});
 
-	it("changes text and repos as one change, marking what was added and removed", async () => {
+	it("changes text and repos as one change, sending the rule it replaces", async () => {
 		await editSharedRule("roles", {
 			text: "Use the role switcher.",
 			addRepo: ["org/apm-web"],
@@ -98,9 +102,10 @@ describe("shared rule commands", () => {
 		});
 
 		expect(requestPreviewDecision).toHaveBeenCalledTimes(1);
-		expect(preview().body).toContain("Use the role switcher.");
-		expect(preview().body).toContain(`- \`${web}\` — **added**`);
-		expect(preview().body).toContain(`**Removed from:**\n\n- \`${api}\``);
+		const shown = (repo: string, text: string) =>
+			`**Title:** Roles\n\n**Applies to:**\n\n- \`${repo}\`\n\n**Text:**\n\n${text}`;
+		expect(preview().body).toBe(shown(web, "Use the role switcher."));
+		expect(preview().previousBody).toBe(shown(api, existing.text));
 		expect(await stored()).toEqual([
 			{ title: "Roles", text: "Use the role switcher.", repos: [web] },
 		]);
@@ -109,9 +114,7 @@ describe("shared rule commands", () => {
 	it("shows the full text when only repos change", async () => {
 		await editSharedRule("Roles", { addRepo: ["apm-web"] });
 
-		expect(preview().body).toContain(
-			"**Text (unchanged):**\n\nTest as\n\neach role.",
-		);
+		expect(preview().body).toContain("**Text:**\n\nTest as\n\neach role.");
 		expect(await stored()).toEqual([{ ...existing, repos: [api, web] }]);
 	});
 
@@ -120,6 +123,7 @@ describe("shared rule commands", () => {
 
 		expect(preview().body).toContain(existing.text);
 		expect(preview().body).toContain(api);
+		expect(preview().previousBody).toBeUndefined();
 		expect(await stored()).toEqual([]);
 	});
 
@@ -131,6 +135,26 @@ describe("shared rule commands", () => {
 		requestPreviewDecision.mockResolvedValue({ decision: "reject" });
 
 		await expect(run()).rejects.toThrow("exit 1");
+		expect(await stored()).toEqual([existing]);
+	});
+
+	it("spells out the change when confirming in a terminal", async () => {
+		vi.stubEnv("ASSIST_SESSION", "");
+		const tty = process.stdin.isTTY;
+		process.stdin.isTTY = true;
+		promptConfirm.mockResolvedValue(false);
+
+		await editSharedRule("Roles", {
+			title: "Role switch",
+			addRepo: ["org/apm-web"],
+			removeRepo: ["apm-api"],
+		});
+		process.stdin.isTTY = tty;
+
+		const shown = logs.join("\n");
+		expect(shown).toContain("**Title:** Role switch (was: Roles)");
+		expect(shown).toContain(`- \`${web}\` — **added**`);
+		expect(shown).toContain(`**Removed from:**\n\n- \`${api}\``);
 		expect(await stored()).toEqual([existing]);
 	});
 

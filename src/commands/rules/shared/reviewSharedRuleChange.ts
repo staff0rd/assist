@@ -20,10 +20,10 @@ async function confirmInTerminal(
 export async function reviewSharedRuleChange(
 	change: SharedRuleChange,
 ): Promise<boolean> {
-	const { title, body } = sharedRulePreview(change);
+	const { title, summary, body, previousBody } = sharedRulePreview(change);
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (process.env.ASSIST_SESSION !== "1" || !sessionId)
-		return confirmInTerminal(title, body);
+		return confirmInTerminal(title, summary);
 
 	const decision = await awaitPreviewApproval(
 		"Shared rule change",
@@ -32,6 +32,7 @@ export async function reviewSharedRuleChange(
 			requestId: randomUUID(),
 			title,
 			body,
+			previousBody,
 			prNumber: null,
 			kind: "rule",
 		},

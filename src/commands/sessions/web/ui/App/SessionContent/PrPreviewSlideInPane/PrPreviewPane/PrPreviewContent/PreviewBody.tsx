@@ -6,6 +6,7 @@ import type { PreviewBodyProps } from "./PreviewBody/PreviewBodyProps";
 
 export function PreviewBody({
 	content,
+	diff,
 	control,
 	trailing,
 	ranges,
@@ -20,6 +21,7 @@ export function PreviewBody({
 		<Box ref={wrapperRef} onMouseDown={onMouseDown} sx={previewBodySx}>
 			<MarkdownSections
 				content={content}
+				diff={diff}
 				control={control}
 				trailing={trailing}
 				ranges={ranges}

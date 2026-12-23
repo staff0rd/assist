@@ -1,12 +1,13 @@
 import type { PendingComment } from "./PendingComment";
 import { commentLocation } from "./commentLocation";
+import { rangeQuote } from "./pendingFromRange/rangeQuote";
 import { rangeToOffsets } from "./rangeToOffsets";
 
 export function pendingFromRange(
 	content: HTMLElement,
 	range: Range,
 ): PendingComment | null {
-	const quote = range.toString().trim();
+	const quote = rangeQuote(range);
 	const { start, end } = rangeToOffsets(content, range);
 	if (!quote || start === end) return null;
 	const rect = range.getBoundingClientRect();

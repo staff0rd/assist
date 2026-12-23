@@ -18,6 +18,7 @@ export type PrPaneOptions = {
 	chainDefaults: PrChainDefaults;
 	alsoToChannel: boolean | undefined;
 	initialBody: string;
+	previousBody: string | undefined;
 	editable: boolean;
 	locateComments: boolean;
 };

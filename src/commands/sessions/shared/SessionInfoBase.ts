@@ -57,6 +57,8 @@ export type PrPreview = {
 	title: string;
 	titleLink?: PreviewTitleLink;
 	body: string;
+	/** The saved text `body` replaces; the preview then marks what changed. */
+	previousBody?: string;
 	prNumber: number | null;
 	kind?: PreviewKind;
 	itemType?: PreviewItemType;

@@ -29,6 +29,7 @@ export function usePrPane(options: PrPaneOptions) {
 
 	return {
 		body: edit.body,
+		previousBody: options.previousBody,
 		...criteriaPaneActions(edit),
 		...comments,
 		onDecide: decision.onDecide,
