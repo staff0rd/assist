@@ -1,3 +1,10 @@
+# [0.1414.0](https://github.com/staff0rd/assist/compare/v0.1413.0...v0.1414.0) (2026-12-23)
+
+
+### Features
+
+* drive review steps with Codex ([8df1662](https://github.com/staff0rd/assist/commit/8df16620970f4610f3840ab911a8cbf8ecaec68c))
+
 # [0.1413.0](https://github.com/staff0rd/assist/compare/v0.1412.2...v0.1413.0) (2026-12-23)
 
 
