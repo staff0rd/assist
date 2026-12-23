@@ -1,4 +1,8 @@
-import { loadJson, saveJson } from "../../shared/loadJson";
+import { mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { getStoreDir, loadJson, saveJson } from "../../shared/loadJson";
+import { slackSessionDir } from "./slackSessionDir";
+import { webSessionId } from "./webSessionId";
 
 type ApprovedPart = {
 	channel: string;
@@ -10,14 +14,20 @@ type ApprovedPart = {
 
 type ApprovedPartsFile = { approvals?: ApprovedPart[] };
 
-const FILE = "slack/approved-parts.json";
-
 export function slackApprovedParts(channel: string, threadTs?: string) {
 	const thread = threadTs ?? null;
+	const sessionId = webSessionId();
+	const file = join(
+		sessionId ? slackSessionDir(sessionId) : "slack",
+		"approved-parts.json",
+	);
 	const forTarget = (approval: ApprovedPart) =>
 		approval.channel === channel && approval.thread === thread;
-	const load = () => loadJson<ApprovedPartsFile>(FILE).approvals ?? [];
-	const save = (approvals: ApprovedPart[]) => saveJson(FILE, { approvals });
+	const load = () => loadJson<ApprovedPartsFile>(file).approvals ?? [];
+	const save = (approvals: ApprovedPart[]) => {
+		mkdirSync(dirname(join(getStoreDir(), file)), { recursive: true });
+		saveJson(file, { approvals });
+	};
 
 	return {
 		recall: (position: number, body: string) =>

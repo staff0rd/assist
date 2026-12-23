@@ -253,7 +253,13 @@ export type ToolOperation =
 	| { kind: "fileRead"; tool: string; paths: string[] }
 	| { kind: "fileWrite"; tool: string; path: string; contents: string[] }
 	| { kind: "question"; tool: string; questionsJson: string }
-	| { kind: "slackPost"; tool: string; unfurlFlags: string[] };
+	| {
+			kind: "slackPost";
+			tool: string;
+			text: string;
+			draft: boolean;
+			unfurlFlags: string[];
+	  };
 
 export type ExecutionIdentity = {
 	harness: string;

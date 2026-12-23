@@ -380,13 +380,26 @@ describe("Slack posts", () => {
 		expect(decision?.permissionDecisionReason).toContain("unfurl_app_links");
 	});
 
-	it("leaves a send without link previews to the normal permission flow", async () => {
+	it("denies an unapproved send, naming the preview command", async () => {
 		const decision = await decide(
 			claudeAdapter,
 			{ toolName, toolInput: { ...toolInput, unfurl_media: false } },
 			identity("claude"),
 		);
-		expect(decision).toBeUndefined();
+		expect(decision?.permissionDecision).toBe("deny");
+		expect(decision?.permissionDecisionReason).toContain("assist slack post");
+	});
+
+	it("keeps ask ahead of an allow from another operation", async () => {
+		vi.stubEnv("ASSIST_SESSION", "");
+		const decision = await decideToolOperations(
+			[
+				{ kind: "command", tool: "Bash", command: "assist verify" },
+				...claudeAdapter.toolOperations({ toolName, toolInput }),
+			],
+			identity("claude"),
+		);
+		expect(decision?.permissionDecision).toBe("ask");
 	});
 });
 

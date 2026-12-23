@@ -7,7 +7,7 @@ import { findTruncatedReadDeny } from "./findTruncatedReadDeny";
 import { findSubcommandAdvice } from "./findSubcommandAdvice";
 
 export type HookDecision = {
-	permissionDecision: "allow" | "deny";
+	permissionDecision: "allow" | "ask" | "deny";
 	permissionDecisionReason: string;
 };
 

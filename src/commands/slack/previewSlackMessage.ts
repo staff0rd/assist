@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { alsoToChannelText } from "./alsoToChannelText";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
+import { recordSlackApproval } from "./recordSlackApproval";
 import { reviewProposedSlackMessage } from "./reviewProposedSlackMessage";
 import { slackWorkingFile } from "./slackWorkingFile";
 
@@ -28,6 +29,8 @@ export async function previewSlackMessage({
 		body,
 		bodyPath,
 	);
+
+	recordSlackApproval([body]);
 
 	if (thread) {
 		const alsoToChannel = decision?.alsoToChannel ?? requested;

@@ -3,6 +3,7 @@ import { approveSlackPart } from "./approveSlackPart";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
 import { printApprovedSlackParts } from "./printApprovedSlackParts";
 import { readSlackParts } from "./readSlackParts";
+import { recordSlackApproval } from "./recordSlackApproval";
 import { slackApprovedParts } from "./slackApprovedParts";
 import { slackWorkingFile } from "./slackWorkingFile";
 
@@ -48,6 +49,7 @@ export async function previewSlackThreadParts({
 		parts.push({ path, alsoToChannel });
 	}
 
+	recordSlackApproval(bodies);
 	printApprovedSlackParts({ channel, thread, target, parts });
 	approved.clear();
 }

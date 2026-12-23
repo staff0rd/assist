@@ -14,10 +14,10 @@ function parse(toolName: string, toolInput: Record<string, unknown>) {
 
 describe("claudeToolOperations Slack posts", () => {
 	it.each([
-		SEND,
-		"mcp__claude_ai_Slack__slack_send_message_draft",
-		"mcp__claude_ai_Slack__slack_schedule_message",
-	])("collects the unfurl flags set true on %s", (toolName) => {
+		[SEND, false],
+		["mcp__claude_ai_Slack__slack_send_message_draft", true],
+		["mcp__claude_ai_Slack__slack_schedule_message", false],
+	])("collects the text and unfurl flags set true on %s", (toolName, draft) => {
 		expect(
 			parse(toolName, {
 				...message,
@@ -25,13 +25,19 @@ describe("claudeToolOperations Slack posts", () => {
 				unfurl_media: false,
 			}),
 		).toEqual([
-			{ kind: "slackPost", tool: toolName, unfurlFlags: ["unfurl_app_links"] },
+			{
+				kind: "slackPost",
+				tool: toolName,
+				text: message.message,
+				draft,
+				unfurlFlags: ["unfurl_app_links"],
+			},
 		]);
 	});
 
 	it("collects no flags when they are absent", () => {
 		expect(parse(SEND, message)).toEqual([
-			{ kind: "slackPost", tool: SEND, unfurlFlags: [] },
+			expect.objectContaining({ kind: "slackPost", unfurlFlags: [] }),
 		]);
 	});
 

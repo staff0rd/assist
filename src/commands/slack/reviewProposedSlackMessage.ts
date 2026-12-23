@@ -3,6 +3,7 @@ import { previewTitleLink } from "../prs/previewTitleLink";
 import type { PreviewDecision } from "../sessions/shared/PreviewDecision";
 import { awaitPreviewApproval } from "../sessions/shared/awaitPreviewApproval";
 import type { SlackThreadRef } from "./parseSlackThreadRef";
+import { webSessionId } from "./webSessionId";
 
 type SlackPart = {
 	index: number;
@@ -27,8 +28,8 @@ export async function reviewProposedSlackMessage(
 	body: string,
 	workingPath: string,
 ): Promise<PreviewDecision | undefined> {
-	const sessionId = process.env.ASSIST_SESSION_ID;
-	if (process.env.ASSIST_SESSION !== "1" || !sessionId) return undefined;
+	const sessionId = webSessionId();
+	if (!sessionId) return undefined;
 
 	const { channel, thread, part, alsoToChannel } = target;
 	const destination = slackDestination(channel, thread);
