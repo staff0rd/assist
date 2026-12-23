@@ -88,6 +88,11 @@ const assistConfigShape = {
 			defaultBranch: z.string().optional(),
 		})
 		.optional(),
+	browser: z
+		.strictObject({
+			firefoxPath: z.string().min(1).optional(),
+		})
+		.optional(),
 	devlog: z
 		.strictObject({
 			name: z.string().optional(),

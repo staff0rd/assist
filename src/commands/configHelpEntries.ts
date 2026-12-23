@@ -9,6 +9,7 @@ import { inboxConfigHelp } from "./inbox/inboxConfigHelp";
 import { backupConfigHelp } from "./backup/backupConfigHelp";
 import { autoUpdateConfigHelp } from "./sessions/daemon/autoUpdateConfigHelp";
 import { branchConfigHelp } from "./branch/branchConfigHelp";
+import { browserConfigHelp } from "./browser/browserConfigHelp";
 import { cliHookConfigHelp } from "./cliHook/cliHookConfigHelp";
 import { complexityConfigHelp } from "./complexity/complexityConfigHelp";
 import { configConfigHelp } from "./config/configConfigHelp";
@@ -50,6 +51,7 @@ export const configHelpEntries: ConfigHelpEntry[] = [
 	...backlogConfigHelp,
 	...backupConfigHelp,
 	...branchConfigHelp,
+	...browserConfigHelp,
 	...cliHookConfigHelp,
 	...complexityConfigHelp,
 	...configConfigHelp,

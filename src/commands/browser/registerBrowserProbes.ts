@@ -1,5 +1,7 @@
 import type { Command } from "commander";
+import { configHelp } from "../../shared/configHelp";
 import { lazyAction } from "../../shared/lazyAction";
+import { browserConfigHelp } from "./browserConfigHelp";
 import { SERVER_OPTION, withTargetOptions } from "./withTargetOptions";
 import { withDoingOption } from "./withDoingOption";
 
@@ -12,13 +14,14 @@ export function registerBrowserProbes(command: Command): void {
 			),
 	).action(lazyAction(() => import("./browserStatus"), "browserStatus"));
 
-	command
+	const open = command
 		.command("open")
 		.description(
-			"Start Firefox if it is closed, wait for the assist extension to connect and print its status. Opens nothing when a browser is already connected",
+			"Start the configured Firefox if it is closed, wait for the assist extension to connect and print its status. Opens nothing when a browser is already connected",
 		)
 		.option(...SERVER_OPTION)
 		.action(lazyAction(() => import("./browserOpen"), "browserOpen"));
+	configHelp(open, browserConfigHelp);
 
 	withDoingOption(
 		withTargetOptions(

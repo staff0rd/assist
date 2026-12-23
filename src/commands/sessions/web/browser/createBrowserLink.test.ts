@@ -111,20 +111,22 @@ describe("createBrowserLink", () => {
 		async (op) => {
 			const link = createBrowserLink({
 				recentLinkMs: 0,
-				firefoxRunning: async () => false,
+				firefoxState: async () => ({ path: "/dev/firefox", running: false }),
 			});
 			vi.advanceTimersByTime(1);
 			await expect(link.request({ op }, 1000)).rejects.toMatchObject({
 				status: 503,
 				message: expect.stringMatching(
-					/browser is closed.*`assist browser open`/,
+					/browser is closed: \/dev\/firefox.*`assist browser open`/,
 				),
 			});
 		},
 	);
 
 	it("says Firefox is open when only the extension is missing", async () => {
-		const link = createBrowserLink({ firefoxRunning: async () => true });
+		const link = createBrowserLink({
+			firefoxState: async () => ({ path: "/dev/firefox", running: true }),
+		});
 		connect(link).emit("close");
 		vi.advanceTimersByTime(12_000);
 		await expect(link.request({ op: "status" }, 1000)).rejects.toMatchObject({

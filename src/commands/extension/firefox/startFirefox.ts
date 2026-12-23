@@ -1,25 +1,27 @@
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
+import { isWindowsFirefox } from "./isWindowsFirefox";
 
 const LAUNCH_TIMEOUT_MS = 15_000;
 
-const POWERSHELL_ARGS = [
-	"-NoProfile",
-	"-NonInteractive",
-	"-Command",
-	"Start-Process firefox",
-];
-
-async function runLauncher(command: string, args: string[]): Promise<void> {
-	await promisify(execFile)(command, args, {
-		timeout: LAUNCH_TIMEOUT_MS,
-		windowsHide: true,
-	});
+async function startOnWindows(path: string): Promise<void> {
+	// why: PowerShell also ends a quoted string at a curly single quote
+	const quoted = `'${path.replace(/['‘’‚‛]/g, "$&$&")}'`;
+	await promisify(execFile)(
+		"powershell.exe",
+		[
+			"-NoProfile",
+			"-NonInteractive",
+			"-Command",
+			`$ErrorActionPreference = 'Stop'; Start-Process -FilePath ${quoted}`,
+		],
+		{ timeout: LAUNCH_TIMEOUT_MS, windowsHide: true },
+	);
 }
 
-function spawnDetached(command: string): Promise<void> {
+function spawnDetached(path: string): Promise<void> {
 	return new Promise((resolve, reject) => {
-		const child = spawn(command, [], { detached: true, stdio: "ignore" });
+		const child = spawn(path, [], { detached: true, stdio: "ignore" });
 		child.once("error", reject);
 		child.once("spawn", () => {
 			child.unref();
@@ -28,34 +30,17 @@ function spawnDetached(command: string): Promise<void> {
 	});
 }
 
-function launchers(platform: string): (() => Promise<void>)[] {
-	switch (platform) {
-		case "wsl":
-		case "windows":
-			// why: Start-Process finds firefox.exe through its App Paths entry, as it isn't on PATH, and fails without the error dialog `start` shows
-			return [() => runLauncher("powershell.exe", POWERSHELL_ARGS)];
-		case "macos":
-			return ["Firefox Developer Edition", "Firefox"].map(
-				(app) => () => runLauncher("open", ["-a", app]),
-			);
-		case "linux":
-			return ["firefox-developer-edition", "firefox", "firefox-esr"].map(
-				(command) => () => spawnDetached(command),
-			);
-		default:
-			return [];
+/** Starts the Firefox at a path, resolving to whether it could be launched. */
+export async function startFirefox(
+	platform: string,
+	path: string,
+): Promise<boolean> {
+	try {
+		await (isWindowsFirefox(platform, path)
+			? startOnWindows(path)
+			: spawnDetached(path));
+		return true;
+	} catch {
+		return false;
 	}
-}
-
-/** Starts Firefox, resolving to whether it could be launched. */
-export async function startFirefox(platform: string): Promise<boolean> {
-	for (const launch of launchers(platform)) {
-		try {
-			await launch();
-			return true;
-		} catch {
-			// try the next install
-		}
-	}
-	return false;
 }

@@ -1,5 +1,7 @@
 import { detectPlatform } from "../../../../lib/detectPlatform";
+import { loadConfig } from "../../../../shared/loadConfig";
 import { isFirefoxRunning } from "../../../extension/firefox/isFirefoxRunning";
+import { resolveFirefoxPath } from "../../../extension/firefox/resolveFirefoxPath";
 import { createBrowserLink } from "./createBrowserLink";
 import { raiseMarkedWindow } from "./raiseMarkedWindow";
 
@@ -8,5 +10,11 @@ const reachesWindows = ["wsl", "windows"].includes(platform);
 
 export const browserLink = createBrowserLink({
 	raiseMarked: reachesWindows ? raiseMarkedWindow : undefined,
-	firefoxRunning: () => isFirefoxRunning(platform),
+	firefoxState: async () => {
+		const path = resolveFirefoxPath(
+			platform,
+			loadConfig().browser?.firefoxPath,
+		);
+		return { path, running: await isFirefoxRunning(platform, path) };
+	},
 });

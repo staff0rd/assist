@@ -1,54 +1,41 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { realpathSync } from "node:fs";
+import { win32 } from "node:path";
+import { isWindowsFirefox } from "./isWindowsFirefox";
+import {
+	type FirefoxProbe,
+	firefoxProbe,
+	runningFirefoxPaths,
+} from "./runningFirefoxPaths";
 
-type Run = (command: string, args: string[]) => Promise<string>;
-
-const TIMEOUT_MS = 3_000;
-
-async function run(command: string, args: string[]): Promise<string> {
-	const { stdout } = await promisify(execFile)(command, args, {
-		timeout: TIMEOUT_MS,
-		windowsHide: true,
-	});
-	return stdout;
-}
-
-async function onWindows(
-	exec: Run,
-	tasklist: string,
-): Promise<boolean | undefined> {
+function comparable(platform: string, path: string): string {
+	if (platform === "windows") return win32.normalize(path).toLowerCase();
 	try {
-		return /firefox\.exe/i.test(
-			await exec(tasklist, ["/FI", "IMAGENAME eq firefox.exe", "/NH"]),
-		);
+		return realpathSync(path);
 	} catch {
-		return undefined;
+		return path;
 	}
 }
 
-async function onUnix(exec: Run): Promise<boolean | undefined> {
-	try {
-		return Boolean((await exec("pgrep", ["-x", "firefox.*"])).trim());
-	} catch (error) {
-		// why: pgrep exits 1 when nothing matches; anything else means it could not look
-		return (error as { code?: unknown }).code === 1 ? false : undefined;
-	}
-}
-
-/** Whether Firefox is running, or undefined when that can't be determined. */
+/** Whether the Firefox at a path is running, or any Firefox when no path is given. Undefined when that can't be determined. */
 export async function isFirefoxRunning(
 	platform: string,
-	exec: Run = run,
+	path?: string,
+	probe: FirefoxProbe = firefoxProbe,
 ): Promise<boolean | undefined> {
-	switch (platform) {
-		case "windows":
-			return onWindows(exec, "tasklist");
-		case "wsl":
-			return (await onUnix(exec)) || onWindows(exec, "tasklist.exe");
-		case "macos":
-		case "linux":
-			return onUnix(exec);
-		default:
-			return undefined;
+	const host =
+		platform === "wsl"
+			? isWindowsFirefox(platform, path ?? "")
+				? "windows"
+				: "linux"
+			: platform;
+	try {
+		const running = await runningFirefoxPaths(host, probe);
+		if (path === undefined) return running.length > 0;
+		const wanted = comparable(host, path);
+		if (running.some((exe) => exe && comparable(host, exe) === wanted))
+			return true;
+		return running.includes(undefined) ? undefined : false;
+	} catch {
+		return undefined;
 	}
 }

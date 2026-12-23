@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadConfig } from "../../shared/loadConfig";
+import { firefoxExists } from "../extension/firefox/firefoxExists";
 import { isFirefoxRunning } from "../extension/firefox/isFirefoxRunning";
 import { startFirefox } from "../extension/firefox/startFirefox";
 import { browserOpen } from "./browserOpen";
 import { browserStatus } from "./browserStatus";
 import { requestBrowser } from "./requestBrowser";
 
+vi.mock("../../lib/detectPlatform", () => ({ detectPlatform: () => "wsl" }));
+vi.mock("../../shared/loadConfig", () => ({ loadConfig: vi.fn() }));
+vi.mock("../extension/firefox/firefoxExists", () => ({
+	firefoxExists: vi.fn(),
+}));
 vi.mock("../extension/firefox/isFirefoxRunning", () => ({
 	isFirefoxRunning: vi.fn(),
 }));
@@ -15,6 +22,7 @@ vi.mock("node:timers/promises", () => ({
 	setTimeout: async (ms: number) => void vi.advanceTimersByTime(ms),
 }));
 
+const DEV = String.raw`C:\Program Files\Firefox Developer Edition\firefox.exe`;
 const server = "http://localhost:3100";
 const notConnected = Object.assign(new Error("none"), { status: 503 });
 const connected = {
@@ -31,6 +39,8 @@ describe("browserOpen", () => {
 		vi.useFakeTimers();
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		printed = vi.spyOn(console, "error").mockImplementation(() => {});
+		vi.mocked(loadConfig).mockReturnValue({} as never);
+		vi.mocked(firefoxExists).mockReturnValue(true);
 		vi.mocked(isFirefoxRunning).mockResolvedValue(false);
 		vi.mocked(startFirefox).mockResolvedValue(true);
 	});
@@ -53,10 +63,33 @@ describe("browserOpen", () => {
 			})
 			.mockResolvedValue(connected);
 		await browserOpen({ server });
-		expect(startFirefox).toHaveBeenCalledOnce();
+		expect(startFirefox).toHaveBeenCalledExactlyOnceWith("wsl", DEV);
+		expect(console.log).toHaveBeenCalledWith(expect.stringContaining(DEV));
 		expect(request).toHaveBeenCalledTimes(4);
 		expect(browserStatus).toHaveBeenCalledWith({ server });
 		expect(process.exitCode).toBeUndefined();
+	});
+
+	it("checks and starts the configured Firefox", async () => {
+		const firefoxPath = String.raw`D:\Firefox\firefox.exe`;
+		vi.mocked(loadConfig).mockReturnValue({
+			browser: { firefoxPath },
+		} as never);
+		request.mockRejectedValueOnce(notConnected).mockResolvedValue(connected);
+		await browserOpen({ server });
+		expect(isFirefoxRunning).toHaveBeenCalledWith("wsl", firefoxPath);
+		expect(startFirefox).toHaveBeenCalledExactlyOnceWith("wsl", firefoxPath);
+	});
+
+	it("opens nothing when no Firefox is at the path", async () => {
+		vi.mocked(firefoxExists).mockReturnValue(false);
+		request.mockRejectedValue(notConnected);
+		await browserOpen({ server });
+		expect(startFirefox).not.toHaveBeenCalled();
+		const [[message]] = printed.mock.calls;
+		expect(message).toContain(DEV);
+		expect(message).toContain("assist config set browser.firefoxPath");
+		expect(process.exitCode).toBe(1);
 	});
 
 	it("opens nothing when a browser is already connected", async () => {
@@ -89,7 +122,7 @@ describe("browserOpen", () => {
 		{
 			failure: "Firefox won't start",
 			starts: false,
-			says: "could not start Firefox",
+			says: `could not start Firefox at ${DEV}`,
 		},
 		{
 			failure: "the web server is unreachable",

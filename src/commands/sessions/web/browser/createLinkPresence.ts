@@ -1,11 +1,11 @@
 import { createLinkWaiters } from "./createLinkWaiters";
-import { noExtensionError } from "./noExtensionError";
+import { type FirefoxState, noExtensionError } from "./noExtensionError";
 
 export type LinkPresenceOptions = {
 	recentLinkMs?: number;
 	reconnectWaitMs?: number;
 	now?: () => number;
-	firefoxRunning?: () => Promise<boolean | undefined>;
+	firefoxState?: () => Promise<FirefoxState | undefined>;
 };
 
 /** Remembers when a browser was last linked, for when none is. */
@@ -13,14 +13,14 @@ export function createLinkPresence({
 	recentLinkMs = 90_000,
 	reconnectWaitMs = 1_000,
 	now = Date.now,
-	firefoxRunning = async () => undefined,
+	firefoxState = async () => undefined,
 }: LinkPresenceOptions) {
 	let lastSeen = now();
 	let disconnectedAt: number | undefined;
 	const waiters = createLinkWaiters<void>();
 	const missingError = async (): Promise<Error> =>
 		noExtensionError(
-			await firefoxRunning(),
+			await firefoxState(),
 			disconnectedAt === undefined ? undefined : now() - disconnectedAt,
 		);
 
