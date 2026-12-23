@@ -95,6 +95,7 @@ function Regions({ tab, collapsed }: { tab: SidebarTab; collapsed: boolean }) {
 							canStart={preview === "draft"}
 							onChainChange={() => {}}
 							onAlsoToChannelChange={() => {}}
+							onNewSessionSettingsChange={() => {}}
 							onApprove={() => {}}
 							onApproveAndStart={() => {}}
 							onReject={() => {}}

@@ -5,6 +5,8 @@ export const newSessionDetailsSchema = z.object({
 	type: z.enum(["draft", "bug", "prompt"]),
 	/** The target repo's folder name. */
 	repo: z.string(),
+	/** Whether the target repo's config has `sessions.yolo` on, which is where the Yolo switch opens. */
+	yolo: z.boolean().optional(),
 	/** Set only when the session was asked to start on a named branch. */
 	branch: z
 		.object({

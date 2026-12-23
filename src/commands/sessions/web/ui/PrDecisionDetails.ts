@@ -12,6 +12,7 @@ export type PrDecisionDetails = PrPreviewChain &
 		| "autostart"
 		| "startOn"
 		| "startYolo"
+		| "newSession"
 		| "selection"
 		| "checklist"
 		| "reviewEvent"

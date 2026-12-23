@@ -27,6 +27,7 @@ export function previewPaneOptions(
 			reviewAfter: preview.reviewAfter ?? true,
 		},
 		alsoToChannel: preview.alsoToChannel,
+		newSession: preview.newSession,
 		initialBody: preview.body,
 		previousBody: preview.previousBody,
 		locateComments: preview.locateComments === true,

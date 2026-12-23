@@ -14,7 +14,7 @@ export function registerSpawnedSession(
 	context?: SpawnContext,
 ): string {
 	if (context?.launchedFrom) session.launchedFrom = context.launchedFrom;
-	if (context?.yolo) session.yolo = true;
+	if (context?.yolo !== undefined) session.yolo = context.yolo;
 	if (context?.autopilot)
 		session.autopilot =
 			context.autopilot === true ? session.id : context.autopilot;

@@ -14,6 +14,8 @@ export function PrPreviewFooterActions({
 	onChainChange,
 	alsoToChannel,
 	onAlsoToChannelChange,
+	newSessionSettings,
+	onNewSessionSettingsChange,
 }: Pick<
 	PrPreviewFooterProps,
 	| "comments"
@@ -27,6 +29,8 @@ export function PrPreviewFooterActions({
 	| "onChainChange"
 	| "alsoToChannel"
 	| "onAlsoToChannelChange"
+	| "newSessionSettings"
+	| "onNewSessionSettingsChange"
 >) {
 	const sent = () => comments.map(sentComment);
 	return (
@@ -40,6 +44,8 @@ export function PrPreviewFooterActions({
 			onChainChange={onChainChange}
 			alsoToChannel={alsoToChannel}
 			onAlsoToChannelChange={onAlsoToChannelChange}
+			newSessionSettings={newSessionSettings}
+			onNewSessionSettingsChange={onNewSessionSettingsChange}
 			onApprove={() => onDecision("approve", sent())}
 			cwd={cwd}
 			onApproveAndStart={(startOn, yolo) =>

@@ -1,6 +1,7 @@
 import { criteriaPaneActions } from "./usePrPane/criteriaPaneActions";
 import type { PrPaneOptions } from "./PrPaneOptions";
 import { useAlsoToChannel } from "./usePrPane/useAlsoToChannel";
+import { useNewSessionSettings } from "./usePrPane/useNewSessionSettings";
 import { usePaneComments } from "./usePrPane/usePaneComments";
 import { usePaneScreenshots } from "./usePrPane/usePaneScreenshots";
 import { usePrDecision } from "./usePrPane/usePrDecision";
@@ -17,10 +18,14 @@ export function usePrPane(options: PrPaneOptions) {
 	);
 	const { decision: shotsForDecision, ...shots } = usePaneScreenshots(options);
 	const { decideWithChannel, ...channel } = useAlsoToChannel(options);
+	const { decideWithSettings, ...newSession } = useNewSessionSettings(
+		options.newSession,
+		decideWithChannel,
+	);
 	const decision = usePrDecision(
 		requestId,
 		sessionId,
-		decideWithChannel,
+		decideWithSettings,
 		isPr,
 		chainDefaults,
 		shotsForDecision,
@@ -36,6 +41,7 @@ export function usePrPane(options: PrPaneOptions) {
 		chain: decision.chain,
 		setChain: decision.setChain,
 		...channel,
+		...newSession,
 		...shots,
 	};
 }

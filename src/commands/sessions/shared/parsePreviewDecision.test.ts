@@ -70,6 +70,13 @@ describe("parsePreviewDecision", () => {
 		});
 	});
 
+	it("reads a new session's settings, dropping malformed ones", () => {
+		const newSession = { yolo: false, autoStart: true };
+		expect(parsed({ newSession }).newSession).toEqual(newSession);
+		expect(parsed({ newSession: { yolo: "no" } }).newSession).toBeUndefined();
+		expect(parsed().newSession).toBeUndefined();
+	});
+
 	it("reads the also-to-channel choice, leaving it unset when none was sent", () => {
 		expect(parsed({ alsoToChannel: true }).alsoToChannel).toBe(true);
 		expect(parsed({ alsoToChannel: false }).alsoToChannel).toBe(false);

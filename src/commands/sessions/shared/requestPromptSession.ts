@@ -13,6 +13,8 @@ export function requestPromptSession(
 		branch?: string;
 		auto?: boolean;
 		inheritAutopilot?: boolean;
+		/** Set either way, it overrides the repo's `sessions.yolo` config. */
+		yolo?: boolean;
 	} = {},
 ): Promise<string> {
 	const parentId = process.env.ASSIST_SESSION_ID;
@@ -24,6 +26,7 @@ export function requestPromptSession(
 		...(options.model && { model: options.model }),
 		...(options.branch && { branch: options.branch }),
 		...(options.auto && { auto: true }),
+		...(options.yolo !== undefined && { yolo: options.yolo }),
 		...(options.inheritAutopilot && parentId && { autopilotFrom: parentId }),
 		inPlace: options.inPlace === true,
 		launchedFrom: options.launchedFrom ?? parentId,

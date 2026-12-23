@@ -36,7 +36,7 @@ async function startInRepo(
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
 	const start = await resolveBranchStart(cwd, branch);
-	const prompt = await reviewHandoffPrompt({
+	const approved = await reviewHandoffPrompt({
 		mode,
 		cwd,
 		prompt: draft,
@@ -44,8 +44,12 @@ async function startInRepo(
 		start,
 		confirmed,
 	});
-	if (prompt === undefined) return;
-	reportHandoffStarted({ mode, cwd, branch }, await launch(prompt), prompt);
+	if (!approved) return;
+	reportHandoffStarted(
+		{ mode, cwd, branch },
+		await launch(approved),
+		approved.prompt,
+	);
 }
 
 export async function launchInRepo(

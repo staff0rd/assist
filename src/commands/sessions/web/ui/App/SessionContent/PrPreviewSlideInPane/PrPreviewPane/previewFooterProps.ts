@@ -41,6 +41,8 @@ export function previewFooterProps({
 		chain: isPr ? pane.chain : undefined,
 		alsoToChannel: pane.alsoToChannel,
 		onAlsoToChannelChange: pane.setAlsoToChannel,
+		newSessionSettings: pane.newSessionSettings,
+		onNewSessionSettingsChange: pane.setNewSessionSettings,
 		editable,
 		newPr: isPr && preview.prNumber === null,
 		approveText: previewApproveText(preview),

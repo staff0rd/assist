@@ -119,4 +119,15 @@ describe("requestAssistSession with yolo", () => {
 		);
 		expect(request).not.toHaveProperty("yoloFrom");
 	});
+
+	it("sends yolo off and auto start for the daemon to apply", async () => {
+		await requestAssistSession(["draft", "--once", "x"], "/git/repo", {
+			yolo: false,
+			autoApprove: true,
+		});
+
+		expect(mockRequestSession).toHaveBeenCalledWith(
+			expect.objectContaining({ yolo: false, autoApprove: true }),
+		);
+	});
 });

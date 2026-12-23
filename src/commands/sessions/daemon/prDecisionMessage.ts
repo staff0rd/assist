@@ -11,6 +11,7 @@ const FORWARDED = [
 	"autostart",
 	"startOn",
 	"startYolo",
+	"newSession",
 	"checklist",
 	"reviewEvent",
 	"reviewComments",

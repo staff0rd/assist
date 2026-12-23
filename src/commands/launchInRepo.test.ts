@@ -3,10 +3,18 @@ import { homedir, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ baseDir: "", stdin: "", store: {} }));
+const state = vi.hoisted(() => ({
+	baseDir: "",
+	stdin: "",
+	store: {},
+	targetYolo: false,
+}));
 
 vi.mock("../shared/loadConfig", () => ({
 	loadConfig: () => ({ clone: { baseDir: state.baseDir } }),
+}));
+vi.mock("../shared/loadConfigFrom", () => ({
+	loadConfigFrom: () => ({ sessions: { yolo: state.targetYolo } }),
 }));
 vi.mock("./backlog/import/readStdinBuffer", () => ({
 	readStdinBuffer: async () => Buffer.from(state.stdin),
@@ -43,6 +51,7 @@ beforeEach(() => {
 	state.baseDir = mkdtempSync(join(tmpdir(), "launch-in-repo-"));
 	state.stdin = "";
 	state.store = {};
+	state.targetYolo = false;
 	clone = join(state.baseDir, "target");
 	mkdirSync(join(clone, ".git"), { recursive: true });
 	mkdirSync(join(state.baseDir, "not-a-clone"));
@@ -77,7 +86,11 @@ describe("launchInRepo", () => {
 		async (mode) => {
 			await launchInRepo(mode, { repo: "target", description: "a thing" });
 
-			expect(request).toHaveBeenCalledWith([mode, "--once", "a thing"], clone);
+			expect(request).toHaveBeenCalledWith(
+				[mode, "--once", "a thing"],
+				clone,
+				expect.anything(),
+			);
 			expect(printed.join("\n")).toContain("session 42");
 			expect(printed).toContain("a thing");
 			expect(process.exitCode).toBeUndefined();
@@ -88,7 +101,11 @@ describe("launchInRepo", () => {
 		const tilde = `~/${relative(homedir(), clone)}`;
 		for (const repo of [clone, tilde]) {
 			await launchInRepo("draft", { repo, description: "a thing" });
-			expect(request).toHaveBeenLastCalledWith(expect.anything(), clone);
+			expect(request).toHaveBeenLastCalledWith(
+				expect.anything(),
+				clone,
+				expect.anything(),
+			);
 		}
 	});
 
@@ -100,6 +117,7 @@ describe("launchInRepo", () => {
 		expect(request).toHaveBeenCalledWith(
 			["draft", "--once", state.stdin],
 			clone,
+			expect.anything(),
 		);
 		expect(printed).toContain(state.stdin);
 	});
@@ -112,6 +130,7 @@ describe("launchInRepo", () => {
 		expect(request).toHaveBeenCalledWith(
 			["bug", "--once", "--", "- one\n- two"],
 			clone,
+			expect.anything(),
 		);
 	});
 
@@ -128,6 +147,7 @@ describe("launchInRepo", () => {
 		expect(request).toHaveBeenCalledWith(
 			["draft", "--once", ...args, "a thing"],
 			clone,
+			expect.anything(),
 		);
 	});
 
@@ -206,16 +226,49 @@ describe("launchInRepo", () => {
 						kind: "new-session",
 						title: "New session",
 						body: "a thing",
-						newSession: { type: mode, repo: "target" },
+						newSession: { type: mode, repo: "target", yolo: false },
 					}),
 					expect.anything(),
 				);
 				expect(request).toHaveBeenCalledWith(
 					[mode, "--once", "a thing"],
 					clone,
+					expect.anything(),
 				);
 			},
 		);
+
+		it.each([
+			["draft", { yolo: false, autoStart: true }],
+			["bug", { yolo: true, autoStart: false }],
+		] as const)(
+			"starts the %s session with the approved settings %j",
+			async (mode, newSession) => {
+				state.targetYolo = !newSession.yolo;
+				preview.mockResolvedValue({ decision: "approve", newSession });
+
+				await launchInRepo(mode, handoff);
+
+				expect(preview.mock.calls[0]?.[1].newSession?.yolo).toBe(
+					state.targetYolo,
+				);
+				expect(request).toHaveBeenCalledWith(expect.anything(), clone, {
+					yolo: newSession.yolo,
+					autoApprove: newSession.autoStart,
+				});
+			},
+		);
+
+		it("leaves the settings to the repo config when the approval names none", async () => {
+			preview.mockResolvedValue({ decision: "approve" });
+
+			await launchInRepo("draft", handoff);
+
+			expect(request).toHaveBeenCalledWith(expect.anything(), clone, {
+				yolo: undefined,
+				autoApprove: undefined,
+			});
+		});
 
 		describe("approved with comments", () => {
 			const revised = {
@@ -243,6 +296,7 @@ describe("launchInRepo", () => {
 				expect(request).toHaveBeenCalledExactlyOnceWith(
 					["draft", "--once", "a thing, because"],
 					clone,
+					expect.anything(),
 				);
 			});
 
@@ -294,6 +348,7 @@ describe("launchInRepo", () => {
 				expect(request).toHaveBeenCalledWith(
 					[mode, "--once", description],
 					clone,
+					expect.anything(),
 				);
 			},
 		);

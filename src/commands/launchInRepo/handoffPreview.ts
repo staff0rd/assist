@@ -4,6 +4,7 @@ import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
 import type { NewSessionDetails } from "../sessions/shared/newSessionDetailsSchema";
 import type { PreviewRequest } from "../sessions/shared/requestPreviewDecision";
 import type { HandoffMode } from "./planHandoffLaunch";
+import { targetRepoYolo } from "./targetRepoYolo";
 
 function branchDetails(
 	name: string | undefined,
@@ -44,6 +45,7 @@ export function handoffPreview(
 		newSession: {
 			type: mode,
 			repo: basename(cwd),
+			yolo: targetRepoYolo(cwd),
 			branch: branchDetails(branch, start),
 		},
 	};

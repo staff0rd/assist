@@ -5,7 +5,7 @@ export function spawnContextFrom(d: Record<string, unknown>): SpawnContext {
 		launchedFrom:
 			(d.launchedFrom as string | undefined) ??
 			(d.joinSessionId as string | undefined),
-		...(d.yolo === true && { yolo: true }),
+		...(typeof d.yolo === "boolean" && { yolo: d.yolo }),
 		...(typeof d.autopilot === "string" && { autopilot: d.autopilot }),
 	};
 }

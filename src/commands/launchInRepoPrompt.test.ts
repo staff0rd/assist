@@ -19,6 +19,7 @@ vi.mock("../shared/loadConfig", () => ({
 }));
 vi.mock("../shared/loadConfigFrom", () => ({
 	loadMergedRawConfig: vi.fn(() => state.targetConfig),
+	loadConfigFrom: () => state.targetConfig,
 }));
 vi.mock("./backlog/import/readStdinBuffer", () => ({
 	readStdinBuffer: async () => Buffer.from(state.stdin),
@@ -113,7 +114,7 @@ describe("assist prompt --repo", () => {
 				kind: "new-session",
 				title: "New session",
 				body: state.stdin,
-				newSession: { type: "prompt", repo: "target" },
+				newSession: { type: "prompt", repo: "target", yolo: false },
 			}),
 			expect.anything(),
 		);
@@ -128,6 +129,25 @@ describe("assist prompt --repo", () => {
 			launchedFrom: "s1",
 		});
 		expect(printed.join("\n")).toContain("Started prompt session 42");
+	});
+
+	it.each([true, false])(
+		"previews the repo's yolo config and starts with the opposite choice, %s",
+		async (yolo) => {
+			state.targetConfig = { sessions: { yolo: !yolo } };
+			preview.mockResolvedValue({ decision: "approve", newSession: { yolo } });
+
+			await handOff();
+
+			expect(preview.mock.calls[0]?.[1].newSession?.yolo).toBe(!yolo);
+			expect(request).toHaveBeenCalledWith(expect.objectContaining({ yolo }));
+		},
+	);
+
+	it("names no yolo setting when the approval names none", async () => {
+		state.targetConfig = { sessions: { yolo: true } };
+		await handOff();
+		expect(request.mock.calls[0]?.[0]).not.toHaveProperty("yolo");
 	});
 
 	it("sends a prompt opening with a dash unchanged", async () => {

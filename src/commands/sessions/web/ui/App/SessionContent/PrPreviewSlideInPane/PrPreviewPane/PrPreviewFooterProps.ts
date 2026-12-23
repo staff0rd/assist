@@ -1,4 +1,5 @@
 import type { ScopedRule } from "../../../../../../../rules/types";
+import type { NewSessionSettings } from "../../../../../../shared/newSessionSettingsSchema";
 import type { PrPreviewComment } from "../../../../../../shared/SessionInfoBase";
 import type { PendingComment } from "../../../PendingComment";
 import type { PrPreviewChain } from "../../../../PrPreviewChain";
@@ -27,6 +28,8 @@ export type PrPreviewFooterProps = {
 	chain?: PrPreviewChain | undefined;
 	alsoToChannel?: boolean | undefined;
 	onAlsoToChannelChange: (alsoToChannel: boolean) => void;
+	newSessionSettings?: NewSessionSettings | undefined;
+	onNewSessionSettingsChange: (settings: NewSessionSettings) => void;
 	editable: boolean;
 	newPr: boolean;
 	approveText: string;

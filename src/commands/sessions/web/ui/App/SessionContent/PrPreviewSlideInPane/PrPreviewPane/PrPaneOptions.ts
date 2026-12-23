@@ -1,3 +1,4 @@
+import type { NewSessionDetails } from "../../../../../../shared/newSessionDetailsSchema";
 import type { PreviewAttachment } from "../../../../../../shared/PreviewAttachment";
 import type { PrDecisionDetails } from "../../../../PrDecisionDetails";
 import type { PrChainDefaults } from "./usePrPane/usePrDecision/initialPrChain";
@@ -17,6 +18,7 @@ export type PrPaneOptions = {
 	seededScreenshots: PreviewAttachment[];
 	chainDefaults: PrChainDefaults;
 	alsoToChannel: boolean | undefined;
+	newSession: NewSessionDetails | undefined;
 	initialBody: string;
 	previousBody: string | undefined;
 	editable: boolean;

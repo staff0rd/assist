@@ -1,7 +1,7 @@
 import { loadJson, saveJson } from "../../shared/loadJson";
 
 type Handoff = { mode: string; cwd: string; branch?: string };
-type HandoffTarget = Handoff & { sessionId: string };
+export type HandoffTarget = Handoff & { sessionId: string };
 type Approval = Handoff & { at: number };
 
 const file = "handoff-approvals.json";

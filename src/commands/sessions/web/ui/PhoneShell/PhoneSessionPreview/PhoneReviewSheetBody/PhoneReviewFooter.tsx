@@ -38,6 +38,8 @@ export function PhoneReviewFooter({
 					onChainChange={pane.setChain}
 					alsoToChannel={pane.alsoToChannel}
 					onAlsoToChannelChange={pane.setAlsoToChannel}
+					newSessionSettings={pane.newSessionSettings}
+					onNewSessionSettingsChange={pane.setNewSessionSettings}
 				/>
 				<PhoneRejectReason
 					value={review.reason}

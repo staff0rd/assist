@@ -82,6 +82,23 @@ describe("spawnAssistCreate", () => {
 		);
 	});
 
+	it("carries an explicit yolo off into the spawn context", async () => {
+		const { m, spawnAssist } = manager();
+
+		await spawnAssistCreate(m, {
+			assistArgs: ["bug", "--once"],
+			cwd: "/git/app",
+			yolo: false,
+		});
+
+		expect(spawnAssist).toHaveBeenCalledWith(
+			["bug", "--once"],
+			"/git/app",
+			expect.anything(),
+			{ launchedFrom: undefined, yolo: false },
+		);
+	});
+
 	it("skips the lookup for an in-place launch", async () => {
 		const { m } = manager();
 

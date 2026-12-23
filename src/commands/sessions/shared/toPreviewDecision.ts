@@ -1,3 +1,4 @@
+import { newSessionSettingsSchema } from "./newSessionSettingsSchema";
 import type {
 	PreviewDecision,
 	PreviewDecisionFields,
@@ -38,6 +39,7 @@ export function toPreviewDecision(
 		autostart: msg.autostart === true,
 		startOn: msg.autostart === true ? toStartTarget(msg.startOn) : undefined,
 		startYolo: msg.autostart === true && msg.startYolo === true,
+		newSession: newSessionSettingsSchema.safeParse(msg.newSession).data,
 		selection: toSelection(msg.selection),
 		checklist: toChecklist(msg.checklist),
 		reviewEvent: REVIEW_EVENTS.find((event) => event === msg.reviewEvent),

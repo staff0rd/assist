@@ -4,10 +4,17 @@ import {
 } from "../../shared/githubAssistModes";
 import { promptArgs } from "../../shared/promptArgs";
 import { requestAssistSession } from "../sessions/shared/requestAssistSession";
+import type { NewSessionSettings } from "../sessions/shared/newSessionSettingsSchema";
 import { requestPromptSession } from "../sessions/shared/requestPromptSession";
 import { resolvePromptLaunch } from "./resolvePromptLaunch";
 
 export type HandoffMode = GithubAssistMode | "prompt";
+
+/** The approved prompt, and the settings chosen in its preview; without them the session follows the target repo's config. */
+export type ApprovedHandoff = {
+	prompt: string;
+	settings?: NewSessionSettings;
+};
 
 type HandoffLaunch = {
 	mode: HandoffMode;
@@ -29,18 +36,19 @@ export function planHandoffLaunch({
 	harness,
 	model,
 	branch,
-}: HandoffLaunch): (prompt: string) => Promise<string> {
+}: HandoffLaunch): (approved: ApprovedHandoff) => Promise<string> {
 	if (mode === "prompt") {
 		const launch = resolvePromptLaunch(cwd, harness, model);
-		return (prompt) =>
+		return ({ prompt, settings }) =>
 			requestPromptSession(prompt, cwd, {
 				...launch,
 				branch,
 				auto: true,
 				inheritAutopilot: true,
+				yolo: settings?.yolo,
 			});
 	}
-	return (prompt) =>
+	return ({ prompt, settings }) =>
 		requestAssistSession(
 			[
 				...githubAssistModes[mode],
@@ -49,5 +57,6 @@ export function planHandoffLaunch({
 				...promptArgs(prompt),
 			],
 			cwd,
+			{ yolo: settings?.yolo, autoApprove: settings?.autoStart },
 		);
 }

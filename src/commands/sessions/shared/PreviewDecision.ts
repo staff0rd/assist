@@ -1,3 +1,4 @@
+import type { NewSessionSettings } from "./newSessionSettingsSchema";
 import type { PreviewAttachment } from "./PreviewAttachment";
 import type { PrPreviewComment } from "./SessionInfoBase";
 
@@ -46,6 +47,7 @@ export type PreviewDecisionFields = {
 	autostart?: boolean;
 	startOn?: PreviewStartTarget;
 	startYolo?: boolean;
+	newSession?: NewSessionSettings;
 	selection?: PreviewSelection;
 	checklist?: PreviewChecklistItem[];
 	reviewEvent?: PreviewReviewEvent;

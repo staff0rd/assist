@@ -67,6 +67,54 @@ describe("a new session's desktop pane", () => {
 		);
 	});
 
+	const switchNames = () =>
+		screen
+			.queryAllByRole<HTMLInputElement>("switch")
+			.map((s) => [s.closest("label")?.textContent, s.checked]);
+
+	it.each([
+		[
+			"draft",
+			true,
+			[
+				["Auto start", false],
+				["Yolo", true],
+			],
+		],
+		[
+			"bug",
+			false,
+			[
+				["Auto start", false],
+				["Yolo", false],
+			],
+		],
+		["prompt", true, [["Yolo", true]]],
+	] as const)(
+		"opens a %s session's switches from a repo yolo of %s",
+		(type, yolo, expected) => {
+			renderPane({ type, repo: "target", yolo });
+			expect(switchNames()).toEqual(expected);
+		},
+	);
+
+	it("starts the session with the chosen settings", () => {
+		const { onDecision } = renderPane({
+			type: "draft",
+			repo: "target",
+			yolo: true,
+		});
+		fireEvent.click(screen.getByLabelText("Yolo"));
+		fireEvent.click(screen.getByLabelText("Auto start"));
+		fireEvent.click(screen.getByRole("button", { name: "Start session" }));
+		expect(onDecision).toHaveBeenCalledExactlyOnceWith(
+			"approve",
+			expect.objectContaining({
+				newSession: { yolo: false, autoStart: true },
+			}),
+		);
+	});
+
 	it.each([
 		[{ start: "new" as const }, "On branch feat/x", false],
 		[{ start: "held" as const, node: "mac" }, "On branch feat/x on mac", true],

@@ -168,6 +168,48 @@ describe("PhoneSessionPreview", () => {
 		);
 	});
 
+	it("sets a new session's switches on the card, carries them to the sheet and sends them", () => {
+		const onDecision = renderPreview({
+			requestId: "r1",
+			title: "New session",
+			body: "Fix the thing",
+			prNumber: null,
+			kind: "new-session",
+			newSession: { type: "bug", repo: "target", yolo: true },
+		});
+		const toggle = (view: ReturnType<typeof card>, name: string) =>
+			view.getByLabelText<HTMLInputElement>(name);
+		expect(toggle(card(), "Yolo").checked).toBe(true);
+		expect(toggle(card(), "Auto start").checked).toBe(false);
+
+		fireEvent.click(toggle(card(), "Yolo"));
+		fireEvent.click(toggle(card(), "Auto start"));
+		fireEvent.click(card().getByRole("button", { name: "Read prompt" }));
+		expect(toggle(sheet(), "Yolo").checked).toBe(false);
+		expect(toggle(sheet(), "Auto start").checked).toBe(true);
+		fireEvent.click(sheet().getByRole("button", { name: "Start session" }));
+
+		expect(onDecision).toHaveBeenCalledExactlyOnceWith(
+			"approve",
+			expect.objectContaining({
+				newSession: { yolo: false, autoStart: true },
+			}),
+		);
+	});
+
+	it("offers only Yolo for a new prompt session", () => {
+		renderPreview({
+			requestId: "r1",
+			title: "New session",
+			body: "Fix the thing",
+			prNumber: null,
+			kind: "new-session",
+			newSession: { type: "prompt", repo: "target", yolo: false },
+		});
+		expect(card().queryByLabelText("Auto start")).toBeNull();
+		expect(card().getByLabelText("Yolo")).toBeTruthy();
+	});
+
 	it("opens the review sheet with the rendered body and rejects with a reason", () => {
 		const onDecision = renderPreview(backlogItem);
 		fireEvent.click(card().getByRole("button", { name: "Review full item" }));
