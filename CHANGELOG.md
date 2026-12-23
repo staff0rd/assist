@@ -1,3 +1,10 @@
+## [0.1406.2](https://github.com/staff0rd/assist/compare/v0.1406.1...v0.1406.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* do not screenshot design artifacts ([d30aabd](https://github.com/staff0rd/assist/commit/d30aabdc985101573303dced8e39b9e12da99c7c))
+
 ## [0.1406.1](https://github.com/staff0rd/assist/compare/v0.1406.0...v0.1406.1) (2026-12-23)
 
 
