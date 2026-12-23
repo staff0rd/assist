@@ -1,3 +1,10 @@
+# [0.1412.0](https://github.com/staff0rd/assist/compare/v0.1411.0...v0.1412.0) (2026-12-23)
+
+
+### Features
+
+* match slack approvals to destination ([0fd772d](https://github.com/staff0rd/assist/commit/0fd772d05918eb9623db09066a50c5b0b187ab6c))
+
 # [0.1411.0](https://github.com/staff0rd/assist/compare/v0.1410.0...v0.1411.0) (2026-12-23)
 
 
