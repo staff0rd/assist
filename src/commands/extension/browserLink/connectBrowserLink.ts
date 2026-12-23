@@ -32,6 +32,9 @@ export function connectBrowserLink(): void {
 		if (alarm.name === BROWSER_LINK_ALARM) link.ensure();
 	});
 	watchBrowserActivity(api, markActive);
+	api.windows?.onRemoved?.addListener(() =>
+		link.send({ type: "window-closed" }),
+	);
 	watchAgentClaims(api, (code) => {
 		role.claimWith(code);
 		link.introduce();

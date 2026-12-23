@@ -10,6 +10,7 @@ import {
 import { requestFromLinks } from "./requestFromLinks";
 import { linkMessageHandler } from "./linkMessageHandler";
 import { createPendingReplies } from "./createPendingReplies";
+import type { WindowTiler } from "./tileOpenedWindow";
 
 export type LinkSocket = {
 	send: (data: string) => void;
@@ -19,8 +20,12 @@ export type LinkSocket = {
 
 export function createBrowserLink({
 	raiseMarked,
+	tiler,
 	...options
-}: LinkPresenceOptions & { raiseMarked?: RaiseMarkedWindow } = {}) {
+}: LinkPresenceOptions & {
+	raiseMarked?: RaiseMarkedWindow;
+	tiler?: WindowTiler;
+} = {}) {
 	const state = createLinkState<LinkSocket>(options);
 	const replies = createPendingReplies<LinkSocket>();
 	const parts = {
@@ -28,7 +33,7 @@ export function createBrowserLink({
 		replies,
 		claims: createAgentClaims(options.now),
 		grants: createGrantListeners(),
-		raises: createWindowRaises(raiseMarked),
+		raises: createWindowRaises(raiseMarked, tiler),
 	};
 	const onMessage = linkMessageHandler(parts);
 
@@ -39,6 +44,7 @@ export function createBrowserLink({
 				console.log("browser link: socket closed");
 				state.close(ws);
 				replies.dropSocket(ws);
+				parts.raises.windowMayHaveClosed();
 			});
 		},
 

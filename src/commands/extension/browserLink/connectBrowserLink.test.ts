@@ -31,6 +31,7 @@ const { opened } = FakeWebSocket;
 describe("connectBrowserLink", () => {
 	const stored: Record<string, unknown> = {};
 	let navigated: (tabId: number, change: { url?: string }) => void;
+	let closeWindow: () => void;
 	let tabs: { url: string }[];
 
 	/** Starts the extension's background as a browser start does, keeping only its storage. */
@@ -56,6 +57,13 @@ describe("connectBrowserLink", () => {
 					},
 				},
 			},
+			windows: {
+				onRemoved: {
+					addListener: (listener: () => void) => {
+						closeWindow = listener;
+					},
+				},
+			},
 			storage: {
 				local: {
 					get: async (key: string) => ({ [key]: stored[key] }),
@@ -66,6 +74,13 @@ describe("connectBrowserLink", () => {
 		});
 	});
 	afterEach(() => vi.unstubAllGlobals());
+
+	it("tells the web server when a window closes", async () => {
+		const ws = await startExtension();
+		ws.open();
+		closeWindow();
+		expect(ws.sent.at(-1)).toEqual({ type: "window-closed" });
+	});
 
 	it("claims with the code of a page that was open before it was installed", async () => {
 		tabs = [{ url: "https://example.com/" }, { url: CLAIM_URL }];

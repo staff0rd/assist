@@ -12,10 +12,17 @@ export function linkMessageHandler<S extends { send: (data: string) => void }>({
 	grants,
 	claims,
 }: LinkParts<S>) {
-	async function raise(ws: S, id: string, windowId: number): Promise<void> {
+	async function raise(
+		ws: S,
+		{
+			id,
+			windowId,
+			opened,
+		}: { id: string; windowId: number; opened?: boolean },
+	): Promise<void> {
 		const browserId = state.browserId(ws);
 		if (browserId === undefined || !replies.isPending(ws, id)) return;
-		const ok = await raises.raise(browserId, id, windowId);
+		const ok = await raises.raise(browserId, id, windowId, opened);
 		ws.send(JSON.stringify({ type: "raised", id, ok }));
 	}
 
@@ -25,9 +32,11 @@ export function linkMessageHandler<S extends { send: (data: string) => void }>({
 			const hello = acceptAgentClaim(claims, ws, message);
 			logLinkHello(hello);
 			state.open(ws, hello);
+			raises.windowMayHaveClosed();
 		} else if (message?.type === "active") state.active(ws);
 		else if (message?.type === "raise")
-			void raise(ws, message.id, message.windowId).catch(() => undefined);
+			void raise(ws, message).catch(() => undefined);
+		else if (message?.type === "window-closed") raises.windowMayHaveClosed();
 		else if (message?.type === "grant" && replies.isPending(ws, message.id)) {
 			console.log(`browser link: ${describeGrantProgress(message)}`);
 			grants.tell(message.id, message);

@@ -143,6 +143,32 @@ describe("session windows", () => {
 		expect(await listed(second)).toEqual(["b1"]);
 	});
 
+	it("starts in the window assist browser open left on its own page, then opens others", async () => {
+		await run(undefined, {
+			op: "navigate",
+			to: `${CLAIM_PAGE}?code=c0de`,
+		});
+		const a = await open(first, "a1");
+		const b = await open(second, "b1");
+		expect(a.windowId).toBe(1);
+		expect(b.windowId).not.toBe(1);
+		expect(firefox.createWindow).toHaveBeenCalledOnce();
+		expect(await listed(first)).toEqual(["a1"]);
+	});
+
+	it("says which raises are for a window that has just opened", async () => {
+		const raiseWindow = vi.fn(async () => undefined);
+		for (const page of ["a1", "a2"]) {
+			const to = `https://github.com/${page}`;
+			const request: BrowserRequest = { op: "tabs", action: "open", to };
+			await runBrowserRequest(request, { owner: first, raiseWindow });
+		}
+		expect(raiseWindow.mock.calls).toMatchObject([
+			[{ opened: true }],
+			[{ opened: false }],
+		]);
+	});
+
 	it("opens one window for a session's first two commands at once", async () => {
 		await Promise.all([open(first, "a1"), open(first, "a2")]);
 		expect(firefox.createWindow).toHaveBeenCalledOnce();

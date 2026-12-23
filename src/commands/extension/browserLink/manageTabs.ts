@@ -21,11 +21,11 @@ async function act(
 	}
 	if (action.action !== "open")
 		return actOnTabId(api, action, { owner, raiseWindow });
-	const tab = await (owner
-		? openTabInOwnWindow(api, action.to, owner)
-		: openTab(api, action.to));
+	const { tab, opened } = owner
+		? await openTabInOwnWindow(api, action.to, owner)
+		: { tab: await openTab(api, action.to), opened: false };
 	if (tab.id !== undefined) openedTabOverlay.start(api, tab.id, action.doing);
-	await raiseWindow?.({ windowId: tab.windowId, switched: true });
+	await raiseWindow?.({ windowId: tab.windowId, switched: true, opened });
 	return {
 		ok: true,
 		result: { tabUrl: tab.url ?? action.to, tabs: tabSummaries(tab) },

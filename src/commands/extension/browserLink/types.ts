@@ -220,7 +220,8 @@ export type BrowserLinkMessage =
 			claim?: string;
 	  }
 	| { type: "active" }
-	| { type: "raise"; id: string; windowId: number }
+	| { type: "raise"; id: string; windowId: number; opened?: boolean }
+	| { type: "window-closed" }
 	| (GrantProgress & { type: "grant"; id: string })
 	| (BrowserReply & { type: "response"; id: string });
 

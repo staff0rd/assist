@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBrowserLink, type LinkSocket } from "./createBrowserLink";
 
 type Sent = {
@@ -23,7 +23,7 @@ function browser(link: ReturnType<typeof createBrowserLink>, id: string) {
 		await flush();
 		return sent.filter(({ type }) => type === "request").at(-1) as Sent;
 	};
-	return { sent, receive, ask };
+	return { sent, receive, ask, close: () => events.emit("close") };
 }
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -77,5 +77,56 @@ describe("createWindowRaises", () => {
 	it("offers no raise where windows cannot be raised", async () => {
 		const a = browser(createBrowserLink(), "a");
 		expect((await a.ask()).raise).toBeUndefined();
+	});
+
+	describe("with a tiler", () => {
+		const raiseMarked = vi.fn();
+		const tiler = { opened: vi.fn(), mayHaveClosed: vi.fn() };
+		beforeEach(() => {
+			vi.spyOn(console, "log").mockImplementation(() => undefined);
+			raiseMarked.mockReset().mockResolvedValue(undefined);
+			tiler.opened.mockReset().mockResolvedValue(undefined);
+			tiler.mayHaveClosed.mockReset();
+		});
+		const linked = () =>
+			browser(createBrowserLink({ raiseMarked, tiler }), "a");
+
+		it("tiles a window that has just opened, and only raises others", async () => {
+			const a = linked();
+			const first = await a.ask();
+			a.receive({ type: "raise", id: first.id, windowId: 3, opened: true });
+			await flush();
+			expect(tiler.opened).toHaveBeenCalledWith(first.raise?.marker);
+			expect(raiseMarked).not.toHaveBeenCalled();
+			expect(a.sent.at(-1)).toMatchObject({ type: "raised", ok: true });
+
+			const second = await a.ask();
+			a.receive({ type: "raise", id: second.id, windowId: 3 });
+			await flush();
+			expect(tiler.opened).toHaveBeenCalledOnce();
+			expect(raiseMarked).toHaveBeenCalledWith(second.raise?.marker);
+		});
+
+		it("logs why a window could not be tiled, and still raises it", async () => {
+			tiler.opened.mockRejectedValue(new Error("no such monitor"));
+			const a = linked();
+			const { id } = await a.ask();
+			a.receive({ type: "raise", id, windowId: 3, opened: true });
+			await flush();
+			expect(console.log).toHaveBeenCalledWith(
+				expect.stringContaining("no such monitor"),
+			);
+			expect(raiseMarked).toHaveBeenCalledOnce();
+			expect(a.sent.at(-1)).toMatchObject({ type: "raised", ok: true });
+		});
+
+		it("checks for closed windows when one closes, and when a browser goes or comes back", () => {
+			const a = linked();
+			expect(tiler.mayHaveClosed).toHaveBeenCalledTimes(1);
+			a.receive({ type: "window-closed" });
+			expect(tiler.mayHaveClosed).toHaveBeenCalledTimes(2);
+			a.close();
+			expect(tiler.mayHaveClosed).toHaveBeenCalledTimes(3);
+		});
 	});
 });
