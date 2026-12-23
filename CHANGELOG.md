@@ -1,3 +1,15 @@
+# [0.1405.0](https://github.com/staff0rd/assist/compare/v0.1404.0...v0.1405.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* remember refused project access ([997bf3f](https://github.com/staff0rd/assist/commit/997bf3f4b76e54a1d0aaad3af1b102af0cd91fc3))
+
+
+### Features
+
+* collapse compaction summaries ([b91c04c](https://github.com/staff0rd/assist/commit/b91c04c2df57f8bb8a919c6111a5e1e3c68235b8))
+
 # [0.1404.0](https://github.com/staff0rd/assist/compare/v0.1403.1...v0.1404.0) (2026-12-23)
 
 
