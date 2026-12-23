@@ -1,3 +1,10 @@
+# [0.1383.0](https://github.com/staff0rd/assist/compare/v0.1382.1...v0.1383.0) (2026-12-23)
+
+
+### Features
+
+* close previews without deciding ([1801a6c](https://github.com/staff0rd/assist/commit/1801a6c4917ea31a7a6d5a0af3be44b5431ea666))
+
 ## [0.1382.1](https://github.com/staff0rd/assist/compare/v0.1382.0...v0.1382.1) (2026-12-22)
 
 
