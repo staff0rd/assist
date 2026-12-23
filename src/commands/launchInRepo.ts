@@ -5,6 +5,7 @@ import {
 	githubAssistModes,
 } from "../shared/githubAssistModes";
 import { loadConfig } from "../shared/loadConfig";
+import { assertHandoffPromptLength } from "./launchInRepo/assertHandoffPromptLength";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
 import { reviewHandoffPrompt } from "./launchInRepo/reviewHandoffPrompt";
 import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
@@ -30,6 +31,7 @@ async function startInRepo(
 ): Promise<void> {
 	const cwd = resolveTargetRepo(repo, expandTilde(loadConfig().clone.baseDir));
 	const draft = await readDescription(description);
+	assertHandoffPromptLength(draft);
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
 	const prompt = await reviewHandoffPrompt({

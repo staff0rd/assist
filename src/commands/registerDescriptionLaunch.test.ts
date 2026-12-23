@@ -71,6 +71,18 @@ describe("registerDescriptionLaunch", () => {
 		});
 	});
 
+	it.each(["draft", "bug"] as const)(
+		"states the prompt limit in the %s --repo help",
+		(name) => {
+			const program = new Command();
+			registerDescriptionLaunch(program, name, name, "", draftFeature, "");
+
+			const repo = program.commands[0].options.find((o) => o.long === "--repo");
+
+			expect(repo?.description).toContain("at most 1000 characters");
+		},
+	);
+
 	it("passes an explicit --harness through", async () => {
 		await parse("draft", ["--harness", "pi"]);
 

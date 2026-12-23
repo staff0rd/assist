@@ -152,6 +152,19 @@ describe("launchInRepo", () => {
 		expectRefused("No description was provided on stdin");
 	});
 
+	it.each(["draft", "bug"] as const)(
+		"refuses a %s prompt one character over the limit",
+		async (mode) => {
+			vi.mocked(isAgentHarness).mockReturnValue(true);
+			state.stdin = "x".repeat(1001);
+
+			await launchInRepo(mode, { repo: "target", description: "-" });
+
+			expectRefused("The prompt is 1001 characters; the limit is 1000. Cut it");
+			expect(printed).toEqual([]);
+		},
+	);
+
 	it("refuses when no daemon is running", async () => {
 		vi.mocked(isDaemonRunning).mockResolvedValue(false);
 		await launchInRepo("draft", { repo: "target", description: "a thing" });
@@ -228,6 +241,18 @@ describe("launchInRepo", () => {
 				);
 			});
 
+			it("keeps the approval when the revised prompt is refused as too long", async () => {
+				await launchInRepo("draft", {
+					...revised,
+					description: "x".repeat(1001),
+				});
+				expectRefused("the limit is 1000");
+
+				await launchInRepo("draft", revised);
+
+				expect(request).toHaveBeenCalledOnce();
+			});
+
 			it("covers one start only", async () => {
 				await launchInRepo("draft", revised);
 				request.mockClear();
@@ -252,6 +277,22 @@ describe("launchInRepo", () => {
 			});
 		});
 
+		it.each(["draft", "bug"] as const)(
+			"previews and starts a %s prompt exactly at the limit",
+			async (mode) => {
+				preview.mockResolvedValue({ decision: "approve" });
+				const description = "x".repeat(1000);
+
+				await launchInRepo(mode, { repo: "target", description });
+
+				expect(preview).toHaveBeenCalledOnce();
+				expect(request).toHaveBeenCalledWith(
+					[mode, "--once", description],
+					clone,
+				);
+			},
+		);
+
 		it("refuses --confirmed when nothing was approved", async () => {
 			await launchInRepo("draft", { ...handoff, confirmed: true });
 
@@ -259,15 +300,16 @@ describe("launchInRepo", () => {
 			expect(preview).not.toHaveBeenCalled();
 		});
 
-		it.each([{ repo: "missing", description: "a thing" }, { repo: "target" }])(
-			"opens no preview for %j",
-			async (options) => {
-				await launchInRepo("draft", options);
+		it.each([
+			{ repo: "missing", description: "a thing" },
+			{ repo: "target" },
+			{ repo: "target", description: "x".repeat(1001) },
+		])("opens no preview for %j", async (options) => {
+			await launchInRepo("draft", options);
 
-				expect(preview).not.toHaveBeenCalled();
-				expect(process.exitCode).toBe(1);
-			},
-		);
+			expect(preview).not.toHaveBeenCalled();
+			expect(process.exitCode).toBe(1);
+		});
 	});
 
 	it("has an agent outside a web session confirm the prompt in chat first", async () => {

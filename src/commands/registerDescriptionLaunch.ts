@@ -5,6 +5,7 @@ import { cloneConfigHelp } from "./backlog/cloneConfigHelp";
 import { harnessConfigHelp } from "./backlog/harnessConfigHelp";
 import { harnessDefaultsConfigHelp } from "./backlog/harnessDefaultsConfigHelp";
 import type { LaunchDescriptionOptions } from "./launchDescription";
+import { maxHandoffPromptLength } from "./launchInRepo/assertHandoffPromptLength";
 
 const harnessFlag = (feature: HarnessFeature) =>
 	`Coding harness to launch (claude|codex|pi); defaults to the configured harness.defaults.<command>.harness, then harness.engine. Exits with the reasons, without launching, when ${feature.label} is unavailable on it`;
@@ -28,7 +29,7 @@ export function registerDescriptionLaunch(
 		.option("--once", "Exit when the initial task completes")
 		.option(
 			"--repo <repo>",
-			`Start a ${name} session in another repo through the sessions daemon instead of launching here; a path, or the folder name of a clone under clone.baseDir. Needs a description. In a web session the prompt is previewed first and the session starts on approval`,
+			`Start a ${name} session in another repo through the sessions daemon instead of launching here; a path, or the folder name of a clone under clone.baseDir. Needs a description of at most ${maxHandoffPromptLength} characters. In a web session the prompt is previewed first and the session starts on approval`,
 		)
 		.option(
 			"--confirmed",

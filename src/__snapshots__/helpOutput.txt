@@ -4676,8 +4676,8 @@ Options:
   --once                 Exit when the initial task completes
   --repo <repo>          Start a draft session in another repo through the sessions daemon instead
                          of launching here; a path, or the folder name of a clone under
-                         clone.baseDir. Needs a description. In a web session the prompt is
-                         previewed first and the session starts on approval
+                         clone.baseDir. Needs a description of at most 1000 characters. In a web
+                         session the prompt is previewed first and the session starts on approval
   --confirmed            With --repo, start the session without a preview: after the user confirmed
                          the prompt in chat (agents outside a web session), or once the comments
                          from a commented approval are applied to it (web session)
@@ -4722,8 +4722,8 @@ Options:
   --once                 Exit when the initial task completes
   --repo <repo>          Start a bug session in another repo through the sessions daemon instead of
                          launching here; a path, or the folder name of a clone under clone.baseDir.
-                         Needs a description. In a web session the prompt is previewed first and the
-                         session starts on approval
+                         Needs a description of at most 1000 characters. In a web session the prompt
+                         is previewed first and the session starts on approval
   --confirmed            With --repo, start the session without a preview: after the user confirmed
                          the prompt in chat (agents outside a web session), or once the comments
                          from a commented approval are applied to it (web session)
