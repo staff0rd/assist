@@ -1,3 +1,10 @@
+# [0.1391.0](https://github.com/staff0rd/assist/compare/v0.1390.1...v0.1391.0) (2026-12-23)
+
+
+### Features
+
+* start prompt session in a repo ([40e2c23](https://github.com/staff0rd/assist/commit/40e2c23207dff9fc028833901e6fd08011514c43))
+
 ## [0.1390.1](https://github.com/staff0rd/assist/compare/v0.1390.0...v0.1390.1) (2026-12-23)
 
 
