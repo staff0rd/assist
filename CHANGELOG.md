@@ -1,3 +1,10 @@
+# [0.1401.0](https://github.com/staff0rd/assist/compare/v0.1400.0...v0.1401.0) (2026-12-23)
+
+
+### Features
+
+* tile browsers beside assist ([d42cb4d](https://github.com/staff0rd/assist/commit/d42cb4d2a7cf2066f28be298505b09b8990e8df7))
+
 # [0.1400.0](https://github.com/staff0rd/assist/compare/v0.1399.0...v0.1400.0) (2026-12-23)
 
 
