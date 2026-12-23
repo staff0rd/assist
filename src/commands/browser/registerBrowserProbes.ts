@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 import { lazyAction } from "../../shared/lazyAction";
-import { withTargetOptions } from "./withTargetOptions";
+import { SERVER_OPTION, withTargetOptions } from "./withTargetOptions";
 import { withDoingOption } from "./withDoingOption";
 
 export function registerBrowserProbes(command: Command): void {
@@ -11,6 +11,14 @@ export function registerBrowserProbes(command: Command): void {
 				"Print the connected extension's version, the target tab's URL and whether the assist content script runs there",
 			),
 	).action(lazyAction(() => import("./browserStatus"), "browserStatus"));
+
+	command
+		.command("open")
+		.description(
+			"Start Firefox if it is closed, wait for the assist extension to connect and print its status. Opens nothing when a browser is already connected",
+		)
+		.option(...SERVER_OPTION)
+		.action(lazyAction(() => import("./browserOpen"), "browserOpen"));
 
 	withDoingOption(
 		withTargetOptions(

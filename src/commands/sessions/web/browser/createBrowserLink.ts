@@ -1,6 +1,7 @@
+import type { LinkPresenceOptions } from "./createLinkPresence";
 import { askToShowPrompt } from "./askToShowPrompt";
 import { createGrantListeners } from "./createGrantListeners";
-import { createLinkState, type LinkStateOptions } from "./createLinkState";
+import { createLinkState } from "./createLinkState";
 import {
 	createWindowRaises,
 	type RaiseMarkedWindow,
@@ -18,7 +19,7 @@ export type LinkSocket = {
 export function createBrowserLink({
 	raiseMarked,
 	...options
-}: LinkStateOptions & { raiseMarked?: RaiseMarkedWindow } = {}) {
+}: LinkPresenceOptions & { raiseMarked?: RaiseMarkedWindow } = {}) {
 	const state = createLinkState<LinkSocket>(options);
 	const replies = createPendingReplies<LinkSocket>();
 	const parts = {

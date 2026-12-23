@@ -23,8 +23,11 @@ export async function requestBrowser<O extends BrowserOp>(
 	}
 	const data = answer.body as BrowserRelayReply | { error?: string };
 	if (answer.status !== 200)
-		throw new Error(
-			`${"error" in data && data.error ? data.error : `assist web server returned ${answer.status}`} (${server})`,
+		throw Object.assign(
+			new Error(
+				`${"error" in data && data.error ? data.error : `assist web server returned ${answer.status}`} (${server})`,
+			),
+			{ status: answer.status },
 		);
 	return data as BrowserRelayReply<O>;
 }

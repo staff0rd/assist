@@ -106,6 +106,34 @@ describe("createBrowserLink", () => {
 		});
 	});
 
+	it.each(["status", "read"] as const)(
+		"says the browser is closed and how to open it on %s",
+		async (op) => {
+			const link = createBrowserLink({
+				recentLinkMs: 0,
+				firefoxRunning: async () => false,
+			});
+			vi.advanceTimersByTime(1);
+			await expect(link.request({ op }, 1000)).rejects.toMatchObject({
+				status: 503,
+				message: expect.stringMatching(
+					/browser is closed.*`assist browser open`/,
+				),
+			});
+		},
+	);
+
+	it("says Firefox is open when only the extension is missing", async () => {
+		const link = createBrowserLink({ firefoxRunning: async () => true });
+		connect(link).emit("close");
+		vi.advanceTimersByTime(12_000);
+		await expect(link.request({ op: "status" }, 1000)).rejects.toMatchObject({
+			status: 503,
+			message:
+				"Firefox is open, but the assist extension is not connected to this web server; the last one disconnected 12s ago",
+		});
+	});
+
 	it("times out when the extension does not reply", async () => {
 		const link = createBrowserLink();
 		connect(link);

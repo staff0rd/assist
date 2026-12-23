@@ -3404,6 +3404,9 @@ Options:
 Commands:
   status [options]               Print the connected extension's version, the target tab's URL and
                                  whether the assist content script runs there
+  open [options]                 Start Firefox if it is closed, wait for the assist extension to
+                                 connect and print its status. Opens nothing when a browser is
+                                 already connected
   snapshot [options]             Write the target tab's DOM to
                                  ~/.assist/browser/<host>-<timestamp>.html and print its path
   inspect [options] [selector]   Print the ancestor chain (tag#id.class), text and size of each
@@ -3456,6 +3459,16 @@ Options:
                      status` prints them) instead of the one used most recently
   --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
   -h, --help         display help for command
+
+=== assist browser open --help
+Usage: assist browser open [options]
+
+Start Firefox if it is closed, wait for the assist extension to connect and print its status. Opens
+nothing when a browser is already connected
+
+Options:
+  --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
+  -h, --help      display help for command
 
 === assist browser snapshot --help
 Usage: assist browser snapshot [options]

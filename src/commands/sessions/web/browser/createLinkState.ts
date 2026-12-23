@@ -1,5 +1,7 @@
-import { createLinkPresence } from "./createLinkPresence";
-import { createLinkWaiters } from "./createLinkWaiters";
+import {
+	createLinkPresence,
+	type LinkPresenceOptions,
+} from "./createLinkPresence";
 import { type LinkHello, linkFromHello } from "./linkFromHello";
 import { replaceLink } from "./replaceLink";
 import { type RankedLink, rankLinks } from "./rankLinks";
@@ -7,22 +9,11 @@ import { rememberActivity } from "./rememberActivity";
 
 export type Link<S> = RankedLink & { ws: S; version: string };
 
-export type LinkStateOptions = {
-	recentLinkMs?: number;
-	reconnectWaitMs?: number;
-	now?: () => number;
-};
-
-export function createLinkState<S>({
-	recentLinkMs = 90_000,
-	reconnectWaitMs = 1_000,
-	now = Date.now,
-}: LinkStateOptions) {
+export function createLinkState<S>(options: LinkPresenceOptions) {
 	const links = new Map<S, Link<S>>();
 	const activeAtById = new Map<string, number>();
-	const presence = createLinkPresence(recentLinkMs, now);
+	const presence = createLinkPresence(options);
 	let unnamed = 0;
-	const waiters = createLinkWaiters<void>();
 
 	return {
 		open(ws: S, hello: LinkHello): void {
@@ -30,11 +21,11 @@ export function createLinkState<S>({
 			const link = linkFromHello(ws, hello, seenAt, `unnamed-${++unnamed}`);
 			rememberActivity(activeAtById, link);
 			replaceLink(links, ws, link);
-			waiters.notify();
+			presence.linked();
 		},
 		active(ws: S): void {
 			const link = links.get(ws);
-			if (link) rememberActivity(activeAtById, link, now());
+			if (link) rememberActivity(activeAtById, link, presence.now());
 		},
 		close(ws: S): void {
 			if (links.delete(ws)) presence.disconnected();
@@ -45,11 +36,7 @@ export function createLinkState<S>({
 			choice?: string,
 			{ awaitReconnect = true } = {},
 		): Promise<Link<S>[]> {
-			if (links.size === 0) {
-				if (!awaitReconnect || !presence.isRecent())
-					throw presence.missingError();
-				await waiters.wait(reconnectWaitMs, presence.missingError);
-			}
+			if (links.size === 0) await presence.awaitLink(awaitReconnect);
 			return rankLinks([...links.values()], choice);
 		},
 	};

@@ -24,7 +24,7 @@ export async function firefoxSetup(options: { profile?: string } = {}) {
 		const profileRefusal = firefoxProfileRefusal(
 			options.profile,
 			profiles,
-			isFirefoxRunning(platform),
+			(await isFirefoxRunning(platform)) === true,
 		);
 		if (profileRefusal) return refuse(profileRefusal);
 	}
