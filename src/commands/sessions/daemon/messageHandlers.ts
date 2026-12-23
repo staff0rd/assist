@@ -5,6 +5,7 @@ import { handleAutoUpdateControl } from "./autoUpdate/handleAutoUpdateControl";
 import { autopilotHandlers } from "./autopilot/autopilotHandlers";
 import { sendTo } from "./broadcast";
 import { browserPromptHandlers } from "./browserPromptHandlers";
+import { dashboardPeerHandlers } from "./dashboardPeerHandlers";
 import { handleHelloRequest } from "./handleHelloRequest";
 import { handleDashboardOpened } from "./handleDashboardOpened";
 import { handleDequeue } from "./handleDequeue";
@@ -115,6 +116,7 @@ export const messageHandlers: Record<string, Handler> = {
 	"user-activity": handleUserActivity,
 	"dashboard-opened": handleDashboardOpened,
 	"switch-session": handleSwitchSession,
+	...dashboardPeerHandlers,
 	"ui-status": (_client, _m, d) =>
 		daemonLog(`ui rendered: id=${d.sessionId} status=${d.status}`),
 };

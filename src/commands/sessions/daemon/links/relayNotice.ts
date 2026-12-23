@@ -1,15 +1,10 @@
 import { resolveNodeName } from "../../shared/resolveNodeName";
 import { daemonLog } from "../daemonLog";
 import { broadcastToViewers, type LinkRelayState } from "./LinkRelayState";
-import { splitNodeSessionId, toNodeSessionId } from "./splitNodeSessionId";
+import { localSessionId } from "./localSessionId";
+import { toNodeSessionId } from "./splitNodeSessionId";
 
 type Msg = Record<string, unknown>;
-
-function localSessionId(id: unknown, localNode: string): unknown {
-	if (typeof id !== "string") return id;
-	const split = splitNodeSessionId(id);
-	return split?.node === localNode ? split.id : id;
-}
 
 export function relayNotice(
 	state: LinkRelayState,
@@ -29,7 +24,10 @@ export function relayNotice(
 					transfer: {
 						...transfer,
 						sourceId: toNodeSessionId(state.node, transfer.sourceId),
-						sessionId: localSessionId(transfer.sessionId, localNode),
+						sessionId:
+							typeof transfer.sessionId === "string"
+								? localSessionId(transfer.sessionId, localNode)
+								: transfer.sessionId,
 					},
 				}
 			: msg,

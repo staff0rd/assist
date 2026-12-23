@@ -30,7 +30,7 @@ function setup() {
 	const manager = {
 		clients,
 		trackers,
-		links: { relayUserActivity: vi.fn() },
+		links: { relayUserActivity: vi.fn(), localNode: () => "pc-wsl" },
 		listSessions: () => [
 			makeSessionInfo({ id: "7", title: "Fix the parser" }),
 			makeSessionInfo({ id: "pc-windows:3", title: "Windows build" }),

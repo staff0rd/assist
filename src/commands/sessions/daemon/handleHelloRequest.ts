@@ -14,5 +14,6 @@ export const handleHelloRequest: Handler = (client, m, d) => {
 		typeof d.nodeName === "string" ? d.nodeName : undefined,
 	);
 	sendTo(client, { type: "sessions", sessions: m.localSessions(), active: {} });
+	sendTo(client, m.trackers.dashboards.localUse());
 	m.replayLocal(client);
 };

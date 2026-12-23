@@ -1,6 +1,7 @@
 import type { SessionClient } from "../broadcast";
 import type { LaunchCircuitBreaker } from "../LaunchCircuitBreaker";
 import type { PinRelay } from "../pins/PinRelay";
+import type { DashboardPeering } from "./DashboardPeering";
 import type { LinkRelayState } from "./LinkRelayState";
 import type { LinkSocket, LinkTransport } from "./LinkTransport";
 import type { LinkSpec, LinkState } from "./LinkStatus";
@@ -12,6 +13,7 @@ export type NodeLinkDeps = {
 	onHistoryChanged: () => void;
 	onLimits: LinkRelayState["onLimits"];
 	pins: PinRelay;
+	dashboards: DashboardPeering;
 	transport: LinkTransport;
 	reconnectMs: number;
 	blockedRetryMs: number;

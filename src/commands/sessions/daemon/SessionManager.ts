@@ -30,7 +30,8 @@ import { setSessionTitle } from "./setSessionTitle";
 import { shutdownSessions } from "./shutdownSessions";
 import { toSessionInfo } from "./toSessionInfo";
 import { treeSpawnContext } from "./treeSpawnContext";
-import { NodeLinks } from "./links/NodeLinks";
+import { createNodeLinks } from "./links/createNodeLinks";
+import type { NodeLinks } from "./links/NodeLinks";
 import { replayScrollback } from "./replayScrollback";
 import type { SpawnContext } from "./types";
 import { addAgentToStream } from "./worktree/addAgentToStream";
@@ -63,7 +64,7 @@ export class SessionManager {
 	private readonly idCounter = { next: 1 };
 	private shuttingDown = false;
 
-	readonly links = new NodeLinks(this.clients, () => this.notify());
+	readonly links: NodeLinks = createNodeLinks(this, () => this.notify());
 
 	constructor(private readonly onIdleChange?: (idle: boolean) => void) {}
 

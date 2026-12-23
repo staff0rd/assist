@@ -1,19 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type SessionClient, sendTo } from "../broadcast";
 import { daemonLog } from "../daemonLog";
+import { linkUnavailableReason } from "./linkUnavailableReason";
 import type { NodeLinks } from "./NodeLinks";
 import { splitNodeSessionId } from "./splitNodeSessionId";
 
 type Msg = Record<string, unknown>;
-
-function unavailable(links: NodeLinks, node: string): string | undefined {
-	const status = links.nodes().links.find((link) => link.name === node);
-	if (!status)
-		return `${node} is not a linked node (link state: unknown); see assist sessions nodes`;
-	if (status.state === "connected") return undefined;
-	const detail = status.error ? `: ${status.error}` : "";
-	return `${node} link is ${status.state}${detail}; run assist sessions nodes doctor ${node}`;
-}
 
 export function routeToLinkedSession(
 	client: SessionClient,
@@ -26,7 +18,7 @@ export function routeToLinkedSession(
 	const split = splitNodeSessionId(sessionId);
 	if (!split) return data;
 	if (split.node === links.localNode()) return { ...data, sessionId: split.id };
-	const reason = unavailable(links, split.node);
+	const reason = linkUnavailableReason(links, split.node);
 	if (reason) {
 		daemonLog(`${data.type} requested: id=${sessionId} ${reason}`);
 		sendTo(client, refusal(sessionId, reason));

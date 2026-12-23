@@ -2,7 +2,7 @@ import { daemonLog } from "../daemonLog";
 import { acceptPeerHello } from "./acceptPeerHello";
 import type { LinkContext } from "./LinkContext";
 import { relayLinkMessage } from "./relayLinkMessage";
-import { setLinkState } from "./setLinkState";
+import { linkClient, sendToLink, setLinkState } from "./setLinkState";
 import { clearRelayedPinCard } from "./clearRelayedPinCard";
 import { showRelayedPin } from "./showRelayedPin";
 import { blockLink, disconnectLink, failLink } from "./teardownLink";
@@ -28,6 +28,7 @@ function onHello(ctx: LinkContext, msg: Record<string, unknown>): void {
 	ctx.breaker.clear();
 	ctx.lastError = undefined;
 	setLinkState(ctx, "connected");
+	sendToLink(ctx, ctx.deps.dashboards.localUse());
 	ctx.deps.onHistoryChanged();
 }
 
@@ -46,5 +47,6 @@ export function onLinkLine(ctx: LinkContext, line: string): void {
 			delivered: msg.approved === true,
 		});
 	if (msg.type === "relayed-pin-cleared") return clearRelayedPinCard(ctx, msg);
+	if (ctx.deps.dashboards.receive(ctx.spec.name, linkClient(ctx), msg)) return;
 	relayLinkMessage(ctx.relay, msg);
 }

@@ -21,6 +21,7 @@ type LinkCallbacks = Pick<
 	| "onHistoryChanged"
 	| "onLimits"
 	| "pins"
+	| "dashboards"
 >;
 
 export function linkDeps(
@@ -43,6 +44,7 @@ export function linkDeps(
 		),
 		onLimits: guardLinkCallback("links: limits handler", callbacks.onLimits),
 		pins: callbacks.pins,
+		dashboards: callbacks.dashboards,
 		transport: options.transport ?? connectLinkWebSocket,
 		reconnectMs: options.reconnectMs ?? 3_000,
 		blockedRetryMs: options.blockedRetryMs ?? 60_000,

@@ -5,6 +5,7 @@ import type { UsageHold } from "../../../shared/usageHold";
 import { broadcast, type SessionClient, sendTo } from "./broadcast";
 import { recentDaemonLogLines } from "./daemonLog";
 import { ObservedLimits } from "./ObservedLimits";
+import { PeerClients } from "./PeerClients";
 import { UserActivity } from "./UserActivity";
 
 // why: re-exported as ClientHub's companion persister so the daemon wires both from one import, keeping SessionManager under the maintainability gate.
@@ -17,7 +18,7 @@ export class ClientHub extends Set<SessionClient> {
 	private readonly limits: ObservedLimits;
 	// why: log delivery is opt-in so browser tabs aren't spammed; only connections that ask via subscribe-logs receive daemonLog lines.
 	private readonly logSubscribers = new Set<SessionClient>();
-	private readonly peers = new Map<SessionClient, string | undefined>();
+	readonly peers = new PeerClients();
 	private readonly webServers = new Set<SessionClient>();
 	readonly userActivity = new UserActivity();
 
@@ -78,9 +79,7 @@ export class ClientHub extends Set<SessionClient> {
 	}
 
 	peerFor(node: string): SessionClient | undefined {
-		let latest: SessionClient | undefined;
-		for (const [client, name] of this.peers) if (name === node) latest = client;
-		return latest;
+		return this.peers.latestFrom(node);
 	}
 
 	viewers(): Set<SessionClient> {

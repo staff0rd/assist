@@ -9,7 +9,7 @@ import type { LinkSpec } from "./LinkStatus";
 import { openLink } from "./openLink";
 import { requestLinkHistory } from "./requestLinkHistory";
 import { reconnectNow } from "./scheduleReconnect";
-import { sendToLink, setLinkState } from "./setLinkState";
+import { linkClient, sendToLink, setLinkState } from "./setLinkState";
 import { disconnectLink } from "./teardownLink";
 
 const ACTIVITY_LOG_GAP_MS = 60_000;
@@ -39,6 +39,7 @@ export class NodeLink {
 
 	sessions = () => this.ctx.relay.sessions;
 	status = () => describeLink(this.ctx);
+	peerClient = () => (this.ctx.greeted ? linkClient(this.ctx) : undefined);
 	history = () => requestLinkHistory(this.ctx);
 
 	route(client: SessionClient, data: Record<string, unknown>): void {

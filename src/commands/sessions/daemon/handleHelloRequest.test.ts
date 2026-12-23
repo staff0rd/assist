@@ -10,6 +10,7 @@ function createManager() {
 		replayLocal: vi.fn(),
 		localSessions: vi.fn(() => []),
 		clients: { markPeer: vi.fn() },
+		trackers: { dashboards: { localUse: () => ({}) } },
 	} as unknown as SessionManager;
 }
 
