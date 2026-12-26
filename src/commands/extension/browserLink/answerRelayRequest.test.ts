@@ -29,8 +29,10 @@ function setup({
 		readyState: WebSocket.OPEN,
 		send: (data: string) => {
 			const { type, windowId, ok, state } = JSON.parse(data);
-			calls.push(`${type}:${windowId ?? state ?? ok}`);
-			if (type === "raise" && answers)
+			calls.push(
+				type === "opening" ? type : `${type}:${windowId ?? state ?? ok}`,
+			);
+			if (["raise", "opening"].includes(type) && answers)
 				void answerRelayRequest(
 					socket,
 					JSON.stringify({ type: "raised", id: "r1", ok: canRaise }),
@@ -219,6 +221,18 @@ describe("answerRelayRequest window raising", () => {
 			"probe",
 			"response:true",
 		]);
+	});
+
+	it("on macOS warns the server before a permission window opens", async () => {
+		const url = behind.url;
+		behind.url = "https://shop.example.com/behind";
+		const calls = await setup({ os: "mac", promptOpens: true }).ask(
+			{ op: "read", url: "behind" },
+			{ marker: MARKER },
+		);
+		behind.url = url;
+		expect(calls.indexOf("opening")).toBe(calls.indexOf("grant window") - 1);
+		expect(calls).toContain("raise:99");
 	});
 
 	it("on macOS leaves keyboard focus alone when the server cannot hand it back", async () => {

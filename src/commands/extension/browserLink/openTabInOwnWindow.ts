@@ -15,6 +15,7 @@ async function openIn(
 	api: Api,
 	url: string,
 	owner: WindowOwner,
+	beforeOpening?: () => Promise<void>,
 ): Promise<OwnWindowTab> {
 	const [neighbour] = await ownWindow.tabs(api, owner);
 	if (neighbour)
@@ -28,6 +29,7 @@ async function openIn(
 		await ownWindow.remember(owner, launchTab.windowId);
 		return { tab: { ...launchTab, url }, opened: true };
 	}
+	await beforeOpening?.();
 	const created = await api.windows?.create({ url, focused: false });
 	const tab = created?.tabs?.[0];
 	if (created?.id === undefined || !tab)
@@ -41,9 +43,10 @@ export function openTabInOwnWindow(
 	api: Api,
 	url: string,
 	owner: WindowOwner,
+	beforeOpening?: () => Promise<void>,
 ): Promise<OwnWindowTab> {
 	// why: two first commands at once would each open a window
-	const opening = last.then(() => openIn(api, url, owner));
+	const opening = last.then(() => openIn(api, url, owner, beforeOpening));
 	last = opening.catch(() => undefined);
 	return opening;
 }

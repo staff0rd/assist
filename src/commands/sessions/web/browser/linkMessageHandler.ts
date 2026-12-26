@@ -1,5 +1,6 @@
 import type { BrowserReply } from "../../../extension/browserLink/types";
 import { acceptAgentClaim } from "./acceptAgentClaim";
+import { answerOpening } from "./answerOpening";
 import { answerRaise } from "./answerRaise";
 import { describeGrantProgress } from "./describeGrantProgress";
 import type { LinkParts } from "./LinkParts";
@@ -20,6 +21,8 @@ export function linkMessageHandler<S extends { send: (data: string) => void }>(
 		} else if (message?.type === "active") state.active(ws);
 		else if (message?.type === "raise")
 			void answerRaise(parts, ws, message).catch(() => undefined);
+		else if (message?.type === "opening")
+			void answerOpening(parts, ws, message.id).catch(() => undefined);
 		else if (message?.type === "window-closed") raises.windowMayHaveClosed();
 		else if (message?.type === "grant" && replies.isPending(ws, message.id)) {
 			console.log(`browser link: ${describeGrantProgress(message)}`);

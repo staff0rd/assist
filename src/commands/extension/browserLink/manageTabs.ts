@@ -13,7 +13,7 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 async function act(
 	api: Api,
 	action: TabsAction & { doing?: string },
-	{ owner, raiseWindow }: RequestHooks,
+	{ owner, raiseWindow, beforeOpening }: RequestHooks,
 ): Promise<BrowserReply> {
 	if (action.action === "list") {
 		const tabs = (await openTabs(api, owner)).flatMap(tabSummaries);
@@ -22,7 +22,7 @@ async function act(
 	if (action.action !== "open")
 		return actOnTabId(api, action, { owner, raiseWindow });
 	const { tab, opened } = owner
-		? await openTabInOwnWindow(api, action.to, owner)
+		? await openTabInOwnWindow(api, action.to, owner, beforeOpening)
 		: { tab: await openTab(api, action.to), opened: false };
 	if (tab.id !== undefined) openedTabOverlay.start(api, tab.id, action.doing);
 	await raiseWindow?.({ windowId: tab.windowId, switched: true, opened });

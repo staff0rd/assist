@@ -240,6 +240,8 @@ export type BrowserLinkMessage =
 	  }
 	| { type: "active" }
 	| { type: "raise"; id: string; windowId: number; opened?: boolean }
+	/** Firefox is about to open a window, and waits for the `raised` reply. */
+	| { type: "opening"; id: string }
 	| { type: "window-closed" }
 	| (GrantProgress & { type: "grant"; id: string })
 	| (BrowserReply & { type: "response"; id: string });

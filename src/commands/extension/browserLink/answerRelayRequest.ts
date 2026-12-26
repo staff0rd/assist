@@ -43,7 +43,7 @@ export async function answerRelayRequest(
 	if (request.type !== "request") return;
 	const reply = await runBrowserRequest(request, {
 		owner: request.owner,
-		raiseWindow: windowRaiser(browserApi(), ws, request),
+		...windowRaiser(browserApi(), ws, request),
 		onGrant: (progress) =>
 			sendLinkMessage(ws, { ...progress, type: "grant", id }),
 		trackPrompt: (locate) => openPrompts.add(id, locate),

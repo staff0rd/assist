@@ -2,9 +2,10 @@ import type {
 	RaiseOffer,
 	WindowOwner,
 } from "../../../extension/browserLink/types";
-import { errorMessage } from "./errorMessage";
+import { bringForward } from "./bringForward";
 import { noteWindowUse } from "./noteWindowUse";
-import { tileOpenedWindow, type WindowTiler } from "./tileOpenedWindow";
+import { prepareToOpen } from "./prepareToOpen";
+import type { WindowTiler } from "./tileOpenedWindow";
 
 export type RaiseMarkedWindow = (marker: string) => Promise<void>;
 
@@ -27,6 +28,8 @@ export function createWindowRaises(
 					shown?.browserId === browserId ? shown.windowId : undefined,
 			};
 		},
+		opening: (id: string): Promise<boolean> =>
+			prepareToOpen(raiseMarked && (() => raiseMarked(markerFor(id)))),
 		async raise(
 			browserId: string,
 			id: string,
@@ -34,28 +37,13 @@ export function createWindowRaises(
 			openedFor?: WindowOwner,
 		): Promise<boolean> {
 			shown = { browserId, windowId };
-			const startedAt = Date.now();
-			try {
-				if (!raiseMarked) return false;
-				const marker = markerFor(id);
-				const tiled =
-					openedFor !== undefined &&
-					(await tileOpenedWindow(tiler, {
-						marker,
-						windowId,
-						owner: openedFor,
-					}));
-				if (!tiled) await raiseMarked(marker);
-				console.log(
-					`browser link: brought window ${windowId} forward in ${Date.now() - startedAt}ms`,
-				);
-				return true;
-			} catch (error) {
-				console.log(
-					`browser link: could not bring window ${windowId} forward after ${Date.now() - startedAt}ms: ${errorMessage(error)}`,
-				);
-				return false;
-			}
+			if (!raiseMarked) return false;
+			const marker = markerFor(id);
+			return bringForward(() => raiseMarked(marker), tiler, {
+				marker,
+				windowId,
+				openedFor,
+			});
 		},
 	};
 }

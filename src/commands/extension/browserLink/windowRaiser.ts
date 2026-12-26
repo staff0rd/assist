@@ -1,7 +1,9 @@
 import type { browserApi } from "./browserApi";
+import { focusReturnReady } from "./focusReturnReady";
 import { platformOs } from "./platformOs";
 import { raiseMarked } from "./raiseMarked";
 import { raiseOnMac } from "./raiseOnMac";
+import type { RequestHooks } from "./RequestHooks";
 import type { BrowserRelayRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -16,7 +18,7 @@ export function windowRaiser(
 	api: Api | undefined,
 	ws: WebSocket,
 	{ id, raise: offer }: Pick<BrowserRelayRequest, "id" | "raise">,
-): RaiseWindow {
+): Pick<RequestHooks, "raiseWindow" | "beforeOpening"> {
 	let last = Promise.resolve();
 	const raise: RaiseWindow = async ({ windowId, switched, opened }) => {
 		if (!api || !offer || windowId === undefined) return;
@@ -32,8 +34,17 @@ export function windowRaiser(
 		if (os === "mac") await raiseOnMac(api, ws, { id, windowId, opened });
 	};
 	// why: replies carry only the request id, so one request raises its prompt and its tab in turn
-	return (target) => {
-		last = last.then(() => raise(target));
+	const inTurn = (work: () => Promise<void>) => {
+		last = last.then(work);
 		return last;
+	};
+	return {
+		raiseWindow: (target) => inTurn(() => raise(target)),
+		beforeOpening: () =>
+			inTurn(async () => {
+				if (!api || !offer) return;
+				const os = await platformOs(api).catch(() => undefined);
+				if (os === "mac") await focusReturnReady(ws, { type: "opening", id });
+			}),
 	};
 }

@@ -23,7 +23,7 @@ export function requestSiteGrant(
 	const { domain, subject, tabId } = request;
 	const key = subject === "site" ? domain : subject;
 	const wants = subject === "site" ? `act on ${domain}` : "take screenshots";
-	const { raiseWindow, onGrant } = hooks;
+	const { onGrant, raiseWindow, beforeOpening } = hooks;
 	const locate = () => {
 		const open = asking.get(key);
 		if (open?.windowId === undefined) return undefined;
@@ -33,7 +33,7 @@ export function requestSiteGrant(
 		const pending = asking.get(key);
 		if (pending) return pending.outcome;
 		const startedAt = Date.now();
-		const outcome = askInWindow(api, request, (windowId) => {
+		const outcome = askInWindow(api, request, beforeOpening, (windowId) => {
 			const state = windowId === undefined ? "unopened" : "opened";
 			onGrant?.({ state, wants, ms: Date.now() - startedAt });
 			const open = asking.get(key);

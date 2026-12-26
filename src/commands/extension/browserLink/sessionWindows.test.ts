@@ -169,6 +169,19 @@ describe("session windows", () => {
 		]);
 	});
 
+	it("says when it is about to open a window, but not a tab", async () => {
+		const beforeOpening = vi.fn(async () => {
+			expect(firefox.createWindow).not.toHaveBeenCalled();
+		});
+		for (const page of ["a1", "a2"]) {
+			const to = `https://github.com/${page}`;
+			const request: BrowserRequest = { op: "tabs", action: "open", to };
+			await runBrowserRequest(request, { owner: first, beforeOpening });
+		}
+		expect(beforeOpening).toHaveBeenCalledOnce();
+		expect(firefox.createWindow).toHaveBeenCalledOnce();
+	});
+
 	it("opens one window for a session's first two commands at once", async () => {
 		await Promise.all([open(first, "a1"), open(first, "a2")]);
 		expect(firefox.createWindow).toHaveBeenCalledOnce();

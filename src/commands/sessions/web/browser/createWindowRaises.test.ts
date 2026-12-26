@@ -49,6 +49,22 @@ describe("createWindowRaises", () => {
 		expect(a.sent.at(-1)).toEqual({ type: "raised", id, ok: true });
 	});
 
+	it.each([
+		["ready", vi.fn().mockResolvedValue(undefined), true],
+		["not ready", vi.fn().mockRejectedValue(new Error("no")), false],
+	])(
+		"answers a window about to open when it is %s",
+		async (_name, raiseMarked, ok) => {
+			vi.spyOn(console, "log").mockImplementation(() => undefined);
+			const a = browser(createBrowserLink({ raiseMarked }), "a");
+			const { id } = await a.ask();
+			a.receive({ type: "opening", id });
+			await flush();
+			expect(raiseMarked).toHaveBeenCalledOnce();
+			expect(a.sent.at(-1)).toEqual({ type: "raised", id, ok });
+		},
+	);
+
 	it("tells a browser which window it showed last until another is used", async () => {
 		const link = createBrowserLink({ raiseMarked: async () => undefined });
 		const a = browser(link, "a");
