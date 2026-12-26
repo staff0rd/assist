@@ -1,3 +1,11 @@
+# [0.1419.0](https://github.com/staff0rd/assist/compare/v0.1418.1...v0.1419.0) (2026-12-26)
+
+
+### Features
+
+* mark words in docs tables and cards ([a11e124](https://github.com/staff0rd/assist/commit/a11e1241b7be5fb063b551aed156c05f6f8607c8))
+* tile agent windows on macOS ([70b33b2](https://github.com/staff0rd/assist/commit/70b33b2501fa53debcece893681a585809216651))
+
 ## [0.1418.1](https://github.com/staff0rd/assist/compare/v0.1418.0...v0.1418.1) (2026-12-26)
 
 
