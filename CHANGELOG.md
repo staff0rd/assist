@@ -1,3 +1,10 @@
+# [0.1420.0](https://github.com/staff0rd/assist/compare/v0.1419.0...v0.1420.0) (2026-12-26)
+
+
+### Features
+
+* reuse browser tiles on macOS ([62d7d33](https://github.com/staff0rd/assist/commit/62d7d33044c78bb51c9ad2be534f2c2c7397a9f1))
+
 # [0.1419.0](https://github.com/staff0rd/assist/compare/v0.1418.1...v0.1419.0) (2026-12-26)
 
 
