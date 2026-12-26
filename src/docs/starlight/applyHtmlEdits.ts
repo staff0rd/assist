@@ -4,12 +4,15 @@ import type { MdastNode } from "./toDiffBlocks";
 import type { HtmlUnit } from "./toDiffUnits";
 import { withTagClass } from "./withTagClass";
 
-function renderAdded({ part }: HtmlUnit): string {
-	const className = docsDiffClasses.added;
-	if (part.kind === "open") return withTagClass(part.text, className);
-	if (part.kind === "run")
-		return `<div class="${className}">${part.text}</div>`;
-	return part.text;
+function renderEdited(
+	{ part }: HtmlUnit,
+	{ mark, html = part.text }: NodeEdit,
+): string {
+	const className = mark && docsDiffClasses[mark];
+	if (className && part.kind === "open") return withTagClass(html, className);
+	if (className && part.kind === "run")
+		return `<div class="${className}">${html}</div>`;
+	return html;
 }
 
 export function applyHtmlEdits(
@@ -22,10 +25,9 @@ export function applyHtmlEdits(
 			group[0].owner,
 			group.flatMap((unit): MdastNode[] => {
 				const edit = edits.get(unit);
-				const self = diffHtml(
-					edit?.mark === "added" ? renderAdded(unit) : unit.part.text,
-				);
-				return edit ? [...edit.before, self, ...edit.after] : [self];
+				if (!edit) return [diffHtml(unit.part.text)];
+				const self = diffHtml(renderEdited(unit, edit));
+				return [...edit.before, self, ...edit.after];
 			}),
 		);
 }

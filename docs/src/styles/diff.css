@@ -39,7 +39,7 @@
 }
 
 .sl-markdown-content .assist-diff-reworded {
-	border-color: var(--assist-diff-reworded-bar);
+	border-inline-start-color: var(--assist-diff-reworded-bar);
 }
 
 .sl-markdown-content :is(.assist-diff-ins, .assist-diff-del) {
@@ -74,6 +74,32 @@
 	border-width: 1px 1px 1px 4px;
 }
 
+.sl-markdown-content .assist-landing-card.assist-diff-reworded {
+	padding-inline-start: 1.75rem;
+	border-inline-start-width: 4px;
+}
+
+.sl-markdown-content
+	.assist-landing-blurb
+	> :is(.assist-diff-ins, .assist-diff-del) {
+	align-self: flex-start;
+	margin-inline-start: 0;
+}
+
+/* A flex label would lay each marked word out as an item of its own. */
+.sl-markdown-content
+	.assist-landing-card-label:has(> :is(.assist-diff-ins, .assist-diff-del)) {
+	display: block;
+}
+
+.sl-markdown-content
+	.assist-landing-card-label:has(> :is(.assist-diff-ins, .assist-diff-del))
+	> svg {
+	display: inline-block;
+	margin-inline-end: 0.625rem;
+	vertical-align: middle;
+}
+
 .sl-markdown-content .assist-landing-card.assist-diff-added {
 	background:
 		linear-gradient(
@@ -92,9 +118,15 @@
 		var(--sl-color-gray-6);
 }
 
-.sl-markdown-content tr.assist-diff-added > *,
-.sl-markdown-content tr.assist-diff-removed > * {
-	background: inherit;
+.sl-markdown-content
+	tr:is(.assist-diff-added, .assist-diff-removed, .assist-diff-reworded) {
+	border-inline-start: 0;
+}
+
+.sl-markdown-content
+	tr:is(.assist-diff-added, .assist-diff-removed, .assist-diff-reworded)
+	> :first-child {
+	padding-inline-start: 0.75rem;
 }
 
 .sl-markdown-content tr.assist-diff-added > :first-child {
@@ -103,6 +135,10 @@
 
 .sl-markdown-content tr.assist-diff-removed > :first-child {
 	box-shadow: inset 4px 0 var(--assist-diff-removed-bar);
+}
+
+.sl-markdown-content tr.assist-diff-reworded > :first-child {
+	box-shadow: inset 4px 0 var(--assist-diff-reworded-bar);
 }
 
 .sl-markdown-content .assist-diff-new-page {

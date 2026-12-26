@@ -1,4 +1,3 @@
-import type { MdastNode } from "./toDiffBlocks";
 import { type DiffUnit, toDiffUnits } from "./toDiffUnits";
 
 const NESTED = new Set([
@@ -7,8 +6,6 @@ const NESTED = new Set([
 	"blockquote",
 	"containerDirective",
 ]);
-
-const asUnit = (node: MdastNode): DiffUnit => ({ kind: "node", node });
 
 /** What a changed block is compared by, or nothing when it is compared whole. */
 export function childUnits(unit: DiffUnit): DiffUnit[] | undefined {
@@ -19,7 +16,12 @@ export function childUnits(unit: DiffUnit): DiffUnit[] | undefined {
 			: undefined;
 	const { node, tight = false } = unit;
 	const children = node.children ?? [];
-	if (node.type === "table") return children.map(asUnit);
+	if (node.type === "table")
+		return children.map((row, i) => ({
+			kind: "node",
+			node: row,
+			header: i === 0,
+		}));
 	if (!NESTED.has(node.type)) return undefined;
 	if (node.type === "list") {
 		const loose = node.spread || children.some((item) => item.spread);

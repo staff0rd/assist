@@ -18,6 +18,7 @@ const FORMATS = new Set([
 	"delete",
 	"link",
 	"linkReference",
+	"htmlElement",
 ]);
 
 /** The words of a paragraph or heading, with code, images, directives and

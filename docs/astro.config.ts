@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 import { markdownToMdast } from "satteri";
 import starlightLlmsTxt from "starlight-llms-txt";
 import { docsDiffPlugin } from "../src/docs/starlight/docsDiffPlugin";
+import { docsRowMarksPlugin } from "../src/docs/starlight/docsRowMarksPlugin";
 import { docsSectionsPlugin } from "../src/docs/starlight/docsSectionsPlugin";
 import { kbdPlugin } from "../src/docs/starlight/kbdPlugin";
 import { docsSidebar } from "../src/docs/starlight/docsSidebar";
@@ -45,7 +46,7 @@ export default defineConfig({
 				badgePlugin,
 				iconPlugin,
 			],
-			hastPlugins: preview ? [docsSectionsPlugin()] : [],
+			hastPlugins: preview ? [docsRowMarksPlugin, docsSectionsPlugin()] : [],
 		}),
 	},
 	integrations: [

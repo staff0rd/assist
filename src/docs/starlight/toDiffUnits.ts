@@ -19,6 +19,8 @@ export type NodeUnit = {
 	item?: ListItemOwner;
 	/** Whether a list item is in a list without blank lines between its items. */
 	tight?: boolean;
+	/** Whether a table row is the header, which has to stay the first row. */
+	header?: boolean;
 };
 
 type ElementUnit = {

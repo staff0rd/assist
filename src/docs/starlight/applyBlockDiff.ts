@@ -15,6 +15,9 @@ const firstLeaf = (unit: DiffUnit): Leaf =>
 const lastLeaf = (unit: DiffUnit): Leaf =>
 	unit.kind === "element" ? unit.close : unit;
 
+const isHeader = (unit: DiffUnit) =>
+	unit.kind === "node" && unit.header === true;
+
 export function applyBlockDiff(
 	root: MdastNode,
 	diff: BlockDiff<DiffUnit>,
@@ -32,7 +35,9 @@ export function applyBlockDiff(
 		const content = removed.nodes.flatMap((unit) =>
 			renderRemovedUnit(unit, declared),
 		);
-		if (removed.before)
+		if (removed.before && isHeader(removed.before))
+			editOf(lastLeaf(removed.before)).after.unshift(...content);
+		else if (removed.before)
 			editOf(firstLeaf(removed.before)).before.push(...content);
 		else if (removed.after)
 			editOf(lastLeaf(removed.after)).after.push(...content);
