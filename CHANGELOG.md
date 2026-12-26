@@ -1,3 +1,10 @@
+# [0.1418.0](https://github.com/staff0rd/assist/compare/v0.1417.2...v0.1418.0) (2026-12-26)
+
+
+### Features
+
+* mark changed words in docs preview ([a270110](https://github.com/staff0rd/assist/commit/a2701101f509a1e2edbb4ade5df4581b467d3053))
+
 ## [0.1417.2](https://github.com/staff0rd/assist/compare/v0.1417.1...v0.1417.2) (2026-12-26)
 
 
