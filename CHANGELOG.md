@@ -1,3 +1,11 @@
+## [0.1418.1](https://github.com/staff0rd/assist/compare/v0.1418.0...v0.1418.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep focus when macOS windows open ([b2ec213](https://github.com/staff0rd/assist/commit/b2ec2139c7901d3d160a18551415a9841db8502c))
+* refresh docs for recent stories ([6d674a6](https://github.com/staff0rd/assist/commit/6d674a6e807ec8570c9215409d0c0c24ed63531d))
+
 # [0.1418.0](https://github.com/staff0rd/assist/compare/v0.1417.2...v0.1418.0) (2026-12-26)
 
 
