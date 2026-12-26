@@ -1,3 +1,10 @@
+## [0.1414.1](https://github.com/staff0rd/assist/compare/v0.1414.0...v0.1414.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* find the web server's actual port ([a1719b5](https://github.com/staff0rd/assist/commit/a1719b599f5d7b11510884056a9d5cc102451996))
+
 # [0.1414.0](https://github.com/staff0rd/assist/compare/v0.1413.0...v0.1414.0) (2026-12-23)
 
 
