@@ -1,3 +1,10 @@
+# [0.1417.0](https://github.com/staff0rd/assist/compare/v0.1416.0...v0.1417.0) (2026-12-26)
+
+
+### Features
+
+* fill one-time codes when signing in ([7b45d97](https://github.com/staff0rd/assist/commit/7b45d9775949ba0e348a3ae592583d8a3ce1f1c4))
+
 # [0.1416.0](https://github.com/staff0rd/assist/compare/v0.1415.0...v0.1416.0) (2026-12-26)
 
 
