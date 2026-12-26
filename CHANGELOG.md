@@ -1,3 +1,10 @@
+# [0.1421.0](https://github.com/staff0rd/assist/compare/v0.1420.0...v0.1421.0) (2026-12-26)
+
+
+### Features
+
+* switch docs preview to result view ([8219141](https://github.com/staff0rd/assist/commit/8219141f231896655387f60eee5a77d814e4de71))
+
 # [0.1420.0](https://github.com/staff0rd/assist/compare/v0.1419.0...v0.1420.0) (2026-12-26)
 
 
