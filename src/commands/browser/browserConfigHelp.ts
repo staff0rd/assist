@@ -15,7 +15,7 @@ export const browserConfigHelp: ConfigHelpEntry[] = [
 		key: "browser.logins",
 		setter:
 			'assist config set browser.logins \'{"<name>":{"item":"<item>","use":"<when>"}}\'',
-		note: "named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it per repo, in the repo's assist.yml or under its entry in ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one",
+		note: "named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it for one repo, in the repo's assist.yml or under its entry in ~/.assist.yml, or for every repo at the top level of ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one",
 	},
 	{
 		key: "browser.opPath",
