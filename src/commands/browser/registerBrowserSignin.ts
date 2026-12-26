@@ -9,11 +9,23 @@ export function registerBrowserSignin(command: Command): void {
 			command
 				.command("signin")
 				.description(
-					"Fill the visible username/email and password fields on the target tab from the 1Password Login item whose website is on the tab's host (or a parent domain of it), reading the values through the 1Password CLI without printing them. Fills whichever of the fields the page shows, then prints the item and the fields filled; submitting the form is left to you",
+					"Fill the visible username/email and password fields on the target tab, or in the iframe named by --frame, from the 1Password Login item whose website is on that page's host (or a parent domain of it), reading the values through the 1Password CLI without printing them. Fills whichever of the fields the page shows, so a two-step sign-in (username, then password) takes a run per step; prints the item and the fields filled and leaves submitting the form to you",
 				)
 				.option(
 					"--item <name-or-id>",
-					"Use this 1Password item instead of matching the tab's host, such as when several items match",
+					"Use this 1Password item instead of matching the page's host, such as when several items match",
+				)
+				.option(
+					"--frame <ref>",
+					"Sign in to the page embedded by this iframe (its ref from `assist browser read`), such as a payment provider inside a checkout, matching items against that page's host",
+				)
+				.option(
+					"--username-ref <ref>",
+					"Fill the username into this field instead of the one detected",
+				)
+				.option(
+					"--password-ref <ref>",
+					"Fill the password into this field instead of the one detected",
 				),
 		),
 	).action(lazyAction(() => import("./signin/browserSignin"), "browserSignin"));

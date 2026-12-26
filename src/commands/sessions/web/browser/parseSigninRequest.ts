@@ -3,18 +3,27 @@ import type { SigninRequest } from "../../../extension/browserLink/types";
 const isOptionalString = (value: unknown) =>
 	value === undefined || typeof value === "string";
 
+const KEYS = [
+	"host",
+	"frame",
+	"usernameRef",
+	"passwordRef",
+	"username",
+	"password",
+] as const;
+
 export function parseSigninRequest(
 	url: string | undefined,
-	{ host, username, password }: Record<string, unknown>,
+	fields: Record<string, unknown>,
 ): SigninRequest | undefined {
-	if (typeof host !== "string" || !host) return undefined;
-	if (!isOptionalString(username) || !isOptionalString(password))
+	if (!KEYS.every((key) => isOptionalString(fields[key]))) return undefined;
+	const { host, username, password } = fields;
+	if (host === "") return undefined;
+	// why: the page checks credentials against the host, so they must never travel without one
+	if (host === undefined && (username !== undefined || password !== undefined))
 		return undefined;
-	return {
-		op: "signin",
-		url,
-		host,
-		...(username !== undefined && { username: username as string }),
-		...(password !== undefined && { password: password as string }),
-	};
+	const request: SigninRequest = { op: "signin", url };
+	for (const key of KEYS)
+		if (fields[key] !== undefined) request[key] = fields[key] as string;
+	return request;
 }

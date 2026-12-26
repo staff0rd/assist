@@ -432,6 +432,51 @@ describe("runBrowserRequest in embedded pages", () => {
 		expect(create).not.toHaveBeenCalled();
 	});
 
+	it("signs in to an embedded page with --frame, naming its host first without credentials", async () => {
+		pay.document.body.innerHTML =
+			"<input type='email' id='email'><input type='password' id='password'>";
+		document.body.insertAdjacentHTML(
+			"afterbegin",
+			"<input type='email' id='outer'><input type='password' id='outer-password'>",
+		);
+		const frame = refIn(await readLines(), "https://pay.test/");
+		const located = await run({ op: "signin", frame });
+		expect(located).toMatchObject({
+			ok: true,
+			result: { host: location.hostname, filled: [] },
+		});
+		await expect(
+			run({
+				op: "signin",
+				frame,
+				host: location.hostname,
+				username: "me@example.com",
+				password: "hunter2",
+			}),
+		).resolves.toMatchObject({
+			ok: true,
+			result: { filled: ["username", "password"] },
+		});
+		const valueIn = (page: Document, id: string) =>
+			(page.getElementById(id) as HTMLInputElement).value;
+		expect(valueIn(pay.document, "email")).toBe("me@example.com");
+		expect(valueIn(pay.document, "password")).toBe("hunter2");
+		expect(valueIn(document, "outer")).toBe("");
+		expect(valueIn(document, "outer-password")).toBe("");
+	});
+
+	it("asks for the embedded site before signing in to it", async () => {
+		embedAd();
+		const frame = refIn(await readLines(), "https://ads.test/");
+		answerGrant(false);
+		await expect(run({ op: "signin", frame })).resolves.toEqual({
+			ok: false,
+			tabUrl: TAB.url,
+			error: "assist was not allowed to act on ads.test",
+		});
+		expect(askedFor()).toEqual(["ads.test"]);
+	});
+
 	it("skips a hidden iframe", async () => {
 		shop.iframe.hidden = true;
 		expect(anonymous(await readLines())).toEqual([

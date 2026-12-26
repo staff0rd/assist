@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { BrowserRequest } from "../../extension/browserLink/types";
+import type {
+	BrowserRequest,
+	SigninRequest,
+} from "../../extension/browserLink/types";
 import { requestBrowser } from "../requestBrowser";
 import { browserSignin } from "./browserSignin";
 import { createOpRunner } from "./createOpRunner";
@@ -14,6 +17,12 @@ const SECRET = "hunter2-Sup3rSecret";
 const USERNAME = "shopper@example.com";
 
 const items = [
+	{
+		id: "pp1",
+		title: "PayPal",
+		vault: { name: "Private" },
+		urls: [{ href: "https://www.paypal.com/signin" }],
+	},
 	{
 		id: "au1",
 		title: "JB Hi-Fi",
@@ -45,15 +54,29 @@ const opCalls: string[][] = [];
 const sent: BrowserRequest[] = [];
 const output: string[] = [];
 
-function relay(tabUrl: string, filled = ["username", "password"]) {
+function relay(
+	tabUrl: string,
+	filled = ["username", "password"],
+	frameHost = "www.paypal.com",
+) {
 	vi.mocked(requestBrowser).mockImplementation((async (
 		_target: unknown,
 		request: BrowserRequest,
 	) => {
 		sent.push(request);
-		return request.op === "status"
-			? { ok: true, result: { tabUrl, contentScript: true }, version: "1" }
-			: { ok: true, result: { tabUrl, filled }, version: "1" };
+		if (request.op === "status")
+			return {
+				ok: true,
+				result: { tabUrl, contentScript: true },
+				version: "1",
+			};
+		const signin = request as SigninRequest;
+		const host = signin.frame ? frameHost : "";
+		return {
+			ok: true,
+			result: { tabUrl, host, filled: signin.host ? filled : [] },
+			version: "1",
+		};
 	}) as unknown as typeof requestBrowser);
 }
 
@@ -70,11 +93,12 @@ describe("browserSignin", () => {
 		vi.mocked(createOpRunner).mockReturnValue(async (args) => {
 			opCalls.push(args);
 			if (args[1] === "list") return JSON.stringify(items);
-			return JSON.stringify(
-				args[2] === "nz1"
-					? login("nz1", "JB Hi-Fi NZ")
-					: login("au1", "JB Hi-Fi"),
-			);
+			const titles: Record<string, string> = {
+				au1: "JB Hi-Fi",
+				nz1: "JB Hi-Fi NZ",
+				pp1: "PayPal",
+			};
+			return JSON.stringify(login(args[2], titles[args[2]]));
 		});
 		const record = (...args: unknown[]) => void output.push(args.join(" "));
 		vi.spyOn(console, "log").mockImplementation(record);
@@ -140,6 +164,51 @@ describe("browserSignin", () => {
 		);
 		expect(sent).toHaveLength(1);
 		expect(opCalls).toHaveLength(1);
+	});
+
+	it("signs in to the page in --frame, matching items against its host", async () => {
+		relay("https://www.jbhifi.com.au/checkout", ["username", "password"]);
+		await browserSignin({ ...options, frame: "ref_7" });
+		expect(sent[0]).toEqual({
+			op: "signin",
+			url: undefined,
+			doing: options.doing,
+			frame: "ref_7",
+		});
+		expect(opCalls[1]?.[2]).toBe("pp1");
+		expect(sent[1]).toMatchObject({
+			op: "signin",
+			frame: "ref_7",
+			host: "www.paypal.com",
+			password: SECRET,
+		});
+		expect(output).toContain(
+			'filled username and password in ref_7 (www.paypal.com) from 1Password item "PayPal" (vault Private)',
+		);
+	});
+
+	it("passes --username-ref and --password-ref to the page", async () => {
+		relay("https://www.jbhifi.com.au/account/login");
+		await browserSignin({
+			...options,
+			usernameRef: "ref_3",
+			passwordRef: "ref_4",
+		});
+		expect(sent[1]).toMatchObject({
+			op: "signin",
+			host: "www.jbhifi.com.au",
+			usernameRef: "ref_3",
+			passwordRef: "ref_4",
+		});
+	});
+
+	it("refuses an embedded page that is not on a website before reading 1Password", async () => {
+		relay("https://www.jbhifi.com.au/checkout", [], "");
+		await expect(browserSignin({ ...options, frame: "ref_7" })).rejects.toThrow(
+			"exit",
+		);
+		expect(output.join("\n")).toMatch(/ref_7 is not on a website/);
+		expect(opCalls).toHaveLength(0);
 	});
 
 	it("refuses a tab that is not on a website", async () => {

@@ -75,4 +75,33 @@ describe("browserRelay signin", () => {
 		expect(status).toBe(400);
 		expect(text).not.toContain(SECRET);
 	});
+
+	it("refuses credentials sent without the host they are for", async () => {
+		vi.mocked(browserLink.request).mockClear();
+		const { host: _host, ...withoutHost } = signin;
+		const { status, text } = await post({ ...withoutHost, frame: "ref_7" });
+		expect(status).toBe(400);
+		expect(text).not.toContain(SECRET);
+		expect(browserLink.request).not.toHaveBeenCalled();
+	});
+
+	it("passes on a frame lookup and the ref overrides", async () => {
+		vi.mocked(browserLink.request).mockClear();
+		vi.mocked(browserLink.request).mockResolvedValue({
+			ok: true,
+			result: { tabUrl: "https://shop.test/", host: "pay.test", filled: [] },
+			version: "1",
+		});
+		const lookup = {
+			op: "signin",
+			frame: "ref_7",
+			doing: signin.doing,
+			browser: signin.browser,
+		};
+		expect((await post(lookup)).status).toBe(200);
+		expect((await post({ ...signin, passwordRef: "ref_9" })).status).toBe(200);
+		const [[first], [second]] = vi.mocked(browserLink.request).mock.calls;
+		expect(first).toMatchObject({ op: "signin", frame: "ref_7" });
+		expect(second).toMatchObject({ passwordRef: "ref_9", password: SECRET });
+	});
 });

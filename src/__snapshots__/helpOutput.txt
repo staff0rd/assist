@@ -3462,11 +3462,12 @@ Commands:
                                  once the page settles. Without a ref, uses the page's only file
                                  input, even a hidden one that `assist browser read` does not list
   signin [options]               Fill the visible username/email and password fields on the target
-                                 tab from the 1Password Login item whose website is on the tab's
-                                 host (or a parent domain of it), reading the values through the
-                                 1Password CLI without printing them. Fills whichever of the fields
-                                 the page shows, then prints the item and the fields filled;
-                                 submitting the form is left to you
+                                 tab, or in the iframe named by --frame, from the 1Password Login
+                                 item whose website is on that page's host (or a parent domain of
+                                 it), reading the values through the 1Password CLI without printing
+                                 them. Fills whichever of the fields the page shows, so a two-step
+                                 sign-in (username, then password) takes a run per step; prints the
+                                 item and the fields filled and leaves submitting the form to you
   navigate [options] <target>    Load an http(s) URL in the target tab (https:// is assumed when no
                                  scheme is given), or go back or forward, then print the tab URL
                                  once it settles. A URL opens this session's window if it has none
@@ -3693,26 +3694,32 @@ Options:
 === assist browser signin --help
 Usage: assist browser signin [options]
 
-Fill the visible username/email and password fields on the target tab from the 1Password Login item
-whose website is on the tab's host (or a parent domain of it), reading the values through the
-1Password CLI without printing them. Fills whichever of the fields the page shows, then prints the
-item and the fields filled; submitting the form is left to you
+Fill the visible username/email and password fields on the target tab, or in the iframe named by
+--frame, from the 1Password Login item whose website is on that page's host (or a parent domain of
+it), reading the values through the 1Password CLI without printing them. Fills whichever of the
+fields the page shows, so a two-step sign-in (username, then password) takes a run per step; prints
+the item and the fields filled and leaves submitting the form to you
 
 Options:
-  --item <name-or-id>  Use this 1Password item instead of matching the tab's host, such as when
-                       several items match
-  --url <substring>    Target the most recently active tab whose URL contains this, instead of the
-                       active tab in this session's window (with --browser, in the focused window)
-  --browser <id>       Send the command to this connected browser (its id or name, as `assist
-                       browser status` prints them) instead of the profile kept for agents
-                       (`browser.agentProfile`), and reach all of its windows instead of only this
-                       session's. Only for when the user asks for help on a page they have open, or
-                       a rule names another profile
-  --server <url>       assist web server the extension connects to (default: the one running on this
-                       computer, else http://localhost:3100)
-  --doing <text>       Required. Say what you are doing in plain words, such as "Opening order
-                       1042"; the user sees it on the page (1 to 60 characters)
-  -h, --help           display help for command
+  --item <name-or-id>   Use this 1Password item instead of matching the page's host, such as when
+                        several items match
+  --frame <ref>         Sign in to the page embedded by this iframe (its ref from `assist browser
+                        read`), such as a payment provider inside a checkout, matching items against
+                        that page's host
+  --username-ref <ref>  Fill the username into this field instead of the one detected
+  --password-ref <ref>  Fill the password into this field instead of the one detected
+  --url <substring>     Target the most recently active tab whose URL contains this, instead of the
+                        active tab in this session's window (with --browser, in the focused window)
+  --browser <id>        Send the command to this connected browser (its id or name, as `assist
+                        browser status` prints them) instead of the profile kept for agents
+                        (`browser.agentProfile`), and reach all of its windows instead of only this
+                        session's. Only for when the user asks for help on a page they have open, or
+                        a rule names another profile
+  --server <url>        assist web server the extension connects to (default: the one running on
+                        this computer, else http://localhost:3100)
+  --doing <text>        Required. Say what you are doing in plain words, such as "Opening order
+                        1042"; the user sees it on the page (1 to 60 characters)
+  -h, --help            display help for command
 
 === assist browser navigate --help
 Usage: assist browser navigate [options] <target>

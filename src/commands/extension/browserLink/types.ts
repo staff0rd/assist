@@ -42,14 +42,17 @@ export type UploadRequest = {
 
 export type SigninField = "username" | "password";
 
-/** Credentials for the tab's sign-in form, filled only while the page is on `host`. Never log or echo the values. */
+/** Credentials for the sign-in form of the tab, or of the iframe at `frame`, filled only while that page is on `host`. Without `host` nothing is filled and the reply names the page's host. Never log or echo the values. */
 export type SigninRequest = {
 	op: "signin";
 	url?: string;
-	host: string;
+	host?: string;
+	frame?: string;
+	usernameRef?: string;
+	passwordRef?: string;
 } & Partial<Record<SigninField, string>>;
 
-export type SigninResult = { filled: SigninField[] };
+export type SigninResult = { host: string; filled: SigninField[] };
 
 export type ReadRequest = {
 	op: "read";

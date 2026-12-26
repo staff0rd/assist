@@ -10,6 +10,7 @@ import { readTab } from "./readTab";
 import type { RequestHooks } from "./RequestHooks";
 import { runApprovedScript } from "./runApprovedScript";
 import { sendBadge } from "./sendBadge";
+import { signinInTab } from "./signinInTab";
 import type { BrowserReply, BrowserRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -20,8 +21,10 @@ export async function runPageCommand(
 	request: Exclude<BrowserRequest, { op: "tabs" | "status" }>,
 	hooks: RequestHooks,
 ): Promise<BrowserReply> {
-	if (request.op === "signin")
+	if (request.op === "signin") {
 		await sendBadge(api, tab.id, "show", request.doing);
+		return signinInTab(api, tab, request, hooks);
+	}
 	if (request.op === "screenshot" || request.op === "console") {
 		await sendBadge(api, tab.id, "show", request.doing);
 		return request.op === "screenshot"
