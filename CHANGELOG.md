@@ -1,3 +1,10 @@
+# [0.1426.0](https://github.com/staff0rd/assist/compare/v0.1425.0...v0.1426.0) (2026-12-26)
+
+
+### Features
+
+* allow popups in agent profile ([7b53fec](https://github.com/staff0rd/assist/commit/7b53fec6fbd3ed531dbd519e53e81dd067b9e280))
+
 # [0.1425.0](https://github.com/staff0rd/assist/compare/v0.1424.0...v0.1425.0) (2026-12-26)
 
 
