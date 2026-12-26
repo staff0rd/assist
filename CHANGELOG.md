@@ -1,3 +1,10 @@
+## [0.1417.1](https://github.com/staff0rd/assist/compare/v0.1417.0...v0.1417.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* write macOS Firefox policy to defaults ([1f62a81](https://github.com/staff0rd/assist/commit/1f62a818726061a8f6336ad15a06605978bd1edb))
+
 # [0.1417.0](https://github.com/staff0rd/assist/compare/v0.1416.0...v0.1417.0) (2026-12-26)
 
 
