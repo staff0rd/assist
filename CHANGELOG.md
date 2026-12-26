@@ -1,3 +1,15 @@
+# [0.1424.0](https://github.com/staff0rd/assist/compare/v0.1423.0...v0.1424.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* close docs caution box ([d034952](https://github.com/staff0rd/assist/commit/d0349527c594cc521ae47f8220a06a462c70b346))
+
+
+### Features
+
+* list and remove browser logins ([d336ca5](https://github.com/staff0rd/assist/commit/d336ca5fb69b2d3be3d6cf00aef12dc8485fec0f))
+
 # [0.1423.0](https://github.com/staff0rd/assist/compare/v0.1422.0...v0.1423.0) (2026-12-26)
 
 
