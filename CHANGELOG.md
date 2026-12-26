@@ -1,3 +1,10 @@
+# [0.1422.0](https://github.com/staff0rd/assist/compare/v0.1421.0...v0.1422.0) (2026-12-26)
+
+
+### Features
+
+* open sites as named logins ([df1a743](https://github.com/staff0rd/assist/commit/df1a74376c1e01cbdd7349ec0e464776a5061369))
+
 # [0.1421.0](https://github.com/staff0rd/assist/compare/v0.1420.0...v0.1421.0) (2026-12-26)
 
 
