@@ -88,8 +88,9 @@ The extension runs unsigned in [Firefox Developer Edition](https://www.mozilla.o
 
 :::caution
 Agents can run scripts you approve on a page through the extension (see [`assist browser run`](../cli-extension/#assist-browser)). That is remote code execution, which Mozilla's add-on policies don't allow, so the extension can't be signed for release Firefox. Developer Edition lets it run unsigned.
+:::
 
-::: On macOS or native Windows, with Firefox closed, run:
+On macOS or native Windows, with Firefox closed, run:
 
 ```bash
 assist extension firefox setup
