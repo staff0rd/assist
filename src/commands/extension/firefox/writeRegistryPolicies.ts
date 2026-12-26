@@ -1,26 +1,12 @@
-import { execFileSync } from "node:child_process";
-import { firefoxPolicies } from "./firefoxPolicies";
+import { firefoxPolicies, MANAGED_POLICIES } from "./firefoxPolicies";
 import { parseRegValue } from "./parseRegValue";
+import { runTool, type ToolResult } from "./runTool";
 
 export const POLICY_KEY = String.raw`HKCU\Software\Policies\Mozilla\Firefox`;
 
-const VALUES = ["ExtensionSettings", "InstallAddonsPermission", "Preferences"];
+type RunReg = (args: string[]) => ToolResult;
 
-type RegResult = { ok: boolean; output: string };
-type RunReg = (args: string[]) => RegResult;
-
-function runReg(args: string[]): RegResult {
-	try {
-		const output = execFileSync("reg", args, {
-			encoding: "utf8",
-			stdio: ["ignore", "pipe", "pipe"],
-		});
-		return { ok: true, output };
-	} catch (error) {
-		const { stderr, message } = error as { stderr?: string; message: string };
-		return { ok: false, output: stderr?.trim() || message };
-	}
-}
+const runReg: RunReg = (args) => runTool("reg", args);
 
 function readValue(reg: RunReg, name: string): unknown {
 	const { ok, output } = reg(["query", POLICY_KEY, "/v", name]);
@@ -42,11 +28,11 @@ export function writeRegistryPolicies(
 	webServer?: string,
 ): boolean {
 	const existing = Object.fromEntries(
-		VALUES.map((name) => [name, readValue(reg, name)]),
+		MANAGED_POLICIES.map((name) => [name, readValue(reg, name)]),
 	);
 	const next = firefoxPolicies(existing, xpiUrl, webServer);
 	let changed = false;
-	for (const name of VALUES) {
+	for (const name of MANAGED_POLICIES) {
 		const json = JSON.stringify(next[name]);
 		if (JSON.stringify(existing[name]) === json) continue;
 		const { ok, output } = reg([

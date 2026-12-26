@@ -29,7 +29,7 @@ describe("firefoxSetupRefusal", () => {
 });
 
 describe("developerEditionPolicyTarget", () => {
-	it("targets the app bundle's distribution policies.json on macOS", () => {
+	it("targets the user's defaults domain for Developer Edition on macOS, not the app bundle", () => {
 		const app = "/Applications/Firefox Developer Edition.app";
 		expect(
 			developerEditionPolicyTarget({
@@ -38,9 +38,9 @@ describe("developerEditionPolicyTarget", () => {
 				home: "/Users/me",
 			}),
 		).toEqual({
-			kind: "file",
+			kind: "defaults",
 			installDir: `${app}/Contents/MacOS`,
-			path: `${app}/Contents/Resources/distribution/policies.json`,
+			domain: "org.mozilla.firefoxdeveloperedition",
 		});
 	});
 
@@ -52,7 +52,7 @@ describe("developerEditionPolicyTarget", () => {
 				exists: (path) => path === app,
 				home: "/Users/me",
 			}),
-		).toMatchObject({ path: expect.stringContaining(app) });
+		).toMatchObject({ installDir: `${app}/Contents/MacOS` });
 	});
 
 	it("targets the HKCU registry when Developer Edition is installed on Windows", () => {

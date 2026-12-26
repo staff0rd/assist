@@ -4,7 +4,7 @@ import { resolveWebServer } from "../../../shared/webServers/resolveWebServer";
 import { localXpiPath } from "../localXpiPath";
 import { packExtension } from "../packExtension";
 import type { PolicyTarget } from "./developerEditionPolicyTarget";
-import { writePoliciesFile } from "./writePoliciesFile";
+import { writeDefaultsPolicies } from "./writeDefaultsPolicies";
 import { POLICY_KEY, writeRegistryPolicies } from "./writeRegistryPolicies";
 
 export async function writeLocalXpiPolicy(target: PolicyTarget) {
@@ -21,10 +21,15 @@ export async function writeLocalXpiPolicy(target: PolicyTarget) {
 
 function writePolicy(target: PolicyTarget, xpiUrl: string) {
 	const webServer = resolveWebServer();
-	return target.kind === "file"
+	return target.kind === "defaults"
 		? {
-				changed: writePoliciesFile(target.path, xpiUrl, webServer),
-				where: target.path,
+				changed: writeDefaultsPolicies(
+					target.domain,
+					xpiUrl,
+					undefined,
+					webServer,
+				),
+				where: `the ${target.domain} defaults`,
 			}
 		: {
 				changed: writeRegistryPolicies(xpiUrl, undefined, webServer),

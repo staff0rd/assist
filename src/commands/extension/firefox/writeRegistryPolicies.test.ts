@@ -37,7 +37,16 @@ describe("writeRegistryPolicies", () => {
 		});
 		expect(JSON.parse(registry.values.Preferences)).toEqual({
 			"xpinstall.signatures.required": { Value: false, Status: "locked" },
+			"browser.aboutwelcome.enabled": { Value: false, Status: "locked" },
 		});
+	});
+
+	it("writes the first-run policies as JSON values", () => {
+		const registry = fakeRegistry();
+		writeRegistryPolicies(URL, registry.reg);
+		expect(JSON.parse(registry.values.OverrideFirstRunPage)).toBe("");
+		expect(JSON.parse(registry.values.OverridePostUpdatePage)).toBe("");
+		expect(JSON.parse(registry.values.DontCheckDefaultBrowser)).toBe(true);
 	});
 
 	it("merges with existing registry policy values", () => {

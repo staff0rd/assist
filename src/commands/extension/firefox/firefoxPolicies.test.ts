@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firefoxPolicies } from "./firefoxPolicies";
+import { firefoxPolicies, MANAGED_POLICIES } from "./firefoxPolicies";
 
 const URL = "file:///Users/me/.assist/extension/assist-extension.xpi";
 
@@ -16,8 +16,38 @@ describe("firefoxPolicies", () => {
 			InstallAddonsPermission: { Allow: ["http://localhost:3100"] },
 			Preferences: {
 				"xpinstall.signatures.required": { Value: false, Status: "locked" },
+				"browser.aboutwelcome.enabled": { Value: false, Status: "locked" },
+			},
+			OverrideFirstRunPage: "",
+			OverridePostUpdatePage: "",
+			DontCheckDefaultBrowser: true,
+		});
+	});
+
+	it("suppresses the welcome, post-update and default-browser screens over existing values", () => {
+		const merged = firefoxPolicies(
+			{
+				OverrideFirstRunPage: "https://example.test/welcome",
+				OverridePostUpdatePage: "https://example.test/updated",
+				DontCheckDefaultBrowser: false,
+				Preferences: { "browser.aboutwelcome.enabled": true },
+			},
+			URL,
+		);
+		expect(merged).toMatchObject({
+			OverrideFirstRunPage: "",
+			OverridePostUpdatePage: "",
+			DontCheckDefaultBrowser: true,
+			Preferences: {
+				"browser.aboutwelcome.enabled": { Value: false, Status: "locked" },
 			},
 		});
+	});
+
+	it("names every policy it sets as managed", () => {
+		expect(Object.keys(firefoxPolicies({}, URL)).sort()).toEqual(
+			[...MANAGED_POLICIES].sort(),
+		);
 	});
 
 	it("keeps other policies, extensions and preferences", () => {

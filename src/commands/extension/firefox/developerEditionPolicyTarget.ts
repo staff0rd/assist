@@ -3,9 +3,10 @@ import { homedir } from "node:os";
 import { join, win32 } from "node:path";
 
 const APP_NAME = "Firefox Developer Edition";
+const MAC_BUNDLE_ID = "org.mozilla.firefoxdeveloperedition";
 
 export type PolicyTarget = { installDir: string } & (
-	| { kind: "file"; path: string }
+	| { kind: "defaults"; domain: string }
 	| { kind: "registry" }
 );
 
@@ -25,10 +26,11 @@ function macTarget(
 		join(home, "Applications", `${APP_NAME}.app`),
 	].find(exists);
 	if (!app) return undefined;
+	// why: distribution/policies.json inside the bundle needs App Management permission to write
 	return {
-		kind: "file",
+		kind: "defaults",
 		installDir: join(app, "Contents", "MacOS"),
-		path: join(app, "Contents", "Resources", "distribution", "policies.json"),
+		domain: MAC_BUNDLE_ID,
 	};
 }
 
