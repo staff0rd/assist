@@ -1,3 +1,10 @@
+## [0.1417.2](https://github.com/staff0rd/assist/compare/v0.1417.1...v0.1417.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* raise agent windows on macOS ([ca32918](https://github.com/staff0rd/assist/commit/ca329180789786a59d979a0a5284d659c1656019))
+
 ## [0.1417.1](https://github.com/staff0rd/assist/compare/v0.1417.0...v0.1417.1) (2026-12-26)
 
 
