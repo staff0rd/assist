@@ -1,3 +1,10 @@
+# [0.1416.0](https://github.com/staff0rd/assist/compare/v0.1415.0...v0.1416.0) (2026-12-26)
+
+
+### Features
+
+* sign in inside iframes and by ref ([cc293ed](https://github.com/staff0rd/assist/commit/cc293ed22aa248c85a2df69b3684b16d117e1c57))
+
 # [0.1415.0](https://github.com/staff0rd/assist/compare/v0.1414.2...v0.1415.0) (2026-12-26)
 
 
