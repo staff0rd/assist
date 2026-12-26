@@ -1,3 +1,10 @@
+## [0.1427.1](https://github.com/staff0rd/assist/compare/v0.1427.0...v0.1427.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* correct extension update hint ([12ba423](https://github.com/staff0rd/assist/commit/12ba423ad3ffc0d045697dae81d3722f88baa18f))
+
 # [0.1427.0](https://github.com/staff0rd/assist/compare/v0.1426.0...v0.1427.0) (2026-12-26)
 
 
