@@ -3437,7 +3437,9 @@ Commands:
   open [options]                 Start the Firefox profile kept for agents, creating it if it is
                                  missing, wait for its assist extension to connect and print its
                                  status. Opens nothing when that profile is already connected; other
-                                 connected browsers don't count
+                                 connected browsers don't count. Also lets pages in that profile
+                                 open popups, as tabs in the session's window, and says when a
+                                 running one must be restarted for that
   snapshot [options]             Write the target tab's DOM to
                                  ~/.assist/browser/<host>-<timestamp>.html and print its path
   inspect [options] [selector]   Print the ancestor chain (tag#id.class), text and size of each
@@ -3495,7 +3497,7 @@ Commands:
 
 Config:
   assist config set browser.firefoxPath <path> --node                            # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
-  assist config set browser.agentProfile <name>                                  # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+  assist config set browser.agentProfile <name>                                  # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept. `assist browser open` turns off its popup blocker, so name a profile used only by agents (default: assist-agent)
   assist config set browser.logins '{"<name>":{"item":"<item>","use":"<when>"}}' # named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it per repo, in the repo's assist.yml or under its entry in ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one
   assist config set browser.opPath <path> --node                                 # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
 
@@ -3522,7 +3524,8 @@ Usage: assist browser open [options]
 
 Start the Firefox profile kept for agents, creating it if it is missing, wait for its assist
 extension to connect and print its status. Opens nothing when that profile is already connected;
-other connected browsers don't count
+other connected browsers don't count. Also lets pages in that profile open popups, as tabs in the
+session's window, and says when a running one must be restarted for that
 
 Options:
   --server <url>  assist web server the extension connects to (default: the one running on this
@@ -3531,7 +3534,7 @@ Options:
 
 Config:
   assist config set browser.firefoxPath <path> --node                            # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
-  assist config set browser.agentProfile <name>                                  # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+  assist config set browser.agentProfile <name>                                  # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept. `assist browser open` turns off its popup blocker, so name a profile used only by agents (default: assist-agent)
   assist config set browser.logins '{"<name>":{"item":"<item>","use":"<when>"}}' # named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it per repo, in the repo's assist.yml or under its entry in ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one
   assist config set browser.opPath <path> --node                                 # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
 

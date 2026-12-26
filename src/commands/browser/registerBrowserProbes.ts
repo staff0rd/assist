@@ -17,7 +17,7 @@ export function registerBrowserProbes(command: Command): void {
 	const open = command
 		.command("open")
 		.description(
-			"Start the Firefox profile kept for agents, creating it if it is missing, wait for its assist extension to connect and print its status. Opens nothing when that profile is already connected; other connected browsers don't count",
+			"Start the Firefox profile kept for agents, creating it if it is missing, wait for its assist extension to connect and print its status. Opens nothing when that profile is already connected; other connected browsers don't count. Also lets pages in that profile open popups, as tabs in the session's window, and says when a running one must be restarted for that",
 		)
 		.option(...SERVER_OPTION)
 		.action(lazyAction(() => import("./browserOpen"), "browserOpen"));

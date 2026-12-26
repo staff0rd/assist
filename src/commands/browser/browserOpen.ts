@@ -1,12 +1,15 @@
 import chalk from "chalk";
 import { loadConfig } from "../../shared/loadConfig";
+import { allowAgentPopups } from "./allowAgentPopups";
 import { browserConnection } from "./browserConnection";
 import { browserStatus } from "./browserStatus";
+import { reportPopupRestart } from "./reportPopupRestart";
 import { startAgentProfile } from "./startAgentProfile";
 import { waitForBrowser } from "./waitForBrowser";
 
 // why: a new profile also installs the extension on its first start
 const CONNECT_TIMEOUT_MS = 60_000;
+const SAVE_SETTINGS_MS = 3_000;
 
 async function openAndWait(server: string): Promise<void> {
 	const { browser } = loadConfig();
@@ -16,14 +19,18 @@ async function openAndWait(server: string): Promise<void> {
 		console.log(
 			`the agent profile ${agentProfile} is already connected; nothing was opened`,
 		);
+		const running = allowAgentPopups(browser);
+		if (running) await reportPopupRestart(running, agentProfile, 0);
 		return;
 	}
-	await startAgentProfile(server, browser);
+	const profileDir = await startAgentProfile(server, browser);
 	const id = await waitForBrowser(server, agentProfile, CONNECT_TIMEOUT_MS);
 	if (!id)
 		throw new Error(
 			`the agent profile ${agentProfile} did not connect to ${server} within ${CONNECT_TIMEOUT_MS / 1000}s; check that the assist extension is installed, enabled and up to date in that profile; \`assist extension firefox setup\` writes the policy that installs it`,
 		);
+	if (profileDir)
+		await reportPopupRestart(profileDir, agentProfile, SAVE_SETTINGS_MS);
 }
 
 export async function browserOpen({

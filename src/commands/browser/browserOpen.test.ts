@@ -3,9 +3,11 @@ import { loadConfig } from "../../shared/loadConfig";
 import { createFirefoxProfile } from "../extension/firefox/createFirefoxProfile";
 import { firefoxExists } from "../extension/firefox/firefoxExists";
 import { startFirefox } from "../extension/firefox/startFirefox";
+import { allowAgentPopups } from "./allowAgentPopups";
 import { askWebServer } from "./askWebServer";
 import { browserOpen } from "./browserOpen";
 import { browserStatus } from "./browserStatus";
+import { reportPopupRestart } from "./reportPopupRestart";
 import { requestBrowser } from "./requestBrowser";
 
 vi.mock("../../lib/detectPlatform", () => ({ detectPlatform: () => "wsl" }));
@@ -17,6 +19,8 @@ vi.mock("../extension/firefox/createFirefoxProfile", () => ({
 	createFirefoxProfile: vi.fn(),
 }));
 vi.mock("../extension/firefox/startFirefox", () => ({ startFirefox: vi.fn() }));
+vi.mock("./allowAgentPopups", () => ({ allowAgentPopups: vi.fn() }));
+vi.mock("./reportPopupRestart", () => ({ reportPopupRestart: vi.fn() }));
 vi.mock("./askWebServer", () => ({ askWebServer: vi.fn() }));
 vi.mock("./browserStatus", () => ({ browserStatus: vi.fn() }));
 vi.mock("./requestBrowser", () => ({ requestBrowser: vi.fn() }));
@@ -108,6 +112,35 @@ describe("browserOpen", () => {
 		expect(createFirefoxProfile).not.toHaveBeenCalled();
 		expect(startFirefox).not.toHaveBeenCalled();
 		expect(browserStatus).toHaveBeenCalledWith({ server });
+	});
+
+	it("allows popups before starting, then checks that the running profile has them", async () => {
+		vi.mocked(allowAgentPopups).mockImplementation(() => {
+			expect(createFirefoxProfile).toHaveBeenCalled();
+			expect(startFirefox).not.toHaveBeenCalled();
+			return "/profiles/agent";
+		});
+		browsersAre([], [agent]);
+		await browserOpen({ server });
+		expect(startFirefox).toHaveBeenCalledOnce();
+		expect(reportPopupRestart).toHaveBeenCalledExactlyOnceWith(
+			"/profiles/agent",
+			"assist-agent",
+			3_000,
+		);
+		expect(process.exitCode).toBeUndefined();
+	});
+
+	it("allows popups in a connected profile and checks if it must restart", async () => {
+		vi.mocked(allowAgentPopups).mockReturnValue("/profiles/agent");
+		browsersAre([agent]);
+		await browserOpen({ server });
+		expect(startFirefox).not.toHaveBeenCalled();
+		expect(reportPopupRestart).toHaveBeenCalledExactlyOnceWith(
+			"/profiles/agent",
+			"assist-agent",
+			0,
+		);
 	});
 
 	it("keeps waiting when the agent profile disconnects between checks", async () => {
