@@ -1,3 +1,10 @@
+## [0.1414.2](https://github.com/staff0rd/assist/compare/v0.1414.1...v0.1414.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* refuse actions on iframe refs ([1e630fa](https://github.com/staff0rd/assist/commit/1e630fa49f751c9dbc848c0e55fdbb3b7b4abe27))
+
 ## [0.1414.1](https://github.com/staff0rd/assist/compare/v0.1414.0...v0.1414.1) (2026-12-26)
 
 
