@@ -1,6 +1,7 @@
 import type { browserApi } from "./browserApi";
-import { isWindows } from "./isWindows";
+import { platformOs } from "./platformOs";
 import { raiseMarked } from "./raiseMarked";
+import { raiseOnMac } from "./raiseOnMac";
 import type { BrowserRelayRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -20,13 +21,15 @@ export function windowRaiser(
 	const raise: RaiseWindow = async ({ windowId, switched, opened }) => {
 		if (!api || !offer || windowId === undefined) return;
 		if (!switched && windowId === offer.shownWindowId) return;
-		if (await isWindows(api).catch(() => false))
+		const os = await platformOs(api).catch(() => undefined);
+		if (os === "win")
 			await raiseMarked(api, ws, {
 				id,
 				marker: offer.marker,
 				windowId,
 				opened,
 			});
+		if (os === "mac") await raiseOnMac(api, ws, { id, windowId, opened });
 	};
 	// why: replies carry only the request id, so one request raises its prompt and its tab in turn
 	return (target) => {

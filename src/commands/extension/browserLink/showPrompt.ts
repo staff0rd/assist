@@ -2,7 +2,8 @@ import { askFirefox } from "./askFirefox";
 import type { browserApi } from "./browserApi";
 import { findTab } from "./findTab";
 import { focusTab } from "./focusTab";
-import { isWindows } from "./isWindows";
+import { focusWindow } from "./focusWindow";
+import { platformOs } from "./platformOs";
 import { openPrompts } from "./openPrompts";
 import { raiseMarked } from "./raiseMarked";
 import { sendBadge } from "./sendBadge";
@@ -14,12 +15,6 @@ async function selectTab(api: Api, tabId: number): Promise<number | undefined> {
 	const tab = await findTab(api, tabId);
 	if (tab && !tab.active) await focusTab(api, tab);
 	return tab?.windowId;
-}
-
-async function focusWindow(api: Api, windowId: number): Promise<boolean> {
-	if (!api.windows?.update) return false;
-	await askFirefox(api.windows.update(windowId, { focused: true }));
-	return true;
 }
 
 const shownReply = (shown: boolean): BrowserReply =>
@@ -35,7 +30,8 @@ export async function showPrompt(
 	const target = openPrompts.locate(prompt);
 	if (!api || !target) return { ok: false, error: "no such prompt is open" };
 	const tabId = "tabId" in target ? target.tabId : target.overTabId;
-	const marker = raise && (await isWindows(api)) ? raise.marker : undefined;
+	const marker =
+		raise && (await platformOs(api)) === "win" ? raise.marker : undefined;
 	const show = (windowId: number) =>
 		marker === undefined
 			? focusWindow(api, windowId)

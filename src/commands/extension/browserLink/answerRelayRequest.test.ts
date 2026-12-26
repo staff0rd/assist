@@ -19,6 +19,7 @@ const MARKER = "assist-12345678 ";
 function setup({
 	os = "win",
 	answers = true,
+	raised: canRaise = true,
 	updateFails = false,
 	updateHangs = false,
 	promptOpens = false,
@@ -32,7 +33,7 @@ function setup({
 			if (type === "raise" && answers)
 				void answerRelayRequest(
 					socket,
-					JSON.stringify({ type: "raised", id: "r1", ok: true }),
+					JSON.stringify({ type: "raised", id: "r1", ok: canRaise }),
 					vi.fn(),
 				);
 		},
@@ -204,9 +205,35 @@ describe("answerRelayRequest window raising", () => {
 		expect(calls.filter((call) => call !== "probe")).toEqual(["response:true"]);
 	});
 
+	it("on macOS focuses the window once the server can hand focus back", async () => {
+		await expect(
+			setup({ os: "mac" }).ask(
+				{ op: "read", url: "behind" },
+				{ marker: MARKER },
+			),
+		).resolves.toEqual([
+			"badge",
+			"switch:7",
+			"raise:2",
+			'window:2:{"focused":true}',
+			"probe",
+			"response:true",
+		]);
+	});
+
+	it("on macOS leaves keyboard focus alone when the server cannot hand it back", async () => {
+		const calls = await setup({ os: "mac", raised: false }).ask(
+			{ op: "read", url: "behind" },
+			{ marker: MARKER },
+		);
+		expect(calls).toContain("raise:2");
+		expect(calls).not.toContain('window:2:{"focused":true}');
+		expect(calls.at(-1)).toBe("response:true");
+	});
+
 	it.each([
 		["the server offers no raise", {}, undefined],
-		["the browser is not on Windows", { os: "mac" }, { marker: MARKER }],
+		["the browser is on Linux", { os: "linux" }, { marker: MARKER }],
 	])("only switches tabs when %s", async (_name, options, offer) => {
 		await expect(
 			setup(options).ask({ op: "read", url: "behind" }, offer),
