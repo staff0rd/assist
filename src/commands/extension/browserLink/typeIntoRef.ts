@@ -1,11 +1,11 @@
 import type { RefMap } from "./createRefMap";
-import { resolveRef } from "./resolveRef";
+import { actionableAt } from "./actionableAt";
 import { showMouseAt } from "./showMouseAt";
 import { isField, typeIntoElement } from "./typeIntoElement";
 import type { TypeRequest } from "./types";
 
 export function typeableAt(refs: RefMap, ref: string): HTMLElement {
-	const element = resolveRef(refs, ref) as HTMLElement;
+	const element = actionableAt(refs, ref) as HTMLElement;
 	if (!isField(element) && !element.isContentEditable)
 		throw new Error(`${ref} is not a text field`);
 	if ((element as HTMLInputElement).disabled)

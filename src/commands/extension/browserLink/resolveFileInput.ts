@@ -1,7 +1,7 @@
 import { accessibleName } from "./accessibleName";
 import type { RefMap } from "./createRefMap";
 import { fileInputsIn, isFileInput } from "./fileInputsIn";
-import { resolveRef } from "./resolveRef";
+import { actionableAt } from "./actionableAt";
 
 const MAX_LISTED = 20;
 
@@ -40,7 +40,7 @@ function onlyFileInput(refs: RefMap): HTMLInputElement {
 
 export function resolveFileInput(refs: RefMap, ref?: string): HTMLInputElement {
 	if (ref === undefined) return onlyFileInput(refs);
-	const element = resolveRef(refs, ref);
+	const element = actionableAt(refs, ref);
 	if (!isFileInput(element)) throw new Error(`${ref} is not a file input`);
 	return element;
 }

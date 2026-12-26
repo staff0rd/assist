@@ -15,6 +15,7 @@ export function embeddedFrame(
 	return {
 		frameId,
 		src: (element as HTMLIFrameElement).src,
+		ref: refs.refFor(element),
 		iframe: elementLine(refs, element, elementRole(element) ?? "iframe"),
 		...place,
 	};

@@ -113,6 +113,7 @@ type ReadResult = { tree: string };
 export type EmbeddedFrame = {
 	frameId: number;
 	src: string;
+	ref: string;
 	iframe: string;
 	listed: boolean;
 	line: number;

@@ -1,10 +1,10 @@
 import { clickElement } from "./clickElement";
 import type { RefMap } from "./createRefMap";
-import { resolveRef } from "./resolveRef";
+import { actionableAt } from "./actionableAt";
 import { showMouseAt } from "./showMouseAt";
 
 export function clickableAt(refs: RefMap, ref: string): Element {
-	const element = resolveRef(refs, ref);
+	const element = actionableAt(refs, ref);
 	if ((element as HTMLButtonElement).disabled)
 		throw new Error(`${ref} is disabled`);
 	return element;

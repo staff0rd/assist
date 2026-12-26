@@ -12,11 +12,14 @@ const UNREADABLE = { note: "not readable" };
 export async function readFrame(
 	api: Api,
 	tabId: number,
-	{ frameId, src }: EmbeddedFrame,
+	{ frameId, src, ref }: EmbeddedFrame,
 	request: BrowserRequest & { op: "read" | "find" },
 ): Promise<FrameRead> {
 	const { allowed, domain } = await frameAccess(api, tabId, frameId, src);
-	if (domain) return { note: `domain=${JSON.stringify(domain)} not allowed` };
+	if (domain)
+		return {
+			note: `domain=${JSON.stringify(domain)} not allowed; run \`assist browser read --frame ${ref}\` to ask for access`,
+		};
 	if (!allowed) return UNREADABLE;
 	if (await injectBrowseScript(api, tabId, frameId)) return UNREADABLE;
 	const wholePage =

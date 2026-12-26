@@ -121,7 +121,8 @@ const readLines = (interactive = false) =>
 	treeLines({ op: "read", interactive });
 const findLines = (query: string) => treeLines({ op: "find", query });
 
-const AD = 'iframe "https://ads.test/" [ref] domain="ads.test" not allowed';
+const AD =
+	'iframe "https://ads.test/" [ref] domain="ads.test" not allowed; run `assist browser read --frame ref` to ask for access';
 
 function embedAd(parent = document) {
 	const { iframe } = embed(
@@ -156,7 +157,7 @@ const refIn = (lines: string[], name: string) =>
 	)?.[1] ?? "";
 
 const anonymous = (lines: string[]) =>
-	lines.map((line) => line.replace(/\[ref_\w+\]/, "[ref]"));
+	lines.map((line) => line.replace(/ref_\w+/g, "ref"));
 
 describe("runBrowserRequest in embedded pages", () => {
 	let shop: ReturnType<typeof embed>;
@@ -379,6 +380,18 @@ describe("runBrowserRequest in embedded pages", () => {
 		).resolves.toMatchObject({ ok: true });
 	});
 
+	it("fails a click on the ref of an iframe not allowed yet, naming read --frame", async () => {
+		embedAd();
+		const ref = refIn(await readLines(), "https://ads.test/");
+		await expect(run({ op: "click", ref })).resolves.toMatchObject({
+			ok: false,
+			error: expect.stringContaining(
+				`run \`assist browser read --frame ${ref}\``,
+			),
+		});
+		expect(askedFor()).toEqual([]);
+	});
+
 	it("names the embedded site when nobody answers", async () => {
 		embedAd();
 		const ref = refIn(await readLines(), "https://ads.test/");
@@ -397,7 +410,7 @@ describe("runBrowserRequest in embedded pages", () => {
 		});
 		await expect(readFrameAt(ref)).resolves.toMatchObject({
 			ok: false,
-			error: `could not read the embedded page at ${ref}: domain="other.test" not allowed`,
+			error: `could not read the embedded page at ${ref}: domain="other.test" not allowed; run \`assist browser read --frame ${ref}\` to ask for access`,
 		});
 		expect(askedFor()).toEqual(["ads.test"]);
 	});

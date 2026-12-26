@@ -85,6 +85,23 @@ describe("actOnRef", () => {
 		).rejects.toThrow(/is disabled/);
 	});
 
+	it("refuses every action on an iframe ref and points to read --frame", async () => {
+		document.body.insertAdjacentHTML(
+			"beforeend",
+			'<iframe title="Pay with PayPal"></iframe>',
+		);
+		const ref = refs.refFor(document.querySelector("iframe") as Element);
+		const requests = [
+			{ op: "click", ref },
+			{ op: "type", ref, text: "x" },
+			{ op: "upload", ref, name: "a.txt", mime: "text/plain", base64: "" },
+		] as const;
+		for (const request of requests)
+			await expect(actOnRef(refs, request)).rejects.toThrow(
+				`${ref} is an iframe, which actions cannot reach into; run \`assist browser read --frame ${ref}\` and act on the refs it prints`,
+			);
+	});
+
 	it("types through the native value setter and fires input then change", async () => {
 		const input = document.getElementById("q") as HTMLInputElement;
 		let tracked = "";
