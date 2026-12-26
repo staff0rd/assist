@@ -85,6 +85,40 @@ describe("browserRelay signin", () => {
 		expect(browserLink.request).not.toHaveBeenCalled();
 	});
 
+	it("refuses a one-time code sent without the host it is for", async () => {
+		vi.mocked(browserLink.request).mockClear();
+		const { status, text } = await post({
+			op: "signin",
+			code: "492817",
+			browser: signin.browser,
+		});
+		expect(status).toBe(400);
+		expect(text).not.toContain("492817");
+		expect(browserLink.request).not.toHaveBeenCalled();
+	});
+
+	it("hands a one-time code and its ref override to the extension without logging it", async () => {
+		const lines = captureConsole();
+		vi.mocked(browserLink.request).mockClear();
+		vi.mocked(browserLink.request).mockResolvedValue({
+			ok: true,
+			result: { tabUrl: "https://www.jbhifi.com.au/", filled: ["code"] },
+			version: "1",
+		});
+		const { status, text } = await post({
+			...signin,
+			code: "492817",
+			codeRef: "ref_5",
+		});
+		expect(status).toBe(200);
+		expect(vi.mocked(browserLink.request).mock.calls[0][0]).toMatchObject({
+			code: "492817",
+			codeRef: "ref_5",
+		});
+		expect(text).not.toContain("492817");
+		expect(lines.join("\n")).not.toContain("492817");
+	});
+
 	it("passes on a frame lookup and the ref overrides", async () => {
 		vi.mocked(browserLink.request).mockClear();
 		vi.mocked(browserLink.request).mockResolvedValue({

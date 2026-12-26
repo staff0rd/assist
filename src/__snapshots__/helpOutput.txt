@@ -3461,13 +3461,14 @@ Commands:
                                  ref_N id, firing input and change events, then print the tab URL
                                  once the page settles. Without a ref, uses the page's only file
                                  input, even a hidden one that `assist browser read` does not list
-  signin [options]               Fill the visible username/email and password fields on the target
-                                 tab, or in the iframe named by --frame, from the 1Password Login
-                                 item whose website is on that page's host (or a parent domain of
-                                 it), reading the values through the 1Password CLI without printing
-                                 them. Fills whichever of the fields the page shows, so a two-step
-                                 sign-in (username, then password) takes a run per step; prints the
-                                 item and the fields filled and leaves submitting the form to you
+  signin [options]               Fill the visible username/email, password and one-time code fields
+                                 on the target tab, or in the iframe named by --frame, from the
+                                 1Password Login item whose website is on that page's host (or a
+                                 parent domain of it), reading the values through the 1Password CLI
+                                 without printing them. Fills whichever of the fields the page
+                                 shows, so a multi-step sign-in (username, then password, then code)
+                                 takes a run per step; prints the item and the fields filled and
+                                 leaves submitting the form to you
   navigate [options] <target>    Load an http(s) URL in the target tab (https:// is assumed when no
                                  scheme is given), or go back or forward, then print the tab URL
                                  once it settles. A URL opens this session's window if it has none
@@ -3694,11 +3695,11 @@ Options:
 === assist browser signin --help
 Usage: assist browser signin [options]
 
-Fill the visible username/email and password fields on the target tab, or in the iframe named by
---frame, from the 1Password Login item whose website is on that page's host (or a parent domain of
-it), reading the values through the 1Password CLI without printing them. Fills whichever of the
-fields the page shows, so a two-step sign-in (username, then password) takes a run per step; prints
-the item and the fields filled and leaves submitting the form to you
+Fill the visible username/email, password and one-time code fields on the target tab, or in the
+iframe named by --frame, from the 1Password Login item whose website is on that page's host (or a
+parent domain of it), reading the values through the 1Password CLI without printing them. Fills
+whichever of the fields the page shows, so a multi-step sign-in (username, then password, then code)
+takes a run per step; prints the item and the fields filled and leaves submitting the form to you
 
 Options:
   --item <name-or-id>   Use this 1Password item instead of matching the page's host, such as when
@@ -3708,6 +3709,8 @@ Options:
                         that page's host
   --username-ref <ref>  Fill the username into this field instead of the one detected
   --password-ref <ref>  Fill the password into this field instead of the one detected
+  --code-ref <ref>      Fill the item's current one-time code into this field instead of the one
+                        detected
   --url <substring>     Target the most recently active tab whose URL contains this, instead of the
                         active tab in this session's window (with --browser, in the focused window)
   --browser <id>        Send the command to this connected browser (its id or name, as `assist

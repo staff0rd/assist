@@ -9,9 +9,11 @@ vi.mock("./showMouseAt", () => ({ showMouseAt: vi.fn(async () => {}) }));
 const SECRET = "hunter2-Sup3rSecret";
 const host = location.hostname;
 
+const CODE = "492817";
+
 const ids = () => {
-	const { username, password } = findSigninFields();
-	return { username: username?.id, password: password?.id };
+	const { username, password, code } = findSigninFields();
+	return { username: username?.id, password: password?.id, code: code?.id };
 };
 
 describe("findSigninFields", () => {
@@ -26,13 +28,21 @@ describe("findSigninFields", () => {
 				<input id="email" type="email" name="email">
 				<input id="password" type="password">
 			</form>`;
-		expect(ids()).toEqual({ username: "email", password: "password" });
+		expect(ids()).toEqual({
+			username: "email",
+			password: "password",
+			code: undefined,
+		});
 	});
 
 	it("takes the plain text input before the password when nothing hints", () => {
 		document.body.innerHTML = `
 			<form><input id="first" type="text"><input id="who" type="text"><input id="password" type="password"></form>`;
-		expect(ids()).toEqual({ username: "who", password: "password" });
+		expect(ids()).toEqual({
+			username: "who",
+			password: "password",
+			code: undefined,
+		});
 	});
 
 	it("skips hidden and disabled inputs", () => {
@@ -41,17 +51,61 @@ describe("findSigninFields", () => {
 			<input id="off" name="username" disabled>
 			<input id="hidden-pass" type="password" hidden>
 			<input id="user" autocomplete="username">`;
-		expect(ids()).toEqual({ username: "user", password: undefined });
+		expect(ids()).toEqual({
+			username: "user",
+			password: undefined,
+			code: undefined,
+		});
 	});
 
 	it("finds a lone password field on a two-step form", () => {
 		document.body.innerHTML = `<input id="password" type="password">`;
-		expect(ids()).toEqual({ username: undefined, password: "password" });
+		expect(ids()).toEqual({
+			username: undefined,
+			password: "password",
+			code: undefined,
+		});
+	});
+
+	it("finds a code field marked as a one-time code, even a masked one, and not as the password", () => {
+		document.body.innerHTML = `<input id="otp" type="password" autocomplete="one-time-code">`;
+		expect(ids()).toEqual({
+			username: undefined,
+			password: undefined,
+			code: "otp",
+		});
+	});
+
+	it("finds a code field by its hints, not a postcode or the username", () => {
+		document.body.innerHTML = `
+			<input id="postcode" name="postcode">
+			<input id="email" type="email" name="email">
+			<input id="mfa" type="tel" name="verificationCode" inputmode="numeric">`;
+		expect(ids()).toEqual({
+			username: "email",
+			password: undefined,
+			code: "mfa",
+		});
+	});
+
+	it("finds no code field on a plain sign-in form", () => {
+		document.body.innerHTML = `
+			<form><input id="email" type="email"><input id="password" type="password"></form>
+			<input id="promo" name="promoCode">`;
+		expect(ids()).toEqual({
+			username: "email",
+			password: "password",
+			code: undefined,
+		});
 	});
 
 	it("does not take an unhinted text box as the username without a password", () => {
 		document.body.innerHTML = `<input id="postcode" name="postcode"><input id="note">`;
-		expect(ids()).toEqual({ username: undefined, password: undefined });
+		expect(ids()).toEqual({
+			username: undefined,
+			password: undefined,
+			code: undefined,
+		});
 	});
 });
 
@@ -193,10 +247,52 @@ describe("fillSignin", () => {
 		expect(value("password")).toBe("");
 	});
 
+	it("fills the one-time code on a code page", async () => {
+		document.body.innerHTML = `<input id="otp" autocomplete="one-time-code">`;
+		await expect(
+			fillSignin({
+				op: "signin",
+				host,
+				username: "me@example.com",
+				password: SECRET,
+				code: CODE,
+			}),
+		).resolves.toEqual({ host, filled: ["code"] });
+		expect(value("otp")).toBe(CODE);
+	});
+
+	it("fills the code into the field named by --code-ref", async () => {
+		document.body.innerHTML = `<input id="otp" autocomplete="one-time-code"><input id="pin" name="pin">`;
+		const refs = createRefMap();
+		const codeRef = refs.refFor(document.getElementById("pin") as Element);
+		await expect(
+			fillSignin({ op: "signin", host, codeRef, code: CODE }, refs),
+		).resolves.toEqual({ host, filled: ["code"] });
+		expect(value("pin")).toBe(CODE);
+		expect(value("otp")).toBe("");
+	});
+
+	it("says when the item has no one-time password for the code field shown", async () => {
+		document.body.innerHTML = `<input id="otp" autocomplete="one-time-code">`;
+		await expect(
+			fillSignin({
+				op: "signin",
+				host,
+				username: "me@example.com",
+				password: SECRET,
+			}),
+		).rejects.toThrow(
+			"the 1Password item has no one-time password to fill the field shown",
+		);
+		expect(value("otp")).toBe("");
+	});
+
 	it("says when the page has no sign-in field", async () => {
 		document.body.innerHTML = "<p>Hello</p>";
 		await expect(
 			fillSignin({ op: "signin", host, password: SECRET }),
-		).rejects.toThrow(/no visible username, email or password field/);
+		).rejects.toThrow(
+			/no visible username, email, password or one-time code field/,
+		);
 	});
 });

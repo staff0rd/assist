@@ -1,7 +1,12 @@
 import type { SigninField } from "../../extension/browserLink/types";
 import type { OpRunner } from "./createOpRunner";
 
-type OpField = { purpose?: string; value?: string };
+type OpField = {
+	purpose?: string;
+	type?: string;
+	value?: string;
+	totp?: string;
+};
 
 type OpItem = {
 	id: string;
@@ -19,7 +24,7 @@ function purposeValue(fields: OpField[], purpose: string): string | undefined {
 	return value || undefined;
 }
 
-/** Reads the item's username and password into this process; they are never printed. */
+/** Reads the item's username, password and current one-time code into this process; they are never printed. */
 export async function readLogin(op: OpRunner, item: string): Promise<Login> {
 	const {
 		id,
@@ -31,11 +36,13 @@ export async function readLogin(op: OpRunner, item: string): Promise<Login> {
 	) as OpItem;
 	const username = purposeValue(fields, "USERNAME");
 	const password = purposeValue(fields, "PASSWORD");
+	const code = fields.find((field) => field.type === "OTP")?.totp || undefined;
 	return {
 		id,
 		title,
 		vault: vault?.name ?? "",
 		...(username !== undefined && { username }),
 		...(password !== undefined && { password }),
+		...(code !== undefined && { code }),
 	};
 }

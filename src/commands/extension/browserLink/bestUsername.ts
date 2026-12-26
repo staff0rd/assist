@@ -1,3 +1,5 @@
+import { inputHints } from "./inputHints";
+
 const TEXT_TYPES = ["text", "email", "tel"];
 const USERNAME_HINT = /user|e-?mail|login|account|sign.?in|identifier/i;
 const NOT_USERNAME =
@@ -5,9 +7,7 @@ const NOT_USERNAME =
 
 function usernameScore(input: HTMLInputElement): number {
 	const autocomplete = (input.getAttribute("autocomplete") ?? "").toLowerCase();
-	const hints = ["name", "id", "placeholder", "aria-label"]
-		.map((name) => input.getAttribute(name) ?? "")
-		.join(" ");
+	const hints = inputHints(input);
 	if (autocomplete.includes("one-time-code") || NOT_USERNAME.test(hints))
 		return -1;
 	if (/\b(username|email)\b/.test(autocomplete)) return 3;

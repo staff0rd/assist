@@ -4,15 +4,21 @@ import { typeIntoElement } from "./typeIntoElement";
 import type { SigninField, SigninRequest, SigninResult } from "./types";
 import { signinInputs } from "./signinInputs";
 
-const FIELDS: SigninField[] = ["username", "password"];
+const FIELDS: SigninField[] = ["username", "password", "code"];
+
+const LABELS: Record<SigninField, string> = {
+	username: "username",
+	password: "password",
+	code: "one-time password",
+};
 
 function nothingFilled(shown: SigninField[]): Error {
 	if (shown.length === 0)
 		return new Error(
-			"found no visible username, email or password field on the page; open its sign-in form first, or name the fields with --username-ref/--password-ref",
+			"found no visible username, email, password or one-time code field on the page; open its sign-in form first, or name the fields with --username-ref/--password-ref/--code-ref",
 		);
 	return new Error(
-		`the 1Password item has no ${shown.join(" or ")} to fill the field shown`,
+		`the 1Password item has no ${shown.map((name) => LABELS[name]).join(" or ")} to fill the field shown`,
 	);
 }
 

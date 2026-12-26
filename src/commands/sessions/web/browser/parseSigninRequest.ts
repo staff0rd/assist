@@ -8,8 +8,10 @@ const KEYS = [
 	"frame",
 	"usernameRef",
 	"passwordRef",
+	"codeRef",
 	"username",
 	"password",
+	"code",
 ] as const;
 
 export function parseSigninRequest(
@@ -17,10 +19,11 @@ export function parseSigninRequest(
 	fields: Record<string, unknown>,
 ): SigninRequest | undefined {
 	if (!KEYS.every((key) => isOptionalString(fields[key]))) return undefined;
-	const { host, username, password } = fields;
+	const { host, username, password, code } = fields;
 	if (host === "") return undefined;
 	// why: the page checks credentials against the host, so they must never travel without one
-	if (host === undefined && (username !== undefined || password !== undefined))
+	const credentials = [username, password, code];
+	if (host === undefined && credentials.some((value) => value !== undefined))
 		return undefined;
 	const request: SigninRequest = { op: "signin", url };
 	for (const key of KEYS)

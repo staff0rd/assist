@@ -40,7 +40,7 @@ export type UploadRequest = {
 	base64: string;
 };
 
-export type SigninField = "username" | "password";
+export type SigninField = "username" | "password" | "code";
 
 /** Credentials for the sign-in form of the tab, or of the iframe at `frame`, filled only while that page is on `host`. Without `host` nothing is filled and the reply names the page's host. Never log or echo the values. */
 export type SigninRequest = {
@@ -50,6 +50,7 @@ export type SigninRequest = {
 	frame?: string;
 	usernameRef?: string;
 	passwordRef?: string;
+	codeRef?: string;
 } & Partial<Record<SigninField, string>>;
 
 export type SigninResult = { host: string; filled: SigninField[] };

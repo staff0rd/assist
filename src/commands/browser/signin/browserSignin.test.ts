@@ -37,6 +37,16 @@ const items = [
 	},
 ];
 
+const CODE = "492817";
+
+const otpField = {
+	id: "TOTP_abc",
+	type: "OTP",
+	label: "one-time password",
+	value: "otpauth://totp/JB?secret=JBSWY3DPEHPK3PXP",
+	totp: CODE,
+};
+
 function login(id: string, title: string) {
 	return {
 		id,
@@ -46,6 +56,7 @@ function login(id: string, title: string) {
 			{ id: "username", purpose: "USERNAME", value: USERNAME },
 			{ id: "password", purpose: "PASSWORD", value: SECRET },
 			{ id: "notes", purpose: "NOTES", value: "" },
+			...(id === "pp1" ? [otpField] : []),
 		],
 	};
 }
@@ -200,6 +211,29 @@ describe("browserSignin", () => {
 			usernameRef: "ref_3",
 			passwordRef: "ref_4",
 		});
+	});
+
+	it("sends the item's current one-time code and names it without printing it", async () => {
+		relay("https://www.paypal.com/signin", ["code"]);
+		await browserSignin({ ...options, codeRef: "ref_5" });
+		expect(sent[1]).toMatchObject({
+			op: "signin",
+			host: "www.paypal.com",
+			codeRef: "ref_5",
+			code: CODE,
+		});
+		expect(output).toContain(
+			'filled one-time code from 1Password item "PayPal" (vault Private)',
+		);
+		expect(output.join("\n")).not.toContain(CODE);
+		expect(output.join("\n")).not.toContain("JBSWY3DPEHPK3PXP");
+		expect(opCalls.flat().join(" ")).not.toContain(CODE);
+	});
+
+	it("sends no code for an item without a one-time password", async () => {
+		relay("https://www.jbhifi.com.au/account/login");
+		await browserSignin(options);
+		expect(sent[1]).not.toHaveProperty("code");
 	});
 
 	it("refuses an embedded page that is not on a website before reading 1Password", async () => {

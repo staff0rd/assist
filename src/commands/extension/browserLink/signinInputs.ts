@@ -3,11 +3,12 @@ import { findSigninFields } from "./findSigninFields";
 import { typeableAt } from "./typeIntoRef";
 import type { SigninField, SigninRequest } from "./types";
 
-const FIELDS: SigninField[] = ["username", "password"];
+const FIELDS: SigninField[] = ["username", "password", "code"];
 
 const REF_KEYS = {
 	username: "usernameRef",
 	password: "passwordRef",
+	code: "codeRef",
 } as const;
 
 export function signinInputs(
