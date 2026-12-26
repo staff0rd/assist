@@ -9,7 +9,9 @@ export async function tileIfOneClosed(
 	const desktop = await parts.readDesktop();
 	const isOpen = ({ hwnd, pid }: TrackedWindow) =>
 		desktop.windowsFrontToBack.some((w) => w.hwnd === hwnd && w.pid === pid);
-	if (windows.filter(({ assist }) => !assist).every(isOpen)) return false;
+	const someWaitToGoBack = !windows.some(({ agent }) => agent);
+	const allAreOpen = windows.filter(({ assist }) => !assist).every(isOpen);
+	if (allAreOpen && !someWaitToGoBack) return false;
 	await tileDesktop(desktop, parts);
 	return true;
 }

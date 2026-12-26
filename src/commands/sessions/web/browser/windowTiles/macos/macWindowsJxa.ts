@@ -6,6 +6,7 @@ ObjC.bindFunction('AXUIElementCreateApplication', ['id', ['int']]);
 ObjC.bindFunction('AXUIElementSetMessagingTimeout', ['int', ['id', 'float']]);
 ObjC.bindFunction('AXUIElementCopyAttributeValue', ['int', ['id', 'id', 'id *']]);
 ObjC.bindFunction('AXUIElementSetAttributeValue', ['int', ['id', 'id', 'id']]);
+ObjC.bindFunction('AXUIElementPerformAction', ['int', ['id', 'id']]);
 ObjC.bindFunction('AXValueCreate', ['id', ['int', 'void *']]);
 ObjC.bindFunction('_AXUIElementGetWindow', ['int', ['id', 'unsigned int *']]);
 

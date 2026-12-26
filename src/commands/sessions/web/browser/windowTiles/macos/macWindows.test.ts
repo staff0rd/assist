@@ -79,6 +79,31 @@ describe("reading the macOS desktop", () => {
 		expect(found.map(({ hwnd }) => hwnd)).toEqual(["1"]);
 	});
 
+	it("finds assist in another Space among its process's unseen windows, and leaves it alone", async () => {
+		const unseen = { ...assist, onScreen: false, details: undefined };
+		const { windowsFrontToBack } = await read([
+			{ ...unseen, id: 9, bounds: rect(0, 0, 1512, 33) },
+			unseen,
+		]);
+		const [found, ...others] = windowsFrontToBack.filter((w) => w.assist);
+		expect(found).toMatchObject({ hwnd: "1", outOfReach: true });
+		expect(others).toEqual([]);
+	});
+
+	it("tiles nothing when the window opened in full screen", async () => {
+		const fullScreen = details({ title: `${MARKER}x`, fullScreen: true });
+		await expect(
+			read([macWindow(3, { details: fullScreen }), assist]),
+		).rejects.toThrow("opened in full screen");
+	});
+
+	it("gives an opened window the monitor without assist, leaving assist where it is", async () => {
+		const desktop = await read([opened, assist], [laptop, taller]);
+		expect(planTiles(desktop, []).moves).toEqual([
+			{ hwnd: "3", to: rect(1512, 25, 1920, 1055) },
+		]);
+	});
+
 	it.each([
 		["another app", { bundleId: "com.apple.Notes" }],
 		["a browser's dialog", { details: details({ standard: false }) }],
@@ -138,7 +163,13 @@ describe("placing macOS windows", () => {
 	const setup = () => {
 		const run = vi.fn(async (_: string) => JSON.stringify(placed));
 		const letFirefoxRaise = vi.fn(async () => undefined);
-		return { run, letFirefoxRaise, ...macWindows(run, letFirefoxRaise) };
+		const noteTemporary = vi.fn();
+		return {
+			run,
+			letFirefoxRaise,
+			noteTemporary,
+			...macWindows(run, letFirefoxRaise, noteTemporary),
+		};
 	};
 
 	it("moves windows, puts restored ones back, then lets Firefox raise the opened one", async () => {
@@ -177,10 +208,20 @@ describe("placing macOS windows", () => {
 		expect(letFirefoxRaise).not.toHaveBeenCalled();
 	});
 
-	it("reports a window it was asked to close as still open", async () => {
-		const { placeWindows } = setup();
-		await expect(
-			placeWindows({ moves: [], restores: [], close: "7" }),
-		).resolves.toMatchObject([{ hwnd: "7", ok: false }]);
+	it("closes the ended session's window before Firefox raises the opened one", async () => {
+		const { run, letFirefoxRaise, placeWindows } = setup();
+		await placeWindows({ moves: [], restores: [], raise: "3", close: "7" });
+		expect(run.mock.calls[0][0]).toContain('const closing = "7"');
+		expect(run.mock.invocationCallOrder[0]).toBeLessThan(
+			letFirefoxRaise.mock.invocationCallOrder[0],
+		);
+	});
+
+	it("notes a temporary place before it moves anything", async () => {
+		const { run, noteTemporary, placeWindows } = setup();
+		await placeWindows({ moves: [{ hwnd: "3", to }], restores: [] });
+		expect(noteTemporary.mock.invocationCallOrder[0]).toBeLessThan(
+			run.mock.invocationCallOrder[0],
+		);
 	});
 });

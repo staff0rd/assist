@@ -1,5 +1,5 @@
 import { planMoves } from "./planMoves";
-import { planRestores } from "./planRestores";
+import { putBack } from "./putBack";
 import { trackWindow } from "./trackWindow";
 import type { DesktopWindow, Rect, TilePlan, TrackedWindow } from "./types";
 
@@ -9,8 +9,7 @@ export function planAssist(
 	tile: Rect | undefined,
 ): TilePlan {
 	const known = tracked ? [tracked] : [];
-	if (!tile)
-		return { moves: [], restores: planRestores(known, windows), tracked: [] };
+	if (!tile) return putBack(known, windows);
 
 	const window = windows.find(({ assist }) => assist);
 	const staysPut =

@@ -1,18 +1,23 @@
 import { handBackFocus } from "../../handBackFocus";
-import type { Desktop, PlacedWindow, WindowTilerParts } from "../types";
+import type {
+	Desktop,
+	PlacedWindow,
+	Placement,
+	WindowTilerParts,
+} from "../types";
 import type { MacDesktop } from "./MacDesktop";
 import { MissingAccessibilityError } from "./MissingAccessibilityError";
+import { noteTemporaryPlace } from "./noteTemporaryPlace";
 import { placeMacWindowsJxa } from "./placeMacWindowsJxa";
 import { readMacDesktopJxa } from "./readMacDesktopJxa";
 import { runMacScript } from "./runMacScript";
 import { toDesktop } from "./toDesktop";
 
-const NOWHERE = { x: 0, y: 0, width: 0, height: 0 };
-
 /** Reads and places macOS windows through the Accessibility permission. */
 export function macWindows(
 	run: (script: string) => Promise<string> = runMacScript,
 	letFirefoxRaise: () => Promise<void> = handBackFocus,
+	noteTemporary: (placement: Placement) => void = noteTemporaryPlace,
 ): Pick<WindowTilerParts, "readDesktop" | "placeWindows"> {
 	return {
 		async readDesktop(openedMarker): Promise<Desktop> {
@@ -24,14 +29,13 @@ export function macWindows(
 		},
 		async placeWindows(placement): Promise<PlacedWindow[]> {
 			const { moves, restores, raise, close } = placement;
+			noteTemporary(placement);
 			const placed: PlacedWindow[] =
-				moves.length || restores.length
+				moves.length || restores.length || close
 					? JSON.parse(await run(placeMacWindowsJxa(placement)))
 					: [];
 			if (raise) await letFirefoxRaise();
-			if (!close) return placed;
-			// why: windows can't be closed here yet, so the ended session's window stays tracked
-			return [...placed, { hwnd: close, visibleFrame: NOWHERE, ok: false }];
+			return placed;
 		},
 	};
 }

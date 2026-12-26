@@ -16,6 +16,8 @@ export type DesktopWindow = EarlierPlace & {
 	minimized: boolean;
 	topmost: boolean;
 	overlay: boolean;
+	/** Set on macOS for a window in another Space or in full screen, which nothing may move until it is back. */
+	outOfReach?: boolean;
 	owned: boolean;
 	visibleFrame: Rect;
 };

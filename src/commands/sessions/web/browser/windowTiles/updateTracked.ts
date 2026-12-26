@@ -17,6 +17,7 @@ export function updateTracked(
 		const moved =
 			placedFrame !== undefined &&
 			!window.minimized &&
+			!window.outOfReach &&
 			!isSameRect(placedFrame, window.visibleFrame, SETTLING_TOLERANCE_PX);
 		return [moved ? { ...entry, movedByUser: true } : entry];
 	});

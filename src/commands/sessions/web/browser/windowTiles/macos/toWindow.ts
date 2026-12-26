@@ -3,22 +3,24 @@ import { browserProcess } from "./browserProcess";
 import { indexOfScreen } from "./indexOfScreen";
 import type { MacWindow } from "./MacDesktop";
 
-const ASSIST_COMMAND = /\/project-switch webview /;
 const EXTENSION_POPUP_TITLE = /^Extension: \(/;
 
 export function toWindow(
-	{ id, pid, bundleId, command = "", onScreen, bounds, details }: MacWindow,
+	{ id, pid, bundleId, onScreen, bounds, details }: MacWindow,
 	screens: Rect[],
+	assistId: number | undefined,
 ): DesktopWindow {
 	const minimized = details?.minimized ?? false;
+	const outOfReach =
+		(!onScreen && !minimized) || (details?.fullScreen ?? false);
 	return {
 		hwnd: String(id),
 		pid,
 		process: details?.standard === false ? "" : browserProcess(bundleId),
-		assist: (onScreen || minimized) && ASSIST_COMMAND.test(command),
+		assist: id === assistId,
 		monitorIndex: indexOfScreen(screens, bounds),
-		onOtherVirtualDesktop:
-			(!onScreen && !minimized) || (details?.fullScreen ?? false),
+		onOtherVirtualDesktop: outOfReach,
+		outOfReach,
 		minimized,
 		maximized: false,
 		topmost: false,

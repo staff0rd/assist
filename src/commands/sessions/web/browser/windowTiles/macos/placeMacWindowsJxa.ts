@@ -1,13 +1,14 @@
 import type { Placement } from "../types";
 import { macWindowsJxa } from "./macWindowsJxa";
 
-/** Prints a `PlacedWindow[]` for the moves and restores. */
-export const placeMacWindowsJxa = ({ moves, restores }: Placement) => `
+/** Prints a `PlacedWindow[]` for the moves, the restores and the closed window. */
+export const placeMacWindowsJxa = ({ moves, restores, close }: Placement) => `
 ${macWindowsJxa}
 const targets = ${JSON.stringify([
 	...moves.map(({ hwnd, to }) => ({ hwnd, to })),
 	...restores.map(({ hwnd, outer }) => ({ hwnd, to: outer })),
 ])};
+const closing = ${JSON.stringify(close ?? null)};
 const AX_POINT = 1;
 const AX_SIZE = 2;
 
@@ -27,14 +28,38 @@ function place(element, { x, y, width, height }) {
 
 const find = (hwnd) => listWindows().find((w) => String(w.kCGWindowNumber) === hwnd);
 
-const placed = targets.map(({ hwnd, to }) => {
+function elementOf(hwnd) {
 	const window = find(hwnd);
-	const element = window && elementsById(window.kCGWindowOwnerPID).get(window.kCGWindowNumber);
+	return window && elementsById(window.kCGWindowOwnerPID).get(window.kCGWindowNumber);
+}
+
+// a closed window can stay listed for a while, and an app that is not answering seems to have no windows
+function hasClosed(hwnd) {
+	const window = find(hwnd);
+	if (!window) return true;
+	const open = elementsById(window.kCGWindowOwnerPID);
+	return open.size > 0 && !open.has(window.kCGWindowNumber);
+}
+
+function close(hwnd) {
+	const element = elementOf(hwnd);
+	const button = element && attribute(element, 'AXCloseButton');
+	if (!button) return false;
+	$.AXUIElementSetMessagingTimeout(button, 1);
+	$.AXUIElementPerformAction(button, $('AXPress'));
+	for (let i = 0; i < 20 && !hasClosed(hwnd); i++) delay(0.05);
+	return hasClosed(hwnd);
+}
+
+const placed = targets.map(({ hwnd, to }) => {
+	const element = elementOf(hwnd);
 	return { hwnd, to, ok: !!element && place(element, to) };
 });
 delay(0.15);
-JSON.stringify(placed.map(({ hwnd, to, ok }) => {
+const reports = placed.map(({ hwnd, to, ok }) => {
 	const window = find(hwnd);
 	return { hwnd, ok, visibleFrame: window ? boundsOf(window) : to };
-}));
+});
+if (closing) reports.push({ hwnd: closing, ok: close(closing), visibleFrame: { x: 0, y: 0, width: 0, height: 0 } });
+JSON.stringify(reports);
 `;
