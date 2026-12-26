@@ -6,6 +6,7 @@ import { isGhApiRead } from "./isGhApiRead";
 import { findCliRead, findCliWrite } from "./loadCliReads";
 import { matchesAllow } from "./matchesAllow";
 import { mutatesNodeLinks } from "./mutatesNodeLinks";
+import { removesBrowserLogin } from "./removesBrowserLogin";
 import { revealsConfigSecret } from "./revealsConfigSecret";
 import { normalizeMsysPath } from "./normalizeMsysPath";
 import { isCdToReadAllowedDir } from "./isCdToReadAllowedDir";
@@ -38,6 +39,8 @@ export function isApprovedRead(
 	if (mutatesNodeLinks(command)) return undefined;
 
 	if (changesBrowserTabs(command)) return undefined;
+
+	if (removesBrowserLogin(command)) return undefined;
 
 	const matchedRead = findCliRead(command);
 	if (matchedRead) return `Read-only CLI command: ${matchedRead}`;

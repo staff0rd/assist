@@ -3,7 +3,9 @@ import type { browserApi } from "./browserApi";
 import { listTabs } from "./listTabs";
 import { openedTabOverlay } from "./openedTabOverlay";
 import { openRequestedTab } from "./openRequestedTab";
+import { removeContainer } from "./removeContainer";
 import type { RequestHooks } from "./RequestHooks";
+import { tabsError } from "./tabsError";
 import { tabSummaries } from "./tabSummaries";
 import type { BrowserReply, TabsAction } from "./types";
 
@@ -19,6 +21,8 @@ async function act(
 	}
 	if (action.action === "close" || action.action === "focus")
 		return actOnTabId(api, action, { owner, raiseWindow });
+	if (action.action === "remove-login")
+		return removeContainer(api, action.cookieStoreId);
 	const { tab, opened, login } = await openRequestedTab(api, action, {
 		owner,
 		beforeOpening,
@@ -41,7 +45,7 @@ export async function manageTabs(
 	} catch (error) {
 		return {
 			ok: false,
-			error: `could not ${action.action === "open-login" ? "open" : action.action} the tab: ${error instanceof Error ? error.message : String(error)}`,
+			error: tabsError(action.action, error),
 		};
 	}
 }

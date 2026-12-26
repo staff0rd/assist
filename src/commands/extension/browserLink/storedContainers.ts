@@ -1,7 +1,5 @@
 import { extensionStorage } from "../sendToAssist/extensionStorage";
-import type { TabLogin } from "./types";
-
-type LoginContainer = TabLogin & { cookieStoreId: string };
+import type { LoginContainer } from "./types";
 
 const KEY = "loginContainers";
 
@@ -21,5 +19,11 @@ export const storedContainers = {
 				cookieStoreId !== added.cookieStoreId,
 		);
 		await extensionStorage()?.set({ [KEY]: [...others, added] });
+	},
+	async remove(removed: string): Promise<void> {
+		const others = (await all()).filter(
+			({ cookieStoreId }) => cookieStoreId !== removed,
+		);
+		await extensionStorage()?.set({ [KEY]: others });
 	},
 };

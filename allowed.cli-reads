@@ -34,6 +34,7 @@ assist backup schedule status
 assist browser console
 assist browser find
 assist browser inspect
+assist browser logins
 assist browser read
 assist browser screenshot
 assist browser snapshot

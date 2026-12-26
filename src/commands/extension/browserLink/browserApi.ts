@@ -108,6 +108,7 @@ type BrowserApi = {
 			color: string;
 			icon: string;
 		}) => Promise<{ cookieStoreId: string }>;
+		remove: (cookieStoreId: string) => Promise<unknown>;
 	};
 };
 

@@ -12,6 +12,7 @@ vi.mock("./loadCliReads", () => ({
 		if (cmd.startsWith("assist releases")) return "assist releases";
 		if (cmd.startsWith("assist sessions nodes")) return "assist sessions nodes";
 		if (cmd.startsWith("assist browser tabs")) return "assist browser tabs";
+		if (cmd.startsWith("assist browser logins")) return "assist browser logins";
 		return undefined;
 	},
 	findCliWrite: (cmd: string) =>
@@ -132,6 +133,14 @@ describe("isApprovedRead", () => {
 			expect(isApprovedRead("assist browser tabs")).toBeDefined();
 			for (const flag of ["--open https://x.com", "--close 4", "--focus 4"])
 				expect(isApprovedRead(`assist browser tabs ${flag}`)).toBeUndefined();
+		});
+	});
+
+	describe("when the command is assist browser logins", () => {
+		it("should approve listing logins but not removing one", () => {
+			expect(isApprovedRead("assist browser logins")).toBeDefined();
+			for (const args of ["remove admin", "--server http://x remove admin"])
+				expect(isApprovedRead(`assist browser logins ${args}`)).toBeUndefined();
 		});
 	});
 

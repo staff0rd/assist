@@ -4,13 +4,15 @@ import type { TabLogin } from "../../extension/browserLink/types";
 import { type BrowserTarget, requestBrowser } from "../requestBrowser";
 import { createOpRunner } from "../signin/createOpRunner";
 import { configuredLogin } from "./configuredLogin";
+import { loginItemId } from "./loginItemId";
+import { updateExtensionHint } from "./updateExtensionHint";
 
 async function requireContainers(target: BrowserTarget): Promise<void> {
 	const reply = await requestBrowser(target, { op: "tabs", action: "list" });
 	if (!reply.ok) throw new Error(reply.error);
 	if (!reply.result.containers)
 		throw new Error(
-			`the assist extension in the agent profile (v${reply.version}) cannot use containers yet, so nothing was opened. Update it there: about:addons, then Check for Updates in the gear menu`,
+			`the assist extension in the agent profile (v${reply.version}) cannot use containers yet, so nothing was opened. ${updateExtensionHint}`,
 		);
 }
 
@@ -26,8 +28,5 @@ export async function chooseLogin(
 		platform: detectPlatform(),
 		configured: browser.opPath,
 	});
-	const { id } = JSON.parse(
-		await op(["item", "get", item, "--format", "json"]),
-	) as { id: string };
-	return { name, itemId: id };
+	return { name, itemId: await loginItemId(op, item) };
 }

@@ -67,13 +67,16 @@ type NavigateRequest = { op: "navigate"; url?: string; to: string };
 /** A configured login, whose container belongs to the 1Password item with `itemId`; `name` only labels it. */
 export type TabLogin = { name: string; itemId: string };
 
+export type LoginContainer = TabLogin & { cookieStoreId: string };
+
 /** `open-login` is not a field on `open`, which an older web server would drop and open the page without the login. */
 export type TabsAction =
 	| { action: "list" }
 	| { action: "open"; to: string }
 	| { action: "open-login"; to: string; login: TabLogin }
 	| { action: "close"; tabId: number }
-	| { action: "focus"; tabId: number };
+	| { action: "focus"; tabId: number }
+	| { action: "remove-login"; cookieStoreId: string };
 
 export type TabsRequest = { op: "tabs" } & TabsAction;
 
@@ -161,8 +164,11 @@ export type TabSummary = {
 	login?: string;
 };
 
-/** `containers` is whether a list came from an extension that can open containers; older ones leave it out. */
-type TabsResult = { tabs: TabSummary[]; containers?: boolean };
+/** `containers` is each login's container, or false when the extension may not use them. Older extensions answer true, or leave it out when they cannot open containers. */
+type TabsResult = {
+	tabs: TabSummary[];
+	containers?: LoginContainer[] | boolean;
+};
 
 export type ConsoleResult = { recording: boolean; entries: ConsoleEntry[] };
 

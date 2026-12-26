@@ -1,4 +1,5 @@
 import type { browserApi } from "./browserApi";
+import { existingContainers } from "./existingContainers";
 import { loginContainers } from "./loginContainers";
 import { openTabs } from "./openTabs";
 import { tabSummaries } from "./tabSummaries";
@@ -20,7 +21,9 @@ export async function listTabs(
 		result: {
 			tabUrl: "",
 			tabs: tabs.flat(),
-			containers: api.contextualIdentities !== undefined,
+			containers:
+				api.contextualIdentities !== undefined &&
+				(await existingContainers(api)),
 		},
 	};
 }

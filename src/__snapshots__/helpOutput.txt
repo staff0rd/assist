@@ -3479,6 +3479,9 @@ Commands:
                                  (id, window, URL and title; * marks each window's active tab), or
                                  open, close or focus one. The first tab opened starts the session's
                                  window, which stays open when the session ends
+  logins                         List the logins in `browser.logins` with when to use each and its
+                                 container in the agent profile, then any other login containers
+                                 there
   run [options]                  Show a script in an approval panel on the target tab and, once the
                                  user clicks Run, print its return value or error. The user can also
                                  allow every script on that exact host for 1 hour, which skips the
@@ -3776,6 +3779,49 @@ Options:
                   computer, else http://localhost:3100)
   --doing <text>  Required with --open or --focus. Say what you are doing in plain words, such as
                   "Opening order 1042"; the user sees it on the page (1 to 60 characters)
+  -h, --help      display help for command
+
+=== assist browser logins --help
+Usage: assist browser logins [options] [command]
+
+List the logins in `browser.logins` with when to use each and its container in the agent profile,
+then any other login containers there
+
+Options:
+  -h, --help               display help for command
+
+Commands:
+  list [options]           List the logins and their containers (the default)
+  remove [options] <name>  Delete a login's container with its cookies and site storage, closing its
+                           tabs in every session. <name> is a login, or the ID of a container that
+                           `assist browser logins` lists. The login stays in config, and opening it
+                           again starts a new container, signed out
+  help [command]           display help for command
+
+Config:
+  assist config set browser.logins '{"<name>":{"item":"<item>","use":"<when>"}}' # named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it per repo, in the repo's assist.yml or under its entry in ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one
+  assist config set browser.opPath <path> --node                                 # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
+
+=== assist browser logins list --help
+Usage: assist browser logins list [options]
+
+List the logins and their containers (the default)
+
+Options:
+  --server <url>  assist web server the extension connects to (default: the one running on this
+                  computer, else http://localhost:3100)
+  -h, --help      display help for command
+
+=== assist browser logins remove --help
+Usage: assist browser logins remove [options] <name>
+
+Delete a login's container with its cookies and site storage, closing its tabs in every session.
+<name> is a login, or the ID of a container that `assist browser logins` lists. The login stays in
+config, and opening it again starts a new container, signed out
+
+Options:
+  --server <url>  assist web server the extension connects to (default: the one running on this
+                  computer, else http://localhost:3100)
   -h, --help      display help for command
 
 === assist browser run --help

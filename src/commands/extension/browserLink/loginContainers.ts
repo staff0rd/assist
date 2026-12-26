@@ -1,4 +1,5 @@
 import type { browserApi } from "./browserApi";
+import { inContainerTurn } from "./inContainerTurn";
 import { storedContainers } from "./storedContainers";
 import type { TabLogin } from "./types";
 
@@ -14,8 +15,6 @@ const COLORS = [
 	"yellow",
 	"red",
 ];
-
-let last: Promise<unknown> = Promise.resolve();
 
 async function findOrCreate(api: Api, login: TabLogin): Promise<string> {
 	if (!api.contextualIdentities)
@@ -43,10 +42,7 @@ async function findOrCreate(api: Api, login: TabLogin): Promise<string> {
 export const loginContainers = {
 	/** The login's cookie store, creating its container the first time. */
 	open(api: Api, login: TabLogin): Promise<string> {
-		// why: two first commands at once would each create a container
-		const opening = last.then(() => findOrCreate(api, login));
-		last = opening.catch(() => undefined);
-		return opening;
+		return inContainerTurn(() => findOrCreate(api, login));
 	},
 	/** The login whose container a tab is in, if any. */
 	async loginOf(tab: {

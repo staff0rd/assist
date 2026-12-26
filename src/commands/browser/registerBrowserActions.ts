@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { lazyAction } from "../../shared/lazyAction";
+import { registerBrowserLogins } from "./registerBrowserLogins";
 import { registerBrowserSignin } from "./registerBrowserSignin";
 import { registerBrowserTabs } from "./registerBrowserTabs";
 import { registerBrowserUpload } from "./registerBrowserUpload";
@@ -43,4 +44,6 @@ export function registerBrowserActions(command: Command): void {
 	).action(lazyAction(() => import("./browserNavigate"), "browserNavigate"));
 
 	registerBrowserTabs(command);
+
+	registerBrowserLogins(command);
 }

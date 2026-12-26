@@ -4,7 +4,7 @@ import { parseOpRequest } from "./parseOpRequest";
 
 function showsNoShade(request: BrowserRequest): boolean {
 	if (request.op === "tabs")
-		return request.action === "list" || request.action === "close";
+		return ["list", "close", "remove-login"].includes(request.action);
 	return (
 		request.op === "status" ||
 		(request.op === "console" && request.all === true)

@@ -204,6 +204,14 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 			{ action: "close", tabId: 4 },
 			{ op: "tabs", action: "close", tabId: 4 },
 		],
+		[
+			{ action: "remove-login", cookieStoreId: "firefox-container-6" },
+			{
+				op: "tabs",
+				action: "remove-login",
+				cookieStoreId: "firefox-container-6",
+			},
+		],
 	])("parses tabs %j", (fields, expected) => {
 		expect(parseBrowserRequest({ op: "tabs", ...fields, doing })).toMatchObject(
 			expected,
@@ -216,6 +224,7 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 		{ action: "open-login", to: "example.com" },
 		{ action: "open-login", to: "example.com", login: { name: "admin" } },
 		{ action: "close" },
+		{ action: "remove-login" },
 		{ action: "focus", tabId: -1 },
 		{ action: "focus", tabId: "4" },
 		{ action: "move", tabId: 4 },
