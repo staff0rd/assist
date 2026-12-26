@@ -1,6 +1,7 @@
 import type { WindowOwner } from "../../../extension/browserLink/types";
 import { errorMessage } from "./errorMessage";
 import { ownerKey } from "./ownerKey";
+import { MissingAccessibilityError } from "./windowTiles/macos/MissingAccessibilityError";
 
 export type WindowTiler = {
 	opened: (marker: string, owner: string) => Promise<void>;
@@ -15,15 +16,19 @@ export async function tileOpenedWindow(
 		windowId,
 		owner,
 	}: { marker: string; windowId: number; owner: WindowOwner },
-): Promise<boolean> {
-	if (!tiler) return false;
+): Promise<{ tiled: boolean; notice?: string }> {
+	if (!tiler) return { tiled: false };
 	try {
 		await tiler.opened(marker, ownerKey(owner));
-		return true;
+		return { tiled: true };
 	} catch (error) {
 		console.log(
 			`browser link: could not tile window ${windowId}: ${errorMessage(error)}`,
 		);
-		return false;
+		return {
+			tiled: false,
+			notice:
+				error instanceof MissingAccessibilityError ? error.message : undefined,
+		};
 	}
 }

@@ -80,6 +80,15 @@ describe("requestBrowser", () => {
 		).rejects.toThrow(/refused the request; restart it/);
 	});
 
+	it("prints a notice for the user without failing the command", async () => {
+		const print = vi.spyOn(console, "error").mockImplementation(() => {});
+		const answer = { ...reply, notice: "Allow iTerm2" };
+		await expect(ask(({ respond }) => respond(200, answer))).resolves.toEqual(
+			answer,
+		);
+		expect(print).toHaveBeenCalledWith("Allow iTerm2");
+	});
+
 	it("prints that it is waiting before the reply arrives", async () => {
 		const print = vi.spyOn(console, "error").mockImplementation(() => {});
 		await expect(

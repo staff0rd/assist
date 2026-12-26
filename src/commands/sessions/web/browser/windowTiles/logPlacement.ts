@@ -9,7 +9,7 @@ export function logPlacement(
 		console.log(
 			hwnd === close
 				? `browser link: the ended session's window ${hwnd} did not close`
-				: `browser link: Windows refused to place window ${hwnd}`,
+				: `browser link: could not place window ${hwnd}`,
 		);
 	if (close && !refused.includes(close))
 		console.log(`browser link: closed the ended session's window ${close}`);

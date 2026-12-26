@@ -3,6 +3,7 @@ import type {
 	WindowOwner,
 } from "../../../extension/browserLink/types";
 import { bringForward } from "./bringForward";
+import { createWindowNotices } from "./createWindowNotices";
 import { noteWindowUse } from "./noteWindowUse";
 import { prepareToOpen } from "./prepareToOpen";
 import type { WindowTiler } from "./tileOpenedWindow";
@@ -15,6 +16,7 @@ export function createWindowRaises(
 	raiseMarked?: RaiseMarkedWindow,
 	tiler?: WindowTiler,
 ) {
+	const notices = createWindowNotices();
 	let shown: { browserId: string; windowId: number } | undefined;
 
 	return {
@@ -28,6 +30,7 @@ export function createWindowRaises(
 					shown?.browserId === browserId ? shown.windowId : undefined,
 			};
 		},
+		takeNotice: notices.take,
 		opening: (id: string): Promise<boolean> =>
 			prepareToOpen(raiseMarked && (() => raiseMarked(markerFor(id)))),
 		async raise(
@@ -39,11 +42,12 @@ export function createWindowRaises(
 			shown = { browserId, windowId };
 			if (!raiseMarked) return false;
 			const marker = markerFor(id);
-			return bringForward(() => raiseMarked(marker), tiler, {
-				marker,
-				windowId,
-				openedFor,
-			});
+			return bringForward(
+				() => raiseMarked(marker),
+				tiler,
+				{ marker, windowId, openedFor },
+				(notice) => notices.add(id, notice),
+			);
 		},
 	};
 }

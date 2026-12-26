@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBrowserLink, type LinkSocket } from "./createBrowserLink";
+import { MissingAccessibilityError } from "./windowTiles/macos/MissingAccessibilityError";
 
 type Sent = {
 	type: string;
@@ -165,6 +166,31 @@ describe("createWindowRaises", () => {
 			);
 			expect(raiseMarked).toHaveBeenCalledOnce();
 			expect(a.sent.at(-1)).toMatchObject({ type: "raised", ok: true });
+		});
+
+		it("still raises without the Accessibility permission, and tells the command which one is missing", async () => {
+			tiler.opened.mockRejectedValue(
+				new MissingAccessibilityError({ name: "iTerm2", path: "" }),
+			);
+			const link = createBrowserLink({ raiseMarked, tiler });
+			const a = browser(link, "a");
+			const ask = async (opened: boolean) => {
+				const reply = link.request({ op: "read" }, 1000, "a");
+				await flush();
+				const { id } = a.sent.at(-1) as Sent;
+				a.receive({ type: "raise", id, windowId: 3, opened });
+				await flush();
+				expect(a.sent.at(-1)).toEqual({ type: "raised", id, ok: true });
+				const result = { tabUrl: "", tree: "" };
+				a.receive({ type: "response", id, ok: true, result });
+				return reply;
+			};
+			await expect(ask(true)).resolves.toMatchObject({
+				ok: true,
+				notice: expect.stringContaining("Allow iTerm2 at x-apple."),
+			});
+			expect(raiseMarked).toHaveBeenCalledOnce();
+			expect((await ask(false)).notice).toBeUndefined();
 		});
 
 		it("checks for closed windows when one closes, and when a browser goes or comes back", () => {

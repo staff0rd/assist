@@ -6,7 +6,7 @@ import { sendLinkMessage } from "./sendLinkMessage";
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 const RAISE_TIMEOUT_MS = 5_000;
-const TILE_TIMEOUT_MS = 10_000;
+export const TILE_TIMEOUT_MS = 10_000;
 
 export async function raiseMarked(
 	api: Api,

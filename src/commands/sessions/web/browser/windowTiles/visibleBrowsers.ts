@@ -12,6 +12,7 @@ const BROWSER_PROCESSES = new Set([
 	"librewolf",
 	"msedge",
 	"opera",
+	"safari",
 	"vivaldi",
 	"waterfox",
 	"zen",

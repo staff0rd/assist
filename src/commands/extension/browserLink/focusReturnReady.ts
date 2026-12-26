@@ -10,8 +10,9 @@ type FocusTaking = Extract<BrowserLinkMessage, { type: "raise" | "opening" }>;
 export function focusReturnReady(
 	ws: WebSocket,
 	message: FocusTaking,
+	timeoutMs = READY_TIMEOUT_MS,
 ): Promise<boolean> {
-	const ready = raisedReplies.wait(message.id, READY_TIMEOUT_MS);
+	const ready = raisedReplies.wait(message.id, timeoutMs);
 	sendLinkMessage(ws, message);
 	return ready;
 }

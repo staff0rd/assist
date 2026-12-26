@@ -31,7 +31,7 @@ export function requestFromLinks<S extends { send: (data: string) => void }>({
 			owner ? { ...request, owner } : request,
 			timeoutMs,
 			browsers,
-			raises.offer,
+			raises,
 			grants,
 			onGrant,
 		);

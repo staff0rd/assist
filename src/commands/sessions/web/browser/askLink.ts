@@ -3,11 +3,11 @@ import type {
 	BrowserRelayReply,
 	BrowserRequest,
 	WindowOwner,
-	RaiseOffer,
 } from "../../../extension/browserLink/types";
 import type { createGrantListeners, OnGrant } from "./createGrantListeners";
 import type { Link } from "./createLinkState";
 import type { createPendingReplies } from "./createPendingReplies";
+import type { createWindowRaises } from "./createWindowRaises";
 
 type Socket = { send: (data: string) => void };
 
@@ -16,7 +16,7 @@ export function askLink<S extends Socket>(
 	request: BrowserRequest & { owner?: WindowOwner },
 	timeoutMs: number,
 	browsers: BrowserIdentity[],
-	raiseOffer: (browserId: string, id: string) => RaiseOffer | undefined,
+	raises: Pick<ReturnType<typeof createWindowRaises>, "offer" | "takeNotice">,
 	grants: ReturnType<typeof createGrantListeners>,
 	onGrant?: OnGrant,
 ) {
@@ -30,13 +30,23 @@ export function askLink<S extends Socket>(
 					...request,
 					type: "request",
 					id,
-					raise: raiseOffer(link.browser.id, id),
+					raise: raises.offer(link.browser.id, id),
 				}),
 			);
 		};
+		let notice: string | undefined;
 		const reply = await replies
 			.send(link.ws, timeoutMs, write, request.owner)
-			.finally(() => grants.forget(asked));
-		return { ...reply, version: link.version, browser: link.browser, browsers };
+			.finally(() => {
+				grants.forget(asked);
+				notice = raises.takeNotice(asked);
+			});
+		return {
+			...reply,
+			notice,
+			version: link.version,
+			browser: link.browser,
+			browsers,
+		};
 	};
 }

@@ -38,5 +38,7 @@ export async function requestBrowser<O extends BrowserOp>(
 			),
 			{ status: answer.status },
 		);
-	return data as BrowserRelayReply<O>;
+	const reply = data as BrowserRelayReply<O>;
+	if (reply.notice) console.error(reply.notice);
+	return reply;
 }

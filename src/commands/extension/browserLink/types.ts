@@ -251,6 +251,8 @@ export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =
 		version: string;
 		browser?: BrowserIdentity;
 		browsers?: BrowserIdentity[];
+		/** Something for the user to act on that did not stop the command. */
+		notice?: string;
 	};
 
 export const BROWSER_PROBE_TYPE = "assist-browser-probe";

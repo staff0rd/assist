@@ -24,14 +24,9 @@ export function windowRaiser(
 		if (!api || !offer || windowId === undefined) return;
 		if (!switched && windowId === offer.shownWindowId) return;
 		const os = await platformOs(api).catch(() => undefined);
-		if (os === "win")
-			await raiseMarked(api, ws, {
-				id,
-				marker: offer.marker,
-				windowId,
-				opened,
-			});
-		if (os === "mac") await raiseOnMac(api, ws, { id, windowId, opened });
+		const target = { id, marker: offer.marker, windowId, opened };
+		if (os === "win") await raiseMarked(api, ws, target);
+		if (os === "mac") await raiseOnMac(api, ws, target);
 	};
 	// why: replies carry only the request id, so one request raises its prompt and its tab in turn
 	const inTurn = (work: () => Promise<void>) => {
