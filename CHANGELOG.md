@@ -1,3 +1,10 @@
+# [0.1427.0](https://github.com/staff0rd/assist/compare/v0.1426.0...v0.1427.0) (2026-12-26)
+
+
+### Features
+
+* collapse drawer at half screen ([3917506](https://github.com/staff0rd/assist/commit/39175069bd3c0a2eda0a656dbb3bcdd70eb12f55))
+
 # [0.1426.0](https://github.com/staff0rd/assist/compare/v0.1425.0...v0.1426.0) (2026-12-26)
 
 
