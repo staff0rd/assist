@@ -1,3 +1,10 @@
+# [0.1425.0](https://github.com/staff0rd/assist/compare/v0.1424.0...v0.1425.0) (2026-12-26)
+
+
+### Features
+
+* fail verify on open docs callouts ([61df8e9](https://github.com/staff0rd/assist/commit/61df8e982f1e07ac89d6004309cd5f7f080987bf))
+
 # [0.1424.0](https://github.com/staff0rd/assist/compare/v0.1423.0...v0.1424.0) (2026-12-26)
 
 
