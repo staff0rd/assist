@@ -144,6 +144,11 @@ run:
     args:
       - tsx
       - src/docs/docsCoverage.ts
+  - name: verify:docs-callouts
+    command: npx
+    args:
+      - tsx
+      - src/docs/docsCallouts.ts
   - name: verify:advice-fragments
     command: npx
     args:
