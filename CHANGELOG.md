@@ -1,3 +1,10 @@
+# [0.1415.0](https://github.com/staff0rd/assist/compare/v0.1414.2...v0.1415.0) (2026-12-26)
+
+
+### Features
+
+* sign in to sites from 1Password ([2c4f88a](https://github.com/staff0rd/assist/commit/2c4f88ab731e8531eca5342a04b245b102bff55f))
+
 ## [0.1414.2](https://github.com/staff0rd/assist/compare/v0.1414.1...v0.1414.2) (2026-12-26)
 
 
