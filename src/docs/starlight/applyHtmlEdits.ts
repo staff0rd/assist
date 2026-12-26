@@ -22,7 +22,9 @@ export function applyHtmlEdits(
 			group[0].owner,
 			group.flatMap((unit): MdastNode[] => {
 				const edit = edits.get(unit);
-				const self = diffHtml(edit?.added ? renderAdded(unit) : unit.part.text);
+				const self = diffHtml(
+					edit?.mark === "added" ? renderAdded(unit) : unit.part.text,
+				);
 				return edit ? [...edit.before, self, ...edit.after] : [self];
 			}),
 		);

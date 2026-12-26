@@ -1,11 +1,9 @@
-import { type ChangeHunk, changeHunks } from "../changeHunks";
-import type { InlineToken } from "./inlineTokens";
+import { type ChangeHunk, changeHunks } from "./changeHunks";
+
+type WordToken = { key: string; blank: boolean };
 
 /** The changed runs of words, joined where only a space separates them. */
-export function wordHunks(
-	was: InlineToken[],
-	now: InlineToken[],
-): ChangeHunk[] {
+export function wordHunks(was: WordToken[], now: WordToken[]): ChangeHunk[] {
 	const joined: ChangeHunk[] = [];
 	for (const hunk of changeHunks(
 		was.map((token) => token.key),

@@ -3,6 +3,7 @@ import type { MdastNode } from "./toDiffBlocks";
 export const docsDiffClasses = {
 	added: "assist-diff-added",
 	removed: "assist-diff-removed",
+	reworded: "assist-diff-reworded",
 	newPage: "assist-diff-new-page",
 };
 
@@ -42,8 +43,8 @@ export function diffHtml(value: string): MdastNode & { value: string } {
 export function renderDiffBlock(
 	node: MdastNode,
 	className: string,
+	wrapped = !isClassable(node),
 ): MdastNode[] {
-	if (isClassable(node))
-		return [{ ...node, data: withClass(node.data, className) }];
+	if (!wrapped) return [{ ...node, data: withClass(node.data, className) }];
 	return [diffHtml(`<div class="${className}">`), node, diffHtml("</div>")];
 }

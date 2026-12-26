@@ -1,5 +1,8 @@
-import { changeHunks } from "../diffMarkdown/changeHunks";
-import { REWORDED, wordOverlap } from "../diffMarkdown/alignBlocks/wordOverlap";
+import { changeHunks } from "../../../../../shared/wordDiff/changeHunks";
+import {
+	REWORDED,
+	wordOverlap,
+} from "../../../../../shared/wordDiff/wordOverlap";
 import type { AcceptanceCriterion } from "../splitAcceptanceCriteria";
 import { criterionKey } from "./criterionKey";
 import type { CriterionLink } from "./CriterionLink";

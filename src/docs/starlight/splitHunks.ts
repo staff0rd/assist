@@ -1,6 +1,6 @@
 import { matchKeys } from "./matchKeys";
 
-type Hunk<B> = { oldBlocks: B[]; newBlocks: B[]; previous?: B };
+export type Hunk<B> = { oldBlocks: B[]; newBlocks: B[]; previous?: B };
 
 export function splitHunks<B extends { key: string }>(
 	oldBlocks: B[],

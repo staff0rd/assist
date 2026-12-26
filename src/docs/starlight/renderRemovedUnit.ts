@@ -18,7 +18,11 @@ export function renderRemovedUnit(
 ): MdastNode[] {
 	const className = docsDiffClasses.removed;
 	if (unit.kind === "node")
-		return renderDiffBlock(toInsertable(unit.node, declared), className);
+		return renderDiffBlock(
+			toInsertable(unit.node, declared),
+			className,
+			unit.item ? true : undefined,
+		);
 	if (unit.kind === "element")
 		return [
 			diffHtml(withTagClass(unit.open.part.text, className)),

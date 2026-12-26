@@ -1,3 +1,5 @@
+import { splitWords } from "../../../../../../shared/wordDiff/splitWords";
+
 export type InlineToken = {
 	key: string;
 	blank: boolean;
@@ -8,7 +10,6 @@ export type InlineToken = {
 	end: number;
 };
 
-const WORDS = /\s+|[\p{L}\p{N}’'-]+|[^\s\p{L}\p{N}]/gu;
 const ATOMIC = new Set(["CODE", "KBD", "IMG", "BR", "INPUT", "VIDEO"]);
 
 export function formatKey(element: HTMLElement): string {
@@ -17,17 +18,14 @@ export function formatKey(element: HTMLElement): string {
 
 function textTokens(node: Text, path: HTMLElement[]): InlineToken[] {
 	const format = path.map(formatKey).join(">");
-	return Array.from(node.data.matchAll(WORDS), ({ 0: word, index }) => {
-		const blank = word.trim() === "";
-		return {
-			key: blank ? " " : `${format}|${word}`,
-			blank,
-			path,
-			node,
-			start: index,
-			end: index + word.length,
-		};
-	});
+	return splitWords(node.data).map(({ word, blank, index }) => ({
+		key: blank ? " " : `${format}|${word}`,
+		blank,
+		path,
+		node,
+		start: index,
+		end: index + word.length,
+	}));
 }
 
 export function inlineTokens(

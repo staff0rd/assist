@@ -33,7 +33,9 @@ export default defineConfig({
 				...(preview
 					? [
 							docsDiffPlugin((source) =>
-								markdownToMdast(source, { features: { directive: true } }),
+								markdownToMdast(source, {
+									features: { directive: true, smartPunctuation: true },
+								}),
 							),
 						]
 					: []),

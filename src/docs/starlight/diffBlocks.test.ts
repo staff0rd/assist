@@ -19,6 +19,7 @@ describe("diffBlocks", () => {
 		expect(diffBlocks(blocks("a", "b"), blocks("a", "b"))).toEqual({
 			added: [],
 			removed: [],
+			reworded: [],
 		});
 	});
 
@@ -32,6 +33,7 @@ describe("diffBlocks", () => {
 		expect(diffBlocks(blocks("a", "b", "c"), blocks("a", "B", "c"))).toEqual({
 			added: ["B"],
 			removed: [{ nodes: ["b"], before: "B" }],
+			reworded: [],
 		});
 	});
 
@@ -64,6 +66,7 @@ describe("diffBlocks", () => {
 		expect(diff).toEqual({
 			added: ["Y", "w"],
 			removed: [{ nodes: ["y"], before: "Y" }],
+			reworded: [],
 		});
 	});
 
@@ -83,6 +86,53 @@ describe("diffBlocks", () => {
 		expect(diff).toEqual({
 			added: ["new"],
 			removed: [{ nodes: ["old"], before: "new" }],
+			reworded: [],
+		});
+	});
+
+	describe("reworded text", () => {
+		const prose = (text: string, rewordable = "paragraph") => ({
+			key: text,
+			node: text,
+			rewordable,
+			text: { all: text, opening: text },
+		});
+		const was = "The pane lists every changed file, largest first";
+		const now = "The pane lists every changed file, newest first";
+		const other = "Resolved comments disappear after ten minutes";
+
+		it("pairs a paragraph that shares most of its words", () => {
+			expect(diffBlocks([prose(was)], [prose(now)])).toEqual({
+				added: [],
+				removed: [],
+				reworded: [{ was, now }],
+			});
+		});
+
+		it("keeps a mostly rewritten paragraph as removed and added", () => {
+			expect(diffBlocks([prose(was)], [prose(other)])).toEqual({
+				added: [other],
+				removed: [{ nodes: [was], before: other }],
+				reworded: [],
+			});
+		});
+
+		it("does not pair a heading whose level changed", () => {
+			const diff = diffBlocks(
+				[prose(was, "heading:2")],
+				[prose(now, "heading:3")],
+			);
+			expect(diff.reworded).toEqual([]);
+		});
+
+		it("pairs the most similar text and places the rest around it", () => {
+			expect(
+				diffBlocks([prose(other), prose(was)], [prose(now), prose("New")]),
+			).toEqual({
+				added: ["New"],
+				removed: [{ nodes: [other], before: now }],
+				reworded: [{ was, now }],
+			});
 		});
 	});
 });

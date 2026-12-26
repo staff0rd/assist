@@ -9,6 +9,18 @@ export type HtmlUnit = {
 	group: HtmlUnit[];
 };
 
+/** The list item a paragraph opens or belongs to. A tight one renders its
+ * paragraphs as bare text, so they cannot carry a class of their own. */
+type ListItemOwner = { node: MdastNode; tight: boolean };
+
+export type NodeUnit = {
+	kind: "node";
+	node: MdastNode;
+	item?: ListItemOwner;
+	/** Whether a list item is in a list without blank lines between its items. */
+	tight?: boolean;
+};
+
 type ElementUnit = {
 	kind: "element";
 	open: HtmlUnit;
@@ -16,10 +28,7 @@ type ElementUnit = {
 	close: HtmlUnit;
 };
 
-export type DiffUnit =
-	| { kind: "node"; node: MdastNode }
-	| HtmlUnit
-	| ElementUnit;
+export type DiffUnit = NodeUnit | HtmlUnit | ElementUnit;
 
 type Frame = { open?: HtmlUnit; children: DiffUnit[] };
 

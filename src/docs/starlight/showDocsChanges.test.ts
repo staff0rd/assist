@@ -56,6 +56,25 @@ describe("showDocsChanges", () => {
 		expect(render("config", body)?.textContent).toContain("2 changes");
 	});
 
+	it("counts and steps to each reworded block as a change of its own", () => {
+		const bar = render(
+			"config",
+			`<p class="assist-diff-reworded">one</p>
+			<p class="assist-diff-reworded">two</p>
+			<p class="assist-diff-added">three</p>
+			<ul><li class="assist-diff-reworded">four
+				<ul><li class="assist-diff-added">five</li></ul></li></ul>`,
+			[pages[1]],
+		);
+		expect(bar?.textContent).toContain("5 changes");
+		click("Next change");
+		expect(focused()).toEqual(["one"]);
+		click("Mark done and go to next change");
+		expect(focused()).toEqual(["two"]);
+		click("Previous change");
+		expect(bar?.textContent).toContain("change 1 of 5 · done");
+	});
+
 	it("steps through the page's changes", () => {
 		const bar = render("config", body);
 		click("Next change");

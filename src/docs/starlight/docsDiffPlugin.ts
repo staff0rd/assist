@@ -33,7 +33,7 @@ export function docsDiffPlugin(parseMarkdown: (source: string) => unknown) {
 					toDiffBlocks(parseMarkdown(head) as MdastNode, head),
 					toDiffBlocks(root, ctx.source),
 				);
-				applyBlockDiff(root, diff, declared, ctx);
+				applyBlockDiff(root, diff, { declared, head }, ctx);
 			},
 		};
 	};

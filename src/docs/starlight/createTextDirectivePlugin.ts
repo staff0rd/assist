@@ -1,3 +1,5 @@
+import { nodeText } from "./nodeText";
+
 type MdastNode = { value?: string; children?: MdastNode[] };
 
 type TextDirective = MdastNode & { name: string };
@@ -9,10 +11,6 @@ type VisitorContext = {
 	): void;
 };
 
-function textOf(node: MdastNode): string {
-	return node.value ?? (node.children ?? []).map(textOf).join("");
-}
-
 export function createTextDirectivePlugin(
 	directive: string,
 	render: (label: string) => string,
@@ -23,7 +21,7 @@ export function createTextDirectivePlugin(
 			if (node.name !== directive) return;
 			ctx.replaceNode(node, {
 				type: "html",
-				value: render(textOf(node).trim()),
+				value: render(nodeText(node).trim()),
 			});
 		},
 	};

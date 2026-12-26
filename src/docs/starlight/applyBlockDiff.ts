@@ -1,9 +1,12 @@
-import { applyEdit, type DiffVisitorContext, type NodeEdit } from "./applyEdit";
-import { applyHtmlEdits } from "./applyHtmlEdits";
+import type { DiffVisitorContext } from "./applyEdit";
+import { blockEdits } from "./blockEdits";
 import type { BlockDiff } from "./diffBlocks";
+import { editReworded } from "./editReworded";
 import { renderRemovedUnit } from "./renderRemovedUnit";
 import type { MdastNode } from "./toDiffBlocks";
-import type { DiffUnit, HtmlUnit } from "./toDiffUnits";
+import type { DiffUnit } from "./toDiffUnits";
+
+type HeadContext = { declared: Set<string>; head: string };
 
 type Leaf = Exclude<DiffUnit, { kind: "element" }>;
 
@@ -15,23 +18,19 @@ const lastLeaf = (unit: DiffUnit): Leaf =>
 export function applyBlockDiff(
 	root: MdastNode,
 	diff: BlockDiff<DiffUnit>,
-	declaredScreenshots: Set<string>,
+	{ declared, head }: HeadContext,
 	ctx: DiffVisitorContext,
 ): void {
-	const nodeEdits = new Map<MdastNode, NodeEdit>();
-	const htmlEdits = new Map<HtmlUnit, NodeEdit>();
-	const editOf = (leaf: Leaf) => {
-		const edits: Map<MdastNode | HtmlUnit, NodeEdit> =
-			leaf.kind === "node" ? nodeEdits : htmlEdits;
-		const key = leaf.kind === "node" ? leaf.node : leaf;
-		const edit = edits.get(key) ?? { before: [], after: [], added: false };
-		edits.set(key, edit);
-		return edit;
-	};
-	for (const unit of diff.added) editOf(firstLeaf(unit)).added = true;
+	const { editOf, apply } = blockEdits();
+	for (const unit of diff.added) {
+		const edit = editOf(firstLeaf(unit));
+		edit.mark = "added";
+		if (unit.kind === "node" && unit.item) edit.wrapped = true;
+	}
+	editReworded(diff.reworded, head, ctx, editOf);
 	for (const removed of diff.removed) {
 		const content = removed.nodes.flatMap((unit) =>
-			renderRemovedUnit(unit, declaredScreenshots),
+			renderRemovedUnit(unit, declared),
 		);
 		if (removed.before)
 			editOf(firstLeaf(removed.before)).before.push(...content);
@@ -43,6 +42,5 @@ export function applyBlockDiff(
 			ctx.appendChild(removed.parent.node, content);
 		else ctx.appendChild(root, content);
 	}
-	for (const [node, edit] of nodeEdits) applyEdit(node, edit, ctx);
-	applyHtmlEdits(htmlEdits, ctx);
+	apply(ctx);
 }

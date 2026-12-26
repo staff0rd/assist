@@ -1,20 +1,30 @@
+import type { BlockText } from "../../shared/wordDiff/rewordedScore";
+import { alignHunk } from "./alignHunk";
 import { splitHunks } from "./splitHunks";
 
 export type DiffBlock<T> = {
 	key: string;
 	node: T;
+	/** Paired with an old block of the same container whatever its text. */
 	container?: string;
+	/** Paired with an old block of the same kind when its text was reworded. */
+	rewordable?: string;
+	text?: BlockText;
 	children?: DiffBlock<T>[];
 };
 
-type RemovedBlocks<T> = {
+export type RemovedBlocks<T> = {
 	nodes: T[];
 	before?: T;
 	after?: T;
 	parent?: T;
 };
 
-export type BlockDiff<T> = { added: T[]; removed: RemovedBlocks<T>[] };
+export type BlockDiff<T> = {
+	added: T[];
+	removed: RemovedBlocks<T>[];
+	reworded: { was: T; now: T }[];
+};
 
 function collectDiff<T>(
 	oldBlocks: DiffBlock<T>[],
@@ -23,27 +33,14 @@ function collectDiff<T>(
 	diff: BlockDiff<T>,
 ): void {
 	for (const hunk of splitHunks(oldBlocks, newBlocks)) {
-		const unpaired = [...hunk.oldBlocks];
-		for (const block of hunk.newBlocks) {
-			const index = block.container
-				? unpaired.findIndex((old) => old.container === block.container)
-				: -1;
-			if (index === -1) diff.added.push(block.node);
-			else
-				collectDiff(
-					unpaired.splice(index, 1)[0].children ?? [],
-					block.children ?? [],
-					block.node,
-					diff,
-				);
+		const { pairs, removed } = alignHunk(hunk, parent);
+		diff.removed.push(...removed);
+		for (const { was, now } of pairs) {
+			if (!was) diff.added.push(now.node);
+			else if (now.children)
+				collectDiff(was.children ?? [], now.children, now.node, diff);
+			else diff.reworded.push({ was: was.node, now: now.node });
 		}
-		if (unpaired.length === 0) continue;
-		const nodes = unpaired.map((block) => block.node);
-		const [first] = hunk.newBlocks;
-		if (first) diff.removed.push({ nodes, before: first.node });
-		else if (hunk.previous)
-			diff.removed.push({ nodes, after: hunk.previous.node });
-		else diff.removed.push({ nodes, parent });
 	}
 }
 
@@ -51,7 +48,7 @@ export function diffBlocks<T>(
 	oldBlocks: DiffBlock<T>[],
 	newBlocks: DiffBlock<T>[],
 ): BlockDiff<T> {
-	const diff: BlockDiff<T> = { added: [], removed: [] };
+	const diff: BlockDiff<T> = { added: [], removed: [], reworded: [] };
 	collectDiff(oldBlocks, newBlocks, undefined, diff);
 	return diff;
 }

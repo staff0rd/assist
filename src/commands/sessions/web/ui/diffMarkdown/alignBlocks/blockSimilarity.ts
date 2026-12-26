@@ -1,5 +1,5 @@
 import { childBlocks, type MarkdownBlock } from "../childBlocks";
-import { REWORDED, wordOverlap } from "./wordOverlap";
+import { rewordedScore } from "../../../../../../shared/wordDiff/rewordedScore";
 
 const ALWAYS_PAIRED = new Set(["UL", "OL", "SUMMARY"]);
 
@@ -22,11 +22,6 @@ export function blockSimilarity(was: MarkdownBlock[], now: MarkdownBlock[]) {
 		const a = before[i];
 		const b = after[j];
 		if (a.kind !== b.kind || a.shape === "whole") return 0;
-		const overlap = Math.max(
-			wordOverlap(a.all, b.all),
-			wordOverlap(a.opening, b.opening),
-		);
-		if (overlap >= REWORDED) return overlap;
-		return ALWAYS_PAIRED.has(a.kind) ? 0.01 : 0;
+		return rewordedScore(a, b) || (ALWAYS_PAIRED.has(a.kind) ? 0.01 : 0);
 	};
 }

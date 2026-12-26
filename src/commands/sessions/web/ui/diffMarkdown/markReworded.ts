@@ -2,7 +2,7 @@ import type { MarkdownBlock } from "./childBlocks";
 import { markBlock } from "./markBlock";
 import { insertDeleted } from "./markReworded/insertDeleted";
 import { type InlineToken, inlineTokens } from "./markReworded/inlineTokens";
-import { wordHunks } from "./markReworded/wordHunks";
+import { wordHunks } from "../../../../../shared/wordDiff/wordHunks";
 import { wrapInserted } from "./markReworded/wrapInserted";
 
 function blockTokens({ nodes }: MarkdownBlock): InlineToken[] {

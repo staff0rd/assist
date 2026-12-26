@@ -1,5 +1,5 @@
 import { inlineTokens } from "../diffMarkdown/markReworded/inlineTokens";
-import { wordHunks } from "../diffMarkdown/markReworded/wordHunks";
+import { wordHunks } from "../../../../../shared/wordDiff/wordHunks";
 
 type CriterionWords = { kind: "same" | "del" | "ins"; text: string };
 
