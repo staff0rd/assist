@@ -1,4 +1,5 @@
 import type { Command } from "commander";
+import { resolveWebServer } from "../../shared/webServers/resolveWebServer";
 import type { ProposeOptions } from "./rulesPropose";
 
 function withProposeOptions(command: Command): Command {
@@ -13,8 +14,7 @@ function withProposeOptions(command: Command): Command {
 		)
 		.option(
 			"--server <url>",
-			"assist web server to file the proposal with",
-			"http://localhost:3100",
+			"assist web server to file the proposal with (default: the one running on this computer, else http://localhost:3100)",
 		);
 }
 
@@ -23,7 +23,10 @@ export function registerRulesPropose(rulesCommand: Command): void {
 		.command("propose")
 		.description(
 			"Propose a change to an existing rule for approval on the Rules page; nothing is written until it is approved there",
-		);
+		)
+		.hook("preAction", (_propose, action) => {
+			action.setOptionValue("server", resolveWebServer(action.opts().server));
+		});
 
 	withProposeOptions(
 		proposeCommand

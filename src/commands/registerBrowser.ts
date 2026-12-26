@@ -7,6 +7,7 @@ import { registerBrowserProbes } from "./browser/registerBrowserProbes";
 import { registerBrowserTrees } from "./browser/registerBrowserTrees";
 import { withTargetOptions } from "./browser/withTargetOptions";
 import { lazyAction } from "../shared/lazyAction";
+import { resolveWebServer } from "../shared/webServers/resolveWebServer";
 import { withDoingOption } from "./browser/withDoingOption";
 
 export function registerBrowser(program: Command): void {
@@ -17,6 +18,10 @@ export function registerBrowser(program: Command): void {
 		);
 
 	configHelp(browser, browserConfigHelp);
+
+	browser.hook("preAction", (_browser, action) => {
+		action.setOptionValue("server", resolveWebServer(action.opts().server));
+	});
 
 	registerBrowserProbes(browser);
 

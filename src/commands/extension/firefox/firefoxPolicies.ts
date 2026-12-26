@@ -1,7 +1,8 @@
+import { DEFAULT_WEB_SERVER } from "../../../shared/webServers/resolveWebServer";
+
 type Policies = Record<string, unknown>;
 
 const EXTENSION_ID = "assist@staff0rd.github.io";
-const WEB_SERVER_ORIGIN = "http://localhost:3100";
 
 function asObject(value: unknown): Policies {
 	return value && typeof value === "object" && !Array.isArray(value)
@@ -9,20 +10,22 @@ function asObject(value: unknown): Policies {
 		: {};
 }
 
-function withOrigin(value: unknown): string[] {
+function withOrigin(value: unknown, origin: string): string[] {
 	const allow = Array.isArray(value)
 		? value.filter((origin): origin is string => typeof origin === "string")
 		: [];
-	return allow.includes(WEB_SERVER_ORIGIN)
-		? allow
-		: [...allow, WEB_SERVER_ORIGIN];
+	return allow.includes(origin) ? allow : [...allow, origin];
 }
 
 /**
  * normal_installed (not force_installed) so the options page's Install link
  * can replace the add-on in place from the web server without a restart.
  */
-export function firefoxPolicies(existing: Policies, xpiUrl: string): Policies {
+export function firefoxPolicies(
+	existing: Policies,
+	xpiUrl: string,
+	webServer = DEFAULT_WEB_SERVER,
+): Policies {
 	const installPermission = asObject(existing.InstallAddonsPermission);
 	return {
 		...existing,
@@ -36,7 +39,7 @@ export function firefoxPolicies(existing: Policies, xpiUrl: string): Policies {
 		},
 		InstallAddonsPermission: {
 			...installPermission,
-			Allow: withOrigin(installPermission.Allow),
+			Allow: withOrigin(installPermission.Allow, new URL(webServer).origin),
 		},
 		Preferences: {
 			...asObject(existing.Preferences),

@@ -2,8 +2,7 @@ import type { Command } from "commander";
 
 export const SERVER_OPTION = [
 	"--server <url>",
-	"assist web server the extension connects to",
-	"http://localhost:3100",
+	"assist web server the extension connects to (default: the one running on this computer, else http://localhost:3100)",
 ] as const;
 
 export const BROWSER_OPTION = [

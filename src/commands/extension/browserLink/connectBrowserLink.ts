@@ -1,4 +1,5 @@
 import { SERVER_URL_KEY } from "../sendToAssist/assistServerUrl";
+import { adoptClaimServer } from "./adoptClaimServer";
 import { browserApi } from "./browserApi";
 import { BROWSER_LINK_ALARM } from "./types";
 import { buildLinkHello } from "./buildLinkHello";
@@ -35,14 +36,17 @@ export function connectBrowserLink(): void {
 	api.windows?.onRemoved?.addListener(() =>
 		link.send({ type: "window-closed" }),
 	);
-	watchAgentClaims(api, (code) => {
+	watchAgentClaims(api, (code, pageUrl) => {
 		role.claimWith(code);
+		void adoptClaimServer(pageUrl);
 		link.introduce();
 		link.ensure();
 	});
 	api.runtime.onUpdateAvailable?.addListener(() => api.runtime.reload?.());
 	api.storage?.onChanged.addListener((changes) => {
-		if (SERVER_URL_KEY in changes) link.close();
+		if (!(SERVER_URL_KEY in changes)) return;
+		link.close();
+		link.ensure();
 	});
 	link.ensure();
 }

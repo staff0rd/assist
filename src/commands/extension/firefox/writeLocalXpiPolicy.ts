@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { resolveWebServer } from "../../../shared/webServers/resolveWebServer";
 import { localXpiPath } from "../localXpiPath";
 import { packExtension } from "../packExtension";
 import type { PolicyTarget } from "./developerEditionPolicyTarget";
@@ -19,7 +20,14 @@ export async function writeLocalXpiPolicy(target: PolicyTarget) {
 }
 
 function writePolicy(target: PolicyTarget, xpiUrl: string) {
+	const webServer = resolveWebServer();
 	return target.kind === "file"
-		? { changed: writePoliciesFile(target.path, xpiUrl), where: target.path }
-		: { changed: writeRegistryPolicies(xpiUrl), where: POLICY_KEY };
+		? {
+				changed: writePoliciesFile(target.path, xpiUrl, webServer),
+				where: target.path,
+			}
+		: {
+				changed: writeRegistryPolicies(xpiUrl, undefined, webServer),
+				where: POLICY_KEY,
+			};
 }

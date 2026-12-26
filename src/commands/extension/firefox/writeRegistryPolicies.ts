@@ -39,11 +39,12 @@ function writeError(name: string, output: string): Error {
 export function writeRegistryPolicies(
 	xpiUrl: string,
 	reg: RunReg = runReg,
+	webServer?: string,
 ): boolean {
 	const existing = Object.fromEntries(
 		VALUES.map((name) => [name, readValue(reg, name)]),
 	);
-	const next = firefoxPolicies(existing, xpiUrl);
+	const next = firefoxPolicies(existing, xpiUrl, webServer);
 	let changed = false;
 	for (const name of VALUES) {
 		const json = JSON.stringify(next[name]);

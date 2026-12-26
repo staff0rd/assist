@@ -2921,7 +2921,8 @@ Options:
                    repo root's
   --path <path>    Repo path the proposal belongs to, exactly as the Rules page has it (default:
                    cwd)
-  --server <url>   assist web server to file the proposal with (default: "http://localhost:3100")
+  --server <url>   assist web server to file the proposal with (default: the one running on this
+                   computer, else http://localhost:3100)
   -h, --help       display help for command
 
 === assist rules propose delete --help
@@ -2934,7 +2935,8 @@ Options:
                   --scopes'), or claude-md:<dir>/ for a CLAUDE.md, with a bare claude-md: for the
                   repo root's
   --path <path>   Repo path the proposal belongs to, exactly as the Rules page has it (default: cwd)
-  --server <url>  assist web server to file the proposal with (default: "http://localhost:3100")
+  --server <url>  assist web server to file the proposal with (default: the one running on this
+                  computer, else http://localhost:3100)
   -h, --help      display help for command
 
 === assist rules shared --help
@@ -3495,7 +3497,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   -h, --help         display help for command
 
 === assist browser open --help
@@ -3506,7 +3509,8 @@ extension to connect and print its status. Opens nothing when that profile is al
 other connected browsers don't count
 
 Options:
-  --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>  assist web server the extension connects to (default: the one running on this
+                  computer, else http://localhost:3100)
   -h, --help      display help for command
 
 Config:
@@ -3526,7 +3530,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3546,7 +3551,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3564,7 +3570,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3587,7 +3594,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3606,7 +3614,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3625,7 +3634,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3645,7 +3655,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3665,7 +3676,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3684,7 +3696,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3706,7 +3719,8 @@ Options:
                   (`browser.agentProfile`), and reach all of its windows instead of only this
                   session's. Only for when the user asks for help on a page they have open, or a
                   rule names another profile
-  --server <url>  assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>  assist web server the extension connects to (default: the one running on this
+                  computer, else http://localhost:3100)
   --doing <text>  Required with --open or --focus. Say what you are doing in plain words, such as
                   "Opening order 1042"; the user sees it on the page (1 to 60 characters)
   -h, --help      display help for command
@@ -3728,7 +3742,8 @@ Options:
                      (`browser.agentProfile`), and reach all of its windows instead of only this
                      session's. Only for when the user asks for help on a page they have open, or a
                      rule names another profile
-  --server <url>     assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>     assist web server the extension connects to (default: the one running on this
+                     computer, else http://localhost:3100)
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
@@ -3752,7 +3767,8 @@ Options:
                       (`browser.agentProfile`), and reach all of its windows instead of only this
                       session's. Only for when the user asks for help on a page they have open, or a
                       rule names another profile
-  --server <url>      assist web server the extension connects to (default: "http://localhost:3100")
+  --server <url>      assist web server the extension connects to (default: the one running on this
+                      computer, else http://localhost:3100)
   --doing <text>      Required unless --all. Say what you are doing in plain words, such as "Opening
                       order 1042"; the user sees it on the page (1 to 60 characters)
   -h, --help          display help for command

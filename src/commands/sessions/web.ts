@@ -3,6 +3,7 @@ import { isGitRepo } from "../../shared/getInstallDir";
 import { reExecOnDeclaredNode } from "../../shared/nodeRuntime/reExecOnDeclaredNode";
 import { sweepStagedAttachments } from "../../shared/sweepStagedAttachments";
 import { startWebServer } from "../../shared/web";
+import { recordWebServer } from "../../shared/webServers/recordWebServer";
 import { ensureDaemonRunning } from "./daemon/ensureDaemonRunning";
 import { startTailscaleServe } from "./nodes/startTailscaleServe";
 import { attachSessionSocket } from "./web/attachSessionSocket";
@@ -31,6 +32,7 @@ export async function web(options: {
 		options.initialPath,
 		options.open !== false,
 	);
+	server.once("listening", () => recordWebServer(port));
 	const serverCwd = process.cwd();
 	const ctx: RelayContext = {
 		serverCwd,

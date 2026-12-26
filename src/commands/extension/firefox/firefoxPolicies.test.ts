@@ -68,4 +68,10 @@ describe("firefoxPolicies", () => {
 			Default: false,
 		});
 	});
+
+	it("allows the web server running on another port to install updates", () => {
+		expect(
+			firefoxPolicies({}, URL, "http://localhost:3200").InstallAddonsPermission,
+		).toEqual({ Allow: ["http://localhost:3200"] });
+	});
 });
