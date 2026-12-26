@@ -1,3 +1,15 @@
+# [0.1423.0](https://github.com/staff0rd/assist/compare/v0.1422.0...v0.1423.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* format browser extension docs ([1a0bd62](https://github.com/staff0rd/assist/commit/1a0bd62d74f8e006b12c8c20e743c84543736d0e))
+
+
+### Features
+
+* ask which login a site needs ([a41764a](https://github.com/staff0rd/assist/commit/a41764a10dc76883d5ff478e7d505759e7a9a406))
+
 # [0.1422.0](https://github.com/staff0rd/assist/compare/v0.1421.0...v0.1422.0) (2026-12-26)
 
 
