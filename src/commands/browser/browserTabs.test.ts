@@ -76,12 +76,6 @@ describe("browserTabs --login", () => {
 		]);
 	});
 
-	it("opens a plain tab without --login", async () => {
-		await browserTabs(options);
-		expect(sent).toMatchObject([{ op: "tabs", action: "open" }]);
-		expect(op).not.toHaveBeenCalled();
-	});
-
 	it.each([
 		["an unknown login", { login: "amdin" }, /admin, viewer/],
 		["an inherited key", { login: "toString" }, /admin, viewer/],

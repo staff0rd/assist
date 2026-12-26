@@ -6,7 +6,7 @@ export type LoginItem = {
 };
 
 /** The host a 1Password website URL is for, without `www.`; a URL saved without a scheme counts as https. */
-function websiteHost(href: string): string | undefined {
+export function websiteHost(href: string): string | undefined {
 	const withScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(href)
 		? href
 		: `https://${href}`;

@@ -3472,7 +3472,9 @@ Commands:
                                  leaves submitting the form to you
   navigate [options] <target>    Load an http(s) URL in the target tab (https:// is assumed when no
                                  scheme is given), or go back or forward, then print the tab URL
-                                 once it settles. A URL opens this session's window if it has none
+                                 once it settles. A URL opens this session's window if it has none.
+                                 When several `browser.logins` are for that site and the tab was not
+                                 opened with `tabs --open --login`, loads nothing and lists them
   tabs [options]                 List the tabs in this session's window, or every tab with --browser
                                  (id, window, URL and title; * marks each window's active tab), or
                                  open, close or focus one. The first tab opened starts the session's
@@ -3732,7 +3734,9 @@ Options:
 Usage: assist browser navigate [options] <target>
 
 Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or
-forward, then print the tab URL once it settles. A URL opens this session's window if it has none
+forward, then print the tab URL once it settles. A URL opens this session's window if it has none.
+When several `browser.logins` are for that site and the tab was not opened with `tabs --open
+--login`, loads nothing and lists them
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
@@ -3756,7 +3760,8 @@ marks each window's active tab), or open, close or focus one. The first tab open
 session's window, which stays open when the session ends
 
 Options:
-  --open <url>    Open an http(s) URL in a new tab
+  --open <url>    Open an http(s) URL in a new tab. When several `browser.logins` are for that site
+                  and --login names none, opens nothing and lists them
   --login <name>  With --open, open the page as this login from `browser.logins`, in a container
                   that keeps its sign-in apart from other logins; needs the 1Password CLI
   --close <id>    Close the tab with this id

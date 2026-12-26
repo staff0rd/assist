@@ -37,7 +37,7 @@ export function registerBrowserActions(command: Command): void {
 			command
 				.command("navigate <target>")
 				.description(
-					"Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or forward, then print the tab URL once it settles. A URL opens this session's window if it has none",
+					"Load an http(s) URL in the target tab (https:// is assumed when no scheme is given), or go back or forward, then print the tab URL once it settles. A URL opens this session's window if it has none. When several `browser.logins` are for that site and the tab was not opened with `tabs --open --login`, loads nothing and lists them",
 				),
 		),
 	).action(lazyAction(() => import("./browserNavigate"), "browserNavigate"));
