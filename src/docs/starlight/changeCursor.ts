@@ -1,3 +1,5 @@
+import { scrollToChange } from "./scrollToChange";
+
 export function changeCursor(changes: Element[][], status: HTMLElement) {
 	let current = -1;
 	status.textContent =
@@ -12,7 +14,7 @@ export function changeCursor(changes: Element[][], status: HTMLElement) {
 			current = (index + changes.length) % changes.length;
 			const change = changes[current];
 			for (const element of change) element.classList.add("assist-diff-focus");
-			change[0].scrollIntoView({ behavior: "smooth", block: "center" });
+			scrollToChange(change);
 			status.textContent = `change ${current + 1} of ${changes.length}`;
 		},
 	};

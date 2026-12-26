@@ -15,7 +15,8 @@ function meta(name: string, content: string) {
 
 export function previewPageMeta(page: PreviewPage) {
 	const metas = [
-		meta(docsFeedbackMarkers.pageMeta, page.id),
+		// Starlight strips the landing page's id to an empty string.
+		meta(docsFeedbackMarkers.pageMeta, page.id || "index"),
 		meta(docsFeedbackMarkers.titleMeta, page.title),
 		meta(docsFeedbackMarkers.sourceMeta, page.source),
 		meta(docsFeedbackMarkers.nodeMeta, page.node),

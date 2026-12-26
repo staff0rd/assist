@@ -7,6 +7,7 @@ import { docsDiffPlugin } from "../src/docs/starlight/docsDiffPlugin";
 import { docsRowMarksPlugin } from "../src/docs/starlight/docsRowMarksPlugin";
 import { docsSectionsPlugin } from "../src/docs/starlight/docsSectionsPlugin";
 import { kbdPlugin } from "../src/docs/starlight/kbdPlugin";
+import { docsView } from "../src/docs/starlight/docsView";
 import { docsSidebar } from "../src/docs/starlight/docsSidebar";
 import { normalizeBasePath } from "../src/docs/starlight/normalizeBasePath";
 import { patchPagefindBundle } from "../src/docs/starlight/patchPagefindBundle";
@@ -79,6 +80,9 @@ export default defineConfig({
 				...(preview ? ["./src/styles/diff.css"] : []),
 			],
 			head: [
+				...(preview
+					? [{ tag: "script" as const, content: docsView.restoreScript }]
+					: []),
 				{
 					tag: "script",
 					content:

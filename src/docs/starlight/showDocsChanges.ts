@@ -5,7 +5,9 @@ import { doneStore } from "./doneStore";
 import { findChanges } from "./findChanges";
 import type { ChangedPage } from "./markChangedPages";
 import { markDonePages } from "./markDonePages";
+import { markRemovedHeadings } from "./markRemovedHeadings";
 import { otherPagesList } from "./otherPagesList";
+import { viewSwitch } from "./viewSwitch";
 
 function metaContent(doc: Document, name: string): string | undefined {
 	return (
@@ -29,9 +31,11 @@ export function showDocsChanges(
 	const content = doc.querySelector(".sl-markdown-content");
 	const index = pages.findIndex((page) => page.id === pageId);
 	if (index === -1 || !content) return;
+	markRemovedHeadings(doc, content);
 	const bar = doc.createElement("aside");
 	bar.className = "assist-diff-nav";
 	bar.append(
+		viewSwitch(doc, content),
 		...changeStepper(doc, findChanges(content), {
 			loop: changeLoop(pages, index, store),
 			store,
