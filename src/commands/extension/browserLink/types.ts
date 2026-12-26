@@ -40,6 +40,17 @@ export type UploadRequest = {
 	base64: string;
 };
 
+export type SigninField = "username" | "password";
+
+/** Credentials for the tab's sign-in form, filled only while the page is on `host`. Never log or echo the values. */
+export type SigninRequest = {
+	op: "signin";
+	url?: string;
+	host: string;
+} & Partial<Record<SigninField, string>>;
+
+export type SigninResult = { filled: SigninField[] };
+
 export type ReadRequest = {
 	op: "read";
 	url?: string;
@@ -68,6 +79,7 @@ type OpRequest =
 	| TabsRequest
 	| ConsoleRequest
 	| ActionRequest
+	| SigninRequest
 	| NavigateRequest;
 
 export type BrowserRequest = OpRequest & { doing?: string };
@@ -104,6 +116,7 @@ export type ProbeResults = {
 	type: ActionResult;
 	upload: ActionResult;
 	navigate: ActionResult;
+	signin: SigninResult;
 };
 
 type ActionResult = Record<never, never>;
@@ -167,6 +180,7 @@ export type ProbeAnswer = {
 		| ReadResult
 		| PageRead
 		| ActionResult
+		| SigninResult
 		| RunApproval;
 };
 

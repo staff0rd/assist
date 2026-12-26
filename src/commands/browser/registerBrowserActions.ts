@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { lazyAction } from "../../shared/lazyAction";
+import { registerBrowserSignin } from "./registerBrowserSignin";
 import { registerBrowserUpload } from "./registerBrowserUpload";
 import {
 	BROWSER_OPTION,
@@ -31,6 +32,8 @@ export function registerBrowserActions(command: Command): void {
 	).action(lazyAction(() => import("./browserType"), "browserType"));
 
 	registerBrowserUpload(command);
+
+	registerBrowserSignin(command);
 
 	withDoingOption(
 		withTargetOptions(

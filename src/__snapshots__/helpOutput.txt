@@ -3461,6 +3461,12 @@ Commands:
                                  ref_N id, firing input and change events, then print the tab URL
                                  once the page settles. Without a ref, uses the page's only file
                                  input, even a hidden one that `assist browser read` does not list
+  signin [options]               Fill the visible username/email and password fields on the target
+                                 tab from the 1Password Login item whose website is on the tab's
+                                 host (or a parent domain of it), reading the values through the
+                                 1Password CLI without printing them. Fills whichever of the fields
+                                 the page shows, then prints the item and the fields filled;
+                                 submitting the form is left to you
   navigate [options] <target>    Load an http(s) URL in the target tab (https:// is assumed when no
                                  scheme is given), or go back or forward, then print the tab URL
                                  once it settles. A URL opens this session's window if it has none
@@ -3482,6 +3488,7 @@ Commands:
 Config:
   assist config set browser.firefoxPath <path> --node # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
   assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+  assist config set browser.opPath <path> --node      # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
 
 === assist browser status --help
 Usage: assist browser status [options]
@@ -3516,6 +3523,7 @@ Options:
 Config:
   assist config set browser.firefoxPath <path> --node # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
   assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+  assist config set browser.opPath <path> --node      # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
 
 === assist browser snapshot --help
 Usage: assist browser snapshot [options]
@@ -3681,6 +3689,30 @@ Options:
   --doing <text>     Required. Say what you are doing in plain words, such as "Opening order 1042";
                      the user sees it on the page (1 to 60 characters)
   -h, --help         display help for command
+
+=== assist browser signin --help
+Usage: assist browser signin [options]
+
+Fill the visible username/email and password fields on the target tab from the 1Password Login item
+whose website is on the tab's host (or a parent domain of it), reading the values through the
+1Password CLI without printing them. Fills whichever of the fields the page shows, then prints the
+item and the fields filled; submitting the form is left to you
+
+Options:
+  --item <name-or-id>  Use this 1Password item instead of matching the tab's host, such as when
+                       several items match
+  --url <substring>    Target the most recently active tab whose URL contains this, instead of the
+                       active tab in this session's window (with --browser, in the focused window)
+  --browser <id>       Send the command to this connected browser (its id or name, as `assist
+                       browser status` prints them) instead of the profile kept for agents
+                       (`browser.agentProfile`), and reach all of its windows instead of only this
+                       session's. Only for when the user asks for help on a page they have open, or
+                       a rule names another profile
+  --server <url>       assist web server the extension connects to (default: the one running on this
+                       computer, else http://localhost:3100)
+  --doing <text>       Required. Say what you are doing in plain words, such as "Opening order
+                       1042"; the user sees it on the page (1 to 60 characters)
+  -h, --help           display help for command
 
 === assist browser navigate --help
 Usage: assist browser navigate [options] <target>

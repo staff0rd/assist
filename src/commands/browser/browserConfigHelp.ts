@@ -11,4 +11,9 @@ export const browserConfigHelp: ConfigHelpEntry[] = [
 		setter: "assist config set browser.agentProfile <name>",
 		note: "the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)",
 	},
+	{
+		key: "browser.opPath",
+		setter: "assist config set browser.opPath <path> --node",
+		note: "the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)",
+	},
 ];

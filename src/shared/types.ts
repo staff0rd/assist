@@ -92,6 +92,7 @@ const assistConfigShape = {
 	browser: z
 		.strictObject({
 			firefoxPath: z.string().min(1).optional(),
+			opPath: z.string().min(1).optional(),
 			agentProfile: firefoxProfileName.default("assist-agent"),
 		})
 		.default({ agentProfile: "assist-agent" }),

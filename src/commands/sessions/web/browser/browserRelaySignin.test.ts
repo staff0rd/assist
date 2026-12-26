@@ -1,0 +1,78 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { browserLink } from "./browserLink";
+import { browserRelay } from "./browserRelay";
+
+vi.mock("./browserLink", () => ({ browserLink: { request: vi.fn() } }));
+
+const SECRET = "hunter2-Sup3rSecret";
+
+async function post(body: unknown) {
+	const server = createServer((req, res) => void browserRelay(req, res));
+	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+	const { port } = server.address() as AddressInfo;
+	try {
+		const response = await fetch(`http://127.0.0.1:${port}/api/browser`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(body),
+		});
+		return { status: response.status, text: await response.text() };
+	} finally {
+		server.close();
+	}
+}
+
+const signin = {
+	op: "signin",
+	host: "www.jbhifi.com.au",
+	username: "me@example.com",
+	password: SECRET,
+	doing: "Signing in to JB Hi-Fi",
+	browser: { agentProfile: "assist-agent" },
+};
+
+function captureConsole() {
+	const lines: string[] = [];
+	const record = (...args: unknown[]) => void lines.push(args.join(" "));
+	for (const method of ["log", "error", "warn", "info"] as const)
+		vi.spyOn(console, method).mockImplementation(record);
+	return lines;
+}
+
+describe("browserRelay signin", () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it("hands the credentials to the extension without logging or echoing them", async () => {
+		const lines = captureConsole();
+		vi.mocked(browserLink.request).mockResolvedValue({
+			ok: true,
+			result: { tabUrl: "https://www.jbhifi.com.au/", filled: ["password"] },
+			version: "1",
+		});
+		const { status, text } = await post(signin);
+		expect(status).toBe(200);
+		expect(vi.mocked(browserLink.request).mock.calls[0][0]).toMatchObject({
+			op: "signin",
+			password: SECRET,
+		});
+		expect(text).not.toContain(SECRET);
+		expect(lines.join("\n")).not.toContain(SECRET);
+	});
+
+	it("does not echo the credentials when the extension fails", async () => {
+		const lines = captureConsole();
+		vi.mocked(browserLink.request).mockRejectedValue(new Error("no link"));
+		const { status, text } = await post(signin);
+		expect(status).toBe(500);
+		expect(text).not.toContain(SECRET);
+		expect(lines.join("\n")).not.toContain(SECRET);
+	});
+
+	it("refuses a malformed signin without echoing it", async () => {
+		const { status, text } = await post({ ...signin, host: "" });
+		expect(status).toBe(400);
+		expect(text).not.toContain(SECRET);
+	});
+});

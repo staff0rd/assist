@@ -3,6 +3,7 @@ import { parseActionRequest } from "./parseActionRequest";
 import { parseConsoleRequest } from "./parseConsoleRequest";
 import { parseNavigateRequest } from "./parseNavigateRequest";
 import { parseReadRequest } from "./parseReadRequest";
+import { parseSigninRequest } from "./parseSigninRequest";
 import { parseTabsRequest } from "./parseTabsRequest";
 import { parseUploadRequest } from "./parseUploadRequest";
 
@@ -21,6 +22,7 @@ export function parseOpRequest(
 	if (op === "console") return parseConsoleRequest(url, fields);
 	if (op === "click" || op === "type") return parseActionRequest(url, fields);
 	if (op === "upload") return parseUploadRequest(url, fields);
+	if (op === "signin") return parseSigninRequest(url, fields);
 	if (op === "navigate") return parseNavigateRequest(url, fields.to);
 	if (op === "read") return parseReadRequest(url, fields);
 	if (op === "run")

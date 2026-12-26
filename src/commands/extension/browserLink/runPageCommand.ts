@@ -20,6 +20,8 @@ export async function runPageCommand(
 	request: Exclude<BrowserRequest, { op: "tabs" | "status" }>,
 	hooks: RequestHooks,
 ): Promise<BrowserReply> {
+	if (request.op === "signin")
+		await sendBadge(api, tab.id, "show", request.doing);
 	if (request.op === "screenshot" || request.op === "console") {
 		await sendBadge(api, tab.id, "show", request.doing);
 		return request.op === "screenshot"

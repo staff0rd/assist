@@ -1,0 +1,41 @@
+import type { SigninField } from "../../extension/browserLink/types";
+import type { OpRunner } from "./createOpRunner";
+
+type OpField = { purpose?: string; value?: string };
+
+type OpItem = {
+	id: string;
+	title: string;
+	vault?: { name?: string };
+	fields?: OpField[];
+};
+
+type Login = { id: string; title: string; vault: string } & Partial<
+	Record<SigninField, string>
+>;
+
+function purposeValue(fields: OpField[], purpose: string): string | undefined {
+	const value = fields.find((field) => field.purpose === purpose)?.value;
+	return value || undefined;
+}
+
+/** Reads the item's username and password into this process; they are never printed. */
+export async function readLogin(op: OpRunner, item: string): Promise<Login> {
+	const {
+		id,
+		title,
+		vault,
+		fields = [],
+	} = JSON.parse(
+		await op(["item", "get", item, "--reveal", "--format", "json"]),
+	) as OpItem;
+	const username = purposeValue(fields, "USERNAME");
+	const password = purposeValue(fields, "PASSWORD");
+	return {
+		id,
+		title,
+		vault: vault?.name ?? "",
+		...(username !== undefined && { username }),
+		...(password !== undefined && { password }),
+	};
+}

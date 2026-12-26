@@ -1,0 +1,151 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BrowserRequest } from "../../extension/browserLink/types";
+import { requestBrowser } from "../requestBrowser";
+import { browserSignin } from "./browserSignin";
+import { createOpRunner } from "./createOpRunner";
+
+vi.mock("../requestBrowser", () => ({ requestBrowser: vi.fn() }));
+vi.mock("./createOpRunner", () => ({ createOpRunner: vi.fn() }));
+vi.mock("../../../shared/loadConfig", () => ({
+	loadConfig: () => ({ browser: { agentProfile: "assist-agent" } }),
+}));
+
+const SECRET = "hunter2-Sup3rSecret";
+const USERNAME = "shopper@example.com";
+
+const items = [
+	{
+		id: "au1",
+		title: "JB Hi-Fi",
+		vault: { name: "Private" },
+		urls: [{ href: "https://www.jbhifi.com.au" }],
+	},
+	{
+		id: "nz1",
+		title: "JB Hi-Fi NZ",
+		vault: { name: "Private" },
+		urls: [{ href: "https://www.jbhifi.co.nz" }],
+	},
+];
+
+function login(id: string, title: string) {
+	return {
+		id,
+		title,
+		vault: { name: "Private" },
+		fields: [
+			{ id: "username", purpose: "USERNAME", value: USERNAME },
+			{ id: "password", purpose: "PASSWORD", value: SECRET },
+			{ id: "notes", purpose: "NOTES", value: "" },
+		],
+	};
+}
+
+const opCalls: string[][] = [];
+const sent: BrowserRequest[] = [];
+const output: string[] = [];
+
+function relay(tabUrl: string, filled = ["username", "password"]) {
+	vi.mocked(requestBrowser).mockImplementation((async (
+		_target: unknown,
+		request: BrowserRequest,
+	) => {
+		sent.push(request);
+		return request.op === "status"
+			? { ok: true, result: { tabUrl, contentScript: true }, version: "1" }
+			: { ok: true, result: { tabUrl, filled }, version: "1" };
+	}) as unknown as typeof requestBrowser);
+}
+
+const options = {
+	doing: "Signing in to JB Hi-Fi",
+	server: "http://localhost:3100",
+};
+
+describe("browserSignin", () => {
+	beforeEach(() => {
+		opCalls.length = 0;
+		sent.length = 0;
+		output.length = 0;
+		vi.mocked(createOpRunner).mockReturnValue(async (args) => {
+			opCalls.push(args);
+			if (args[1] === "list") return JSON.stringify(items);
+			return JSON.stringify(
+				args[2] === "nz1"
+					? login("nz1", "JB Hi-Fi NZ")
+					: login("au1", "JB Hi-Fi"),
+			);
+		});
+		const record = (...args: unknown[]) => void output.push(args.join(" "));
+		vi.spyOn(console, "log").mockImplementation(record);
+		vi.spyOn(console, "error").mockImplementation(record);
+		vi.spyOn(process, "exit").mockImplementation((() => {
+			throw new Error("exit");
+		}) as never);
+	});
+	afterEach(() => vi.restoreAllMocks());
+
+	it("fills the tab from the item for its host and names the item and fields", async () => {
+		relay("https://www.jbhifi.com.au/account/login");
+		await browserSignin(options);
+		expect(opCalls[1]).toEqual([
+			"item",
+			"get",
+			"au1",
+			"--reveal",
+			"--format",
+			"json",
+		]);
+		expect(sent[1]).toEqual({
+			op: "signin",
+			url: undefined,
+			doing: options.doing,
+			host: "www.jbhifi.com.au",
+			username: USERNAME,
+			password: SECRET,
+		});
+		expect(output).toContain(
+			'filled username and password from 1Password item "JB Hi-Fi" (vault Private)',
+		);
+	});
+
+	it("keeps the secret out of op's arguments, the output and the --doing text", async () => {
+		relay("https://www.jbhifi.com.au/account/login");
+		await browserSignin(options);
+		expect(opCalls.flat().join(" ")).not.toContain(SECRET);
+		expect(process.argv.join(" ")).not.toContain(SECRET);
+		expect(output.join("\n")).not.toContain(SECRET);
+		expect(output.join("\n")).not.toContain(USERNAME);
+		expect(sent.map((request) => request.doing).join(" ")).not.toContain(
+			SECRET,
+		);
+	});
+
+	it("uses --item instead of matching the host", async () => {
+		relay("https://www.jbhifi.com.au/account/login", ["password"]);
+		await browserSignin({ ...options, item: "nz1" });
+		expect(opCalls).toEqual([
+			["item", "get", "nz1", "--reveal", "--format", "json"],
+		]);
+		expect(output).toContain(
+			'filled password from 1Password item "JB Hi-Fi NZ" (vault Private)',
+		);
+	});
+
+	it("exits non-zero listing the candidates when nothing matches", async () => {
+		relay("https://www.jbhifi.co.uk/login");
+		await expect(browserSignin(options)).rejects.toThrow("exit");
+		expect(output.join("\n")).toMatch(
+			/no 1Password Login item has a website on www\.jbhifi\.co\.uk[\s\S]*JB Hi-Fi \(vault Private, id au1\)[\s\S]*JB Hi-Fi NZ \(vault Private, id nz1\)/,
+		);
+		expect(sent).toHaveLength(1);
+		expect(opCalls).toHaveLength(1);
+	});
+
+	it("refuses a tab that is not on a website", async () => {
+		relay("about:blank");
+		await expect(browserSignin(options)).rejects.toThrow("exit");
+		expect(output.join("\n")).toMatch(/not on a website/);
+		expect(opCalls).toHaveLength(0);
+	});
+});

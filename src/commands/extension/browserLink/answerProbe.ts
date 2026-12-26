@@ -1,4 +1,5 @@
 import { actOnRef } from "./actOnRef";
+import { fillSignin } from "./fillSignin";
 import { pageRefs } from "./createRefMap";
 import { inspectPage } from "./inspectPage";
 import { isActionRequest } from "./isActionRequest";
@@ -27,6 +28,8 @@ export async function answerProbe(
 			await actOnRef(pageRefs, request);
 			return { running: true, result: {} };
 		}
+		if (request.op === "signin")
+			return { running: true, result: await fillSignin(request) };
 		if (request.op === "run")
 			return {
 				running: true,
