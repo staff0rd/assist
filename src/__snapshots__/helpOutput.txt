@@ -3464,8 +3464,9 @@ Commands:
   signin [options]               Fill the visible username/email, password and one-time code fields
                                  on the target tab, or in the iframe named by --frame, from the
                                  1Password Login item whose website is on that page's host (or a
-                                 parent domain of it), reading the values through the 1Password CLI
-                                 without printing them. Fills whichever of the fields the page
+                                 parent domain of it), or in a tab opened with `tabs --open --login`
+                                 from that login's item, reading the values through the 1Password
+                                 CLI without printing them. Fills whichever of the fields the page
                                  shows, so a multi-step sign-in (username, then password, then code)
                                  takes a run per step; prints the item and the fields filled and
                                  leaves submitting the form to you
@@ -3488,9 +3489,10 @@ Commands:
   help [command]                 display help for command
 
 Config:
-  assist config set browser.firefoxPath <path> --node # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
-  assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
-  assist config set browser.opPath <path> --node      # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
+  assist config set browser.firefoxPath <path> --node                            # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
+  assist config set browser.agentProfile <name>                                  # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+  assist config set browser.logins '{"<name>":{"item":"<item>","use":"<when>"}}' # named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it per repo, in the repo's assist.yml or under its entry in ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one
+  assist config set browser.opPath <path> --node                                 # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
 
 === assist browser status --help
 Usage: assist browser status [options]
@@ -3523,9 +3525,10 @@ Options:
   -h, --help      display help for command
 
 Config:
-  assist config set browser.firefoxPath <path> --node # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
-  assist config set browser.agentProfile <name>       # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
-  assist config set browser.opPath <path> --node      # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
+  assist config set browser.firefoxPath <path> --node                            # the Firefox program `assist browser open` starts and whose running state `assist browser` reports; no other install is tried. Under WSL, give the Windows path (default: Firefox Developer Edition's standard install path)
+  assist config set browser.agentProfile <name>                                  # the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)
+  assist config set browser.logins '{"<name>":{"item":"<item>","use":"<when>"}}' # named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it per repo, in the repo's assist.yml or under its entry in ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one
+  assist config set browser.opPath <path> --node                                 # the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)
 
 === assist browser snapshot --help
 Usage: assist browser snapshot [options]
@@ -3697,13 +3700,14 @@ Usage: assist browser signin [options]
 
 Fill the visible username/email, password and one-time code fields on the target tab, or in the
 iframe named by --frame, from the 1Password Login item whose website is on that page's host (or a
-parent domain of it), reading the values through the 1Password CLI without printing them. Fills
-whichever of the fields the page shows, so a multi-step sign-in (username, then password, then code)
-takes a run per step; prints the item and the fields filled and leaves submitting the form to you
+parent domain of it), or in a tab opened with `tabs --open --login` from that login's item, reading
+the values through the 1Password CLI without printing them. Fills whichever of the fields the page
+shows, so a multi-step sign-in (username, then password, then code) takes a run per step; prints the
+item and the fields filled and leaves submitting the form to you
 
 Options:
-  --item <name-or-id>   Use this 1Password item instead of matching the page's host, such as when
-                        several items match
+  --item <name-or-id>   Use this 1Password item instead of the tab's login or matching the page's
+                        host, such as when several items match
   --frame <ref>         Sign in to the page embedded by this iframe (its ref from `assist browser
                         read`), such as a payment provider inside a checkout, matching items against
                         that page's host
@@ -3753,6 +3757,8 @@ session's window, which stays open when the session ends
 
 Options:
   --open <url>    Open an http(s) URL in a new tab
+  --login <name>  With --open, open the page as this login from `browser.logins`, in a container
+                  that keeps its sign-in apart from other logins; needs the 1Password CLI
   --close <id>    Close the tab with this id
   --focus <id>    Make the tab with this id active and bring its window forward, without taking
                   keyboard focus

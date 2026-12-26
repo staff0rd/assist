@@ -36,7 +36,11 @@ type BrowserApi = {
 			tabId: number,
 			props: { url: string } | { active: true },
 		) => Promise<unknown>;
-		create?: (props: { url: string; windowId?: number }) => Promise<BrowserTab>;
+		create?: (props: {
+			url: string;
+			windowId?: number;
+			cookieStoreId?: string;
+		}) => Promise<BrowserTab>;
 		remove?: (tabId: number) => Promise<void>;
 		captureTab?: (tabId: number, options: { format: "png" }) => Promise<string>;
 		goBack?: (tabId: number) => Promise<void>;
@@ -59,6 +63,7 @@ type BrowserApi = {
 		}>;
 		create: (data: {
 			url: string;
+			cookieStoreId?: string;
 			type?: "popup";
 			focused?: boolean;
 			width?: number;
@@ -96,6 +101,14 @@ type BrowserApi = {
 		}) => Promise<{ result?: unknown }[]>;
 	};
 	userScripts?: UserScriptsApi;
+	contextualIdentities?: {
+		query: (filter: { name?: string }) => Promise<{ cookieStoreId: string }[]>;
+		create: (details: {
+			name: string;
+			color: string;
+			icon: string;
+		}) => Promise<{ cookieStoreId: string }>;
+	};
 };
 
 export function browserApi(): BrowserApi | undefined {

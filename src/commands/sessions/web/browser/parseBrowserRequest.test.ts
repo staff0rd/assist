@@ -184,6 +184,19 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 			{ op: "tabs", action: "open", to: "https://example.com/" },
 		],
 		[
+			{
+				action: "open-login",
+				to: "example.com",
+				login: { name: "admin", itemId: "it1" },
+			},
+			{
+				op: "tabs",
+				action: "open-login",
+				to: "https://example.com/",
+				login: { name: "admin", itemId: "it1" },
+			},
+		],
+		[
 			{ action: "focus", tabId: 4 },
 			{ op: "tabs", action: "focus", tabId: 4 },
 		],
@@ -200,6 +213,8 @@ describe("parseBrowserRequest find, screenshot and tabs", () => {
 	it.each([
 		{ action: "open", to: "back" },
 		{ action: "open", to: "file:///etc/passwd" },
+		{ action: "open-login", to: "example.com" },
+		{ action: "open-login", to: "example.com", login: { name: "admin" } },
 		{ action: "close" },
 		{ action: "focus", tabId: -1 },
 		{ action: "focus", tabId: "4" },

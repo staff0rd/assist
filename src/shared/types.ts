@@ -94,6 +94,12 @@ const assistConfigShape = {
 			firefoxPath: z.string().min(1).optional(),
 			opPath: z.string().min(1).optional(),
 			agentProfile: firefoxProfileName.default("assist-agent"),
+			logins: z
+				.record(
+					z.string().min(1),
+					z.strictObject({ item: z.string().min(1), use: z.string().min(1) }),
+				)
+				.optional(),
 		})
 		.default({ agentProfile: "assist-agent" }),
 	devlog: z

@@ -7,6 +7,7 @@ export function formatTabs(tabs: TabSummary[]): string {
 			[
 				`${tab.id}${tab.active ? "*" : ""}`,
 				...(tab.windowId === undefined ? [] : [`window=${tab.windowId}`]),
+				...(tab.login === undefined ? [] : [`login=${tab.login}`]),
 				tab.url ?? "(no url)",
 				...(tab.title ? [JSON.stringify(tab.title)] : []),
 			].join(" "),

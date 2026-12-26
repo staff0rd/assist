@@ -1,6 +1,6 @@
 import type { browserApi } from "./browserApi";
 import { openTabs } from "./openTabs";
-import { pickTargetTab } from "./pickTargetTab";
+import { type BrowserTab, pickTargetTab } from "./pickTargetTab";
 import type { BrowserReply, WindowOwner } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -9,10 +9,7 @@ export async function findTargetTab(
 	api: Api,
 	url: string | undefined,
 	owner?: WindowOwner,
-): Promise<
-	| { id: number; url?: string; active: boolean; windowId?: number }
-	| (BrowserReply & { ok: false })
-> {
+): Promise<(BrowserTab & { id: number }) | (BrowserReply & { ok: false })> {
 	const [tabs, focused] = await Promise.all([
 		openTabs(api, owner),
 		api.windows?.getLastFocused().catch(() => undefined),
@@ -37,5 +34,6 @@ export async function findTargetTab(
 		url: tab.url,
 		active: tab.active,
 		windowId: tab.windowId,
+		cookieStoreId: tab.cookieStoreId,
 	};
 }

@@ -14,7 +14,11 @@ export async function approvedScriptRunner(
 	if (!granted) {
 		// why: openOptionsPage can cover the page another session is on
 		const opening = owner
-			? openTabInOwnWindow(api, api.runtime.getURL("options.html"), owner)
+			? openTabInOwnWindow(
+					api,
+					{ url: api.runtime.getURL("options.html") },
+					owner,
+				)
 			: api.runtime.openOptionsPage?.();
 		await opening?.catch(() => undefined);
 		return "the assist extension lacks the optional userScripts permission; click Allow scripts on the extension's options page (opened in Firefox now) and run again";

@@ -12,6 +12,12 @@ export const browserConfigHelp: ConfigHelpEntry[] = [
 		note: "the Firefox profile kept for agents, which `assist browser` commands go to without --browser and `assist browser open` creates if it is missing and starts. Sign-ins and site permissions given there are kept (default: assist-agent)",
 	},
 	{
+		key: "browser.logins",
+		setter:
+			'assist config set browser.logins \'{"<name>":{"item":"<item>","use":"<when>"}}\'',
+		note: "named logins for sites that have several, each kept signed in separately in its own container by `assist browser tabs --open <url> --login <name>`. `item` is the 1Password item's name or ID, never a username or password; `use` tells an agent when to choose the login. Set it per repo, in the repo's assist.yml or under its entry in ~/.assist.yml. Setting it replaces every login in that file, so edit the file to add one",
+	},
+	{
 		key: "browser.opPath",
 		setter: "assist config set browser.opPath <path> --node",
 		note: "the 1Password CLI `assist browser signin` runs to read the site's login (default: `op` on PATH, then under WSL the Windows `op.exe` on PATH, which the 1Password desktop app can unlock)",

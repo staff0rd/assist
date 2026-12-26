@@ -5,6 +5,7 @@ export type BrowserTab = {
 	active: boolean;
 	windowId?: number;
 	lastAccessed?: number;
+	cookieStoreId?: string;
 };
 
 function mostRecent(tabs: BrowserTab[]): BrowserTab | undefined {

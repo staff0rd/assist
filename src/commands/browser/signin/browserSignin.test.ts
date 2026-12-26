@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
 	BrowserRequest,
 	SigninRequest,
+	TabLogin,
 } from "../../extension/browserLink/types";
 import { requestBrowser } from "../requestBrowser";
 import { browserSignin } from "./browserSignin";
@@ -69,6 +70,7 @@ function relay(
 	tabUrl: string,
 	filled = ["username", "password"],
 	frameHost = "www.paypal.com",
+	login?: TabLogin,
 ) {
 	vi.mocked(requestBrowser).mockImplementation((async (
 		_target: unknown,
@@ -78,7 +80,7 @@ function relay(
 		if (request.op === "status")
 			return {
 				ok: true,
-				result: { tabUrl, contentScript: true },
+				result: { tabUrl, contentScript: true, login },
 				version: "1",
 			};
 		const signin = request as SigninRequest;
@@ -167,6 +169,41 @@ describe("browserSignin", () => {
 		);
 	});
 
+	it("uses the item of the login the tab was opened as, on any host of its sign-in", async () => {
+		relay("https://login.idp.example/", ["password"], "", {
+			name: "nz",
+			itemId: "nz1",
+		});
+		await browserSignin(options);
+		expect(opCalls).toEqual([
+			["item", "get", "nz1", "--reveal", "--format", "json"],
+		]);
+		expect(sent[1]).toMatchObject({ host: "login.idp.example" });
+	});
+
+	it("prefers --item over the tab's login", async () => {
+		relay("https://www.jbhifi.co.nz/", ["password"], "", {
+			name: "nz",
+			itemId: "nz1",
+		});
+		await browserSignin({ ...options, item: "au1" });
+		expect(opCalls[0]?.[2]).toBe("au1");
+	});
+
+	it("keeps the tab's login out of another service's embedded page", async () => {
+		relay(
+			"https://www.jbhifi.com.au/checkout",
+			["password"],
+			"www.paypal.com",
+			{
+				name: "au",
+				itemId: "au1",
+			},
+		);
+		await browserSignin({ ...options, frame: "ref_7" });
+		expect(opCalls[1]?.[2]).toBe("pp1");
+	});
+
 	it("exits non-zero listing the candidates when nothing matches", async () => {
 		relay("https://www.jbhifi.co.uk/login");
 		await expect(browserSignin(options)).rejects.toThrow("exit");
@@ -180,14 +217,14 @@ describe("browserSignin", () => {
 	it("signs in to the page in --frame, matching items against its host", async () => {
 		relay("https://www.jbhifi.com.au/checkout", ["username", "password"]);
 		await browserSignin({ ...options, frame: "ref_7" });
-		expect(sent[0]).toEqual({
+		expect(sent[1]).toEqual({
 			op: "signin",
 			url: undefined,
 			doing: options.doing,
 			frame: "ref_7",
 		});
 		expect(opCalls[1]?.[2]).toBe("pp1");
-		expect(sent[1]).toMatchObject({
+		expect(sent[2]).toMatchObject({
 			op: "signin",
 			frame: "ref_7",
 			host: "www.paypal.com",

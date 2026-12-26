@@ -14,9 +14,15 @@ function listItems(items: LoginItem[]): string[] {
 	return lines;
 }
 
-/** The one Login item whose website is on the tab's host, or an error listing the candidates to pick from with --item. */
-export function pickLoginItem(items: LoginItem[], tabHost: string): LoginItem {
+/** The one Login item whose website is on the tab's host (the one with `preferredId` when several are), or an error listing the candidates to pick from with --item. */
+export function pickLoginItem(
+	items: LoginItem[],
+	tabHost: string,
+	preferredId?: string,
+): LoginItem {
 	const { matches, nearMisses } = matchLoginItems(items, tabHost);
+	const preferred = matches.find(({ id }) => id === preferredId);
+	if (preferred) return preferred;
 	if (matches.length === 1) return matches[0];
 	if (matches.length > 1)
 		throw new Error(

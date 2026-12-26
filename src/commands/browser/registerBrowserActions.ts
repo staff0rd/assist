@@ -1,12 +1,9 @@
 import type { Command } from "commander";
 import { lazyAction } from "../../shared/lazyAction";
 import { registerBrowserSignin } from "./registerBrowserSignin";
+import { registerBrowserTabs } from "./registerBrowserTabs";
 import { registerBrowserUpload } from "./registerBrowserUpload";
-import {
-	BROWSER_OPTION,
-	SERVER_OPTION,
-	withTargetOptions,
-} from "./withTargetOptions";
+import { withTargetOptions } from "./withTargetOptions";
 import { withDoingOption } from "./withDoingOption";
 
 export function registerBrowserActions(command: Command): void {
@@ -45,20 +42,5 @@ export function registerBrowserActions(command: Command): void {
 		),
 	).action(lazyAction(() => import("./browserNavigate"), "browserNavigate"));
 
-	withDoingOption(
-		command
-			.command("tabs")
-			.description(
-				"List the tabs in this session's window, or every tab with --browser (id, window, URL and title; * marks each window's active tab), or open, close or focus one. The first tab opened starts the session's window, which stays open when the session ends",
-			)
-			.option("--open <url>", "Open an http(s) URL in a new tab")
-			.option("--close <id>", "Close the tab with this id")
-			.option(
-				"--focus <id>",
-				"Make the tab with this id active and bring its window forward, without taking keyboard focus",
-			)
-			.option(...BROWSER_OPTION)
-			.option(...SERVER_OPTION),
-		{ with: ["open", "focus"] },
-	).action(lazyAction(() => import("./browserTabs"), "browserTabs"));
+	registerBrowserTabs(command);
 }

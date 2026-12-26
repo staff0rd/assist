@@ -48,6 +48,12 @@ describe("extension manifest", () => {
 		);
 	});
 
+	it("may open tabs in containers, with permissions Firefox grants an update without asking the user", () => {
+		expect(manifest.permissions).toEqual(
+			expect.arrayContaining(["contextualIdentities", "cookies"]),
+		);
+	});
+
 	it("makes the assist icon loadable on every host it can inject into, including granted https sites", () => {
 		const iconMatches = manifest.web_accessible_resources
 			.filter((r) => r.resources.includes("icons/assist-32.png"))

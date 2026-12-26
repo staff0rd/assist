@@ -1,7 +1,7 @@
 import type { BrowserTab } from "./pickTargetTab";
-import type { TabSummary } from "./types";
+import type { TabLogin, TabSummary } from "./types";
 
-export function tabSummaries(tab: BrowserTab): TabSummary[] {
+export function tabSummaries(tab: BrowserTab, login?: TabLogin): TabSummary[] {
 	if (tab.id === undefined) return [];
 	return [
 		{
@@ -10,6 +10,7 @@ export function tabSummaries(tab: BrowserTab): TabSummary[] {
 			windowId: tab.windowId,
 			title: tab.title,
 			url: tab.url,
+			...(login && { login: login.name }),
 		},
 	];
 }

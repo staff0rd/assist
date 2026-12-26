@@ -1,47 +1,31 @@
 import chalk from "chalk";
 import type { TabsAction } from "../extension/browserLink/types";
-import { navigateTarget } from "../extension/browserLink/navigateTarget";
 import { formatTabs } from "./formatTabs";
+import { chooseLogin } from "./login/chooseLogin";
 import { requestTab } from "./requestTab";
+import { type TabsOptions, tabsAction } from "./tabsAction";
 
-type TabsOptions = {
-	open?: string;
-	close?: string;
-	focus?: string;
-	doing?: string;
-	server: string;
-	browser?: string;
-};
+async function withLogin(
+	action: TabsAction,
+	options: TabsOptions,
+): Promise<TabsAction> {
+	if (action.action !== "open" || options.login === undefined) return action;
+	const login = await chooseLogin(options, options.login);
+	return { ...action, action: "open-login", login };
+}
 
-function fail(message: string): never {
-	console.error(chalk.red(`Error: ${message}`));
+function fail(error: unknown): never {
+	console.error(chalk.red(`Error: ${(error as Error).message}`));
 	process.exit(1);
 }
 
-function tabId(raw: string): number {
-	if (!/^\d+$/.test(raw.trim()))
-		fail(`${JSON.stringify(raw)} is not a tab id from \`assist browser tabs\``);
-	return Number(raw);
-}
-
-function tabsAction(options: TabsOptions): TabsAction {
-	const given = [options.open, options.close, options.focus].filter(
-		(value) => value !== undefined,
-	);
-	if (given.length > 1) fail("pass only one of --open, --close and --focus");
-	if (options.close !== undefined)
-		return { action: "close", tabId: tabId(options.close) };
-	if (options.focus !== undefined)
-		return { action: "focus", tabId: tabId(options.focus) };
-	if (options.open === undefined) return { action: "list" };
-	const to = navigateTarget(options.open);
-	if (!to || to === "back" || to === "forward")
-		fail(`${JSON.stringify(options.open)} is not an http(s) URL`);
-	return { action: "open", to };
-}
-
 export async function browserTabs(options: TabsOptions): Promise<void> {
-	const action = tabsAction(options);
+	let action: TabsAction;
+	try {
+		action = await withLogin(tabsAction(options), options);
+	} catch (error) {
+		fail(error);
+	}
 	const result = await requestTab(options, {
 		op: "tabs",
 		...action,

@@ -61,6 +61,16 @@ describe("pickLoginItem", () => {
 		);
 	});
 
+	it("prefers the tab's login among several matches, but not on another site", () => {
+		const work = { ...au, id: "au2", vault: "Work" };
+		expect(pickLoginItem([au, work], "www.jbhifi.com.au", "au2").id).toBe(
+			"au2",
+		);
+		expect(pickLoginItem([au, work, paypal], "paypal.com", "au2").id).toBe(
+			"pp1",
+		);
+	});
+
 	it("refuses no match, listing items that may be it", () => {
 		const error = () => pickLoginItem([nz, paypal], "www.jbhifi.com.au");
 		expect(error).toThrow(

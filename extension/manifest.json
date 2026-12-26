@@ -24,7 +24,14 @@
 	"content_security_policy": {
 		"extension_pages": "script-src 'self'"
 	},
-	"permissions": ["storage", "alarms", "tabs", "scripting"],
+	"permissions": [
+		"storage",
+		"alarms",
+		"tabs",
+		"scripting",
+		"contextualIdentities",
+		"cookies"
+	],
 	"optional_permissions": ["userScripts"],
 	"host_permissions": ["http://*/*"],
 	"optional_host_permissions": ["https://*/*", "<all_urls>"],

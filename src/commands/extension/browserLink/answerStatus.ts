@@ -3,6 +3,7 @@ import { siteAccessError } from "../siteGrant/siteAccessError";
 import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
+import { loginContainers } from "./loginContainers";
 import { openTabs } from "./openTabs";
 import { probeTab } from "./probeTab";
 import type {
@@ -38,12 +39,14 @@ export async function answerStatus(
 		siteAccess === "granted" &&
 		(await siteAccessError(api, tab.id, tab.url)) === undefined;
 	const answer = reachable ? await probeTab(api, tab.id, request) : undefined;
+	const login = await loginContainers.loginOf(tab);
 	return {
 		ok: true,
 		result: {
 			tabUrl: tab.url ?? "",
 			contentScript: answer?.running === true,
 			siteAccess,
+			...(login && { login }),
 		},
 	};
 }

@@ -1,9 +1,8 @@
 import chalk from "chalk";
 import type { BrowserTarget } from "../requestBrowser";
 import { requestTab } from "../requestTab";
-import { frameHost } from "./frameHost";
 import { loginFor } from "./loginFor";
-import { tabHost } from "./tabHost";
+import { signinPlace } from "./signinPlace";
 
 type SigninOptions = BrowserTarget & {
 	item?: string;
@@ -28,15 +27,14 @@ function fail(message: string): never {
 	process.exit(1);
 }
 
-/** Fills the tab's sign-in form from the matching 1Password Login item. Values travel only in the relay request body. */
+/** Fills the tab's sign-in form from its login's 1Password item, or else the matching one. Values travel only in the relay request body. */
 export async function browserSignin(options: SigninOptions): Promise<void> {
 	let host: string;
 	let login: Awaited<ReturnType<typeof loginFor>>;
 	try {
-		host = options.frame
-			? await frameHost(options, options.frame)
-			: await tabHost(options);
-		login = await loginFor(host, options.item);
+		const place = await signinPlace(options);
+		host = place.host;
+		login = await loginFor(place, options.item);
 	} catch (error) {
 		fail((error as Error).message);
 	}

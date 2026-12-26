@@ -102,6 +102,7 @@ describe("runBrowserRequest tabs", () => {
 			ok: true,
 			result: {
 				tabUrl: "",
+				containers: false,
 				tabs: [
 					{ id: 7, active: true, windowId: 1, title: "a/b", url: github.url },
 					{
