@@ -6,6 +6,7 @@ order: 1
 covers:
   - claude:pr
   - claude:prs-slack
+  - config:prs.slackPrefix
   - claude:prs-status
   - config:prs.draft
   - config:prs.promptJira
@@ -74,7 +75,11 @@ Run `/prs-slack <number>` to post a pull request's title and link to your team's
 assist config set prs.slack "#pull-requests"
 ```
 
-Without it, the channel in `slack.channel` is used.
+Without it, the channel in `slack.channel` is used. To start each message with the pull request's repo, such as `` `acme/web` PR: ``:
+
+```bash
+assist config set prs.slackPrefix true
+```
 
 ## Reporting open pull requests
 

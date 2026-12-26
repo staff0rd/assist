@@ -37,6 +37,45 @@ screenshots:
       - click: text=Dark mode toggle
     crop: "#item-section-plan"
     cropPadding: 24
+  - file: backlog-review-checks.png
+    alt: The review phase on an item's plan, listing the item's manual checks
+    route: /backlog
+    scene: backlog
+    waitFor: text=Cart total rounds to the wrong cent
+    viewport:
+      width: 1440
+      height: 1600
+    actions:
+      - click: text=Dark mode toggle
+    crop: "#item-phase-3"
+    cropPadding: 16
+  - file: backlog-prediction.png
+    alt: A story's Prediction section on its item page, naming the prediction it tests
+    route: /backlog
+    scene: backlog
+    setup:
+      - backlogItem:
+          item:
+            name: Round cart totals in cents
+            type: story
+            description: Sum cart lines in integer cents so totals never drift by a cent.
+            acceptanceCriteria:
+              - A cart of three 0.10 items totals 0.30
+            prediction: checkout-total-exact
+            phases:
+              - name: Sum in cents
+                tasks:
+                  - Convert line prices to integer cents before summing
+    waitFor: text=Round cart totals in cents
+    viewport:
+      width: 1440
+      height: 900
+    actions:
+      - click: text=Round cart totals in cents
+    crop:
+      - "#item-section-acceptance-criteria"
+      - "#item-section-prediction"
+    cropPadding: 16
   - file: backlog-activity.png
     alt: An item's activity, with its branch, a commit and a pull request, and its comments, including a phase summary
     route: /backlog
@@ -100,7 +139,11 @@ The header holds:
 - The status picker sets the item to todo, in-progress, done or won't do.
 - The Jira or GitHub issue the item is linked to, which opens it.
 
-It shows the **Description**, **Acceptance Criteria**, **Plan**, **Activity** and **Comments**. Click a section or phase in the navigator to jump to it.
+It shows the **Description**, **Acceptance Criteria**, the **Prediction** a story names when its repo [requires one](../backlog-writing/#requiring-a-prediction), **Plan**, **Activity** and **Comments**.
+
+::screenshot{file="backlog-prediction.png"}
+
+Click a section or phase in the navigator to jump to it.
 
 ### Plan
 
@@ -108,7 +151,11 @@ It shows the **Description**, **Acceptance Criteria**, **Plan**, **Activity** an
 
 A phase that doesn't just follow the one before it lists the phases it waits for under **Depends on**; with [parallel phases](../backlog-running/#running-phases-in-parallel) on, phases that don't wait for each other run at the same time.
 
-Each phase lists its tasks and any manual checks you'll be asked to confirm, its token and time usage, and the sessions that worked on it. **Rewind** on a finished phase sends the item back to it: give a reason, and the next build picks up from that phase with your reason.
+Each phase lists its tasks, its token and time usage, and the sessions that worked on it. **Rewind** on a finished phase sends the item back to it: give a reason, and the next build picks up from that phase with your reason.
+
+The item's manual checks are listed under its review phase, where you'll be asked to try them.
+
+::screenshot{file="backlog-review-checks.png"}
 
 ### Activity and comments
 

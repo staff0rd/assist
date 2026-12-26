@@ -13,6 +13,7 @@ covers:
   - cli:github issue edit-comment
   - cli:github issue started
   - cli:github issue unassign
+  - cli:github issue label
   - cli:github issue refine
   - cli:github issue refine-reply
 ---
@@ -42,3 +43,4 @@ These back [`/github`](../github-issues/). Each takes `-R <owner/repo>` for an i
 - `assist github issue refine-reply <owner/repo#n> <criterion>` :badge[internal] answers a criterion in the open refine pane with `--revise <text>`, `--reply <text>` or `--flag-json <file|->`. Called by agents refining an epic's stories.
 - `assist github issue started <number>` :badge[internal] assigns the issue to you and moves it to In Progress on its boards. Called by `/github started`.
 - `assist github issue unassign <number>` :badge[internal] removes you, or each `--assignee` login, from the issue's assignees. Called by agents removing an assignee.
+- `assist github issue label <number...>` :badge[internal] adds each `--add <label>` to and removes each `--remove <label>` from every listed issue, without a preview, printing a line per issue; `-R <owner/repo>` targets another repo. Called by agents changing an issue's labels.

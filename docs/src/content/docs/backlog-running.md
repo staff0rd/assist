@@ -77,14 +77,13 @@ The run's card in the [sidebar](../sessions-sidebar/) shows :status[running] whi
 ::screenshot{file="backlog-continue.png"}
 
 - **Continue** on the session's top bar decides whether the next phase starts on its own. Turn it off to stop after the current phase, then **Build** again when you're ready.
-- When a phase has manual checks, the agent asks you to [try each one](../sessions-preview-panes/#trying-a-change).
 - To send the item back to an earlier phase, **Rewind** that phase on the item's [plan](../backlog/#plan).
 
 ## The review phase
 
 ::screenshot{file="backlog-dismiss.png"}
 
-Every run ends with a review phase, added automatically after the item's own phases. Its session checks the work against each acceptance criterion and fixes what fails. Tell it the item is done once you're happy, or use **Done** on the session's top bar; the item is then marked done.
+Every run ends with a review phase, added automatically after the item's own phases. Its session checks the work against each acceptance criterion and fixes what fails, and asks you to [try each of the item's manual checks](../sessions-preview-panes/#trying-a-change). Tell it the item is done once you're happy, or use **Done** on the session's top bar; the item is then marked done.
 
 ## Running phases in parallel
 

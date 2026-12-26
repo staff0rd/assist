@@ -23,6 +23,22 @@ const sessionStepSchema = z.strictObject({
 	harness: z.enum(["claude", "claude-sdk"]).optional(),
 	suggestion: z.string().min(1).optional(),
 	hold: z.boolean().optional(),
+	rateLimits: z
+		.strictObject({
+			five_hour: z
+				.strictObject({
+					usedPercentage: z.number().min(0).max(100),
+					resetsInMinutes: z.number().int().positive(),
+				})
+				.optional(),
+			seven_day: z
+				.strictObject({
+					usedPercentage: z.number().min(0).max(100),
+					resetsInMinutes: z.number().int().positive(),
+				})
+				.optional(),
+		})
+		.optional(),
 });
 
 const transcriptStepSchema = z.strictObject({

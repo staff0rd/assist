@@ -11,6 +11,7 @@ import Replay from "@mui/icons-material/Replay";
 import RestartAlt from "@mui/icons-material/RestartAlt";
 import Settings from "@mui/icons-material/Settings";
 import StarBorder from "@mui/icons-material/StarBorder";
+import TaskAlt from "@mui/icons-material/TaskAlt";
 import { createElement, type ElementType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -28,6 +29,7 @@ const icons: Record<string, ElementType> = {
 	RestartAlt,
 	Settings,
 	StarBorder,
+	TaskAlt,
 };
 
 export function renderIcon(name: string): string {

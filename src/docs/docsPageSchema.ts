@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { captureSetupStepSchema } from "./captureSetupStepSchema";
+import { screenshotActionSchema } from "./screenshotActionSchema";
 
 export const docsNavGroups = [
 	"Getting started",
@@ -12,18 +13,6 @@ export const docsNavGroups = [
 	"CLI",
 	"Contributing",
 ] as const;
-
-const actionSchema = z.union([
-	z.strictObject({ click: z.string().min(1) }),
-	z.strictObject({ press: z.string().min(1) }),
-	z.strictObject({ down: z.string().min(1) }),
-	z.strictObject({ hover: z.string().min(1) }),
-	z.strictObject({ type: z.string().min(1) }),
-	z.strictObject({
-		drag: z.strictObject({ from: z.string().min(1), to: z.string().min(1) }),
-	}),
-	z.strictObject({ script: z.string().regex(/^[a-z0-9-]+$/) }),
-]);
 
 const docsEditSchema = z.strictObject({
 	find: z.string().min(1),
@@ -65,7 +54,7 @@ const screenshotSchema = z
 		cropPadding: z.number().int().positive().optional(),
 		scene: z.string().min(1).optional(),
 		setup: z.array(captureSetupStepSchema).optional(),
-		actions: z.array(actionSchema).optional(),
+		actions: z.array(screenshotActionSchema).optional(),
 		highlight: z.array(z.string().min(1)).optional(),
 	})
 	.refine(

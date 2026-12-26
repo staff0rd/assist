@@ -70,8 +70,8 @@ These work on the current repo's [backlog](../backlog/). Item ids are written `a
 
 - `assist backlog add` :badge[internal] adds an item from `--name`, `--type <story|bug>`, `--desc` and `--ac <criterion>` (repeatable). Called by agents working on backlog items.
 - `assist backlog update-field <id>` :badge[internal] changes `--name`, `--desc` or `--type`. `--ac` replaces every acceptance criterion, while `--add-ac <text>`, `--edit-ac <n> <text>` and `--remove-ac <n>` change one. `--origin [origin]` moves the item to another repo. Called by `/refine`.
-- `assist backlog add-phase <id> <name> --task <task>` :badge[internal] adds a phase, with `--manual-check <check>` (both repeatable) and `--position <n>`. Called by agents working on backlog items.
-- `assist backlog update-phase <id> <phase>` :badge[internal] (alias `edit-phase`) changes a phase's `--name`, `--task` and `--manual-check` lists, or one task or check with `--add-task`, `--edit-task <n>`, `--remove-task <n>`, `--add-check`, `--edit-check <n>` and `--remove-check <n>`. Called by agents working on backlog items.
+- `assist backlog add-phase <id> <name> --task <task>` :badge[internal] adds a phase, with `--task` repeatable, `--position <n>` and `--depends-on <phase...>`. Called by agents working on backlog items.
+- `assist backlog update-phase <id> <phase>` :badge[internal] (alias `edit-phase`) changes a phase's `--name` or `--task` list, or one task with `--add-task`, `--edit-task <n>` and `--remove-task <n>`. `--add-check`, `--edit-check <n>` and `--remove-check <n>` change the item's manual checks. Called by agents working on backlog items.
 - `assist backlog remove-phase <id> <phase>` :badge[internal] removes a phase. Called by agents working on backlog items.
 - `assist backlog move-phase <id> <from> <to>` :badge[internal] moves a phase. Called by agents working on backlog items.
 - `assist backlog update-plan <id> --json <file|->` :badge[internal] replaces the whole plan from a JSON payload, after approval in a dashboard session. Called by `/refine`.

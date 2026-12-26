@@ -15,15 +15,23 @@ covers:
   - cli:sessions previews
   - cli:sessions decide
   - cli:sessions interrupt
+  - cli:sessions restart
+  - cli:sessions switch
+  - cli:sessions idle-compactions
+  - cli:prompt
 ---
 
 ## Commands
 
+- `assist prompt --repo <repo> [prompt]` starts a session in another repo, given by path or by the folder name of a clone under `clone.baseDir`, with `prompt` (`-` reads it from stdin; one starting with `/` runs as a slash command). `--branch <branch>` starts it on an existing branch, and `--harness` picks the harness. From a dashboard session the prompt opens in the preview pane and the session starts once you approve it; `--confirmed` starts it straight away.
 - `assist sessions list` :badge[internal] lists every session on this node and its linked nodes with its id, kind, status, node, repo and branch, title and the name other agents know it by. `--node <name>` lists one node's sessions (`local` for this one), and `--json` prints JSON. The other commands here take its ids, `<node>:<id>` for a session on a linked node. Called by agents driving other sessions.
 - `assist sessions send <id> <text>` :badge[internal] submits `<text>` as a prompt in that session. `--keys` types it as raw keystrokes instead, with `\r`, `\n`, `\t`, `\e` and `\xHH` decoded, such as `'1\r'` to answer a permission prompt. Text sent from inside a session is tagged with the sending session, so the receiving agent and its transcript know it didn't come from you. Called by agents driving other sessions.
 - `assist sessions previews <id>` :badge[internal] shows the session's pending preview: its kind, title, body and a question form's options (`--json` for JSON). Called by agents driving other sessions.
 - `assist sessions decide <id>` :badge[internal] answers that preview: `--approve [note]` (**Works** for a manual check) or `--reject [note]`, or for a question form `--answer <choice>`, as `<number|header>=<option or your own text>`, or just the choice when there is one question. Repeat `--answer` per question or per multi-select choice. Called by agents driving other sessions.
 - `assist sessions interrupt` :badge[internal] stops the running turn of an SDK session, the current one or the one given by `--id <id>`. Called by agents driving other sessions.
+- `assist sessions restart <ids...>` :badge[internal] restarts sessions, resuming their conversations, or starting them over with `--fresh`. Called by agents recovering stuck sessions.
+- `assist sessions switch <id>` shows the session in the dashboard you used last.
+- `assist sessions idle-compactions` summarises the [idle compactions](../harnesses/#claude-sdk) of Claude (SDK) sessions: how many ran, their p50 and p90 duration, and the share that finished while the prompt cache was still warm.
 - `assist sessions rename <title>` :badge[internal] retitles the current session's card, or the one given by `--id <id>`. Called by `/rename`.
 - `assist sessions close` :badge[internal] ends the current session, or the one given by `--id <id>`, along with any dev server started from it, and reaps its worktree, subject to the unpushed-work rule. Called by `/close`.
 - `assist sessions wrap-up done` :badge[internal] closes the current session when nothing is left of its work. Called by `/wrap-up`.

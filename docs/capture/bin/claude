@@ -214,6 +214,24 @@ async function runSdk(args, scripts, writeEdits) {
 			});
 		}
 		if (script.hold) return;
+		if (script.rateLimits)
+			emit({
+				type: "rate_limit_event",
+				rate_limit_info: {
+					status: "allowed",
+					unifiedWindows: Object.fromEntries(
+						Object.entries(script.rateLimits).map(([window, limit]) => [
+							window,
+							{
+								utilization: limit.usedPercentage / 100,
+								resetsAt: Math.floor(Date.now() / 1000) + limit.resetsInMinutes * 60,
+							},
+						]),
+					),
+				},
+				session_id: sessionId,
+				uuid: randomUUID(),
+			});
 		emit({
 			type: "result",
 			subtype: "success",

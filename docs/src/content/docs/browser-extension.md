@@ -34,6 +34,37 @@ screenshots:
     actions:
       - script: issue-editor
     crop: "[data-testid='capture-issue-editor']"
+  - file: browser-extension-options.png
+    alt: The extension's options page, with the web server URL, approved scripts, console recording and allowed sites
+    extensionPage: options.html
+    viewport:
+      width: 720
+      height: 580
+  - file: browser-extension-menu.png
+    alt: The dashboard menu's Firefox extension item, showing the installed version and a newer local build to install
+    route: /sessions
+    setup:
+      - apiStub:
+          path: /api/updates
+          json:
+            nodeName: laptop
+            installDir: /home/sandbox/.assist
+            running: 0.1412.2
+            built: 0.1412.2
+            restart: []
+            daemonReachable: true
+            loop: { phase: "off", since: "{{ago:2h}}" }
+            history: []
+            extension:
+              connected: 0.1412.1.3
+              latest: 0.1412.2.1
+              installLink: http://localhost:3100/extension/assist-extension.xpi
+              behind: true
+    waitFor: "[aria-label='Open menu']"
+    actions:
+      - click: "[aria-label='Open menu']"
+    crop: "[role='menuitem']:has-text('Firefox extension')"
+    cropPadding: 12
   - file: browser-extension-grant.png
     alt: The window asking to let assist act on amazon.com, with Deny and Allow amazon.com buttons
     extensionPage: grant.html?domain=amazon.com&id=capture
@@ -53,7 +84,29 @@ The assist extension for Firefox starts sessions from GitHub, Azure DevOps and G
 
 ## Installing
 
-Open **Firefox extension** from the dashboard's menu, or run `/extension` for a link to the latest build. Open it in Firefox and accept the install prompt; the extension keeps itself up to date. To update straight away, open the extension's options page, opened by the assist button in Firefox's toolbar, and press **Install** beside the newer version.
+The extension runs unsigned in [Firefox Developer Edition](https://www.mozilla.org/firefox/developer/), installed from the build assist packs on your machine each time it updates.
+
+:::caution
+Agents can run scripts you approve on a page through the extension (see [`assist browser run`](../cli-extension/#assist-browser)). That is remote code execution, which Mozilla's add-on policies don't allow, so the extension can't be signed for release Firefox. Developer Edition lets it run unsigned.
+::: On macOS or native Windows, with Firefox closed, run:
+
+```bash
+assist extension firefox setup
+```
+
+It lists your Firefox profiles. To keep your bookmarks, logins and open tabs, make Developer Edition open one of them; release Firefox can't open that profile afterwards:
+
+```bash
+assist extension firefox setup --profile default-release
+```
+
+Start Developer Edition and the extension is installed. When assist has packed a newer build, **Install** on the extension's options page, opened by the assist button in Firefox's toolbar, or **Firefox extension** in the dashboard's menu installs it in place, without restarting Firefox.
+
+::screenshot{file="browser-extension-options.png"}
+
+::screenshot{file="browser-extension-menu.png"}
+
+`/extension` gives a link to the last signed build instead.
 
 It sends to the web server at `http://localhost:3100`. If yours runs elsewhere, change it on the options page.
 

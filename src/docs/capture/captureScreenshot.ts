@@ -3,6 +3,7 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import type { DocsScreenshot } from "../docsPageSchema";
 import { docsPaths } from "../docsPaths";
 import { screenshotVariants } from "../screenshotVariants";
+import type { CaptureHome } from "./createCaptureHome";
 import { openExtensionPage } from "./openExtensionPage";
 import { openGithubPage } from "./openGithubPage";
 import { saveScreenshot } from "./saveScreenshot";
@@ -29,6 +30,7 @@ export async function captureScreenshot(
 	baseUrl: string,
 	screenshot: DocsScreenshot,
 	apiStubs: ReadonlyMap<string, unknown>,
+	capture?: CaptureHome,
 ): Promise<string[]> {
 	const written: string[] = [];
 	for (const variant of screenshotVariants(screenshot)) {
@@ -40,7 +42,7 @@ export async function captureScreenshot(
 		);
 		await routeApiStubs(context, apiStubs);
 		const page = await openPage(context, baseUrl, screenshot);
-		await runCaptureActions(page, context, screenshot, variant.file);
+		await runCaptureActions(page, context, screenshot, variant.file, capture);
 		const path = join(docsPaths.screenshotsDir, variant.file);
 		if (screenshot.phone) await framePhoneScreenshot(page, variant.theme, path);
 		else await saveScreenshot(page, screenshot, path);

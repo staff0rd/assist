@@ -15,6 +15,30 @@ screenshots:
       width: 1280
       height: 480
     crop: "[data-testid=sidebar]"
+  - file: sessions-clone-badge.png
+    alt: A session card's detail line with the house icon of a session running in the repo's own clone
+    route: /sessions
+    scene: dashboard
+    waitFor: text=Pricing page copy
+    actions:
+      - hover: "[data-testid=sidebar] svg:has(path[d^='m12 5.69'])"
+    crop: "[data-testid=sidebar]"
+    viewport:
+      width: 1280
+      height: 480
+  - file: sessions-wrap-up.png
+    alt: The wrap-up dialog for a sidebar group, with an optional Expectations note
+    route: /sessions
+    scene: dashboard
+    waitFor: text=Pricing page copy
+    actions:
+      - hover: "[aria-label^='Wrap up all sessions in']"
+      - click: "[aria-label^='Wrap up all sessions in']"
+      - click: "[role='dialog'] textarea >> nth=0"
+      - type: Commit everything to main, no PRs
+    viewport:
+      width: 1280
+      height: 640
   - file: sessions-history.png
     alt: The History tab listing past sessions in the selected repo
     route: /sessions
@@ -85,11 +109,13 @@ Each card shows a status glyph, the session's title and a line of details.
 
 The detail line shows the repo, then the session type or, for a backlog run, the phase it is on, followed by any pull request, backlog item and issue it is linked to, and any badges:
 
-| Badge           | Shown when                                                      |
-| --------------- | --------------------------------------------------------------- |
-| :badge[clone]   | The session runs in the repo's own clone rather than a worktree |
-| :badge[serving] | The session is a dev server, linking to its port                |
-| :badge[node]    | The session runs on a linked node                               |
+| Badge           | Shown when                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| :badge[clone]   | The session runs in the repo's own clone rather than a worktree; hover it for the clone's path |
+| :badge[serving] | The session is a dev server, linking to its port                                               |
+| :badge[node]    | The session runs on a linked node                                                              |
+
+::screenshot{file="sessions-clone-badge.png"}
 
 ## Grouping and order
 
@@ -110,6 +136,14 @@ The × on a card ends the session. A finished session is dismissed straight away
 An agent can also close its own session: [`/close`](../sessions-cli/#slash-commands) has it check its work is finished first.
 
 When the session holds unpushed work, closing stops it instead of removing it. The card stays, greyed, with **Restart** and a discard button that either throws the changes away or just drops the card, leaving the files on disk.
+
+## Wrapping up a group
+
+When you're done with a stretch of work, :icon[TaskAlt] on a group's header, shown on hover beside its ×, asks every agent session in the group whether anything is left. Add an optional **Expectations** note, such as "commit everything to main, no PRs", and each session follows it while it finishes up; hold :kbd[Shift] as you click to skip the note. Idle sessions are asked at once, and running ones when they next go idle, marked **wrap-up queued** until then.
+
+::screenshot{file="sessions-wrap-up.png"}
+
+A session with nothing left closes itself. One with work left stays open, its card listing each leftover under an amber chip until you next prompt it. While the wrap-up runs, the group's header counts how many closed, how many have leftovers and how many are still wrapping up.
 
 ## History
 

@@ -7,6 +7,7 @@ covers:
   - config:sessions.nodeName
   - config:sessions.tailscaleServe
   - config:sessions.linkVersionCheck
+  - config:sessions.node
 screenshots:
   - file: sessions-add-node.png
     alt: The Add node dialog on the Nodes page, with another node's web server URL entered
@@ -28,6 +29,20 @@ screenshots:
       height: 560
     actions:
       - click: "[aria-label='Node']"
+  - file: sessions-pinned-node.png
+    alt: The New session dialog for a repo pinned to a linked node, with only that node offered under Node
+    route: /sessions
+    scene: linked
+    setup:
+      - assist: [config, set, sessions.node, desktop, --repo]
+    waitFor: text=Rate limit public API
+    viewport:
+      width: 1280
+      height: 720
+    actions:
+      - click: "[aria-label='New session']"
+      - click: "[role='dialog'] [aria-label='Mode'] >> text=prompt"
+    crop: "[role='dialog']"
   - file: sessions-transfer.png
     alt: The Transfer menu on a backlog run's top bar, listing a linked node and the directory the run will continue in
     route: /sessions
@@ -77,6 +92,16 @@ The New session dialog's **Node** choice picks where the session runs. Cards for
 ::screenshot{file="sessions-transfer.png"}
 
 A transfer that is waiting its turn shows a banner on the session with **Cancel transfer**. One that fails shows the error with **Retry** and **Dismiss**.
+
+### Pinning a repo to a node
+
+Some repos only run on one node, such as an iOS app that needs the Mac. Pin the repo's sessions to that node, and every session for it starts in that node's own clone, whichever node you started it from, including backlog runs. The New session dialog offers only the pinned node:
+
+```bash
+assist config set sessions.node mac
+```
+
+::screenshot{file="sessions-pinned-node.png"}
 
 ## Restarting and updating a linked node
 

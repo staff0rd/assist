@@ -37,5 +37,6 @@ export async function captureOneScreenshot(
 		run.url,
 		screenshot,
 		run.capture.apiStubs,
+		run.capture,
 	);
 }

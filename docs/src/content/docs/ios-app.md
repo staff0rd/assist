@@ -97,6 +97,86 @@ screenshots:
     phone: true
     scene: backlog
     waitFor: text=Cart total rounds to the wrong cent
+  - file: ios-app-backlog-done.png
+    alt: The iOS app's Backlog tab filtered to Done, with a check on each done item
+    route: /backlog
+    phone: true
+    scene: backlog
+    setup:
+      - backlogItem:
+          item:
+            name: Search the product catalogue
+            type: story
+          status: done
+      - backlogItem:
+          item:
+            name: Email a receipt after checkout
+            type: story
+          status: wontdo
+    waitFor: text=Cart total rounds to the wrong cent
+    actions:
+      - click: "role=radio[name='Done']"
+  - file: ios-app-nodes-rate-limit.png
+    alt: A rate limit's detail in the iOS app's nodes sheet, with the current cycle and past cycles
+    route: /
+    phone: true
+    scene: usage
+    setup:
+      - session:
+          repo: sandbox
+          prompt: Add a dark mode toggle to the settings page
+          title: Dark mode toggle
+          reply:
+            - The toggle is in place.
+          rateLimits:
+            five_hour:
+              usedPercentage: 72
+              resetsInMinutes: 108
+            seven_day:
+              usedPercentage: 41
+              resetsInMinutes: 3900
+    waitFor: text=Dark mode toggle
+    actions:
+      - click: '[aria-label="Nodes"]'
+      - click: "text=/5h/ >> visible=true"
+  - file: ios-app-too-verbose.png
+    alt: A long reply in an iOS app session with the 🙄 button to ask for a shorter answer
+    route: /
+    phone: true
+    scene: dashboard
+    setup:
+      - session:
+          repo: website
+          prompt: Why does the **footer** overlap the cookie banner in `Layout.tsx`?
+          title: Cookie banner overlap
+          reply:
+            - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it.\n\nThe footer sets `z-index: 20` in `Footer.module.css` to stay above the page content, while the banner was given `z-index: 10` when it was added.\n\nWhenever they overlap, which is on any page shorter than the window, the footer wins."
+            - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
+    waitFor: text="Cookie banner overlap"
+    actions:
+      - click: text="Cookie banner overlap"
+  - file: ios-app-pin.png
+    alt: An unlock PIN card on an iOS app session, with Approve and Dismiss
+    route: /
+    phone: true
+    setup:
+      - session:
+          repo: sandbox
+          prompt: Add a theme column to the user settings table
+          title: Theme setting column
+          harness: claude
+          status: waiting
+          reply:
+            - The migration adds a nullable theme column. I need a schema unlock to write it.
+    waitFor: text=Theme setting column
+    actions:
+      - click: text=Theme setting column
+      - pin:
+          session: Add a theme column to the user settings table
+          area: schema
+          pin: "482913"
+          label: a12 Theme setting
+          phase: 2
   - file: ios-app-actions.png
     alt: A backlog item's session actions in the iOS app, including Mark done
     route: /
@@ -198,6 +278,10 @@ Tap the node chip to list your saved nodes. Tap one to make it the home node, th
 
 ::screenshot{file="ios-app-nodes.png"}
 
+Tap a **Rate limits** row in the sheet to see that limit's current cycle, with when it resets, and its past cycles with each one's peak and tokens. **Show more** loads older cycles.
+
+::screenshot{file="ios-app-nodes-rate-limit.png"}
+
 When the home node can't be reached, the app shows the error. Press **Retry now**, or pick another node under **Switch home node**.
 
 ## Getting around
@@ -211,6 +295,10 @@ Tap a repo in the chip row above the Sessions or History list to show only that 
 On a History entry's transcript, **Resume** starts it again as a live session and opens it. Tap the conversation id under the title to copy it.
 
 ::screenshot{file="ios-app-backlog.png"}
+
+**Todo**, **Done** and **All** above the list pick which items it shows: open ones, finished and won't-do ones, or every item.
+
+::screenshot{file="ios-app-backlog-done.png"}
 
 On a backlog item, pick the node and harness to run on, then tap **Start** to run it, or **Refine** to start refining it in a new session.
 
@@ -242,6 +330,10 @@ Typing a word starting with `/` in a Claude session's reply bar, or in the **New
 
 ::screenshot{file="ios-app-new-session-slash.png"}
 
+Tap 🙄 under one of Claude's longer replies to ask it to say the same thing again, much more concisely.
+
+::screenshot{file="ios-app-too-verbose.png"}
+
 In a [Claude (SDK)](../sessions-session-area/#sdk-sessions) session, **Send** sends Claude's suggested next prompt, shown above the reply bar, while the reply is empty. Tap the suggestion to put it in your reply to edit first.
 
 ## Reviewing previews
@@ -253,6 +345,12 @@ When an agent puts something in the [preview pane](../sessions-preview-panes/), 
 Tap **Review full item**, or **Review** on other previews, to read the whole of it. Select text there and tap **Comment** to comment on it as in the pane: **Send to agent**, **Add to review**, **Cite a broken rule** or **Add rule**. The comments you've added to the review are listed at the bottom of the sheet, where you can remove any before you approve or reject. With linked nodes, pick the node to run on above **Approve + start**.
 
 ::screenshot{file="ios-app-review-sheet.png"}
+
+## Approving an unlock
+
+When an agent asks to unlock database schema or docs changes while you're watching its session in the app, the PIN shows on a card on the session's screen instead of in a desktop notification. Tap **Approve** to unlock it, or **Dismiss** to get the desktop notification instead.
+
+::screenshot{file="ios-app-pin.png"}
 
 ## Starting a session with Siri
 

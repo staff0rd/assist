@@ -34,6 +34,34 @@ screenshots:
       - "button:has-text('Refresh docs')"
       - ".MuiPopover-paper"
     cropPadding: 16
+  - file: backlog-docs-item.png
+    alt: A Refresh docs item's plan, with its one phase and no review phase
+    route: /backlog/items/a8
+    scene: backlog
+    setup:
+      - assist: [config, set, docs.refreshAfter, "5", --node]
+      - backlogItem:
+          item:
+            name: Search the product catalogue
+            type: story
+          status: done
+      - backlogItem:
+          item:
+            name: Save carts between visits
+            type: story
+          status: done
+      - backlogItem:
+          item:
+            name: Email a receipt after checkout
+            type: story
+          status: done
+      - assist: [backlog, refresh-docs]
+    waitFor: "#item-section-plan"
+    viewport:
+      width: 1440
+      height: 1400
+    crop: "#item-section-plan"
+    cropPadding: 24
   - file: backlog-docs-review.png
     alt: A Refresh docs approval in the preview pane, linking each changed page in the docs preview
     route: /sessions
@@ -104,7 +132,11 @@ To queue one now, click **Refresh docs** at the top of the Backlog tab. It count
 
 ## Reviewing a refresh
 
-[Run](../backlog-running/) the Refresh docs story like any other. The agent reads each covered story and its commits, updates the pages for what changed for users, adds or recaptures a screenshot for each story that changed UI, and asks you to approve the changes, listing each changed page with a link to it in the docs preview at http://localhost:4173 and each UI story with its screenshot.
+[Run](../backlog-running/) the Refresh docs story like any other, except that it has no review phase: once you approve its changes, it commits them and marks itself done.
+
+::screenshot{file="backlog-docs-item.png"}
+
+The agent reads each covered story and its commits, updates the pages for what changed for users, adds or recaptures a screenshot for each story that changed UI, and asks you to approve the changes, listing each changed page with a link to it in the docs preview at http://localhost:4173 and each UI story with its screenshot.
 
 ::screenshot{file="backlog-docs-review.png"}
 

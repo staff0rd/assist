@@ -11,6 +11,10 @@ covers:
   - config:autopilot.node
   - config:autopilot.context
   - config:autopilot.statusCommand
+  - config:autopilot.journal
+  - config:autopilot.contextBudget
+  - config:autopilot.predictionsCommand
+  - config:autopilot.predictionsPollMinutes
 screenshots:
   - file: autopilot.png
     alt: The Autopilot page with an item running, one delivered, one stalled and two past runs
@@ -265,6 +269,27 @@ assist config set autopilot.node laptop
 ```bash
 assist config set autopilot.context CLAUDE.md,docs/strategy.md
 assist config set autopilot.statusCommand "pnpm status"
+```
+
+Keep a running journal in `autopilot.journal`, a markdown file of `## ` entries, newest first. Each run reads only its newest 3 entries:
+
+```bash
+assist config set autopilot.journal docs/journal.md
+```
+
+Each run also checks the size of what it read against `autopilot.contextBudget`, an estimate in tokens (default 30000). Over it, the run trims or moves detail out of the context files before taking its next step:
+
+```bash
+assist config set autopilot.contextBudget 40000
+```
+
+## Waking on predictions
+
+A repo can name a command that reports its predictions, printing JSON `[{ "id", "status": "pending" | "pass" | "fail", "detail" }]`. It runs every `autopilot.predictionsPollMinutes` (default 5), and as soon as a prediction moves from `pending` to `pass` or `fail` a run starts, told which predictions changed and their detail. Runs then name a prediction to wait on instead of choosing a time to check back. To make every story name one, see [Requiring a prediction](../backlog-writing/#requiring-a-prediction):
+
+```bash
+assist config set autopilot.predictionsCommand "pnpm predictions"
+assist config set autopilot.predictionsPollMinutes 10
 ```
 
 ## The Autopilot page

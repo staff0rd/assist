@@ -119,6 +119,8 @@ Run `/add-rule` with what the rule should say, optionally followed by a flag:
 | `--node`         | To every repo, on this node only                                                     |
 | `--repo`         | To this repo, on every node                                                          |
 
+A rule meant for a few named repos, such as "the API repos", becomes a [shared rule](../cli-rules/#shared-rules) that reaches only those repos. `/add-rule` also changes or deletes a shared rule, or adds or removes its repos.
+
 In a web session the rule opens in the [preview pane](../sessions-preview-panes/) with its title, text and where it will land, and nothing is written until you approve it. Reject it with comments and the agent rewords it and asks again.
 
 In the [diff](../sessions-diff/#commenting) and [preview panes](../sessions-preview-panes/), **Add rule** in the comment box runs `/add-rule` with your note and the selected text. The agent adds the rule, then fixes the selected text so it follows it.

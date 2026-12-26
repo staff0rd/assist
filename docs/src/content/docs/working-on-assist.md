@@ -44,6 +44,8 @@ From then on assist keeps the clone built and up to date (see [Updating assist](
 
 This guide is built from the clone too. It is an Astro Starlight site in `docs/` with its own dependencies: `npm run docs:install` installs them, `npm run docs:build` builds the site into `docs/dist/`, and `npm run docs:preview` serves it on http://localhost:4173, reloading as pages change. Set `DOCS_BASE_PATH=<path>` to build for a site hosted under a sub-path.
 
+To build the iOS app and run it on your iPhone, connect the phone (paired with Xcode) and run `assist run ios:deploy` from the clone on a Mac with Xcode. It builds, installs and launches the app on the first available iPhone; set `IOS_DEVICE` to a device's name or identifier to pick another.
+
 ## Let assist update itself as you work
 
 With this set up, every change a session commits ends up running in your installed assist:

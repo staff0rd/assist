@@ -376,7 +376,7 @@ Questions the agent asks you open in the pane as a form. Pick one option, or sev
 
 Turn on **Auto submit** in the pane (`sessions.askQuestionAutoSubmit`) and a form whose questions each take one option is sent as soon as you pick the option that completes it, without pressing **Answer**.
 
-With yolo mode on, a form whose questions each take one option and offer a (Recommended) one is answered with those options without being shown, and a manual check raised during a backlog run, including in its review phase, is marked **Works**. A backlog run in yolo mode finishes its review phase and closes itself once every acceptance criterion passes. Turn it on for a repo:
+With yolo mode on, a form whose questions each take one option and offer a (Recommended) one is answered with those options without being shown, and a manual check raised in a backlog run's review phase is marked **Works**. A backlog run in yolo mode finishes its review phase and closes itself once every acceptance criterion passes. Turn it on for a repo:
 
 ```bash
 assist config set sessions.yolo true

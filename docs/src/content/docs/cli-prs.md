@@ -9,6 +9,7 @@ covers:
   - cli:prs edit
   - cli:prs status
   - cli:prs slack-channel
+  - cli:prs announce
   - cli:prs list-comments
   - cli:prs review-reply
   - cli:prs review-ack
@@ -44,6 +45,7 @@ assist config set readTime.wordsPerMinute 250
 - `assist prs edit` :badge[internal] replaces only the title or sections passed to it. Called by agents revising their pull request.
 - `assist prs status <owner/repo...>` :badge[internal] reports every open pull request in those repos. `--json` prints it as JSON. Called by `/prs-status`.
 - `assist prs slack-channel` :badge[internal] prints the Slack channel pull requests are announced to. Called by `/prs-slack`.
+- `assist prs announce <number>` :badge[internal] approves a pull request's Slack announcement for `/prs-slack` to post: at once when you already chose to announce it, otherwise from the preview pane. `--channel-id <id>` names the channel's Slack id when the configured channel is a name. Called by `/prs-slack`.
 
 ## Review comments
 
