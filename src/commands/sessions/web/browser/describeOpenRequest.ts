@@ -1,11 +1,12 @@
 import type { WindowOwner } from "../../../extension/browserLink/types";
+import { windowOwners } from "../../daemon/windowOwners";
 
 type OpenRequest = { owner?: WindowOwner; wants?: string };
 
 function place({ session }: WindowOwner = {}): string {
 	if (session === undefined) return "";
 	if (session.startsWith("terminal-")) return " in a terminal";
-	return ` in session ${session.split("-").at(-1)}`;
+	return ` in session ${windowOwners.sessionId(session)}`;
 }
 
 /** What has to happen before no browser command or request is open, naming a request that waits on the user first. */

@@ -1,5 +1,5 @@
-import { readDaemonPidFile } from "../../../daemon/readDaemonPidFile";
 import { requestDaemonReply } from "../../../daemon/requestDaemonReply";
+import { windowOwners } from "../../../daemon/windowOwners";
 
 type DaemonSessions = {
 	sessions: { id: string; status: string; node?: string }[];
@@ -15,12 +15,11 @@ export async function endedOwners(owners: string[]): Promise<Set<string>> {
 		{ type: "ping" },
 		"sessions",
 	);
-	const pid = readDaemonPidFile();
-	if (!reply || pid === undefined) return new Set();
+	if (!reply) return new Set();
 	const live = new Set(
 		reply.sessions
 			.filter(({ node, status }) => node === undefined && status !== "done")
-			.map(({ id }) => `${pid}-${id}`),
+			.map(({ id }) => windowOwners.of(id)),
 	);
 	return new Set(sessions.filter((owner) => !live.has(owner)));
 }
