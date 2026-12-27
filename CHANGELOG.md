@@ -1,3 +1,10 @@
+## [0.1432.2](https://github.com/staff0rd/assist/compare/v0.1432.1...v0.1432.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* hide browser output in transcript ([88c2e13](https://github.com/staff0rd/assist/commit/88c2e13aeaf68fda176152d5913f7df2813203d5))
+
 ## [0.1432.1](https://github.com/staff0rd/assist/compare/v0.1432.0...v0.1432.1) (2026-12-27)
 
 
