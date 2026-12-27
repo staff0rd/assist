@@ -17,35 +17,47 @@ describe("browserStatus", () => {
 	afterEach(() => vi.restoreAllMocks());
 
 	it.each([
-		{ when: "the agent profile lacks it", allSites: false, says: true },
+		{
+			when: "the agent profile lacks it",
+			allSites: false,
+			says: "not allowed in Firefox",
+		},
 		{
 			when: "the agent profile lacks it and the session has no window",
 			allSites: false,
 			noWindow: true,
-			says: true,
+			says: "not allowed in Firefox",
 		},
-		{ when: "the agent profile has it", allSites: true, says: false },
-		{ when: "an older extension leaves it out", says: false },
 		{
-			when: "the user's own browser lacks it",
-			browser: user,
-			allSites: false,
-			says: false,
+			when: "the agent profile has it",
+			allSites: true,
+			says: "allowed in Firefox",
 		},
+		{ when: "the extension leaves it out", says: "unknown" },
 	])(
-		"reports missing all-sites permission: $says when $when",
-		async ({ browser = agent, allSites, noWindow, says }) => {
+		"reports the all-sites permission as $says when $when",
+		async ({ allSites, noWindow, says }) => {
 			vi.mocked(requestBrowser).mockResolvedValue({
 				ok: true,
 				version: "1.2.3",
-				browser,
+				browser: agent,
 				result: { tabUrl: "", contentScript: false, allSites, noWindow },
 			});
 			await browserStatus({ server: "http://localhost:3100" });
-			const printed = log.mock.calls.flat().join("\n");
-			expect(printed.includes("all sites: not allowed in Firefox")).toBe(says);
+			expect(log.mock.calls.flat().join("\n")).toContain(`all sites: ${says}`);
 		},
 	);
+
+	it("leaves the all-sites permission of the user's own browser unsaid", async () => {
+		vi.mocked(requestBrowser).mockResolvedValue({
+			ok: true,
+			version: "1.2.3",
+			browser: user,
+			result: { tabUrl: "", contentScript: false, allSites: false },
+		});
+		await browserStatus({ server: "http://localhost:3100" });
+		expect(log.mock.calls.flat().join("\n")).not.toContain("all sites:");
+	});
 
 	it("prints what the web server says the extension update waits for", async () => {
 		vi.mocked(readLocalBuild).mockResolvedValue({

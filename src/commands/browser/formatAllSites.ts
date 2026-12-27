@@ -3,11 +3,15 @@ import type {
 	ProbeResults,
 } from "../extension/browserLink/types";
 
-/** Says when the agent profile can't have sites allowed from the preview pane. Extensions that don't report the permission leave it unsaid. */
+/** Says whether Firefox lets the agent profile reach every site, which allowing a site from the preview pane needs. */
 export function formatAllSites(
 	browser: BrowserIdentity | undefined,
 	{ allSites }: ProbeResults["status"],
 ): string | undefined {
-	if (!browser?.agentProfile || allSites !== false) return undefined;
+	if (!browser?.agentProfile) return undefined;
+	if (allSites === undefined)
+		return "all sites: unknown, as the extension did not say whether Firefox allows it";
+	if (allSites)
+		return "all sites: allowed in Firefox. Each site still needs the user's approval in assist";
 	return "all sites: not allowed in Firefox, so the user can only allow a site on the computer running it, not from the preview pane. Ask them to click Allow all sites once in this profile's assist options, which the assist toolbar button opens. Each site still needs their approval";
 }
