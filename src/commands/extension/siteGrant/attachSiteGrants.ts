@@ -15,10 +15,9 @@ async function renderSites(
 		siteGrantDates(),
 	]);
 	const declared = manifestOrigins();
-	const origins = [...new Set(all.origins)].filter(
-		(origin) => !declared.has(origin),
-	);
-	const domains = allowedDomains(origins, Object.keys(dates)).sort();
+	const domains = allowedDomains(all.origins ?? [], Object.keys(dates))
+		.filter((domain) => !declared.has(siteOrigin(domain)))
+		.sort();
 	const rerender = () => renderSites(permissions, list, empty);
 	const items = domains.map((domain) =>
 		siteItem(domain, dates[domain], async () => {

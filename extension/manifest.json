@@ -33,8 +33,7 @@
 		"cookies"
 	],
 	"optional_permissions": ["userScripts"],
-	"host_permissions": ["http://*/*"],
-	"optional_host_permissions": ["https://*/*", "<all_urls>"],
+	"host_permissions": ["<all_urls>"],
 	"action": {
 		"default_icon": {
 			"16": "icons/assist-16.png",

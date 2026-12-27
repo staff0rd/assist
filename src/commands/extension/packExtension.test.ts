@@ -110,6 +110,18 @@ describe("packExtension", () => {
 		expect(entries.get("icons/icon.svg")).toBe("<svg/>");
 	});
 
+	it("packs the permissions the source manifest declares", async () => {
+		const shipped = JSON.parse(readFileSync("extension/manifest.json", "utf8"));
+		writeFileSync(join(source, "manifest.json"), JSON.stringify(shipped));
+		await pack();
+		const packed = JSON.parse(
+			zipEntries(readFileSync(xpiPath)).get("manifest.json") ?? "{}",
+		);
+		expect(packed.host_permissions).toEqual(["<all_urls>"]);
+		expect(packed).not.toHaveProperty("optional_host_permissions");
+		expect(packed.optional_permissions).toEqual(["userScripts"]);
+	});
+
 	it("produces the same bytes when re-packed", async () => {
 		await pack();
 		const first = readFileSync(xpiPath);

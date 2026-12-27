@@ -15,7 +15,7 @@ function stubBrowser(origins: string[]) {
 		permissions: { getAll: async () => ({ origins }), remove },
 		runtime: {
 			getManifest: () => ({
-				host_permissions: ["http://*/*"],
+				host_permissions: ["<all_urls>"],
 				content_scripts: [
 					{ matches: ["https://github.com/*", "https://*.visualstudio.com/*"] },
 					{ matches: ["https://*.visualstudio.com/*"] },

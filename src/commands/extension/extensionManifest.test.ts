@@ -7,7 +7,7 @@ const manifest = JSON.parse(
 	description: string;
 	content_scripts: { js: string[]; matches: string[] }[];
 	host_permissions: string[];
-	optional_host_permissions?: string[];
+	optional_permissions?: string[];
 	permissions: string[];
 	web_accessible_resources: { resources: string[]; matches: string[] }[];
 	content_security_policy?: { extension_pages?: string };
@@ -38,11 +38,19 @@ describe("extension manifest", () => {
 	it("injects the docs script on any http host so tailnet docs previews get the feedback popover", () => {
 		const docs = manifest.content_scripts.find((s) => s.js.includes("docs.js"));
 		expect(docs?.matches).toEqual(["http://*/*"]);
-		expect(manifest.host_permissions).toContain("http://*/*");
 	});
 
-	it("lets the user grant any https site, then reads its tab URL and injects into it", () => {
-		expect(manifest.optional_host_permissions).toContain("https://*/*");
+	it("requires all-sites access at install, so a headless profile needs no click to get it", () => {
+		expect(manifest.host_permissions).toEqual(["<all_urls>"]);
+		expect(manifest).not.toHaveProperty("optional_host_permissions");
+	});
+
+	it("keeps userScripts optional", () => {
+		expect(manifest.optional_permissions).toEqual(["userScripts"]);
+		expect(manifest.permissions).not.toContain("userScripts");
+	});
+
+	it("can read a tab's URL and inject into it", () => {
 		expect(manifest.permissions).toEqual(
 			expect.arrayContaining(["tabs", "scripting"]),
 		);
@@ -59,13 +67,8 @@ describe("extension manifest", () => {
 			.filter((r) => r.resources.includes("icons/assist-32.png"))
 			.flatMap((r) => r.matches);
 		expect(iconMatches).toEqual(
-			expect.arrayContaining([...manifest.host_permissions, "https://*/*"]),
+			expect.arrayContaining(["http://*/*", "https://*/*"]),
 		);
-	});
-
-	it("asks for <all_urls> only as an optional permission, for screenshots", () => {
-		expect(manifest.optional_host_permissions).toContain("<all_urls>");
-		expect(manifest.host_permissions).not.toContain("<all_urls>");
 	});
 
 	it("bundles every content script it declares", () => {
