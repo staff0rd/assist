@@ -1,3 +1,12 @@
+## [0.1444.1](https://github.com/staff0rd/assist/compare/v0.1444.0...v0.1444.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep consent apart from Firefox ([2f2218a](https://github.com/staff0rd/assist/commit/2f2218acad2a36d3bf92b1248ca8ef90a99cbc63))
+* merge repos ignoring origin case ([5901097](https://github.com/staff0rd/assist/commit/5901097848bf1a20757457d7e4babd7b7e87d6fa))
+* open reddit viewer in WSL browsers ([6a744f7](https://github.com/staff0rd/assist/commit/6a744f79f635f00f713e3f379584713e5dfab8b1))
+
 # [0.1444.0](https://github.com/staff0rd/assist/compare/v0.1443.0...v0.1444.0) (2026-12-27)
 
 
