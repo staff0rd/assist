@@ -3445,8 +3445,9 @@ Commands:
   status [options]               Print the connected extension's version, the target tab's URL and
                                  whether the assist content script runs there. Also says when a
                                  newer packed extension is waiting to be installed in the agent
-                                 profile, and when the agent profile lacks the Firefox permission
-                                 for all sites, which allowing a site from the preview pane needs
+                                 profile and what it waits for, or that installing it failed, and
+                                 when the agent profile lacks the Firefox permission for all sites,
+                                 which allowing a site from the preview pane needs
   open [options]                 Start the Firefox profile kept for agents, creating it if it is
                                  missing, wait for its assist extension to connect, and for a newer
                                  packed one to install, and print its status. Opens nothing when
@@ -3521,9 +3522,9 @@ Config:
 Usage: assist browser status [options]
 
 Print the connected extension's version, the target tab's URL and whether the assist content script
-runs there. Also says when a newer packed extension is waiting to be installed in the agent profile,
-and when the agent profile lacks the Firefox permission for all sites, which allowing a site from
-the preview pane needs
+runs there. Also says when a newer packed extension is waiting to be installed in the agent profile
+and what it waits for, or that installing it failed, and when the agent profile lacks the Firefox
+permission for all sites, which allowing a site from the preview pane needs
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the

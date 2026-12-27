@@ -4,6 +4,7 @@ import type {
 	WindowOwner,
 } from "../../../extension/browserLink/types";
 import { noReplyError } from "./noReplyError";
+import { pendingOn } from "./pendingOn";
 import { type Pending, takePending } from "./takePending";
 import { relayError } from "./relayError";
 
@@ -39,17 +40,17 @@ export function createPendingReplies<S>() {
 		},
 		socketOf: (id: string): S | undefined => pending.get(id)?.ws,
 		ownerOf: (id: string): WindowOwner | undefined => pending.get(id)?.owner,
+		/** The requests this browser has not answered yet. */
+		openOn: (ws: S) => pendingOn(pending, ws),
 		isPending: (ws: S, id: string): boolean => pending.get(id)?.ws === ws,
 		settle(id: string, reply: BrowserReply): void {
 			take(id)?.resolve(reply);
 		},
 		dropSocket(ws: S): void {
-			for (const [id, entry] of pending) {
-				if (entry.ws !== ws) continue;
+			for (const { id } of pendingOn(pending, ws))
 				take(id)?.reject(
 					relayError("the assist extension disconnected before replying", 502),
 				);
-			}
 		},
 	};
 }

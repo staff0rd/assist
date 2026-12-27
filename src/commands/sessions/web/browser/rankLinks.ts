@@ -4,6 +4,8 @@ export type RankedLink = {
 	browser: BrowserIdentity;
 	activeAt: number;
 	openedAt: number;
+	/** When a command last ended, leaving out status checks. */
+	commandEndedAt?: number;
 };
 
 /** Most recently used first, then the newest link. */

@@ -1,7 +1,8 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserIdentity } from "../../../extension/browserLink/types";
-import { createBrowserLink, type LinkSocket } from "./createBrowserLink";
+import { createBrowserLink } from "./createBrowserLink";
+import type { LinkSocket } from "./LinkSocket";
 
 const agentProfile = { agentProfile: "assist-agent" };
 const agent = { id: "ab12cd", name: "Firefox 146.0", ...agentProfile };

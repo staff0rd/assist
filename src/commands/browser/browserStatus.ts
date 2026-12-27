@@ -14,10 +14,12 @@ export async function browserStatus(options: {
 		url: options.url,
 	});
 	console.log(`extension: connected (v${result.version})`);
-	const pending = formatPendingExtension(
-		result.browser,
-		await newerPackedVersion(result.version),
-	);
+	const pending = result.extensionUpdate
+		? `extension update: ${result.extensionUpdate}`
+		: formatPendingExtension(
+				result.browser,
+				await newerPackedVersion(result.version),
+			);
 	if (pending) console.log(pending);
 	console.log(formatSiteStatus(result));
 	const allSites = formatAllSites(result.browser, result);

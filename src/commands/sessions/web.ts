@@ -8,6 +8,7 @@ import { ensureDaemonRunning } from "./daemon/ensureDaemonRunning";
 import { startTailscaleServe } from "./nodes/startTailscaleServe";
 import { attachSessionSocket } from "./web/attachSessionSocket";
 import { handleRequest } from "./web/handleRequest";
+import { extensionUpdate } from "./web/browser/extensionUpdate/extensionUpdate";
 import type { RelayContext } from "./web/handleSocket";
 import { installRestartMenu } from "./web/restartMenu/installRestartMenu";
 import { streamDaemonLogs } from "./web/streamDaemonLogs";
@@ -41,6 +42,7 @@ export async function web(options: {
 
 	attachSessionSocket(server, ctx);
 	startAutoRestart(port);
+	extensionUpdate.start(port);
 	installRestartMenu();
 	sweepStagedAttachments();
 

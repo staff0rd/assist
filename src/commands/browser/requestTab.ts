@@ -22,6 +22,7 @@ export async function requestTab<O extends BrowserOp>(
 	{ tabUrl: string } & ProbeResults[O] & {
 			version: string;
 			browser?: BrowserIdentity;
+			extensionUpdate?: string;
 		}
 > {
 	const reply = await requestBrowser<O>(target, request).catch((error: Error) =>
@@ -35,5 +36,6 @@ export async function requestTab<O extends BrowserOp>(
 		fail(reply.error);
 	}
 	if (reply.result.tabUrl) console.log(`tab: ${reply.result.tabUrl}`);
-	return { ...reply.result, version: reply.version, browser: reply.browser };
+	const { version, browser, extensionUpdate } = reply;
+	return { ...reply.result, version, browser, extensionUpdate };
 }

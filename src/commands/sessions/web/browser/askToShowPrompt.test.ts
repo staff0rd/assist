@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createBrowserLink, type LinkSocket } from "./createBrowserLink";
+import { createBrowserLink } from "./createBrowserLink";
+import type { LinkSocket } from "./LinkSocket";
 
 type Sent = { type: string; id: string; prompt?: string; raise?: object };
 

@@ -17,6 +17,7 @@ import {
 	RAISE_PROMPT_PATH,
 	RESUME_REQUEST_PATH,
 } from "../../extension/browserLink/types";
+import { WINDOW_MARKER_PAGE } from "../../extension/browserLink/windowMarker";
 import { agentPageHtml } from "./browser/agentPageHtml";
 import { connectedBrowsers } from "./browser/connectedBrowsers";
 import { issueAgentClaim } from "./browser/issueAgentClaim";
@@ -165,6 +166,7 @@ const routes: Record<string, Handler> = {
 	[`POST ${AGENT_CLAIMS_PATH}`]: issueAgentClaim,
 	[`GET ${CONNECTED_BROWSERS_PATH}`]: connectedBrowsers,
 	[`GET ${AGENT_CLAIM_PAGE}`]: createHtmlHandler(agentPageHtml),
+	[`GET ${WINDOW_MARKER_PAGE}`]: createHtmlHandler(agentPageHtml),
 	"POST /api/client-errors": clientErrors,
 	"POST /api/client-timings": clientTimings,
 	"POST /api/open-in-code": openInCode,

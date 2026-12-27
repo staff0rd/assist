@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createBrowserLink, type LinkSocket } from "./createBrowserLink";
+import { createBrowserLink } from "./createBrowserLink";
+import type { LinkSocket } from "./LinkSocket";
 
 const HOURS = 5 * 60 * 60_000;
 

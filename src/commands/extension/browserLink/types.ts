@@ -243,6 +243,14 @@ export type AnswerPromptMessage = {
 	answer: PromptAnswer;
 };
 
+/** After a restart, asks the extension to give the `windows` windows marked with `code` back to their sessions. */
+export type AdoptWindowsMessage = {
+	type: "adopt-windows";
+	id: string;
+	code: string;
+	windows: number;
+};
+
 /** `agentProfile` is the name of the agent profile the browser runs in, when it was opened as one. */
 export type BrowserIdentity = {
 	id: string;
@@ -303,6 +311,8 @@ export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =
 		browsers?: BrowserIdentity[];
 		/** Something for the user to act on that did not stop the command. */
 		notice?: string;
+		/** On status, what a newer extension is waiting for or why it was not installed. Older web servers leave it out. */
+		extensionUpdate?: string;
 	};
 
 export const BROWSER_PROBE_TYPE = "assist-browser-probe";

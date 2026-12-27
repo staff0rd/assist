@@ -47,6 +47,27 @@ describe("browserStatus", () => {
 		},
 	);
 
+	it("prints what the web server says the extension update waits for", async () => {
+		vi.mocked(readLocalBuild).mockResolvedValue({
+			version: "1.2.4.1",
+			xpiPath: "",
+		});
+		vi.mocked(requestBrowser).mockResolvedValue({
+			ok: true,
+			version: "1.2.3",
+			browser: agent,
+			result: { tabUrl: "", contentScript: false },
+			extensionUpdate: "v1.2.4.1 waits for session 12",
+		});
+		await browserStatus({ server: "http://localhost:3100" });
+		const updates = log.mock.calls
+			.flat()
+			.filter((line: unknown) => String(line).startsWith("extension update:"));
+		expect(updates).toEqual([
+			"extension update: v1.2.4.1 waits for session 12",
+		]);
+	});
+
 	it.each([
 		{ when: "newer", packed: "1.2.4.1", says: true },
 		{ when: "the one in use", packed: "1.2.3", says: false },

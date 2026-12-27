@@ -1,18 +1,8 @@
 import { describeBrowser } from "../../../extension/browserLink/describeBrowser";
-import type {
-	BrowserChoice,
-	BrowserIdentity,
-} from "../../../extension/browserLink/types";
+import type { BrowserChoice } from "../../../extension/browserLink/types";
+import { matchesBrowser } from "./matchesBrowser";
 import type { RankedLink } from "./rankLinks";
 import { relayError } from "./relayError";
-
-function matches(browser: BrowserIdentity, choice: string): boolean {
-	const wanted = choice.trim().toLowerCase();
-	return (
-		browser.id.toLowerCase() === wanted ||
-		describeBrowser(browser).toLowerCase().includes(wanted)
-	);
-}
 
 /** The one link a command is for. The agent profile never falls back to another browser. */
 export function pickLink<L extends RankedLink>(
@@ -24,7 +14,7 @@ export function pickLink<L extends RankedLink>(
 			({ browser }) => browser.agentProfile === choice.agentProfile,
 		);
 	if (ranked.length === 0) return undefined;
-	const chosen = ranked.filter((link) => matches(link.browser, choice));
+	const chosen = ranked.filter((link) => matchesBrowser(link.browser, choice));
 	const connected = ranked
 		.map((link) => describeBrowser(link.browser))
 		.join(", ");

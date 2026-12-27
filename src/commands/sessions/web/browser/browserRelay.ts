@@ -9,6 +9,7 @@ import { parseBrowserChoice } from "./parseBrowserChoice";
 import { parseBrowserRequest } from "./parseBrowserRequest";
 import type { OnGrant } from "./createGrantListeners";
 import { grantLine } from "./grantLine";
+import { noteExtensionUpdate } from "./noteExtensionUpdate";
 import { heldRequests } from "./heldRequests";
 import { relayResponder } from "./relayResponder";
 
@@ -35,11 +36,18 @@ export const browserRelay = cliOnly(async (body, req, res) => {
 	try {
 		const timeoutMs =
 			request.op === "run" ? RUN_RELAY_TIMEOUT_MS : RELAY_TIMEOUT_MS;
-		const body = await browserLink.request(request, timeoutMs, choice, onGrant);
+		const reply = await browserLink.request(
+			request,
+			timeoutMs,
+			choice,
+			onGrant,
+			() => res.destroyed,
+		);
+		const body = await noteExtensionUpdate.onReply(request.op, reply);
 		write({ status: 200, body });
 	} catch (error) {
 		const status = (error as { status?: number }).status ?? 500;
-		const message = error instanceof Error ? error.message : String(error);
+		const message = noteExtensionUpdate.onError(request.op, choice, error);
 		write({ status, body: { error: message } });
 	}
 });
