@@ -2,7 +2,6 @@ import chalk from "chalk";
 import { isGitRepo } from "../../shared/getInstallDir";
 import { reExecOnDeclaredNode } from "../../shared/nodeRuntime/reExecOnDeclaredNode";
 import { sweepStagedAttachments } from "../../shared/sweepStagedAttachments";
-import { startWebServer } from "../../shared/web";
 import { recordWebServer } from "../../shared/webServers/recordWebServer";
 import { ensureDaemonRunning } from "./daemon/ensureDaemonRunning";
 import { startTailscaleServe } from "./nodes/startTailscaleServe";
@@ -15,6 +14,7 @@ import { streamDaemonLogs } from "./web/streamDaemonLogs";
 import { startAutoRestart } from "./web/updates/autoRestart/startAutoRestart";
 import { webStartCommit } from "./web/updates/webStartCommit";
 import { repoEntryCwd } from "./repoEntryCwd";
+import { startWebServer } from "../../shared/startWebServer";
 
 export async function web(options: {
 	port: string;

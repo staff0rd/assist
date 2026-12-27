@@ -2,6 +2,7 @@ import type { Command } from "commander";
 import { lazyAction } from "../shared/lazyAction";
 import { parseTopCount } from "./github/parseTopCount";
 import { DEFAULT_MIN_SIZE } from "./redditImages/constants";
+import { registerRedditImagesView } from "./redditImages/registerRedditImagesView";
 
 export function registerRedditImages(program: Command): void {
 	const command = program
@@ -48,6 +49,8 @@ export function registerRedditImages(program: Command): void {
 				"redditImagesStatus",
 			),
 		);
+
+	registerRedditImagesView(command);
 
 	command
 		.command("resume")

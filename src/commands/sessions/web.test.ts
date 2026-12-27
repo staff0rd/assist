@@ -1,11 +1,11 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { startWebServer } from "../../shared/web";
 import { ensureDaemonRunning } from "./daemon/ensureDaemonRunning";
 import { ensureTailscaleServe } from "./nodes/ensureTailscaleServe";
 import { web } from "./web";
+import { startWebServer } from "../../shared/startWebServer";
 
-vi.mock("../../shared/web", () => ({ startWebServer: vi.fn() }));
+vi.mock("../../shared/startWebServer", () => ({ startWebServer: vi.fn() }));
 vi.mock("./daemon/ensureDaemonRunning", () => ({
 	ensureDaemonRunning: vi.fn(() => Promise.resolve()),
 }));

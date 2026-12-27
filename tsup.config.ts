@@ -103,6 +103,18 @@ export default defineConfig({
 			target: "es2020",
 			outfile: `${STAGING}/commands/sessions/web/monaco.worker.js`,
 		});
+		await build({
+			entryPoints: ["src/commands/redditImages/view/ui/mountViewer.tsx"],
+			bundle: true,
+			minify: true,
+			format: "iife",
+			target: "es2020",
+			outfile: `${STAGING}/commands/redditImages/view/bundle.js`,
+			loader: { ".woff2": "dataurl" },
+			jsx: "automatic",
+			jsxImportSource: "react",
+			define: { "process.env.NODE_ENV": '"production"' },
+		});
 		swapBuildDir(STAGING, "dist");
 		rmSync(LOCK, { force: true });
 	},

@@ -1,8 +1,9 @@
+import { once } from "node:events";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openBrowser } from "../lib/openBrowser";
-import { startWebServer } from "./web";
+import { startWebServer } from "./startWebServer";
 
 vi.mock("../lib/openBrowser", () => ({ openBrowser: vi.fn() }));
 
@@ -78,6 +79,27 @@ describe("startWebServer", () => {
 	it("does not open a browser when open is false", async () => {
 		await start(false);
 		expect(openBrowserMock).not.toHaveBeenCalled();
+	});
+
+	it("listens on 127.0.0.1 and links to localhost by default", async () => {
+		await start();
+		expect((servers[0].address() as AddressInfo).address).toBe("127.0.0.1");
+		expect(openBrowserMock).toHaveBeenCalledWith("http://localhost:0");
+	});
+
+	it("listens on the given address and links to the given host", async () => {
+		const server = startWebServer(
+			"Test",
+			0,
+			async () => {},
+			undefined,
+			undefined,
+			{ address: "::1", linkHost: "desk.example" },
+		);
+		servers.push(server);
+		await once(server, "listening");
+		expect((server.address() as AddressInfo).address).toBe("::1");
+		expect(openBrowserMock).toHaveBeenCalledWith("http://desk.example:0");
 	});
 
 	it("responds 500 when the handler rejects instead of hanging", async () => {

@@ -1792,6 +1792,11 @@ Commands:
                     many of those no read has returned yet, how many smaller ones are stored,
                     today's downloads against the daily limit, and any block that has paused
                     collection. Makes no request and never collects
+  view [options]    Serve a gallery of the stored images, grouped by post, until Ctrl-C, and print a
+                    link to it. With Tailscale running, only devices your tailnet allows to reach
+                    this computer can open the page; otherwise only this computer can, and the
+                    reason is printed. Never collects, never contacts Reddit and never marks an
+                    image as returned by a read
   resume            Clear a recorded block, so that later reads may collect again. Collects nothing
                     itself
   help [command]    display help for command
@@ -1824,6 +1829,19 @@ any block that has paused collection. Makes no request and never collects
 Options:
   --json      Print the same as JSON, with a block's reason, URL and time in milliseconds
   -h, --help  display help for command
+
+=== assist reddit-images view --help
+Usage: assist reddit-images view [options]
+
+Serve a gallery of the stored images, grouped by post, until Ctrl-C, and print a link to it. With
+Tailscale running, only devices your tailnet allows to reach this computer can open the page;
+otherwise only this computer can, and the reason is printed. Never collects, never contacts Reddit
+and never marks an image as returned by a read
+
+Options:
+  -p, --port <number>  Port to listen on (default: "8724")
+  --no-open            Print the link without opening it in a browser
+  -h, --help           display help for command
 
 === assist reddit-images resume --help
 Usage: assist reddit-images resume [options]

@@ -9,6 +9,7 @@
 		"oxlint-rules/noHighLevelSideStore.ts",
 		"src/commands/sessions/web/ui/App.tsx",
 		"src/commands/sessions/web/ui/installMonacoGlobal.ts",
+		"src/commands/redditImages/view/ui/mountViewer.tsx",
 		"src/commands/sessions/web/ios/buildIosWeb.ts",
 		"src/commands/extension/criteriaContentScript.ts",
 		"src/commands/extension/docsFeedback/docsContentScript.ts",
