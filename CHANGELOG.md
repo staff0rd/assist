@@ -1,3 +1,10 @@
+# [0.1429.0](https://github.com/staff0rd/assist/compare/v0.1428.0...v0.1429.0) (2026-12-27)
+
+
+### Features
+
+* offer all sites in assist options ([fd8e006](https://github.com/staff0rd/assist/commit/fd8e006754c6341bb065e8de6da237828b1259c3))
+
 # [0.1428.0](https://github.com/staff0rd/assist/compare/v0.1427.1...v0.1428.0) (2026-12-27)
 
 
