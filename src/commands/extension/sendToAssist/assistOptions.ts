@@ -3,11 +3,12 @@ import { attachRunAllowances } from "../browserLink/attachRunAllowances";
 import { attachAllSitesGrant } from "../siteGrant/attachAllSitesGrant";
 import { attachScreenshotsGrant } from "../siteGrant/attachScreenshotsGrant";
 import { attachSiteGrants } from "../siteGrant/attachSiteGrants";
-import { assistServerUrl, SERVER_URL_KEY } from "./assistServerUrl";
+import { assistServerUrl } from "./assistServerUrl";
 import { attachExtensionVersion } from "./attachExtensionVersion";
 import { attachUserScriptsGrant } from "./attachUserScriptsGrant";
 import { extensionStorage } from "./extensionStorage";
 import { normalizeServerUrl } from "./normalizeServerUrl";
+import { SERVER_URL_KEY, storedServerUrl } from "./storedServerUrl";
 
 function element<T extends HTMLElement>(root: ParentNode, selector: string): T {
 	const found = root.querySelector<T>(selector);
@@ -21,7 +22,8 @@ export async function assistOptions(
 	const form = element<HTMLFormElement>(root, "form");
 	const input = element<HTMLInputElement>(root, "input[name=serverUrl]");
 	const status = element<HTMLElement>(root, "[data-status]");
-	input.value = await assistServerUrl();
+	input.value = (await storedServerUrl()) ?? "";
+	input.placeholder = await assistServerUrl();
 	form.addEventListener("submit", async (event) => {
 		event.preventDefault();
 		const serverUrl = normalizeServerUrl(input.value);

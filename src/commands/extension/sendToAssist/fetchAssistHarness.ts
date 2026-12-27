@@ -1,3 +1,4 @@
+import { serverUnreachable } from "./serverUnreachable";
 import { parseHarnessCapabilities } from "../../sessions/web/ui/parseHarnessCapabilities";
 import type { AssistHarnessResult } from "./isAssistHarnessMessage";
 
@@ -16,6 +17,6 @@ export async function fetchAssistHarness(
 			capabilities: parseHarnessCapabilities(await response.json()),
 		};
 	} catch {
-		return { ok: false, message: `assist web server unreachable at ${server}` };
+		return { ok: false, message: serverUnreachable(server) };
 	}
 }

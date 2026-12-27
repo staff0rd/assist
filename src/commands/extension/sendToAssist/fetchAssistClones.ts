@@ -1,3 +1,4 @@
+import { serverUnreachable } from "./serverUnreachable";
 import type { AssistClonesResult } from "./isAssistClonesMessage";
 
 export async function fetchAssistClones(
@@ -7,7 +8,7 @@ export async function fetchAssistClones(
 	try {
 		response = await fetch(`${server}/api/clones`);
 	} catch {
-		return { ok: false, message: `assist web server unreachable at ${server}` };
+		return { ok: false, message: serverUnreachable(server) };
 	}
 	const data = (await response.json().catch(() => ({}))) as {
 		clones?: unknown;

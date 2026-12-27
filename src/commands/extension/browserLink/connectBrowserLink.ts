@@ -1,4 +1,4 @@
-import { SERVER_URL_KEY } from "../sendToAssist/assistServerUrl";
+import { SERVER_URL_KEY } from "../sendToAssist/storedServerUrl";
 import { adoptClaimServer } from "./adoptClaimServer";
 import { browserApi } from "./browserApi";
 import { agentProfileHandler } from "./agentProfileHandler";

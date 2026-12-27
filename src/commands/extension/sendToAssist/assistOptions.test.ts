@@ -37,10 +37,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("assistOptions", () => {
-	it("defaults the field to http://localhost:3100", async () => {
+	it("leaves the field empty with the server in use as its placeholder", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => {
+				throw new TypeError("NetworkError");
+			}),
+		);
 		const { input } = render();
 		await assistOptions();
-		expect(input.value).toBe("http://localhost:3100");
+		expect(input.value).toBe("");
+		expect(input.placeholder).toBe("http://localhost:3100");
 	});
 
 	it("shows the stored URL", async () => {

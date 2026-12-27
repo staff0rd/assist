@@ -1,8 +1,7 @@
-import { assistServerUrl } from "../sendToAssist/assistServerUrl";
 import { createLinkRetry } from "./createLinkRetry";
 import { openLinkSocket } from "./openLinkSocket";
+import { reachableServer } from "./reachableServer";
 import { sendLinkMessage } from "./sendLinkMessage";
-import { serverAnswers } from "./serverAnswers";
 import type { BrowserLinkMessage } from "./types";
 
 /** Keeps one socket open to the assist web server, reopening it when it drops. */
@@ -25,9 +24,8 @@ export function createLinkSocket(
 	}
 
 	async function open(): Promise<void> {
-		const server = await assistServerUrl();
-		if (!(await serverAnswers(server, retry.probeMs())))
-			return retry.schedule();
+		const server = await reachableServer(retry.probeMs());
+		if (!server) return retry.schedule();
 		const hello = await prepareHello();
 		const ws = openLinkSocket(server, {
 			onOpen: () => {

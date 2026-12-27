@@ -88,11 +88,11 @@ describe("postToAssist", () => {
 		});
 	});
 
-	it("names the server when it is unreachable", async () => {
+	it("names the server and the options page when it is unreachable", async () => {
 		vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("down")));
-		expect(await postToAssist(SERVER, message)).toEqual({
-			ok: false,
-			message: `assist web server unreachable at ${SERVER}`,
-		});
+		const result = await postToAssist(SERVER, message);
+		expect(result.ok).toBe(false);
+		expect(result.message).toContain(`unreachable at ${SERVER}`);
+		expect(result.message).toContain("assist extension options");
 	});
 });

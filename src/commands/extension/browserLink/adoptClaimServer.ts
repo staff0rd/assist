@@ -1,8 +1,8 @@
-import {
-	assistServerUrl,
-	SERVER_URL_KEY,
-} from "../sendToAssist/assistServerUrl";
 import { extensionStorage } from "../sendToAssist/extensionStorage";
+import {
+	SERVER_URL_KEY,
+	storedServerUrl,
+} from "../sendToAssist/storedServerUrl";
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -10,7 +10,7 @@ const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 export async function adoptClaimServer(pageUrl: string): Promise<void> {
 	const { origin, hostname, protocol } = new URL(pageUrl);
 	if (protocol !== "http:" || !LOOPBACK.has(hostname)) return;
-	if ((await assistServerUrl()) === origin) return;
+	if ((await storedServerUrl()) === origin) return;
 	await extensionStorage()
 		?.set({ [SERVER_URL_KEY]: origin })
 		.catch(() => undefined);

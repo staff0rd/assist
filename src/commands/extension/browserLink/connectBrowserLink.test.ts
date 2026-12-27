@@ -52,7 +52,7 @@ describe("connectBrowserLink", () => {
 		allSites = true;
 		vi.clearAllMocks();
 		vi.stubGlobal("WebSocket", FakeWebSocket);
-		vi.stubGlobal("fetch", async () => new Response());
+		vi.stubGlobal("fetch", async () => Response.json({ nodeName: "n" }));
 		vi.stubGlobal("browser", {
 			runtime: {
 				getManifest: () => ({ version: "1.2.3" }),

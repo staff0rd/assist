@@ -1,16 +1,13 @@
-import { extensionStorage } from "./extensionStorage";
-import { normalizeServerUrl } from "./normalizeServerUrl";
+import { discoverAssistServer } from "./discoverAssistServer";
+import { storedServerUrl } from "./storedServerUrl";
 
 const DEFAULT_ASSIST_SERVER = "http://localhost:3100";
-export const SERVER_URL_KEY = "serverUrl";
 
+/** The server URL saved in the extension options, else an assist web server found running on this computer, else the default. */
 export async function assistServerUrl(): Promise<string> {
-	const stored = await extensionStorage()
-		?.get(SERVER_URL_KEY)
-		.catch(() => undefined);
-	const value = stored?.[SERVER_URL_KEY];
 	return (
-		(typeof value === "string" && normalizeServerUrl(value)) ||
+		(await storedServerUrl()) ??
+		(await discoverAssistServer()) ??
 		DEFAULT_ASSIST_SERVER
 	);
 }

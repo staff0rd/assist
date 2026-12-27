@@ -22,6 +22,7 @@ class FakeWebSocket extends EventTarget {
 
 const { opened } = FakeWebSocket;
 const probe = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
+const healthy = async () => Response.json({ nodeName: "n" });
 
 function largestGap(times: number[]): number {
 	return Math.max(...times.slice(1).map((at, i) => at - times[i]));
@@ -46,7 +47,7 @@ describe("createLinkSocket", () => {
 		vi.useFakeTimers();
 		opened.length = 0;
 		probedAt.length = 0;
-		probe.mockReset().mockResolvedValue(new Response());
+		probe.mockReset().mockImplementation(healthy);
 		vi.stubGlobal("WebSocket", FakeWebSocket);
 		vi.stubGlobal("fetch", probe);
 	});
@@ -105,7 +106,7 @@ describe("createLinkSocket", () => {
 		await connectThenDrop();
 		serverDown(() => Promise.reject(new TypeError("refused")));
 		await vi.advanceTimersByTimeAsync(40_000);
-		probe.mockResolvedValue(new Response());
+		probe.mockImplementation(healthy);
 		await vi.advanceTimersByTimeAsync(5_000);
 		expect(opened).toHaveLength(2);
 		opened[1].ws.open();

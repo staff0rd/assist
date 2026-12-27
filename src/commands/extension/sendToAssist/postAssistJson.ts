@@ -1,3 +1,4 @@
+import { serverUnreachable } from "./serverUnreachable";
 type AssistJsonReply = { error?: string; cwd?: string; message?: string };
 
 export async function postAssistJson<T extends object = AssistJsonReply>(
@@ -15,7 +16,7 @@ export async function postAssistJson<T extends object = AssistJsonReply>(
 			body: JSON.stringify(body),
 		});
 	} catch {
-		return { ok: false, message: `assist web server unreachable at ${server}` };
+		return { ok: false, message: serverUnreachable(server) };
 	}
 	const data = (await response.json().catch(() => ({}))) as T & {
 		error?: string;
