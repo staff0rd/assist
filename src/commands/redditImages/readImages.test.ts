@@ -15,6 +15,7 @@ import { downloadOriginal } from "./downloadOriginal";
 import { imageIndex } from "./imageIndex";
 import { loadFeedPage } from "./loadFeedPage";
 import { readImages } from "./readImages";
+import { redditImagesResume } from "./redditImagesResume";
 
 vi.mock("./loadFeedPage", () => ({ loadFeedPage: vi.fn() }));
 vi.mock("./downloadOriginal", () => ({ downloadOriginal: vi.fn() }));
@@ -228,7 +229,9 @@ describe("readImages", () => {
 		expect(shortfall).toEqual({
 			repeated: 0,
 			missing: 2,
-			reason: "HTTP 429",
+			reason: expect.stringMatching(
+				/^HTTP 429 .*`assist reddit-images resume`/,
+			),
 			url: source("b"),
 		});
 		expect(downloadOriginal).toHaveBeenCalledTimes(2);
@@ -236,6 +239,43 @@ describe("readImages", () => {
 		expect(readdirSync(join(dir, "reddit-images"))).not.toContain(
 			"download.part",
 		);
+	});
+
+	it("makes no request after a block until it is cleared", async () => {
+		feedOf(["a", "b"]);
+		vi.mocked(downloadOriginal).mockRejectedValueOnce(
+			new CollectionStopError("blocked", "HTTP 403", source("a")),
+		);
+		expect((await readImages(1)).images).toHaveLength(0);
+		expect(imageIndex.load().block).toEqual({
+			reason: "HTTP 403",
+			url: source("a"),
+			at: expect.any(Number),
+		});
+
+		vi.mocked(loadFeedPage).mockClear();
+		vi.mocked(downloadOriginal).mockClear();
+		expect((await readImages(1)).shortfall).toMatchObject({
+			reason: expect.stringContaining("HTTP 403"),
+			url: source("a"),
+		});
+		expect(loadFeedPage).not.toHaveBeenCalled();
+		expect(downloadOriginal).not.toHaveBeenCalled();
+
+		vi.spyOn(console, "log").mockImplementation(() => {});
+		await redditImagesResume();
+		const { images, shortfall } = await readImages(1);
+		expect(names(images)).toEqual(["a"]);
+		expect(shortfall).toBeUndefined();
+	});
+
+	it("does not hold later reads after a stop that is not a block", async () => {
+		vi.mocked(loadFeedPage).mockRejectedValueOnce(
+			new CollectionStopError("unavailable", "not connected"),
+		);
+		expect((await readImages(1)).shortfall?.reason).toBe("not connected");
+		feedOf(["a"]);
+		expect((await readImages(1)).images).toHaveLength(1);
 	});
 
 	it("attempts at most 50 downloads a day across reads that run at once", async () => {

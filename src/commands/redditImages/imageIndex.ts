@@ -23,6 +23,14 @@ const indexSchema = z.object({
 	/** Source URLs downloaded once and not kept. */
 	rejected: z.record(z.string(), z.enum(["small", "duplicate", "unsupported"])),
 	downloads: z.object({ day: z.string(), count: z.number() }),
+	/** Set at a block and kept until the user clears it; `at` is in milliseconds. */
+	block: z
+		.object({
+			reason: z.string(),
+			url: z.string().optional(),
+			at: z.number(),
+		})
+		.optional(),
 });
 
 export type StoredImage = z.infer<typeof storedImageSchema>;

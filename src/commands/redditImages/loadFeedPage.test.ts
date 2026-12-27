@@ -52,6 +52,7 @@ describe("loadFeedPage", () => {
 		browser({ siteAccess: "not granted" });
 		await expect(loadFeedPage(FEED_URL)).rejects.toMatchObject({
 			kind: "unavailable",
+			reason: expect.stringContaining("`assist browser read --url reddit.com"),
 		});
 		expect(sent).toEqual(["open", "list", "status", "close"]);
 	});

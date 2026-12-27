@@ -1,7 +1,7 @@
 import { resolveWebServer } from "../../shared/webServers/resolveWebServer";
 import { askAgentBrowser } from "./askAgentBrowser";
 import { CollectionStopError } from "./CollectionStopError";
-import { DOING } from "./constants";
+import { DOING, FEED_URL } from "./constants";
 import { startedUrl } from "./startedUrl";
 
 type Page = { url: string; html: string };
@@ -13,7 +13,7 @@ async function snapshotTab(server: string, tabId: number): Promise<Page> {
 	if (siteAccess !== "granted")
 		throw new CollectionStopError(
 			"unavailable",
-			"assist is not allowed on reddit.com in the agent browser",
+			`assist is not allowed on reddit.com in the agent browser; to ask the user to allow it, run \`assist browser tabs --open ${FEED_URL} --doing "Opening Reddit"\`, then \`assist browser read --url reddit.com --doing "Asking for access to Reddit"\``,
 			url,
 		);
 	const { tabUrl, html } = await askAgentBrowser(server, {

@@ -67,6 +67,7 @@ assist ravendb auth list
 assist ravendb collections
 assist ravendb query
 assist read-time
+assist reddit-images status
 assist refactor
 assist releases
 assist roam show-activity
