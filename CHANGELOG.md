@@ -1,3 +1,10 @@
+# [0.1438.0](https://github.com/staff0rd/assist/compare/v0.1437.0...v0.1438.0) (2026-12-27)
+
+
+### Features
+
+* serve fresh reddit images first ([fc95fc7](https://github.com/staff0rd/assist/commit/fc95fc773920d9406ec9c9a3f66563e39c3af50e))
+
 # [0.1437.0](https://github.com/staff0rd/assist/compare/v0.1436.1...v0.1437.0) (2026-12-27)
 
 
