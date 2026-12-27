@@ -1,3 +1,10 @@
+# [0.1428.0](https://github.com/staff0rd/assist/compare/v0.1427.1...v0.1428.0) (2026-12-27)
+
+
+### Features
+
+* answer site requests in the pane ([4d27d13](https://github.com/staff0rd/assist/commit/4d27d1323170b3a13aa9d37a0d20abc39ebe6e4d))
+
 ## [0.1427.1](https://github.com/staff0rd/assist/compare/v0.1427.0...v0.1427.1) (2026-12-26)
 
 
