@@ -1,3 +1,10 @@
+## [0.1444.8](https://github.com/staff0rd/assist/compare/v0.1444.7...v0.1444.8) (2026-12-27)
+
+
+### Bug Fixes
+
+* publish docs images to assist-docs ([7219420](https://github.com/staff0rd/assist/commit/7219420094efa89a58ceb765a3e5bdda8d7a158b))
+
 ## [0.1444.7](https://github.com/staff0rd/assist/compare/v0.1444.6...v0.1444.7) (2026-12-27)
 
 
