@@ -1,3 +1,10 @@
+## [0.1444.3](https://github.com/staff0rd/assist/compare/v0.1444.2...v0.1444.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* notice a changed git origin ([5d1bc8a](https://github.com/staff0rd/assist/commit/5d1bc8ace2ba8a433a233394569159b9fceacbed))
+
 ## [0.1444.2](https://github.com/staff0rd/assist/compare/v0.1444.1...v0.1444.2) (2026-12-27)
 
 
