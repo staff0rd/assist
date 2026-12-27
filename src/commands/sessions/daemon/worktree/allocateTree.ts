@@ -34,9 +34,13 @@ export function allocateTree(
 			requestedCwd,
 			"launched against work already checked out there",
 		);
-	const repoRoot = canonicalTreePath(
-		findRepoRoot(requestedCwd) ?? requestedCwd,
-	);
+	const foundRoot = findRepoRoot(requestedCwd);
+	if (!foundRoot)
+		return keptInTree(
+			requestedCwd,
+			"it is not inside a git repo, so there is nothing to make a worktree of",
+		);
+	const repoRoot = canonicalTreePath(foundRoot);
 	const cfg = worktreeConfigFor(repoRoot);
 	if (!cfg.enabled)
 		return keptInTree(

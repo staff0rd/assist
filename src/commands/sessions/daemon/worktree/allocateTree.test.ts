@@ -136,6 +136,27 @@ describe("allocateTree", () => {
 		});
 	});
 
+	describe("for a folder that is not inside a git repo", () => {
+		it("keeps the session there without attempting a worktree, even with worktree.enabled on", () => {
+			expect(allocateTree("/git", new Set())).toEqual({
+				cwd: "/git",
+				kind: "primary",
+				created: false,
+			});
+			expect(createMock).not.toHaveBeenCalled();
+		});
+
+		it("logs why the session was kept in the folder", () => {
+			allocateTree("/git", new Set());
+
+			expect(logMock).toHaveBeenCalledWith(
+				expect.stringContaining(
+					"session kept in /git: it is not inside a git repo",
+				),
+			);
+		});
+	});
+
 	it("leaves a session without a cwd unplaced", () => {
 		expect(allocateTree(undefined, new Set())).toEqual({
 			cwd: undefined,
