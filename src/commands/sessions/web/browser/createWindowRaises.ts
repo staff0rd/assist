@@ -4,6 +4,7 @@ import type {
 } from "../../../extension/browserLink/types";
 import { bringForward } from "./bringForward";
 import { createWindowNotices } from "./createWindowNotices";
+import { makeRoomForPrompt } from "./makeRoomForPrompt";
 import { noteWindowUse } from "./noteWindowUse";
 import { prepareToOpen } from "./prepareToOpen";
 import type { WindowTiler } from "./tileOpenedWindow";
@@ -22,6 +23,8 @@ export function createWindowRaises(
 	return {
 		windowMayHaveClosed: (): void => tiler?.mayHaveClosed(),
 		usedBy: (owner: WindowOwner): void => noteWindowUse(tiler, owner),
+		promptShown: (owner: WindowOwner | undefined): void =>
+			makeRoomForPrompt(tiler, owner),
 		offer(browserId: string, id: string): RaiseOffer | undefined {
 			if (!raiseMarked) return undefined;
 			return {

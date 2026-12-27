@@ -16,6 +16,7 @@ export function askToShowPrompt<S extends { send: (data: string) => void }>({
 		const browserId = ws && state.browserId(ws);
 		if (!ws || browserId === undefined)
 			throw relayError("no browser request is waiting on that prompt", 404);
+		raises.promptShown(replies.ownerOf(prompt));
 		return replies.send(ws, timeoutMs, (id) => {
 			const message: ShowPromptMessage = {
 				type: "show-prompt",

@@ -107,12 +107,18 @@ describe("createWindowRaises", () => {
 
 	describe("with a tiler", () => {
 		const raiseMarked = vi.fn();
-		const tiler = { opened: vi.fn(), used: vi.fn(), mayHaveClosed: vi.fn() };
+		const tiler = {
+			opened: vi.fn(),
+			used: vi.fn(),
+			makeRoom: vi.fn(),
+			mayHaveClosed: vi.fn(),
+		};
 		beforeEach(() => {
 			vi.spyOn(console, "log").mockImplementation(() => undefined);
 			raiseMarked.mockReset().mockResolvedValue(undefined);
 			tiler.opened.mockReset().mockResolvedValue(undefined);
 			tiler.used.mockReset().mockResolvedValue(undefined);
+			tiler.makeRoom.mockReset().mockResolvedValue(undefined);
 			tiler.mayHaveClosed.mockReset();
 		});
 		const linked = () =>
@@ -149,6 +155,30 @@ describe("createWindowRaises", () => {
 			a.receive({ type: "raise", id, windowId: 3, opened: true });
 			await flush();
 			expect(tiler.opened).toHaveBeenCalledWith(raise?.marker, "88-1");
+		});
+
+		it("makes room when a prompt starts to wait and when it is shown, and logs a failure", async () => {
+			const link = createBrowserLink({ raiseMarked, tiler });
+			const a = browser(link, "a", "agents");
+			link
+				.request({ op: "read" }, 1000, {
+					agentProfile: "agents",
+					session: "88-1",
+				})
+				.catch(() => undefined);
+			await flush();
+			const { id } = a.sent.at(-1) as Sent;
+			const wants = "act on x.com";
+			tiler.makeRoom.mockRejectedValueOnce(new Error("no answer"));
+			a.receive({ type: "grant", id, state: "waiting", wants });
+			a.receive({ type: "grant", id, state: "opened", wants, ms: 1 });
+			await flush();
+			expect(tiler.makeRoom.mock.calls).toEqual([["88-1"]]);
+			expect(console.log).toHaveBeenCalledWith(
+				expect.stringContaining("no answer"),
+			);
+			link.showPrompt(id, 1000).catch(() => undefined);
+			expect(tiler.makeRoom.mock.calls).toEqual([["88-1"], ["88-1"]]);
 		});
 
 		it("does not count a command that names its browser as a session's use", async () => {

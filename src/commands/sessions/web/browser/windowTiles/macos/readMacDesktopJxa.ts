@@ -1,6 +1,8 @@
 import { BROWSER_BUNDLE_PREFIXES } from "./browserProcess";
 import { macWindowsJxa } from "./macWindowsJxa";
 
+const MARKER_WAIT_MS = 1_500;
+
 /** Prints a `MacDesktop`, waiting briefly for a window whose title has the marker. */
 export const readMacDesktopJxa = (openedMarker = "") => `
 ${macWindowsJxa}
@@ -76,7 +78,8 @@ function readWindows() {
 function readDesktop() {
 	const isOpened = ({ details }) => details && details.title.includes(openedMarker);
 	let windowsFrontToBack = readWindows();
-	for (let i = 0; i < 20 && openedMarker && !windowsFrontToBack.some(isOpened); i++) {
+	const until = Date.now() + ${MARKER_WAIT_MS};
+	while (Date.now() < until && openedMarker && !windowsFrontToBack.some(isOpened)) {
 		delay(0.05);
 		windowsFrontToBack = readWindows();
 	}

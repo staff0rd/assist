@@ -1,4 +1,5 @@
 import { createCloseChecks } from "./createCloseChecks";
+import { makeRoom } from "./makeRoom";
 import { noteUse } from "./noteUse";
 import { tileDesktop } from "./tileDesktop";
 import { tileIfOneClosed } from "./tileIfOneClosed";
@@ -38,6 +39,8 @@ export function createWindowTiler(parts: WindowTilerParts) {
 			const at = Date.now();
 			return inTurn(async () => noteUse(tracked, owner, at));
 		},
+		makeRoom: (owner?: string): Promise<void> =>
+			inTurn(() => makeRoom(parts, owner)),
 		mayHaveClosed(): void {
 			if (tracked.load().length) checkForClosed();
 		},

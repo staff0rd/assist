@@ -5,6 +5,7 @@ import { macWindows } from "./macWindows";
 
 export const macTiler = createWindowTiler({
 	...macWindows(),
+	makesRoomAgain: true,
 	endedOwners,
 	tracked: trackedFile,
 });

@@ -5,13 +5,13 @@ import { trackBrowsers } from "./trackBrowsers";
 import { trackOpened } from "./trackOpened";
 import type {
 	Desktop,
+	DesktopWindow,
 	Opening,
 	OrderedBrowser,
 	Rect,
 	TilePlan,
 	TrackedWindow,
 } from "./types";
-import { visibleBrowsers } from "./visibleBrowsers";
 import { windowsBehind } from "./windowsBehind";
 
 type BrowsersPlan = Pick<TilePlan, "moves" | "close" | "tracked"> & {
@@ -20,11 +20,12 @@ type BrowsersPlan = Pick<TilePlan, "moves" | "close" | "tracked"> & {
 
 export function planBrowsers(
 	desktop: Desktop,
+	browsers: DesktopWindow[],
 	tracked: TrackedWindow[],
 	opening?: Opening,
 ): BrowsersPlan {
 	const { openedHwnd, windowsFrontToBack } = desktop;
-	const ordered = orderBrowsers(visibleBrowsers(desktop), tracked, openedHwnd);
+	const ordered = orderBrowsers(browsers, tracked, openedHwnd);
 	const { holders, gaveWay, assistTile, browserTiles } = allotTiles(
 		desktop,
 		ordered,

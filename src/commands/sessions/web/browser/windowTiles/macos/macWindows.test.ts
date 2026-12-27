@@ -90,6 +90,23 @@ describe("reading the macOS desktop", () => {
 		expect(others).toEqual([]);
 	});
 
+	it("finds an opened window whose page has no title yet, where Firefox trims the marker", async () => {
+		const run = vi.fn(async (_: string) =>
+			JSON.stringify({
+				trusted: true,
+				screens: [laptop],
+				windowsFrontToBack: [
+					macWindow(3, { details: details({ title: MARKER.trim() }) }),
+				],
+			}),
+		);
+		const { openedHwnd } = await macWindows(run).readDesktop(MARKER);
+		expect(openedHwnd).toBe("3");
+		expect(run.mock.calls[0][0]).toContain(
+			`const openedMarker = "${MARKER.trim()}"`,
+		);
+	});
+
 	it("tiles nothing when the window opened in full screen", async () => {
 		const fullScreen = details({ title: `${MARKER}x`, fullScreen: true });
 		await expect(

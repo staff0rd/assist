@@ -58,6 +58,8 @@ export type Opening = { owner: string; at: number; ended: Set<string> };
 export type PlacedWindow = { hwnd: string; visibleFrame: Rect; ok: boolean };
 
 export type WindowTilerParts = {
+	/** Assist makes room each time it is needed, even after the user moved it. */
+	makesRoomAgain?: boolean;
 	readDesktop: (openedMarker?: string) => Promise<Desktop>;
 	placeWindows: (placement: Placement) => Promise<PlacedWindow[]>;
 	endedOwners: (owners: string[]) => Promise<Set<string>>;

@@ -6,6 +6,8 @@ import { MissingAccessibilityError } from "./windowTiles/macos/MissingAccessibil
 export type WindowTiler = {
 	opened: (marker: string, owner: string) => Promise<void>;
 	used: (owner: string) => Promise<void>;
+	/** Shows the owner's window beside assist, where assist would hide it. */
+	makeRoom: (owner?: string) => Promise<void>;
 	mayHaveClosed: () => void;
 };
 

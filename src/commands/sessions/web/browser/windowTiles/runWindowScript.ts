@@ -1,13 +1,12 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { runScript } from "./runScript";
 
 const SCRIPT_TIMEOUT_MS = 6_000;
 
-export async function runWindowScript(
+export const runWindowScript = (
 	script: string,
 	timeout = SCRIPT_TIMEOUT_MS,
-): Promise<string> {
-	const { stdout } = await promisify(execFile)(
+): Promise<string> =>
+	runScript(
 		"powershell.exe",
 		[
 			"-NoProfile",
@@ -15,7 +14,5 @@ export async function runWindowScript(
 			"-EncodedCommand",
 			Buffer.from(script, "utf16le").toString("base64"),
 		],
-		{ timeout, windowsHide: true },
+		timeout,
 	);
-	return stdout.trim();
-}

@@ -20,7 +20,9 @@ export function macWindows(
 	noteTemporary: (placement: Placement) => void = noteTemporaryPlace,
 ): Pick<WindowTilerParts, "readDesktop" | "placeWindows"> {
 	return {
-		async readDesktop(openedMarker): Promise<Desktop> {
+		async readDesktop(markedTitle): Promise<Desktop> {
+			// why: on macOS Firefox adds nothing after the marker while a page has no title, and trims the space that ends it
+			const openedMarker = markedTitle?.trim();
 			const read = JSON.parse(
 				await run(readMacDesktopJxa(openedMarker)),
 			) as MacDesktop;

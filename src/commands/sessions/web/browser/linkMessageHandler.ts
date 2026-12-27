@@ -26,6 +26,8 @@ export function linkMessageHandler<S extends { send: (data: string) => void }>(
 		else if (message?.type === "window-closed") raises.windowMayHaveClosed();
 		else if (message?.type === "grant" && replies.isPending(ws, message.id)) {
 			console.log(`browser link: ${describeGrantProgress(message)}`);
+			if (message.state === "waiting")
+				raises.promptShown(replies.ownerOf(message.id));
 			grants.tell(message.id, message);
 		} else if (message?.type === "response") {
 			const { type: _type, id, ...reply } = message;

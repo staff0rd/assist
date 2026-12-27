@@ -35,8 +35,9 @@ function fakeWindows(start: Desktop) {
 	);
 	const endedOwners = vi.fn(async (_: string[]) => new Set<string>());
 	const readDesktop = vi.fn(async () => desktop);
-	const startTiler = () =>
+	const startTiler = (makesRoomAgain = false) =>
 		createWindowTiler({
+			makesRoomAgain,
 			readDesktop,
 			placeWindows,
 			endedOwners,
@@ -209,6 +210,40 @@ describe("createWindowTiler", () => {
 				expect.stringContaining("agent2 did not close"),
 			);
 			expect(hwnds()).toContain("agent2");
+		});
+	});
+
+	describe("making room for a prompt", () => {
+		beforeEach(() => {
+			const { windows: open, tracked } = openAgents(1, {
+				startWith: [assistWindow],
+				monitors: 1,
+			});
+			const widened = open.map((w) =>
+				w.assist ? assistWindow : { ...w, monitorIndex: 0 },
+			);
+			windows.track(tracked);
+			windows.show(fakeDesktop(widened, null, 1));
+		});
+
+		it("moves assist and remembers where the user had it", async () => {
+			await windows.start(true).makeRoom("session1");
+			expect(windows.placeWindows.mock.lastCall?.[0]).toMatchObject({
+				moves: [{ hwnd: "assist", to: rect(0, 0, 1920, 2088) }],
+				restores: [],
+			});
+			expect(windows.placeWindows.mock.lastCall?.[0].raise).toBeUndefined();
+			expect(windows.saved()).toMatchObject([
+				{ hwnd: "assist", earlier: { outer: assistWindow.outer } },
+				{ hwnd: "agent1" },
+			]);
+		});
+
+		it("does not look at the desktop on Windows, or without agent windows", async () => {
+			await windows.start().makeRoom("session1");
+			windows.track([]);
+			await windows.start(true).makeRoom("session1");
+			expect(windows.readDesktop).not.toHaveBeenCalled();
 		});
 	});
 
