@@ -151,8 +151,10 @@ describe("reportPrompt", () => {
 			await vi.advanceTimersByTimeAsync(0);
 			expect(events).toEqual([`waiting: ${SITE}`, `waiting: ${SITE}`]);
 			if (how === "denied") answerGrant(false);
-			else if (how === "closed") closeGrant();
-			else await vi.advanceTimersByTimeAsync(SITE_GRANT_TIMEOUT_MS);
+			else if (how === "closed") {
+				closeGrant();
+				await vi.advanceTimersByTimeAsync(500);
+			} else await vi.advanceTimersByTimeAsync(SITE_GRANT_TIMEOUT_MS);
 			await Promise.all(replies);
 			expect(events.slice(2)).toEqual([
 				`answered: ${SITE}`,

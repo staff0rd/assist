@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BrowserRequest } from "../../../extension/browserLink/types";
 import { createBrowserLink, type LinkSocket } from "./createBrowserLink";
 
 type Sent = { type: string; id: string };
@@ -7,7 +8,10 @@ type Sent = { type: string; id: string };
 const browser = { id: "a", name: "Firefox 146.0", agentProfile: "agent" };
 const ask = { domain: "x.com", tab: "X", remote: true };
 
-async function waitingRequest(progress: object) {
+async function waitingRequest(
+	progress: object,
+	request: BrowserRequest = { op: "read" },
+) {
 	const link = createBrowserLink();
 	const events = new EventEmitter();
 	const sent: Sent[] = [];
@@ -19,7 +23,7 @@ async function waitingRequest(progress: object) {
 		events.emit("message", JSON.stringify(message));
 	receive({ type: "hello", version: "1", browser });
 	const onGrant = vi.fn();
-	const reply = link.request({ op: "read" }, 60_000, "a", onGrant);
+	const reply = link.request(request, 60_000, "a", onGrant);
 	reply.catch(() => undefined);
 	await vi.advanceTimersByTimeAsync(0);
 	const { id } = sent[0];
@@ -44,6 +48,17 @@ describe("askToAnswerPrompt", () => {
 		expect(onGrant).toHaveBeenCalledWith(
 			expect.objectContaining({ ask: { ...ask, browser } }),
 		);
+	});
+
+	it.each([
+		["run a script on x.com", "return 1"],
+		["act on x.com", undefined],
+	])("passes on the script it sent when asked to %s", async (wants, script) => {
+		const run: BrowserRequest = { op: "run", code: "return 1" };
+		for (const progress of [{ wants }, { wants, ask }]) {
+			const { onGrant } = await waitingRequest(progress, run);
+			expect(onGrant.mock.calls[0][0].ask.script).toBe(script);
+		}
 	});
 
 	it.each(["allow", "run", "allow-hour", "deny", "close"] as const)(

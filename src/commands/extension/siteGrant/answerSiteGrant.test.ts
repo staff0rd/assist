@@ -13,6 +13,7 @@ function setup(origins = ["<all_urls>"], op = "read") {
 	const listeners: ((message: unknown) => unknown)[] = [];
 	const replies: Message[] = [];
 	const tabClosed: ((id: number) => void)[] = [];
+	const windowClosed: ((id: number) => void)[] = [];
 	const create = vi.fn().mockResolvedValue({ id: 99 });
 	const remove = vi.fn().mockResolvedValue(undefined);
 	const sendMessage = vi.fn().mockResolvedValue({
@@ -46,7 +47,9 @@ function setup(origins = ["<all_urls>"], op = "read") {
 			getLastFocused: async () => ({ id: 1 }),
 			create,
 			remove,
-			onRemoved: { addListener: vi.fn() },
+			onRemoved: {
+				addListener: (l: (id: number) => void) => windowClosed.push(l),
+			},
 		},
 		permissions: {
 			contains: async () => false,
@@ -86,6 +89,9 @@ function setup(origins = ["<all_urls>"], op = "read") {
 		socket,
 		closeTab: () => {
 			for (const l of tabClosed) l(7);
+		},
+		closeWindow: () => {
+			for (const l of windowClosed) l(99);
 		},
 		request: async (id: string, untilAnswered?: boolean) => {
 			receive({ type: "request", id, op, untilAnswered });
@@ -286,6 +292,22 @@ describe("answering a site request from outside Firefox", () => {
 		await vi.waitFor(() => expect(remove).toHaveBeenCalledWith(99));
 		expect(replies.at(-1)).toMatchObject({ id: "r1", ok: false });
 		expect(sendMessage).not.toHaveBeenCalled();
+	});
+
+	it("takes a closed window as a denial, but not while Firefox may be quitting", async () => {
+		vi.useFakeTimers();
+		try {
+			const { request, closeWindow, replies } = setup();
+			await request("r1", true);
+			const reply = () => replies.find((r) => r.type === "response");
+			closeWindow();
+			await vi.advanceTimersByTimeAsync(250);
+			expect(reply()).toBeUndefined();
+			await vi.advanceTimersByTimeAsync(500);
+			expect(reply()).toMatchObject({ ok: false, error: REFUSED });
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it.each([

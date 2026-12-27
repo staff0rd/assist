@@ -30,18 +30,22 @@ describe("postBrowserRequest", () => {
 		vi.restoreAllMocks();
 	});
 
-	it("shows the script only in the script request of a command that also asks for the site", async () => {
+	it("shows the script that Firefox was sent, only in the script request of a command that also asks for the site", async () => {
 		const closeSite = vi.fn();
 		vi.mocked(askInPane).mockReturnValueOnce(closeSite);
 		answerWith([
 			{ waitingTo: "act on x.com", id: "r1", ask },
 			{ answered: "act on x.com" },
-			{ waitingTo: "run a script on x.com", id: "r1", ask },
+			{
+				waitingTo: "run a script on x.com",
+				id: "r1",
+				ask: { ...ask, script: "return 1" },
+			},
 			{ status: 200, body: {} },
 		]);
 		await postBrowserRequest("http://s", {
 			op: "run",
-			code: "return 1",
+			code: "return 'edited since it was sent'",
 			doing: "Counting",
 			browser: "a",
 		});

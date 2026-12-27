@@ -266,6 +266,8 @@ export type PromptAsk = {
 
 export type RelayedAsk = PromptAsk & {
 	browser: BrowserIdentity;
+	/** The whole script as Firefox was sent it, when the prompt asks to run one. */
+	script?: string;
 	/** The extension predates answers from outside Firefox. */
 	outdated?: boolean;
 };

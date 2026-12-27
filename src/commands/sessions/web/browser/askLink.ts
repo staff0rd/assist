@@ -30,7 +30,10 @@ export function askLink<S extends Socket>(
 			const setLimit = (limited: boolean) =>
 				replies.limit(id, limited ? timeoutMs : undefined);
 			const limiter = request.untilAnswered ? setLimit : undefined;
-			grants.listen(id, grantForwarder(link.browser, onGrant, limiter));
+			grants.listen(
+				id,
+				grantForwarder(link.browser, request, onGrant, limiter),
+			);
 			sendRequest(link, id, request, raises.offer(link.browser.id, id));
 		};
 		let notice: string | undefined;

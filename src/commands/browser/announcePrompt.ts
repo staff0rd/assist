@@ -5,7 +5,6 @@ import type {
 } from "../extension/browserLink/types";
 import { signalBrowserPrompt } from "../sessions/signalBrowserPrompt";
 import { inWebSession } from "../sessions/shared/inWebSession";
-import { asksForGrant } from "../sessions/web/browser/asksForGrant";
 import { askInPane } from "./askInPane";
 import { inDeferredRun } from "./inDeferredRun";
 import { raisePrompt } from "./raisePrompt";
@@ -26,8 +25,7 @@ export function announcePrompt(
 		console.error(`Waiting for the user to let assist ${wants}: ${where}`);
 	const promptId = randomUUID();
 	const { doing } = request;
-	const script =
-		request.op === "run" && !asksForGrant(wants) ? request.code : undefined;
+	const script = ask?.script;
 	const closers = [
 		signalBrowserPrompt(wants, () => raisePrompt(server, id), promptId),
 		...(ask

@@ -33,7 +33,11 @@ export function settleSiteGrant(id: string, outcome: SiteGrantOutcome): void {
 	claimSiteGrant(id)?.(outcome);
 }
 
+// why: quitting Firefox closes the window just before the extension's link drops, and a denial sent in between would pass for the user's own
+const QUIT_WITHIN_MS = 500;
+
 export function settleClosedGrantWindow(windowId: number): void {
 	for (const [id, waiter] of waiters)
-		if (waiter.windowId === windowId) settleSiteGrant(id, "denied");
+		if (waiter.windowId === windowId)
+			setTimeout(() => settleSiteGrant(id, "denied"), QUIT_WITHIN_MS);
 }
