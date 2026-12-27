@@ -14,6 +14,7 @@ const replyCommands: Partial<Record<NonNullable<PrPreview["kind"]>, string>> = {
 	"backlog-item": "backlog",
 	rule: "rules",
 	design: "ask-design",
+	"browser-request": "browser",
 };
 
 function echoOf(

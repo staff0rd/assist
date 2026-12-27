@@ -44,6 +44,38 @@ describe("transcriptMessages with pane replies", () => {
 		expect(unseenPendingTexts([delivered], rows)).toEqual([]);
 	});
 
+	it.each([
+		[
+			"answered in the pane",
+			[
+				{
+					...reply,
+					command: "browser",
+					text: "Allowed assist to act on x.com",
+				},
+			],
+			"Allowed assist to act on x.com",
+		],
+		[
+			"answered in Firefox",
+			[],
+			"`assist browser read` finished with exit code 0",
+		],
+	])(
+		"leaves out a browser command's output when %s",
+		(_where, replies, text) => {
+			const sent =
+				"`assist browser read` finished with exit code 0:\n\ntab: https://x.com/\nbanner [ref_1]";
+			const rows = transcriptMessages(
+				claudeConversationReader,
+				[userLine(sent, "2026-11-16T10:00:01.000Z")],
+				replies,
+			);
+			expect(rows).toEqual([{ role: "user", text, sent }]);
+			expect(unseenPendingTexts([sent], rows)).toEqual([]);
+		},
+	);
+
 	it("carries every question of a declined form", () => {
 		const sent =
 			"`assist ask-question` finished with exit code 1:\n\nThe user declined to answer the questions.";

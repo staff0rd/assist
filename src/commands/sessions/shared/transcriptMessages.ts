@@ -7,6 +7,7 @@ import { eventTranscriptMessages } from "./eventTranscriptMessages";
 import { takeClosedRows } from "./takeClosedRows";
 import type { TranscriptEcho } from "./TranscriptEcho";
 import type { TranscriptMessage } from "./TranscriptMessage";
+import { browserResultHeading } from "./browserResultHeading";
 import { claimReply } from "./claimReply";
 
 export type { TranscriptMessage };
@@ -44,12 +45,17 @@ function eventRows(
 	unclaimed: TranscriptEcho[],
 ): TranscriptMessage[] {
 	const reply = claimReply(unclaimed, event);
-	if (reply && event.kind === "message")
+	const text =
+		reply?.text ??
+		(event.kind === "message" && event.role === "user"
+			? browserResultHeading(event.text)
+			: undefined);
+	if (text !== undefined && event.kind === "message")
 		return [
 			{
 				role: "user",
-				text: reply.text,
-				...(reply.replies && { replies: reply.replies }),
+				text,
+				...(reply?.replies && { replies: reply.replies }),
 				sent: event.text,
 				...(event.uuid && { uuid: event.uuid }),
 				...(event.rewindTo && { rewindTo: event.rewindTo }),

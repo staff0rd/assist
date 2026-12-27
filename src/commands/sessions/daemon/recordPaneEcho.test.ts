@@ -152,6 +152,35 @@ describe("recordPaneEcho", () => {
 		},
 	);
 
+	it.each([
+		["allow", "act on x.com", "Allowed assist to act on x.com"],
+		["run", "run a script on x.com", "Allowed assist to run a script on x.com"],
+		[
+			"allow-hour",
+			"run a script on x.com",
+			"Allowed assist to run a script on x.com, and later scripts there for 1 hour",
+		],
+		["deny", "act on x.com", "Did not allow assist to act on x.com"],
+	])(
+		"records %s for a browser request in words",
+		(browserAnswer, wants, text) => {
+			const body = JSON.stringify({
+				prompt: "p1",
+				wants,
+				browser: "agent",
+				allowIn: "pane",
+			});
+			echo(paneSession("browser-request", true, body), {
+				answers: { browserAnswer },
+			});
+			expect(appendTranscriptEcho).toHaveBeenCalledWith("conv-1", {
+				at: expect.any(String),
+				command: "browser",
+				text,
+			});
+		},
+	);
+
 	it("records nothing for a preview kind with no reply", () => {
 		echo(paneSession("pr", true, ""), { decision: "approve" });
 		expect(appendTranscriptEcho).not.toHaveBeenCalled();

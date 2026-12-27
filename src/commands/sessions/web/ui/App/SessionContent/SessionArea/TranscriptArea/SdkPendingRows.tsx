@@ -1,3 +1,4 @@
+import { browserResultHeading } from "../../../../../../shared/browserResultHeading";
 import { splitShellBlocks } from "../../../../../../shared/splitShellBlocks";
 import { unseenPendingTexts } from "../../../../../../shared/unseenPendingTexts";
 import type { SessionInfo, Transcript } from "../../../../types";
@@ -6,7 +7,10 @@ import { TextRow } from "./TranscriptPane/TranscriptRow/TextRow";
 
 function PendingRow({ text }: { text: string }) {
 	const split = splitShellBlocks(text);
-	if (!split) return <TextRow role="user" text={text} term="" />;
+	if (!split)
+		return (
+			<TextRow role="user" text={browserResultHeading(text) ?? text} term="" />
+		);
 	return (
 		<>
 			{split.shells.map((block, i) => (
