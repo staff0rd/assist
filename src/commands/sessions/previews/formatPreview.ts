@@ -34,11 +34,12 @@ function checkLines(body: string): string[] | undefined {
 function browserRequestLines(body: string): string[] | undefined {
 	const request = parseBrowserRequestBody(body);
 	if (!request) return undefined;
-	const { doing, tab, browser } = request;
+	const { doing, tab, browser, script } = request;
 	return [
 		...(doing ? [`Doing: ${doing}`] : []),
 		...(tab ? [`Tab: ${tab}`] : []),
 		`Browser: ${browser}`,
+		...(script === undefined ? [] : ["", script]),
 	];
 }
 

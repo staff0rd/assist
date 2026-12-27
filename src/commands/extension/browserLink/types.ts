@@ -183,7 +183,8 @@ export type RunOutcome =
 
 export type RunAllowance = { host: string; endsAt: number };
 
-export type RunDecision = "run" | "allow" | "declined" | "timeout";
+/** `closed` only comes from the preview pane, closed without deciding. */
+export type RunDecision = "run" | "allow" | "declined" | "timeout" | "closed";
 
 export type RunApproval = { decision: RunDecision; host: string };
 
@@ -227,8 +228,8 @@ export type ShowPromptMessage = {
 	raise?: RaiseOffer;
 };
 
-/** `close` leaves the request unanswered. */
-export type PromptAnswer = "allow" | "deny" | "close";
+/** `allow` is for site and screenshot prompts, `run` and `allow-hour` for scripts. `close` leaves the request unanswered. */
+export type PromptAnswer = "allow" | "run" | "allow-hour" | "deny" | "close";
 
 /** Answers the prompt that the request `prompt` waits on, without a click in Firefox. */
 export type AnswerPromptMessage = {
@@ -251,7 +252,7 @@ export type BrowserChoice = string | ({ agentProfile: string } & WindowOwner);
 /** Tells the extension that its claim was accepted, for it to remember. */
 export type AgentProfileMessage = { type: "agent"; profile: string };
 
-/** What a site or screenshot prompt is about. */
+/** What a prompt is about. */
 export type PromptAsk = {
 	domain?: string;
 	tab?: string;
@@ -269,7 +270,7 @@ export type GrantProgress = {
 	state: "waiting" | "opened" | "unopened" | "answered";
 	wants: string;
 	ms?: number;
-	/** Sent while waiting, except by older extensions and for scripts. */
+	/** Sent while waiting, except by older extensions. */
 	ask?: PromptAsk;
 };
 
@@ -299,6 +300,18 @@ export type BrowserRelayReply<O extends BrowserOp = BrowserOp> =
 	};
 
 export const BROWSER_PROBE_TYPE = "assist-browser-probe";
+
+/** Tells the page's panel to take an answer given outside Firefox. */
+export const BROWSER_RUN_ANSWER_TYPE = "assist-browser-run-answer";
+
+export type RunAnswerMessage = {
+	type: typeof BROWSER_RUN_ANSWER_TYPE;
+	approval: string;
+	decision: RunDecision;
+};
+
+/** `approval` names the panel that a script request opens. */
+export type ProbeRequest = BrowserRequest & { approval?: string };
 
 export const BROWSER_KEEPALIVE_TYPE = "assist-browser-keepalive";
 

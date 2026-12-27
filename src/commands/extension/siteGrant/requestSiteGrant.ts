@@ -27,6 +27,8 @@ export async function requestSiteGrant(
 	});
 	const answer = async (given: PromptAnswer) => {
 		if (given === "close") return close();
+		if (given !== "allow" && given !== "deny")
+			throw new Error("that answer is only for a script");
 		const open = sharedGrants.get(key);
 		if (!open) throw new Error("the prompt was already answered");
 		await answerSiteGrant(api, open.id, request, given === "allow");

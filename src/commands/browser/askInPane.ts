@@ -3,6 +3,7 @@ import { ANSWER_PROMPT_PATH } from "../extension/browserLink/types";
 import { requestPreviewDecision } from "../sessions/shared/requestPreviewDecision";
 import { paneAnswer } from "./paneAnswer";
 import { type PanePrompt, paneRequestDetails } from "./paneRequestDetails";
+import { paneRequestTitle } from "./paneRequestTitle";
 import { postToPrompt } from "./postToPrompt";
 
 async function askUntilAnswered(
@@ -19,7 +20,7 @@ async function askUntilAnswered(
 				sessionId,
 				requestId,
 				kind: "browser-request",
-				title: `Let assist ${prompt.wants}?`,
+				title: paneRequestTitle(prompt),
 				body: JSON.stringify(details),
 				prNumber: null,
 			},

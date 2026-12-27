@@ -50,6 +50,7 @@ describe("runBrowserRequest run", () => {
 			{
 				op: "run",
 				code: "return 1",
+				approval: expect.any(String),
 				type: "assist-browser-probe",
 			},
 			{ frameId: 0 },

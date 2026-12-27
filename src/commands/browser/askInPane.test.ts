@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BrowserAnswer } from "../sessions/shared/browserRequestSchema";
 import type { PreviewOutcome } from "../sessions/shared/PreviewOutcome";
 import { requestPreviewDecision } from "../sessions/shared/requestPreviewDecision";
 import { askInPane } from "./askInPane";
@@ -21,8 +22,8 @@ const prompt = {
 	ask: { domain: "x.com", tab: "X", remote: true, browser },
 };
 
-const pane = (answer: "allow" | "deny"): PreviewOutcome => ({
-	decision: answer === "allow" ? "approve" : "reject",
+const pane = (answer: BrowserAnswer): PreviewOutcome => ({
+	decision: answer === "deny" ? "reject" : "approve",
 	answers: { browserAnswer: answer },
 });
 
@@ -73,6 +74,8 @@ describe("askInPane", () => {
 	it.each([
 		["allow", pane("allow"), "allow"],
 		["deny", pane("deny"), "deny"],
+		["run", pane("run"), "run"],
+		["allow for 1 hour", pane("allow-hour"), "allow-hour"],
 		["a close", { decision: "reject", dismissed: true }, "close"],
 		["a plain approval", { decision: "approve" }, "close"],
 	] as [string, PreviewOutcome, string][])(
@@ -89,6 +92,18 @@ describe("askInPane", () => {
 			expect(decide).toHaveBeenCalledOnce();
 		},
 	);
+
+	it("shows the whole script and keeps its choices when an answer was not taken", async () => {
+		const wants = "run a script on x.com";
+		const script = "return 1;\n".repeat(500);
+		decide.mockResolvedValueOnce(pane("run"));
+		post.mockResolvedValueOnce({ ok: false, reason: "no reply" });
+		askInPane("http://s", { ...prompt, wants, script });
+		await vi.waitFor(() => expect(decide).toHaveBeenCalledTimes(2));
+		expect(decide.mock.calls[0][0].title).toBe("Run a script on x.com?");
+		for (const body of bodies())
+			expect(body).toMatchObject({ script, allowIn: "pane" });
+	});
 
 	it("asks again, pointing to Firefox, when Allow was not taken", async () => {
 		decide.mockResolvedValueOnce(pane("allow"));

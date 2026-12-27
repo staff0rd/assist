@@ -1,5 +1,6 @@
 import { extensionRuntime } from "../sendToAssist/extensionRuntime";
 import { BROWSER_KEEPALIVE_TYPE, type RunDecision } from "./types";
+import { openRunApprovals } from "./openRunApprovals";
 import { buildRunApprovalPanel } from "./buildRunApprovalPanel";
 
 const KEEP_EVENT_PAGE_AWAKE_MS = 15_000;
@@ -16,6 +17,7 @@ function keepEventPageAwake(): () => void {
 export function showRunApproval(
 	code: string,
 	timeoutMs: number,
+	approval?: string,
 ): Promise<RunDecision> {
 	const panel = buildRunApprovalPanel(code, location.host);
 	// why: a page whose body is its own stacking context would trap the panel under the shade
@@ -31,6 +33,7 @@ export function showRunApproval(
 		const timer = setInterval(tick, 1000);
 		function finish(decision: RunDecision): void {
 			clearInterval(timer);
+			if (approval) openRunApprovals.delete(approval);
 			stopKeepingAwake();
 			panel.host.remove();
 			resolve(decision);
@@ -43,6 +46,7 @@ export function showRunApproval(
 				if (event.isTrusted) finish(decision);
 			});
 		}
+		if (approval) openRunApprovals.set(approval, finish);
 		decideOnUserClick(panel.run, "run");
 		decideOnUserClick(panel.allow, "allow");
 		decideOnUserClick(panel.dismiss, "declined");

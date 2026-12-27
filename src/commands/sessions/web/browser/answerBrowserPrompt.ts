@@ -5,7 +5,7 @@ import { cliOnly } from "./cliOnly";
 
 const ANSWER_TIMEOUT_MS = 10_000;
 
-const ANSWERS: PromptAnswer[] = ["allow", "deny", "close"];
+const ANSWERS: PromptAnswer[] = ["allow", "run", "allow-hour", "deny", "close"];
 
 export const answerBrowserPrompt = cliOnly(async (body, _req, res) => {
 	const { id, answer: given } = (body ?? {}) as Record<string, unknown>;

@@ -95,6 +95,39 @@ describe.each([
 		expect(screen.getByRole("button", { name: "Deny" })).toBeTruthy();
 		expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
 	});
+
+	const script = "const photos = [];\nreturn photos.length;";
+
+	it("shows the whole script and what allowing for 1 hour covers", () => {
+		open({ script });
+		expect(screen.getByRole("region", { name: "Script" }).textContent).toBe(
+			script,
+		);
+		expect(
+			screen.getByText(/later scripts on unsplash\.com without showing them/),
+		).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
+	});
+
+	it.each([
+		["Don't run", "reject", "deny"],
+		["Allow for 1 hour", "approve", "allow-hour"],
+		["Run", "approve", "run"],
+	])("sends a script's %s", (button, decision, browserAnswer) => {
+		const { onDecision } = open({ script });
+		click(button);
+		expect(onDecision).toHaveBeenCalledWith(
+			decision,
+			expect.objectContaining({ answers: { browserAnswer } }),
+		);
+	});
+
+	it("offers only Don't run for a script in an outdated extension", () => {
+		open({ script, allowIn: "outdated" });
+		expect(screen.getByRole("button", { name: "Don't run" })).toBeTruthy();
+		for (const name of ["Run", "Allow for 1 hour"])
+			expect(screen.queryByRole("button", { name })).toBeNull();
+	});
 });
 
 describe("Show in Firefox", () => {

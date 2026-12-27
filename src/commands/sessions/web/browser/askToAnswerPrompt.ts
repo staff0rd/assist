@@ -3,9 +3,8 @@ import type {
 	BrowserReply,
 	PromptAnswer,
 } from "../../../extension/browserLink/types";
-import { grantRefusal } from "../../../extension/siteGrant/grantRefusal";
-import { asksForGrant } from "./asksForGrant";
 import type { LinkParts } from "./LinkParts";
+import { outdatedPromptReply } from "./outdatedPromptReply";
 import { relayError } from "./relayError";
 
 export function askToAnswerPrompt<S extends { send: (data: string) => void }>({
@@ -32,14 +31,10 @@ export function askToAnswerPrompt<S extends { send: (data: string) => void }>({
 				};
 				ws.send(JSON.stringify(message));
 			});
-		const { wants } = waiting;
-		const error =
-			answer === "allow" || !asksForGrant(wants)
-				? undefined
-				: grantRefusal(answer === "deny" ? "denied" : "closed", wants);
-		if (!error) throw relayError("this has to be answered in Firefox", 409);
+		const reply = outdatedPromptReply(answer, waiting.wants);
+		if (!reply) throw relayError("this has to be answered in Firefox", 409);
 		// why: an older extension cannot be told, but the command can still stop waiting on it
-		replies.settle(prompt, { ok: false, error });
+		replies.settle(prompt, reply);
 		return { ok: true, result: { tabUrl: "" } };
 	};
 }

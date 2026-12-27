@@ -9,6 +9,8 @@ export const browserRequestSchema = z.object({
 	doing: z.string().optional(),
 	tab: z.string().optional(),
 	browser: z.string(),
+	/** The whole script, when that is what the request is to run. */
+	script: z.string().optional(),
 	/** `firefox`: Firefox needs its own click. `outdated`: the extension takes no answer from the pane. */
 	allowIn: z.enum(["pane", "firefox", "outdated"]),
 });
@@ -17,4 +19,7 @@ export type BrowserRequestDetails = z.infer<typeof browserRequestSchema>;
 
 export const BROWSER_ANSWER_KEY = "browserAnswer";
 
-export type BrowserAnswer = "allow" | "deny";
+/** `allow` is for a site, `run` and `allow-hour` for a script. */
+export const BROWSER_ANSWERS = ["allow", "run", "allow-hour", "deny"] as const;
+
+export type BrowserAnswer = (typeof BROWSER_ANSWERS)[number];

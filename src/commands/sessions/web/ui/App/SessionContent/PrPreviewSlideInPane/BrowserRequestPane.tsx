@@ -6,6 +6,7 @@ import { PrPreviewHeader } from "../PrPreviewHeader";
 import { prPreviewPaneSx } from "../prPreviewPaneSx";
 import { BrowserRequestActions } from "./BrowserRequestPane/BrowserRequestActions";
 import { BrowserRequestBody } from "./BrowserRequestPane/BrowserRequestBody";
+import { browserRequestChoices } from "./BrowserRequestPane/browserRequestChoices";
 import { browserRequestHandlers } from "./BrowserRequestPane/browserRequestHandlers";
 import type { PrPreviewPaneProps } from "./PrPreviewPaneProps";
 
@@ -19,7 +20,7 @@ export function BrowserRequestPane({
 		[preview.body],
 	);
 	const showBrowserPrompt = useShowBrowserPrompt();
-	const { onAllow, onDeny, onClose } = browserRequestHandlers(onDecision);
+	const { onAnswer, onClose } = browserRequestHandlers(onDecision);
 	const onShow = session
 		? () => void showBrowserPrompt(session.id, request?.prompt)
 		: undefined;
@@ -36,10 +37,9 @@ export function BrowserRequestPane({
 			</Stack>
 			<Divider />
 			<BrowserRequestActions
-				canAllow={request?.allowIn === "pane"}
+				choices={browserRequestChoices(request)}
 				onShow={onShow}
-				onDeny={onDeny}
-				onAllow={onAllow}
+				onAnswer={onAnswer}
 			/>
 		</Box>
 	);

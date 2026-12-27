@@ -140,6 +140,15 @@ describe("answering a site request from outside Firefox", () => {
 		expect(remove).toHaveBeenCalledWith(99);
 	});
 
+	it("refuses a script's answers and keeps waiting", async () => {
+		const { request, answer, remove, stored } = setup();
+		await request("r1");
+		expect(await answer("r1", "run")).toMatchObject({ ok: false });
+		expect(remove).not.toHaveBeenCalled();
+		expect(stored.siteGrants).toEqual({});
+		await answer("r1", "deny");
+	});
+
 	it("takes no answer once Firefox has denied", async () => {
 		const { request, answer, responseTo, inFirefox, stored } = setup();
 		await request("r1");

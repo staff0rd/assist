@@ -8,6 +8,8 @@ export type PanePrompt = {
 	promptId: string;
 	wants: string;
 	doing?: string;
+	/** The whole script, when the prompt asks to run one. */
+	script?: string;
 	ask: RelayedAsk;
 };
 
@@ -23,6 +25,7 @@ export function paneRequestDetails({
 	promptId,
 	wants,
 	doing,
+	script,
 	ask,
 }: PanePrompt): BrowserRequestDetails {
 	return {
@@ -32,6 +35,7 @@ export function paneRequestDetails({
 		doing,
 		tab: ask.tab,
 		browser: paneBrowserName(ask.browser),
+		script,
 		allowIn: allowInFor(ask),
 	};
 }

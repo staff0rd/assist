@@ -1,9 +1,9 @@
 import type { browserApi } from "./browserApi";
 import {
 	BROWSER_PROBE_TYPE,
-	type BrowserRequest,
 	MAIN_FRAME_ID,
 	type ProbeAnswer,
+	type ProbeRequest,
 } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -11,7 +11,7 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 export function probeTab(
 	api: Api,
 	tabId: number,
-	request: BrowserRequest,
+	request: ProbeRequest,
 	frameId = MAIN_FRAME_ID,
 ): Promise<ProbeAnswer | undefined> {
 	return api.tabs

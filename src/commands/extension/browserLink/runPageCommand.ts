@@ -35,8 +35,10 @@ export async function runPageCommand(
 	if (request.op === "read" || request.op === "find")
 		return readTab(api, tab, request, hooks);
 	if (isActionRequest(request)) return actInTab(api, tab, request);
-	const askTab = () => probeTab(api, tab.id, request);
-	if (request.op === "run")
+	if (request.op === "run") {
+		const askTab = (approval: string) =>
+			probeTab(api, tab.id, { ...request, approval });
 		return runApprovedScript(api, tab, askTab, request, hooks);
-	return probeReply(request.op, tab.url, await askTab());
+	}
+	return probeReply(request.op, tab.url, await probeTab(api, tab.id, request));
 }

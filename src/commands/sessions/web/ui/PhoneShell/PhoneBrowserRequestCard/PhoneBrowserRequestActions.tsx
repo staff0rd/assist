@@ -1,41 +1,34 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import type { BrowserAnswer } from "../../../../shared/browserRequestSchema";
+import { browserChoiceLook } from "../../App/SessionContent/PrPreviewSlideInPane/BrowserRequestPane/browserChoiceLook";
+import type { BrowserRequestChoice } from "../../App/SessionContent/PrPreviewSlideInPane/BrowserRequestPane/browserRequestChoices";
 
-const buttonSx = { borderRadius: "12px", flex: 1 } as const;
+const buttonSx = { borderRadius: "12px", flex: 1, whiteSpace: "nowrap" };
 
 export function PhoneBrowserRequestActions({
-	canAllow,
+	choices,
 	disabled,
-	onDeny,
-	onAllow,
+	onAnswer,
 }: {
-	canAllow: boolean;
+	choices: BrowserRequestChoice[];
 	disabled: boolean;
-	onDeny: () => void;
-	onAllow: () => void;
+	onAnswer: (answer: BrowserAnswer) => void;
 }) {
 	return (
-		<Box sx={{ display: "flex", gap: 1 }}>
-			<Button
-				variant="outlined"
-				color="error"
-				sx={buttonSx}
-				disabled={disabled}
-				onClick={onDeny}
-			>
-				Deny
-			</Button>
-			{canAllow && (
+		<Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+			{choices.map(({ answer, label }) => (
 				<Button
-					variant="contained"
+					key={answer}
+					{...browserChoiceLook(answer)}
 					disableElevation
 					sx={buttonSx}
 					disabled={disabled}
-					onClick={onAllow}
+					onClick={() => onAnswer(answer)}
 				>
-					Allow
+					{label}
 				</Button>
-			)}
+			))}
 		</Box>
 	);
 }

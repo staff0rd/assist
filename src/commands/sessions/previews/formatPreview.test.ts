@@ -53,6 +53,32 @@ describe("formatPreview", () => {
 		).toEqual(["Kind: check", "Title: T", "", "Changed: X", "1. Open it"]);
 	});
 
+	it("prints the script a browser request asks to run", () => {
+		const body = JSON.stringify({
+			prompt: "p",
+			wants: "run a script on x.com",
+			browser: "agent",
+			allowIn: "pane",
+			script: "return 1",
+		});
+		expect(
+			formatPreview({
+				requestId: "r",
+				title: "T",
+				body,
+				prNumber: null,
+				kind: "browser-request",
+			}),
+		).toEqual([
+			"Kind: browser-request",
+			"Title: T",
+			"",
+			"Browser: agent",
+			"",
+			"return 1",
+		]);
+	});
+
 	it("prints other bodies as-is", () => {
 		expect(
 			formatPreview({ requestId: "r", title: "T", body: "md", prNumber: null }),

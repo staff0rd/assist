@@ -6,14 +6,12 @@ import { isActionRequest } from "./isActionRequest";
 import { pageTree } from "./pageTree";
 import { showRunApproval } from "./showRunApproval";
 import {
-	type BrowserRequest,
 	type ProbeAnswer,
+	type ProbeRequest,
 	RUN_APPROVAL_TIMEOUT_MS,
 } from "./types";
 
-export async function answerProbe(
-	request: BrowserRequest,
-): Promise<ProbeAnswer> {
+export async function answerProbe(request: ProbeRequest): Promise<ProbeAnswer> {
 	try {
 		if (request.op === "snapshot")
 			return {
@@ -37,6 +35,7 @@ export async function answerProbe(
 					decision: await showRunApproval(
 						request.code,
 						RUN_APPROVAL_TIMEOUT_MS,
+						request.approval,
 					),
 					host: location.host,
 				},

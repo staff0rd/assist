@@ -2,11 +2,12 @@ import { extensionRuntime } from "../sendToAssist/extensionRuntime";
 import {
 	BROWSER_LOCATE_TYPE,
 	BROWSER_PROBE_TYPE,
-	type BrowserRequest,
+	type ProbeRequest,
 } from "./types";
 import { answerBadgeMessage } from "./answerBadgeMessage";
 import { answerMouseMessage } from "./answerMouseMessage";
 import { answerProbe } from "./answerProbe";
+import { answerRunApprovalMessage } from "./answerRunApprovalMessage";
 import { isActionRequest } from "./isActionRequest";
 import { isMainFrame } from "./isMainFrame";
 import { pageRefLabel } from "./pageRefLabel";
@@ -22,9 +23,12 @@ export function answerBrowserProbes(): void {
 						extensionRuntime()?.getFrameId?.(document.defaultView),
 					)
 				: undefined;
-		const drawn = answerBadgeMessage(message) ?? answerMouseMessage(message);
-		if (drawn) return drawn;
-		const probe = message as ({ type?: unknown } & BrowserRequest) | undefined;
+		const answered =
+			answerBadgeMessage(message) ??
+			answerMouseMessage(message) ??
+			answerRunApprovalMessage(message);
+		if (answered) return answered;
+		const probe = message as ({ type?: unknown } & ProbeRequest) | undefined;
 		if (probe?.type !== BROWSER_PROBE_TYPE) return undefined;
 		if (probe.op === "status" || !isMainFrame()) return answerProbe(probe);
 		const release = showScanBadge({

@@ -46,7 +46,7 @@ describe("askToAnswerPrompt", () => {
 		);
 	});
 
-	it.each(["allow", "deny", "close"] as const)(
+	it.each(["allow", "run", "allow-hour", "deny", "close"] as const)(
 		"sends %s to the extension and returns its reply",
 		async (answer) => {
 			const { link, sent, receive, id } = await waitingRequest({
@@ -96,15 +96,27 @@ describe("askToAnswerPrompt", () => {
 		},
 	);
 
-	it("leaves script approvals to the panel on the page", async () => {
-		const { link, onGrant, id } = await waitingRequest({
-			wants: "run a script on x.com",
-		});
-		expect(onGrant.mock.calls[0][0].ask).toBeUndefined();
-		await expect(link.answerPrompt(id, "deny", 1000)).rejects.toThrow(
-			"has to be answered in Firefox",
-		);
-	});
+	it.each([
+		["deny", { ok: true, result: { tabUrl: "", outcome: "declined" } }],
+		[
+			"close",
+			{ ok: false, error: expect.stringContaining("without answering it") },
+		],
+	] as const)(
+		"ends an older extension's script request itself on %s",
+		async (answer, expected) => {
+			const { link, onGrant, id, reply } = await waitingRequest({
+				wants: "run a script on x.com",
+			});
+			expect(onGrant.mock.calls[0][0].ask).toMatchObject({ outdated: true });
+			for (const only of ["run", "allow-hour"] as const)
+				await expect(link.answerPrompt(id, only, 1000)).rejects.toThrow(
+					"has to be answered in Firefox",
+				);
+			await link.answerPrompt(id, answer, 1000);
+			await expect(reply).resolves.toMatchObject(expected);
+		},
+	);
 
 	it("refuses once Firefox answered or the browser went away", async () => {
 		const answered = await waitingRequest({ ...site, ask });

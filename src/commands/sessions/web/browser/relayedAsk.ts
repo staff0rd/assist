@@ -3,16 +3,12 @@ import type {
 	GrantProgress,
 	RelayedAsk,
 } from "../../../extension/browserLink/types";
-import { asksForGrant } from "./asksForGrant";
 
-/** What an open site or screenshot prompt is about; undefined for anything else. */
+/** What an open prompt is about; undefined unless one is waiting. */
 export function relayedAsk(
-	{ state, ask, wants }: GrantProgress,
+	{ state, ask }: GrantProgress,
 	browser: BrowserIdentity,
 ): RelayedAsk | undefined {
 	if (state !== "waiting") return undefined;
-	if (ask) return { ...ask, browser };
-	return asksForGrant(wants)
-		? { remote: false, outdated: true, browser }
-		: undefined;
+	return ask ? { ...ask, browser } : { remote: false, outdated: true, browser };
 }

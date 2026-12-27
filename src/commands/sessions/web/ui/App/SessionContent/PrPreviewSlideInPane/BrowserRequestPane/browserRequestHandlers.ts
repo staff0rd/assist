@@ -7,14 +7,12 @@ import { miroDecisionDetails } from "../../miroDecisionDetails";
 import type { QuestionDecision } from "../QuestionPane/useQuestionPreview";
 
 export function browserRequestHandlers(onDecision: QuestionDecision) {
-	const send = (answer: BrowserAnswer) =>
-		onDecision(answer === "allow" ? "approve" : "reject", {
-			...miroDecisionDetails(),
-			answers: { [BROWSER_ANSWER_KEY]: answer },
-		});
 	return {
-		onAllow: () => void send("allow"),
-		onDeny: () => void send("deny"),
+		onAnswer: (answer: BrowserAnswer) =>
+			void onDecision(answer === "deny" ? "reject" : "approve", {
+				...miroDecisionDetails(),
+				answers: { [BROWSER_ANSWER_KEY]: answer },
+			}),
 		onClose: () => void onDecision("reject", closedPreviewDetails()),
 	};
 }

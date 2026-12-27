@@ -1,30 +1,41 @@
 import { Box, Button, Stack } from "@mui/material";
+import type { BrowserAnswer } from "../../../../../../shared/browserRequestSchema";
 import { usePreviewPrimaryAction } from "../../../usePreviewPrimaryAction";
+import { browserChoiceLook } from "./browserChoiceLook";
+import type { BrowserRequestChoice } from "./browserRequestChoices";
 
 export function BrowserRequestActions({
-	canAllow,
+	choices,
 	onShow,
-	onDeny,
-	onAllow,
+	onAnswer,
 }: {
-	canAllow: boolean;
+	choices: BrowserRequestChoice[];
 	onShow?: (() => void) | undefined;
-	onDeny: () => void;
-	onAllow: () => void;
+	onAnswer: (answer: BrowserAnswer) => void;
 }) {
 	const primary = usePreviewPrimaryAction();
 	return (
-		<Stack direction="row" spacing={1} sx={{ px: 2, py: 1.5 }}>
+		<Stack
+			direction="row"
+			useFlexGap
+			spacing={1}
+			sx={{ px: 2, py: 1.5, flexWrap: "wrap" }}
+		>
 			{onShow && <Button onClick={onShow}>Show in Firefox</Button>}
 			<Box sx={{ flex: 1 }} />
-			<Button color="error" variant="outlined" onClick={onDeny}>
-				Deny
-			</Button>
-			{canAllow && (
-				<Button variant="contained" onClick={onAllow} {...primary}>
-					Allow
-				</Button>
-			)}
+			{choices.map(({ answer, label }) => {
+				const look = browserChoiceLook(answer);
+				return (
+					<Button
+						key={answer}
+						{...look}
+						onClick={() => onAnswer(answer)}
+						{...(look.variant === "contained" && primary)}
+					>
+						{label}
+					</Button>
+				);
+			})}
 		</Stack>
 	);
 }

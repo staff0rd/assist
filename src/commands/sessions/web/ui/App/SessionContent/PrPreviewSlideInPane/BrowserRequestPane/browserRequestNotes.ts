@@ -4,7 +4,8 @@ import type { BrowserRequestDetails } from "../../../../../../shared/browserRequ
 export function browserRequestNotes({
 	allowIn,
 	domain,
-}: Pick<BrowserRequestDetails, "allowIn" | "domain">): {
+	script,
+}: Pick<BrowserRequestDetails, "allowIn" | "domain" | "script">): {
 	lead?: string;
 	small: string[];
 } {
@@ -20,6 +21,12 @@ export function browserRequestNotes({
 			lead: "This Firefox profile has not given assist access to all sites, so this has to be allowed in Firefox on that computer.",
 			small: [
 				"Allow all sites once in assist options there, and later requests can be answered here.",
+			],
+		};
+	if (script !== undefined)
+		return {
+			small: [
+				`Allowing for 1 hour runs later scripts on ${domain ?? "this site"} without showing them to you.`,
 			],
 		};
 	return {

@@ -80,6 +80,8 @@ describe("browser request previews", () => {
 
 	it.each([
 		{ decision: "approve", answers: { browserAnswer: "allow" } },
+		{ decision: "approve", answers: { browserAnswer: "run" } },
+		{ decision: "approve", answers: { browserAnswer: "allow-hour" } },
 		{ decision: "reject", answers: { browserAnswer: "deny" } },
 		{ decision: "reject", dismissed: true },
 	])("pass the pane's %j on to the waiting command", (decision) => {
