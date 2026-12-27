@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { isPidAlive } from "../../sessions/daemon/readDaemonPidFile";
 import { runWindowScript } from "../../sessions/web/browser/windowTiles/runWindowScript";
+import { hasNotExited } from "./hasNotExited";
 import { quitProcessJxa } from "./quitProcessJxa";
 import { quitWindowsProcessPs1 } from "./quitWindowsProcessPs1";
 import { firefoxProbe } from "./runningFirefoxPaths";
@@ -15,7 +15,7 @@ type QuitProbe = {
 	run: typeof firefoxProbe.run;
 	runScript: typeof runWindowScript;
 	kill: (pid: number) => void;
-	isAlive: (pid: number) => boolean;
+	isAlive: (pid: number) => Promise<boolean>;
 };
 
 const quitProbe: QuitProbe = {
@@ -24,7 +24,7 @@ const quitProbe: QuitProbe = {
 	kill: (pid) => {
 		process.kill(pid, "SIGTERM");
 	},
-	isAlive: (pid) => isPidAlive(pid),
+	isAlive: (pid) => hasNotExited(pid),
 };
 
 async function askToQuit(
@@ -61,7 +61,7 @@ export async function quitProcess(
 			);
 	await askToQuit(host, pid, probe).catch(() => undefined);
 	const deadline = Date.now() + QUIT_TIMEOUT_MS;
-	while (probe.isAlive(pid)) {
+	while (await probe.isAlive(pid)) {
 		if (Date.now() >= deadline) return false;
 		await sleep(POLL_MS);
 	}

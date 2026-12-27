@@ -9,7 +9,7 @@ const createProbe = () => ({
 	run: vi.fn(async (_command: string, _args: string[]) => ""),
 	runScript: vi.fn(async (_script: string, _timeout?: number) => "closed"),
 	kill: vi.fn((_pid: number) => {}),
-	isAlive: vi.fn(() => false).mockReturnValueOnce(true),
+	isAlive: vi.fn(async () => false).mockResolvedValueOnce(true),
 });
 
 describe("quitProcess", () => {
@@ -37,7 +37,7 @@ describe("quitProcess", () => {
 	});
 
 	it("takes one that had already ended as quit", async () => {
-		probe.isAlive.mockReset().mockReturnValue(false);
+		probe.isAlive.mockReset().mockResolvedValue(false);
 		probe.kill.mockImplementation(() => {
 			throw Object.assign(new Error("no such process"), { code: "ESRCH" });
 		});
@@ -47,7 +47,7 @@ describe("quitProcess", () => {
 	it.each(["macos", "linux"])(
 		"gives up on one that stays open on %s",
 		async (host) => {
-			probe.isAlive.mockReset().mockReturnValue(true);
+			probe.isAlive.mockReset().mockResolvedValue(true);
 			expect(await quitProcess(host, 101, probe)).toBe(false);
 		},
 	);
