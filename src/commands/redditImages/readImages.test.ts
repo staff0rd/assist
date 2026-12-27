@@ -85,6 +85,28 @@ function storeUnserved(stored: string[]): void {
 	});
 }
 
+function recordSmall(small: string[], downloadsToday = 0): void {
+	const now = new Date();
+	const pad = (part: number) => String(part).padStart(2, "0");
+	const store = join(dir, "reddit-images");
+	mkdirSync(store);
+	writeFileSync(
+		join(store, "index.json"),
+		JSON.stringify({
+			images: [],
+			rejected: {
+				...Object.fromEntries(small.map((name) => [source(name), "small"])),
+				[source("copy")]: "duplicate",
+				[source("odd")]: "unsupported",
+			},
+			downloads: {
+				day: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+				count: downloadsToday,
+			},
+		}),
+	);
+}
+
 let dir: string;
 
 beforeEach(() => {
@@ -262,6 +284,44 @@ describe("readImages", () => {
 		expect((await readImages(1)).images).toEqual([]);
 		expect(downloadOriginal).not.toHaveBeenCalled();
 		expect(names((await readImages(1, 800)).images)).toEqual(["small"]);
+	});
+
+	it("downloads an image recorded as small again only for a minimum below 1080, and only once", async () => {
+		recordSmall(["old"], 3);
+		feedOf(["copy", "odd", "old"]);
+		originals({ old: png(800, 1200) });
+		expect((await readImages(1)).images).toEqual([]);
+		expect((await readImages(1, 1080)).images).toEqual([]);
+		expect(downloadOriginal).not.toHaveBeenCalled();
+		expect(imageIndex.load().rejected[source("old")]).toBe("small");
+
+		expect((await readImages(1, 1079)).images).toEqual([]);
+		expect(imageIndex.load()).toMatchObject({
+			images: [{ sourceUrl: source("old"), width: 800, height: 1200 }],
+			rejected: {
+				[source("copy")]: "duplicate",
+				[source("odd")]: "unsupported",
+			},
+			downloads: { count: 4 },
+		});
+		expect(imageIndex.load().rejected).not.toHaveProperty([source("old")]);
+
+		expect(names((await readImages(2, 800)).images)).toEqual(["old"]);
+		expect(downloadOriginal).toHaveBeenCalledTimes(1);
+	});
+
+	it("counts images recorded as small towards the daily cap, and keeps the records it did not reach", async () => {
+		recordSmall(["old1", "old2"], 49);
+		feedOf(["old1", "old2"]);
+		originals({ old1: png(800, 1200, "1"), old2: png(800, 1200, "2") });
+		const { images, shortfall } = await readImages(2, 800);
+		expect(names(images)).toEqual(["old1"]);
+		expect(shortfall?.reason).toContain("limit of 50");
+		expect(downloadOriginal).toHaveBeenCalledTimes(1);
+		expect(imageIndex.load().downloads.count).toBe(50);
+		expect(imageIndex.load().rejected).toMatchObject({
+			[source("old2")]: "small",
+		});
 	});
 
 	it("stops at the first block and returns what is stored", async () => {

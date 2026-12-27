@@ -1,6 +1,6 @@
 import { CollectionStopError } from "./CollectionStopError";
 import { collectImage } from "./collectImage";
-import { FEED_URL, MAX_PAGES } from "./constants";
+import { FEED_URL, MAX_PAGES, SMALL_RECORD_LIMIT } from "./constants";
 import { dailyDownloads } from "./dailyDownloads";
 import type { ImageIndex } from "./imageIndex";
 import { loadFeedPage } from "./loadFeedPage";
@@ -15,7 +15,10 @@ export async function collectImages(
 ): Promise<void> {
 	const seen = new Set([
 		...index.images.map(({ sourceUrl }) => sourceUrl),
-		...Object.keys(index.rejected),
+		...Object.keys(index.rejected).filter(
+			(sourceUrl) =>
+				index.rejected[sourceUrl] !== "small" || minSize >= SMALL_RECORD_LIMIT,
+		),
 	]);
 	let missing = wanted;
 	let url: string | undefined = FEED_URL;

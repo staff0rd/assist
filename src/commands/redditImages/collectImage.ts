@@ -41,6 +41,7 @@ export async function collectImage(
 		await downloadOriginal(image.sourceUrl, download);
 		const kept = keep(index, image, download);
 		if (typeof kept === "string") index.rejected[image.sourceUrl] = kept;
+		else delete index.rejected[image.sourceUrl];
 		imageIndex.save(index);
 		return typeof kept !== "string" && storedImages.isAtLeast(minSize)(kept);
 	} finally {
