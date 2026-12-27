@@ -1,3 +1,11 @@
+## [0.1444.2](https://github.com/staff0rd/assist/compare/v0.1444.1...v0.1444.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* report granted all-sites access ([72b13fc](https://github.com/staff0rd/assist/commit/72b13fc6302934ceb1527028ee546332ebaab74d))
+* skip worktrees outside git repos ([b8482c7](https://github.com/staff0rd/assist/commit/b8482c75e7161ee248ea0a3514030609b3c7f003))
+
 ## [0.1444.1](https://github.com/staff0rd/assist/compare/v0.1444.0...v0.1444.1) (2026-12-27)
 
 
