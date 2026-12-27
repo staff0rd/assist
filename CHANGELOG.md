@@ -1,3 +1,10 @@
+# [0.1432.0](https://github.com/staff0rd/assist/compare/v0.1431.1...v0.1432.0) (2026-12-27)
+
+
+### Features
+
+* wait for pending extension install ([1600efe](https://github.com/staff0rd/assist/commit/1600efebfdb84696e6f76e388e4502f30af0d65f))
+
 ## [0.1431.1](https://github.com/staff0rd/assist/compare/v0.1431.0...v0.1431.1) (2026-12-27)
 
 
