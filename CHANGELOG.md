@@ -1,3 +1,10 @@
+## [0.1434.1](https://github.com/staff0rd/assist/compare/v0.1434.0...v0.1434.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep session windows over restarts ([fa15c9a](https://github.com/staff0rd/assist/commit/fa15c9a5f6b21ed5e71851ddec8b4562ad8d79d7))
+
 # [0.1434.0](https://github.com/staff0rd/assist/compare/v0.1433.0...v0.1434.0) (2026-12-27)
 
 
