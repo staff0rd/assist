@@ -1,3 +1,10 @@
+# [0.1437.0](https://github.com/staff0rd/assist/compare/v0.1436.1...v0.1437.0) (2026-12-27)
+
+
+### Features
+
+* read r/whatthefrockk images ([a5b4212](https://github.com/staff0rd/assist/commit/a5b4212deaf804d31625534ce43e52248e8bb491))
+
 ## [0.1436.1](https://github.com/staff0rd/assist/compare/v0.1436.0...v0.1436.1) (2026-12-27)
 
 
