@@ -1788,7 +1788,7 @@ Commands:
                     or missing and why, and exits non-zero only when there are none to return. When
                     Reddit or i.redd.it blocks a request, collection stays paused until `assist
                     reddit-images resume`
-  status [options]  Show how many images of at least 1080 pixels on the short side are stored, how
+  status [options]  Show how many images of at least 800 pixels on the short side are stored, how
                     many of those no read has returned yet, how many smaller ones are stored,
                     today's downloads against the daily limit, and any block that has paused
                     collection. Makes no request and never collects
@@ -1814,7 +1814,7 @@ blocks a request, collection stays paused until `assist reddit-images resume`
 Options:
   --count <n>          How many images to return (default: 1)
   --min-size <pixels>  Return only images whose short side is at least this many pixels; applies to
-                       this read only (default: 1080)
+                       this read only (default: 800)
   --json               Print each image's path, size, source URL, post link and post title, and any
                        shortfall of new images with its reason
   -h, --help           display help for command
@@ -1822,7 +1822,7 @@ Options:
 === assist reddit-images status --help
 Usage: assist reddit-images status [options]
 
-Show how many images of at least 1080 pixels on the short side are stored, how many of those no read
+Show how many images of at least 800 pixels on the short side are stored, how many of those no read
 has returned yet, how many smaller ones are stored, today's downloads against the daily limit, and
 any block that has paused collection. Makes no request and never collects
 

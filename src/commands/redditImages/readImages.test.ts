@@ -237,7 +237,7 @@ describe("readImages", () => {
 
 	it("stores an image too small for the read, and returns it to a lower minimum without a download", async () => {
 		feedOf(["small", "a"]);
-		originals({ small: png(4000, 800), a: png(1080, 1080) });
+		originals({ small: png(4000, 700), a: png(1080, 1080) });
 		const first = await readImages(1);
 		expect(names(first.images)).toEqual(["a"]);
 		expect(first.shortfall).toBeUndefined();
@@ -248,9 +248,9 @@ describe("readImages", () => {
 		});
 
 		vi.clearAllMocks();
-		const second = await readImages(1, 800);
+		const second = await readImages(1, 700);
 		expect(second.images).toMatchObject([
-			{ sourceUrl: source("small"), width: 4000, height: 800 },
+			{ sourceUrl: source("small"), width: 4000, height: 700 },
 		]);
 		expect(second.shortfall).toBeUndefined();
 		expect(loadFeedPage).not.toHaveBeenCalled();
@@ -259,38 +259,38 @@ describe("readImages", () => {
 
 	it("leaves out images under the minimum, new or repeated", async () => {
 		feedOf(["small", "a"]);
-		originals({ small: png(800, 800), a: png(1080, 1080) });
-		await readImages(2, 800);
+		originals({ small: png(799, 799), a: png(800, 800) });
+		await readImages(2, 799);
 
 		const byDefault = await readImages(2);
 		expect(names(byDefault.images)).toEqual(["a"]);
 		expect(byDefault.shortfall).toMatchObject({ repeated: 1, missing: 1 });
-		expect(names((await readImages(2, 801)).images)).toEqual(["a"]);
-		expect(names((await readImages(2, 800)).images).sort()).toEqual([
+		expect(names((await readImages(2, 800)).images)).toEqual(["a"]);
+		expect(names((await readImages(2, 799)).images).sort()).toEqual([
 			"a",
 			"small",
 		]);
-		expect((await readImages(1, 1081)).images).toEqual([]);
+		expect((await readImages(1, 801)).images).toEqual([]);
 		expect(downloadOriginal).toHaveBeenCalledTimes(2);
 	});
 
 	it("does not download an image the page shows is too small until a lower minimum allows it", async () => {
-		const preview = `<img width="800" height="1200" src="https://preview.redd.it/x-v0-small.png?width=640">`;
+		const preview = `<img width="799" height="1200" src="https://preview.redd.it/x-v0-small.png?width=640">`;
 		vi.mocked(loadFeedPage).mockResolvedValue({
 			url,
 			html: pageOf(["small"]).replace("<img", `${preview}<img`),
 		});
-		originals({ small: png(800, 1200) });
+		originals({ small: png(799, 1200) });
 		expect((await readImages(1)).images).toEqual([]);
 		expect(downloadOriginal).not.toHaveBeenCalled();
-		expect(names((await readImages(1, 800)).images)).toEqual(["small"]);
+		expect(names((await readImages(1, 799)).images)).toEqual(["small"]);
 	});
 
 	it("downloads an image recorded as small again only for a minimum below 1080, and only once", async () => {
 		recordSmall(["old"], 3);
 		feedOf(["copy", "odd", "old"]);
 		originals({ old: png(800, 1200) });
-		expect((await readImages(1)).images).toEqual([]);
+		expect((await readImages(1, 1081)).images).toEqual([]);
 		expect((await readImages(1, 1080)).images).toEqual([]);
 		expect(downloadOriginal).not.toHaveBeenCalled();
 		expect(imageIndex.load().rejected[source("old")]).toBe("small");
