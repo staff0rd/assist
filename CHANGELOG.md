@@ -1,3 +1,10 @@
+# [0.1436.0](https://github.com/staff0rd/assist/compare/v0.1435.0...v0.1436.0) (2026-12-27)
+
+
+### Features
+
+* find text in browser results ([ec8ce13](https://github.com/staff0rd/assist/commit/ec8ce13d1f8d509caf7fe843cf8efc4f3bf4856f))
+
 # [0.1435.0](https://github.com/staff0rd/assist/compare/v0.1434.1...v0.1435.0) (2026-12-27)
 
 
