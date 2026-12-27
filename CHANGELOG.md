@@ -1,3 +1,10 @@
+# [0.1433.0](https://github.com/staff0rd/assist/compare/v0.1432.2...v0.1433.0) (2026-12-27)
+
+
+### Features
+
+* update an idle agent Firefox itself ([ca7a700](https://github.com/staff0rd/assist/commit/ca7a700d8e15dbaeb46f2c61792f617caf8ffd8a))
+
 ## [0.1432.2](https://github.com/staff0rd/assist/compare/v0.1432.1...v0.1432.2) (2026-12-27)
 
 
