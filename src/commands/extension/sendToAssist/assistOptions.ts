@@ -1,5 +1,6 @@
 import { attachRecordConsoleToggle } from "../consoleCapture/attachRecordConsoleToggle";
 import { attachRunAllowances } from "../browserLink/attachRunAllowances";
+import { attachAllSitesGrant } from "../siteGrant/attachAllSitesGrant";
 import { attachSiteGrants } from "../siteGrant/attachSiteGrants";
 import { assistServerUrl, SERVER_URL_KEY } from "./assistServerUrl";
 import { attachExtensionVersion } from "./attachExtensionVersion";
@@ -39,5 +40,6 @@ if (typeof document !== "undefined" && document.querySelector("form")) {
 	void attachUserScriptsGrant();
 	void attachRunAllowances();
 	void attachRecordConsoleToggle();
+	void attachAllSitesGrant();
 	void attachSiteGrants();
 }

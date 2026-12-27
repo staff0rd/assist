@@ -8,6 +8,7 @@ type Message = Record<string, unknown> & { type: string; id: string };
 function setup(origins = ["<all_urls>"], op = "read") {
 	const stored: Record<string, unknown> = { siteGrants: {} };
 	const held = [...origins];
+	const page = { url: "https://www.unsplash.com/s" };
 	const listeners: ((message: unknown) => unknown)[] = [];
 	const replies: Message[] = [];
 	const create = vi.fn().mockResolvedValue({ id: 99 });
@@ -30,7 +31,7 @@ function setup(origins = ["<all_urls>"], op = "read") {
 					id: 7,
 					windowId: 1,
 					active: true,
-					url: "https://www.unsplash.com/s",
+					url: page.url,
 					title: "Mountains",
 				},
 			],
@@ -69,6 +70,7 @@ function setup(origins = ["<all_urls>"], op = "read") {
 			return reply;
 		});
 	return {
+		page,
 		held,
 		stored,
 		create,
@@ -199,6 +201,31 @@ describe("answering a site request from outside Firefox", () => {
 		});
 		expect(stored.siteGrants).toEqual({});
 		await answer("r1", "deny");
+	});
+
+	it("asks for each new site with all sites allowed, and only in Firefox once that is revoked", async () => {
+		const { request, replies, answer, responseTo, held, page, sendMessage } =
+			setup();
+		const ask = (id: string) =>
+			replies.find((r) => r.id === id && r.state === "waiting")?.ask;
+		await request("r1");
+		await answer("r1", "allow");
+		await responseTo("r1");
+
+		page.url = "https://example.org/";
+		sendMessage.mockClear();
+		await request("r2");
+		expect(ask("r2")).toMatchObject({ domain: "example.org", remote: true });
+		expect(sendMessage).not.toHaveBeenCalled();
+		await answer("r2", "deny");
+		await responseTo("r2");
+
+		held.length = 0;
+		page.url = "https://www.unsplash.com/s";
+		await request("r3");
+		expect(ask("r3")).toMatchObject({ domain: "unsplash.com", remote: false });
+		expect(await answer("r3", "allow")).toMatchObject({ ok: false });
+		await answer("r3", "deny");
 	});
 
 	it("will not allow once the permission was taken away", async () => {

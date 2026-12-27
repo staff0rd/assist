@@ -10,14 +10,14 @@ export function registerBrowserProbes(command: Command): void {
 		command
 			.command("status")
 			.description(
-				"Print the connected extension's version, the target tab's URL and whether the assist content script runs there",
+				"Print the connected extension's version, the target tab's URL and whether the assist content script runs there. Also says when the agent profile lacks the Firefox permission for all sites, which allowing a site from the preview pane needs",
 			),
 	).action(lazyAction(() => import("./browserStatus"), "browserStatus"));
 
 	const open = command
 		.command("open")
 		.description(
-			"Start the Firefox profile kept for agents, creating it if it is missing, wait for its assist extension to connect and print its status. Opens nothing when that profile is already connected; other connected browsers don't count. Also lets pages in that profile open popups, as tabs in the session's window, and says when a running one must be restarted for that",
+			"Start the Firefox profile kept for agents, creating it if it is missing, wait for its assist extension to connect and print its status. Opens nothing when that profile is already connected; other connected browsers don't count. Also lets pages in that profile open popups, as tabs in the session's window, and says when a running one must be restarted for that. Starting a profile without the Firefox permission for all sites opens assist options at the button that allows it",
 		)
 		.option(...SERVER_OPTION)
 		.action(lazyAction(() => import("./browserOpen"), "browserOpen"));

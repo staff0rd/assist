@@ -247,7 +247,12 @@ describe("session windows", () => {
 	it("reports no window, and leaves other windows alone, before the session opens one", async () => {
 		await expect(run(first, { op: "status" })).resolves.toEqual({
 			ok: true,
-			result: { tabUrl: "", contentScript: false, noWindow: true },
+			result: {
+				tabUrl: "",
+				contentScript: false,
+				noWindow: true,
+				allSites: false,
+			},
 		});
 		expect(await listed(first)).toEqual([]);
 		expect(firefox.createWindow).not.toHaveBeenCalled();

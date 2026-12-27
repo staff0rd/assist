@@ -8,6 +8,9 @@ export const SITE_GRANTS_KEY = "siteGrants";
 
 export const SCREENSHOT_ORIGIN = "<all_urls>";
 
+/** Where assist options offers Allow all sites. */
+export const ALL_SITES_HASH = "#all-sites";
+
 type GrantSubject = "site" | "screenshots";
 
 export type GrantRequest = {

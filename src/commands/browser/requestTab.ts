@@ -1,5 +1,6 @@
 import chalk from "chalk";
 import type {
+	BrowserIdentity,
 	BrowserOp,
 	BrowserRequest,
 	ProbeResults,
@@ -17,7 +18,12 @@ function fail(message: string): never {
 export async function requestTab<O extends BrowserOp>(
 	target: BrowserTarget,
 	request: BrowserRequest & { op: O },
-): Promise<{ tabUrl: string } & ProbeResults[O] & { version: string }> {
+): Promise<
+	{ tabUrl: string } & ProbeResults[O] & {
+			version: string;
+			browser?: BrowserIdentity;
+		}
+> {
 	const reply = await requestBrowser<O>(target, request).catch((error: Error) =>
 		fail(error.message),
 	);
@@ -29,5 +35,5 @@ export async function requestTab<O extends BrowserOp>(
 		fail(reply.error);
 	}
 	if (reply.result.tabUrl) console.log(`tab: ${reply.result.tabUrl}`);
-	return { ...reply.result, version: reply.version };
+	return { ...reply.result, version: reply.version, browser: reply.browser };
 }

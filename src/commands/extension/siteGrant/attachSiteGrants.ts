@@ -3,10 +3,7 @@ import { manifestOrigins } from "./manifestOrigins";
 import { setSiteGrantDate, siteGrantDates } from "./siteGrantDates";
 import { siteOrigin } from "./siteOrigin";
 import { type SitePermissions, sitePermissions } from "./sitePermissions";
-import { SCREENSHOT_ORIGIN } from "./types";
 import { siteItem } from "./siteItem";
-
-const SCREENSHOTS_LABEL = "screenshots on any granted site";
 
 async function renderSites(
 	permissions: SitePermissions,
@@ -30,13 +27,6 @@ async function renderSites(
 			await rerender();
 		}),
 	);
-	if (origins.includes(SCREENSHOT_ORIGIN))
-		items.push(
-			siteItem(SCREENSHOTS_LABEL, undefined, async () => {
-				await permissions.remove({ origins: [SCREENSHOT_ORIGIN] });
-				await rerender();
-			}),
-		);
 	list.replaceChildren(...items);
 	empty.hidden = items.length > 0;
 }

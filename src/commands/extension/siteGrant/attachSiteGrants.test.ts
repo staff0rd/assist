@@ -87,16 +87,11 @@ describe("attachSiteGrants", () => {
 	it("lists a site Firefox only covers with <all_urls> and forgets it on Remove", async () => {
 		const { stored } = stubBrowser(["<all_urls>"]);
 		await attachSiteGrants();
-		expect(rows()).toEqual([
-			expect.stringMatching(/^amazon\.comAllowed /),
-			"screenshots on any granted siteRemove",
-		]);
+		expect(rows()).toEqual([expect.stringMatching(/^amazon\.comAllowed /)]);
 		document
 			.querySelector<HTMLButtonElement>('[aria-label="Remove amazon.com"]')
 			?.click();
-		await vi.waitFor(() =>
-			expect(rows()).toEqual(["screenshots on any granted siteRemove"]),
-		);
+		await vi.waitFor(() => expect(rows()).toEqual([]));
 		expect(stored.siteGrants).toEqual({});
 	});
 
@@ -104,21 +99,5 @@ describe("attachSiteGrants", () => {
 		stubBrowser([]);
 		await attachSiteGrants();
 		expect(rows()).toEqual([]);
-	});
-
-	it("lists the screenshots permission and revokes it on Remove", async () => {
-		const { remove } = stubBrowser(["https://*.amazon.com/*", "<all_urls>"]);
-		await attachSiteGrants();
-		expect(rows()).toEqual([
-			expect.stringMatching(/^amazon\.com/),
-			"screenshots on any granted siteRemove",
-		]);
-		document
-			.querySelector<HTMLButtonElement>(
-				'[aria-label="Remove screenshots on any granted site"]',
-			)
-			?.click();
-		await vi.waitFor(() => expect(rows()).toHaveLength(1));
-		expect(remove).toHaveBeenCalledWith({ origins: ["<all_urls>"] });
 	});
 });

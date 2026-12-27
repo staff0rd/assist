@@ -1,4 +1,5 @@
 import type { grantDecision } from "../siteGrant/grantDecision";
+import { holdsAllSites } from "../siteGrant/holdsAllSites";
 import { siteAccessError } from "../siteGrant/siteAccessError";
 import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import type { browserApi } from "./browserApi";
@@ -27,10 +28,11 @@ export async function answerStatus(
 	request: BrowserRequest & { op: "status" },
 	owner?: WindowOwner,
 ): Promise<BrowserReply> {
+	const allSites = await holdsAllSites(api);
 	if (owner && (await openTabs(api, owner)).length === 0)
 		return {
 			ok: true,
-			result: { tabUrl: "", contentScript: false, noWindow: true },
+			result: { tabUrl: "", contentScript: false, noWindow: true, allSites },
 		};
 	const tab = await findTargetTab(api, request.url, owner);
 	if ("ok" in tab) return tab;
@@ -46,6 +48,7 @@ export async function answerStatus(
 			tabUrl: tab.url ?? "",
 			contentScript: answer?.running === true,
 			siteAccess,
+			allSites,
 			...(login && { login }),
 		},
 	};

@@ -1,3 +1,4 @@
+import { formatAllSites } from "./formatAllSites";
 import { formatSiteStatus } from "./formatSiteStatus";
 import { requestTab } from "./requestTab";
 
@@ -12,4 +13,6 @@ export async function browserStatus(options: {
 	});
 	console.log(`extension: connected (v${result.version})`);
 	console.log(formatSiteStatus(result));
+	const allSites = formatAllSites(result.browser, result);
+	if (allSites) console.log(allSites);
 }

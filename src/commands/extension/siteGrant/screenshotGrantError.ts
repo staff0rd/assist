@@ -2,9 +2,10 @@ import type { browserApi } from "../browserLink/browserApi";
 import type { RequestHooks } from "../browserLink/RequestHooks";
 import { grantRefusal } from "./grantRefusal";
 import { grantWants } from "./grantWants";
+import { holdsAllSites } from "./holdsAllSites";
 import { requestSiteGrant } from "./requestSiteGrant";
 import { siteDomain } from "./siteDomain";
-import { type GrantRequest, SCREENSHOT_ORIGIN } from "./types";
+import type { GrantRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
@@ -13,10 +14,7 @@ export async function screenshotGrantError(
 	tab: { id: number; url: string },
 	hooks: RequestHooks,
 ): Promise<string | undefined> {
-	const granted = await api.permissions
-		?.contains({ origins: [SCREENSHOT_ORIGIN] })
-		.catch(() => false);
-	if (granted) return undefined;
+	if (await holdsAllSites(api)) return undefined;
 	const request: GrantRequest = {
 		domain: siteDomain(new URL(tab.url).hostname),
 		subject: "screenshots",

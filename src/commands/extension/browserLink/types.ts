@@ -115,6 +115,8 @@ export type ProbeResults = {
 		contentScript: boolean;
 		siteAccess?: SiteAccess;
 		noWindow?: boolean;
+		/** Whether Firefox has granted every site, which allowing a site from outside Firefox needs. Older extensions leave it out. */
+		allSites?: boolean;
 		login?: TabLogin;
 	};
 	snapshot: { html: string };
