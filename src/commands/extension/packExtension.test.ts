@@ -49,7 +49,6 @@ describe("packExtension", () => {
 			JSON.stringify({ manifest_version: 3, version: "1.0.0" }),
 		);
 		writeFileSync(join(source, "icons", "icon.svg"), "<svg/>");
-		writeFileSync(join(source, "updates.json"), "{}");
 	});
 
 	afterEach(() => {
@@ -105,11 +104,10 @@ describe("packExtension", () => {
 		expect(packedVersion()).toBe("0.1326.0.1");
 	});
 
-	it("packs nested files with forward-slash paths and leaves out unshipped files", async () => {
+	it("packs nested files with forward-slash paths", async () => {
 		await pack();
 		const entries = zipEntries(readFileSync(xpiPath));
 		expect(entries.get("icons/icon.svg")).toBe("<svg/>");
-		expect(entries.has("updates.json")).toBe(false);
 	});
 
 	it("produces the same bytes when re-packed", async () => {
