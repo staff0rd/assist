@@ -1,3 +1,10 @@
+## [0.1436.1](https://github.com/staff0rd/assist/compare/v0.1436.0...v0.1436.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep macOS agent windows visible ([ece2e6a](https://github.com/staff0rd/assist/commit/ece2e6a1d812becd337e5a3b29a17039966f8a91))
+
 # [0.1436.0](https://github.com/staff0rd/assist/compare/v0.1435.0...v0.1436.0) (2026-12-27)
 
 
