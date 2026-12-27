@@ -1,18 +1,22 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { BrowserResult } from "../../../../../../../../shared/BrowserResult";
 import { browserResultSx } from "./BrowserResultRow/browserResultSx";
 import { DisclosureChevron } from "./DisclosureChevron";
+import { HighlightedText } from "./TextRow/HighlightedText";
+import { useSearchDisclosure } from "./useSearchDisclosure";
 
 export function BrowserResultRow({
 	result: { command, exitCode, output },
+	term,
 	standalone,
 }: {
 	result: BrowserResult;
+	term: string;
 	standalone?: boolean;
 }) {
-	const [open, setOpen] = useState(false);
+	const { open, toggle } = useSearchDisclosure(output, term);
 	const outputId = useId();
 	const worked = exitCode === 0;
 	const status = worked ? "Worked" : "Failed";
@@ -23,7 +27,7 @@ export function BrowserResultRow({
 				aria-label={`${command} ${status}`}
 				aria-expanded={open}
 				aria-controls={open ? outputId : undefined}
-				onClick={() => setOpen(!open)}
+				onClick={toggle}
 				sx={browserResultSx.line}
 			>
 				<DisclosureChevron open={open} />
@@ -44,7 +48,7 @@ export function BrowserResultRow({
 					tabIndex={0}
 					sx={browserResultSx.output}
 				>
-					{output || "No output"}
+					{output ? <HighlightedText text={output} term={term} /> : "No output"}
 				</Box>
 			)}
 		</Box>

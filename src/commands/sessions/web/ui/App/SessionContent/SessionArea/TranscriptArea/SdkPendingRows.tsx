@@ -9,7 +9,7 @@ import { TextRow } from "./TranscriptPane/TranscriptRow/TextRow";
 function PendingText({ text }: { text: string }) {
 	const result = parseBrowserResult(text);
 	return result ? (
-		<BrowserResultRow result={result} standalone />
+		<BrowserResultRow result={result} term="" standalone />
 	) : (
 		<TextRow role="user" text={text} term="" />
 	);

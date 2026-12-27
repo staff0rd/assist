@@ -150,6 +150,53 @@ describe("BrowserResultRow", () => {
 		},
 	);
 
+	describe("when searching", () => {
+		const pane = (term: string, answer?: string) => (
+			<ThemeProvider theme={createDesignTheme("dark")}>
+				<TranscriptPane
+					messages={rowsFor(delivered(), answer)}
+					loading={false}
+					term={term}
+				/>
+			</ThemeProvider>
+		);
+		const isOpen = () => line().getAttribute("aria-expanded") === "true";
+
+		it.each([
+			["on its own", undefined],
+			["under the pane answer", "Allowed assist to act on x.com"],
+		])("opens a match %s, marked and scrolled into view", (_, answer) => {
+			render(pane("BANNER", answer));
+
+			expect(isOpen()).toBe(true);
+			expect(shownOutput()?.textContent).toBe(output);
+			const mark = shownOutput()?.querySelector("mark");
+			expect(mark?.textContent).toBe("banner");
+			expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[0]).toBe(
+				mark,
+			);
+		});
+
+		it("stays closed for that search once closed, and opens for a later match", () => {
+			const { rerender } = render(pane("banner"));
+			fireEvent.click(line());
+			expect(isOpen()).toBe(false);
+
+			rerender(pane("banner"));
+			expect(isOpen()).toBe(false);
+
+			rerender(pane("ref_1"));
+			expect(isOpen()).toBe(true);
+		});
+
+		it("stays collapsed when the output does not match", () => {
+			render(pane("Allowed", "Allowed assist to act on x.com"));
+
+			expect(document.querySelector("mark")?.textContent).toBe("Allowed");
+			expect(isOpen()).toBe(false);
+		});
+	});
+
 	it("does not carry an opened result over to another transcript", () => {
 		const pane = (messages: TranscriptMessage[]) => (
 			<TranscriptPane messages={messages} loading={false} term="" />

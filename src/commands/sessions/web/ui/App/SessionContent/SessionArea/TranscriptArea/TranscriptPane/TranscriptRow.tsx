@@ -24,7 +24,7 @@ export function TranscriptRow({
 	if (result && message.role === "user" && !message.text)
 		return (
 			<Box sx={dimmed ? dimmedSx : undefined}>
-				<BrowserResultRow result={result} standalone />
+				<BrowserResultRow result={result} term={term} standalone />
 			</Box>
 		);
 	if (message.role === "user" || message.role === "assistant")
@@ -33,7 +33,7 @@ export function TranscriptRow({
 				role={message.role}
 				text={message.text}
 				replies={message.role === "user" ? message.replies : undefined}
-				detail={result && <BrowserResultRow result={result} />}
+				detail={result && <BrowserResultRow result={result} term={term} />}
 				term={term}
 				actions={actions}
 				footer={footer}
