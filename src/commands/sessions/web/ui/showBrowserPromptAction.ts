@@ -8,9 +8,15 @@ export function showBrowserPromptAction(
 	send: (msg: object) => boolean,
 	setError: (error: string) => void,
 ): ShowBrowserPrompt {
-	return async (sessionId) => {
+	return async (sessionId, promptId) => {
 		const { requestId, reply } = browserPromptReplies.await();
-		if (!send({ type: "show-browser-prompt", sessionId, requestId }))
+		const message = {
+			type: "show-browser-prompt",
+			sessionId,
+			requestId,
+			...(promptId !== undefined && { prompt: promptId }),
+		};
+		if (!send(message))
 			browserPromptReplies.settle(requestId, {
 				ok: false,
 				reason: "not connected",

@@ -1,16 +1,18 @@
-import type { LocatePrompt } from "./openPrompts";
+import type { OpenPrompt } from "./openPrompts";
 import type { RequestHooks } from "./RequestHooks";
+import type { PromptAsk } from "./types";
+
+type ReportedPrompt = OpenPrompt & { wants: string; ask?: PromptAsk };
 
 export async function reportPrompt<T>(
 	{ onGrant, trackPrompt }: RequestHooks,
-	wants: string,
-	locate: LocatePrompt,
-	ask: () => Promise<T>,
+	{ wants, ask, ...prompt }: ReportedPrompt,
+	untilAnswered: () => Promise<T>,
 ): Promise<T> {
-	const forget = trackPrompt?.(locate);
-	onGrant?.({ state: "waiting", wants });
+	const forget = trackPrompt?.(prompt);
+	onGrant?.({ state: "waiting", wants, ...(ask && { ask }) });
 	try {
-		return await ask();
+		return await untilAnswered();
 	} finally {
 		forget?.();
 		onGrant?.({ state: "answered", wants });

@@ -5,6 +5,7 @@ import { findOpenPreview } from "./findOpenPreview";
 import { logPrDecision } from "./logPrDecision";
 import { prDecisionMessage } from "./prDecisionMessage";
 import { recordPaneEcho } from "./recordPaneEcho";
+import { refusesDecision } from "./refusesDecision";
 import { removeOpenPreview } from "./removeOpenPreview";
 import { settleNewSessionSettings } from "./settleNewSessionSettings";
 
@@ -29,6 +30,12 @@ export function decidePrPreview(
 		daemonLog(`pr-preview show closed: id=${id} requestId=${requestId}`);
 		removeOpenPreview(session, entry);
 		notify();
+		return;
+	}
+	if (refusesDecision(entry.preview, d)) {
+		daemonLog(
+			`pr-decision refused: id=${id} requestId=${requestId} only the user can answer a browser request`,
+		);
 		return;
 	}
 	logPrDecision(id, requestId, d);

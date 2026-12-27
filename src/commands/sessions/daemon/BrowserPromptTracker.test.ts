@@ -107,6 +107,17 @@ describe("BrowserPromptTracker", () => {
 			expect(session.browserPrompt?.wants).toBe("take screenshots");
 		});
 
+		it("raises the prompt asked for by id, even when it is not the newest", async () => {
+			const first = client();
+			const second = client();
+			tracker.open(first, "1", "act on github.com", "p1");
+			tracker.open(second, "1", "act on gitlab.com", "p2");
+			void tracker.raise("1", "p1");
+			expect(asked(first)).toHaveLength(1);
+			expect(second.send).not.toHaveBeenCalled();
+			await expect(tracker.raise("1", "gone")).resolves.toEqual({ ok: true });
+		});
+
 		it("fails when the command never answers", async () => {
 			vi.useFakeTimers();
 			tracker.open(client(), "1", "take screenshots");

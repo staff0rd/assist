@@ -12,6 +12,8 @@ export function persistedOpenPreviews(
 	const open = (session.openPreviewEntries ?? []).flatMap((e): Ranked[] => {
 		const rank = e.restoredRank ?? -1;
 		if (e.preview.kind === "show") return [{ item: { show: e.preview }, rank }];
+		// why: its command is not re-run after a restart, so nothing would reopen it
+		if (e.preview.kind === "browser-request") return [];
 		return e.waiter && e.previewKey !== undefined
 			? [{ item: { previewKey: e.previewKey }, rank }]
 			: [];

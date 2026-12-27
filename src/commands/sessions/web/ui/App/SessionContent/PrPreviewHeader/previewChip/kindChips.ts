@@ -18,6 +18,7 @@ export const kindChips: Partial<Record<PreviewKind, ChipSpec>> = {
 	rule: { label: "Rule", color: "warning" },
 	question: { label: "Question", color: "info" },
 	check: { label: "Check", color: "check" },
+	"browser-request": { label: "Browser", color: "warning" },
 	design: { label: "Design", color: "check" },
 	"high-level-review": { label: "Checklist", color: "info" },
 	"github-issue": { label: "New GitHub issue", color: "success" },

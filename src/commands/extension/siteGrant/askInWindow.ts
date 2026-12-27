@@ -14,11 +14,11 @@ type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 export async function askInWindow(
 	api: Api,
+	id: string,
 	{ domain, subject, tabId }: GrantRequest,
 	beforeOpening: (() => Promise<void>) | undefined,
 	onWindow: (windowId: number | undefined) => void,
 ): Promise<SiteGrantOutcome> {
-	const id = crypto.randomUUID();
 	const decided = addSiteGrantWaiter(id);
 	const tab = await findTab(api, tabId).catch(() => undefined);
 	const query = new URLSearchParams({ domain, id, for: subject });

@@ -225,6 +225,17 @@ export type ShowPromptMessage = {
 	raise?: RaiseOffer;
 };
 
+/** `close` leaves the request unanswered. */
+export type PromptAnswer = "allow" | "deny" | "close";
+
+/** Answers the prompt that the request `prompt` waits on, without a click in Firefox. */
+export type AnswerPromptMessage = {
+	type: "answer-prompt";
+	id: string;
+	prompt: string;
+	answer: PromptAnswer;
+};
+
 /** `agentProfile` is the name of the agent profile the browser runs in, when it was opened as one. */
 export type BrowserIdentity = {
 	id: string;
@@ -238,10 +249,26 @@ export type BrowserChoice = string | ({ agentProfile: string } & WindowOwner);
 /** Tells the extension that its claim was accepted, for it to remember. */
 export type AgentProfileMessage = { type: "agent"; profile: string };
 
+/** What a site or screenshot prompt is about. */
+export type PromptAsk = {
+	domain?: string;
+	tab?: string;
+	/** Whether allowing it needs no click in Firefox. */
+	remote: boolean;
+};
+
+export type RelayedAsk = PromptAsk & {
+	browser: BrowserIdentity;
+	/** The extension predates answers from outside Firefox. */
+	outdated?: boolean;
+};
+
 export type GrantProgress = {
 	state: "waiting" | "opened" | "unopened" | "answered";
 	wants: string;
 	ms?: number;
+	/** Sent while waiting, except by older extensions and for scripts. */
+	ask?: PromptAsk;
 };
 
 export type BrowserLinkMessage =
@@ -285,6 +312,8 @@ export const SITE_GRANT_TIMEOUT_MS = 120_000;
 
 export const RAISE_PROMPT_PATH = "/api/browser/raise";
 
+export const ANSWER_PROMPT_PATH = "/api/browser/answer";
+
 export const AGENT_CLAIM_PAGE = "/browser/agent";
 
 export const AGENT_CLAIMS_PATH = "/api/browser/agent-claims";
@@ -294,7 +323,7 @@ export const CONNECTED_BROWSERS_PATH = "/api/browser/connected";
 export const RELAY_STREAM_TYPE = "application/x-ndjson";
 
 export type RelayLine =
-	| { waitingTo: string; id: string }
+	| { waitingTo: string; id: string; ask?: RelayedAsk }
 	| { answered: string }
 	| { status: number; body: unknown };
 

@@ -36,7 +36,8 @@ export type PreviewKind =
 	| "question"
 	| "check"
 	| "design"
-	| "rule";
+	| "rule"
+	| "browser-request";
 
 export type PreviewItemType = "story" | "bug";
 

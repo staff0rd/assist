@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PrPreview } from "../shared/SessionInfoBase";
+import type { DecideOptions } from "./DecideOptions";
 import { decisionFor } from "./decisionFor";
 
 function preview(kind: PrPreview["kind"], body = "body"): PrPreview {
@@ -53,6 +54,19 @@ describe("decisionFor", () => {
 			...(note ? { note } : {}),
 		});
 	});
+
+	it.each<DecideOptions>([
+		{ approve: true },
+		{ reject: "no" },
+		{ answer: ["x"] },
+	])(
+		"leaves a browser request to the user, whatever is passed: %o",
+		(options) => {
+			expect(() => decisionFor(preview("browser-request"), options)).toThrow(
+				"Only the user can answer a browser request",
+			);
+		},
+	);
 
 	it("answers each question by number or header, joining multi-select choices", () => {
 		expect(

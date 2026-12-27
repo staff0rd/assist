@@ -11,12 +11,14 @@ export function relayResponder(req: IncomingMessage, res: ServerResponse) {
 	const writeLine = (line: RelayLine) => res.write(`${JSON.stringify(line)}\n`);
 
 	return {
-		onGrant({ state, wants, id }: Parameters<OnGrant>[0]): void {
+		onGrant({ state, wants, id, ask }: Parameters<OnGrant>[0]): void {
 			if (!streams || (state !== "waiting" && state !== "answered")) return;
 			if (!res.headersSent)
 				res.writeHead(200, { "Content-Type": RELAY_STREAM_TYPE });
 			writeLine(
-				state === "waiting" ? { waitingTo: wants, id } : { answered: wants },
+				state === "waiting"
+					? { waitingTo: wants, id, ask }
+					: { answered: wants },
 			);
 		},
 		respond(status: number, body: unknown): void {

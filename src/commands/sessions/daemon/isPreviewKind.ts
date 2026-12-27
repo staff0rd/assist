@@ -18,6 +18,7 @@ const PREVIEW_KINDS: PreviewKind[] = [
 	"check",
 	"design",
 	"rule",
+	"browser-request",
 ];
 
 export function isPreviewKind(value: unknown): value is PreviewKind {

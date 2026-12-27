@@ -1,0 +1,109 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeSession } from "../../../test/mothers/makeSession";
+import type { SessionClient } from "./broadcast";
+import type { Session } from "./createSession";
+import { persistedOpenPreviews } from "./persistedOpenPreviews";
+import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
+
+vi.mock("./yoloEnabled", () => ({ yoloEnabled: () => true }));
+vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
+const reportFailure = vi.hoisted(() => vi.fn());
+vi.mock("./autopilot/autopilotScheduler", () => ({
+	autopilotScheduler: { reportFailure },
+}));
+
+beforeEach(() => vi.clearAllMocks());
+
+function open(overrides: Partial<Session> = {}) {
+	const session = makeSession({ id: "1", cwd: "/repo", ...overrides });
+	const coord = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
+	const sent: Record<string, unknown>[] = [];
+	const waiter: SessionClient = {
+		send: (data: string) => sent.push(JSON.parse(data)),
+	};
+	const set = (requestId: string) =>
+		coord.set(waiter, {
+			sessionId: "1",
+			requestId,
+			title: "Let assist act on unsplash.com?",
+			body: "{}",
+			prNumber: null,
+			kind: "browser-request",
+			previewKey: requestId,
+		});
+	set("r1");
+	const decide = (fields: Record<string, unknown>) =>
+		coord.decide({ sessionId: "1", requestId: "r1", ...fields });
+	const openIds = () =>
+		(session.openPreviewEntries ?? []).map((e) => e.preview.requestId);
+	return { session, coord, sent, set, decide, openIds, waiter };
+}
+
+describe("browser request previews", () => {
+	it.each([
+		["yolo", { yolo: true }],
+		["auto-approve", { autoApprove: true }],
+		["autopilot", { autopilot: "a1" }],
+	] as [string, Partial<Session>][])(
+		"are left for the user under %s",
+		(_mode, overrides) => {
+			const { sent, coord, openIds } = open(overrides);
+			coord.answerYolo("1");
+			coord.answerAutoApprove("1");
+			expect(sent).toEqual([]);
+			expect(openIds()).toEqual(["r1"]);
+		},
+	);
+
+	it("tell autopilot that the user is needed", () => {
+		open({ autopilot: "a1" });
+		expect(reportFailure).toHaveBeenCalledWith("1", {
+			reason: expect.stringContaining("browser-request preview"),
+		});
+	});
+
+	it.each([
+		{ decision: "approve" },
+		{ decision: "reject", reason: "no" },
+		{ decision: "approve", answers: { result: "works" } },
+		{
+			decision: "approve",
+			yolo: true,
+			answers: { browserAnswer: "allow" },
+		},
+	])("refuse a decision that did not come from the pane: %j", (decision) => {
+		const { sent, decide, openIds } = open();
+		decide(decision);
+		expect(sent).toEqual([]);
+		expect(openIds()).toEqual(["r1"]);
+	});
+
+	it.each([
+		{ decision: "approve", answers: { browserAnswer: "allow" } },
+		{ decision: "reject", answers: { browserAnswer: "deny" } },
+		{ decision: "reject", dismissed: true },
+	])("pass the pane's %j on to the waiting command", (decision) => {
+		const { sent, decide, openIds } = open();
+		decide(decision);
+		expect(sent).toEqual([
+			expect.objectContaining({
+				type: "pr-decision",
+				requestId: "r1",
+				...decision,
+			}),
+		]);
+		expect(openIds()).toEqual([]);
+	});
+
+	it("stay open side by side and close when their command goes away", () => {
+		const { set, coord, openIds, waiter } = open();
+		set("r2");
+		expect(openIds()).toEqual(["r2", "r1"]);
+		coord.clearWaiter(waiter);
+		expect(openIds()).toEqual([]);
+	});
+
+	it("are not kept over a daemon restart, which ends their command's wait", () => {
+		expect(persistedOpenPreviews(open().session)).toBeUndefined();
+	});
+});

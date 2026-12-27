@@ -1,4 +1,5 @@
 import type { LinkPresenceOptions } from "./createLinkPresence";
+import { askToAnswerPrompt } from "./askToAnswerPrompt";
 import { askToShowPrompt } from "./askToShowPrompt";
 import { createAgentClaims } from "./createAgentClaims";
 import { createGrantListeners } from "./createGrantListeners";
@@ -55,6 +56,8 @@ export function createBrowserLink({
 		issueAgentClaim: parts.claims.issue,
 
 		showPrompt: askToShowPrompt(parts),
+
+		answerPrompt: askToAnswerPrompt(parts),
 
 		request: requestFromLinks(parts),
 	};

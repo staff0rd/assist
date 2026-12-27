@@ -4,9 +4,14 @@ import type { ShowPromptResult } from "./shared/ShowPromptResult";
 export function signalBrowserPrompt(
 	wants: string,
 	raise: () => Promise<ShowPromptResult>,
+	promptId?: string,
 ): () => void {
 	return holdDaemonSignal(
-		{ type: "browser-prompt", wants },
+		{
+			type: "browser-prompt",
+			wants,
+			...(promptId !== undefined && { prompt: promptId }),
+		},
 		async (message, reply) => {
 			if (message.type !== "raise-browser-prompt") return;
 			reply({

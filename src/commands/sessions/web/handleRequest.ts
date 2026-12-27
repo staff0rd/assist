@@ -13,12 +13,14 @@ import {
 	AGENT_CLAIM_PAGE,
 	AGENT_CLAIMS_PATH,
 	CONNECTED_BROWSERS_PATH,
+	ANSWER_PROMPT_PATH,
 	RAISE_PROMPT_PATH,
 } from "../../extension/browserLink/types";
 import { agentPageHtml } from "./browser/agentPageHtml";
 import { connectedBrowsers } from "./browser/connectedBrowsers";
 import { issueAgentClaim } from "./browser/issueAgentClaim";
 import { browserRelay } from "./browser/browserRelay";
+import { answerBrowserPrompt } from "./browser/answerBrowserPrompt";
 import { raiseBrowserPrompt } from "./browser/raiseBrowserPrompt";
 import { clientErrors } from "./clientErrors/clientErrors";
 import { clientTimings } from "./clientTimings/clientTimings";
@@ -156,6 +158,7 @@ const routes: Record<string, Handler> = {
 	"OPTIONS /api/link-status": sessionFromGithubPreflight,
 	"POST /api/browser": browserRelay,
 	[`POST ${RAISE_PROMPT_PATH}`]: raiseBrowserPrompt,
+	[`POST ${ANSWER_PROMPT_PATH}`]: answerBrowserPrompt,
 	[`POST ${AGENT_CLAIMS_PATH}`]: issueAgentClaim,
 	[`GET ${CONNECTED_BROWSERS_PATH}`]: connectedBrowsers,
 	[`GET ${AGENT_CLAIM_PAGE}`]: createHtmlHandler(agentPageHtml),

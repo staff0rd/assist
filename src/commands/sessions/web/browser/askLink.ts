@@ -8,6 +8,7 @@ import type { createGrantListeners, OnGrant } from "./createGrantListeners";
 import type { Link } from "./createLinkState";
 import type { createPendingReplies } from "./createPendingReplies";
 import type { createWindowRaises } from "./createWindowRaises";
+import { relayedAsk } from "./relayedAsk";
 
 type Socket = { send: (data: string) => void };
 
@@ -24,7 +25,9 @@ export function askLink<S extends Socket>(
 		let asked = "";
 		const write = (id: string) => {
 			asked = id;
-			grants.listen(id, onGrant);
+			grants.listen(id, (progress) =>
+				onGrant?.({ ...progress, ask: relayedAsk(progress, link.browser) }),
+			);
 			link.ws.send(
 				JSON.stringify({
 					...request,

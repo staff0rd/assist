@@ -1,6 +1,9 @@
 import type { browserApi } from "../browserLink/browserApi";
 import type { RequestHooks } from "../browserLink/RequestHooks";
+import { grantRefusal } from "./grantRefusal";
+import { grantWants } from "./grantWants";
 import { requestSiteGrant } from "./requestSiteGrant";
+import type { GrantRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
@@ -9,15 +12,7 @@ export async function requestSiteAccess(
 	{ domain, tabId }: { domain: string; tabId: number },
 	hooks: RequestHooks,
 ): Promise<string | undefined> {
-	const outcome = await requestSiteGrant(
-		api,
-		{ domain, subject: "site", tabId },
-		hooks,
-	);
-	if (outcome === "denied") return `assist was not allowed to act on ${domain}`;
-	if (outcome === "timeout")
-		return `nobody answered the request to let assist act on ${domain}`;
-	if (outcome === "unopened")
-		return `Firefox did not open the window asking to let assist act on ${domain}; run the command again to retry`;
-	return undefined;
+	const request: GrantRequest = { domain, subject: "site", tabId };
+	const outcome = await requestSiteGrant(api, request, hooks);
+	return grantRefusal(outcome, grantWants(request));
 }

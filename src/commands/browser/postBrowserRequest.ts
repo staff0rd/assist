@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
 	type BrowserChoice,
 	type BrowserRequest,
@@ -6,6 +7,7 @@ import {
 	SITE_GRANT_TIMEOUT_MS,
 } from "../extension/browserLink/types";
 import { signalBrowserPrompt } from "../sessions/signalBrowserPrompt";
+import { askInPane } from "./askInPane";
 import { raisePrompt } from "./raisePrompt";
 import { readRelayResponse } from "./readRelayResponse";
 
@@ -40,10 +42,18 @@ export async function postBrowserRequest(
 			),
 		});
 		return await readRelayResponse(response, {
-			onWaiting: (wants, id) => {
+			onWaiting: (wants, id, ask) => {
 				onAnswered();
 				printWaiting(wants);
-				release = signalBrowserPrompt(wants, () => raisePrompt(server, id));
+				const promptId = randomUUID();
+				const { doing } = request;
+				const closers = [
+					signalBrowserPrompt(wants, () => raisePrompt(server, id), promptId),
+					...(ask
+						? [askInPane(server, { id, promptId, wants, doing, ask })]
+						: []),
+				];
+				release = () => closers.forEach((close) => close());
 			},
 			onAnswered,
 		});

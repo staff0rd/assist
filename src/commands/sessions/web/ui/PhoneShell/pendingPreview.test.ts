@@ -21,8 +21,8 @@ describe("pendingPreview", () => {
 		expect(pendingPreview(show)).toBe(show);
 	});
 
-	it("leaves question and check previews to their native cards", () => {
-		for (const kind of ["question", "check"] as const)
+	it("leaves question, check and browser request previews to their native cards", () => {
+		for (const kind of ["question", "check", "browser-request"] as const)
 			expect(pendingPreview(preview(kind))).toBeUndefined();
 	});
 

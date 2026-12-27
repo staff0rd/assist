@@ -1,4 +1,5 @@
 import type { PrPreview } from "../../../shared/SessionInfoBase";
+import { pendingBrowserRequest } from "./pendingBrowserRequest";
 import { pendingCheck } from "./pendingCheck";
 import { pendingPreview } from "./pendingPreview";
 import { pendingQuestion } from "./pendingQuestion";
@@ -22,7 +23,8 @@ export function phoneTranscriptSx(
 	const asking = Boolean(
 		pendingPreview(selected) ??
 		pendingQuestion(selected) ??
-		pendingCheck(selected),
+		pendingCheck(selected) ??
+		pendingBrowserRequest(selected),
 	);
 	return asking ? askTerminalSx : terminalSx;
 }

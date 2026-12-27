@@ -11,8 +11,7 @@ export async function askScriptApproval(
 	const wants = `run a script on ${new URL(tab.url).host}`;
 	const answer = await reportPrompt(
 		hooks,
-		wants,
-		() => ({ tabId: tab.id }),
+		{ wants, locate: () => ({ tabId: tab.id }) },
 		askTab,
 	);
 	const reply = probeReply("run", tab.url, answer);

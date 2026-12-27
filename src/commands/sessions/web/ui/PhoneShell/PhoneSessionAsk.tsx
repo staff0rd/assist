@@ -3,11 +3,8 @@ import type { SessionInfo } from "../types";
 import type { SessionSocket } from "../useSessionSocket";
 import { PhoneSessionDock } from "./PhoneSessionDock";
 import { PhonePendingPreview } from "./PhonePendingPreview";
-import { PhoneSessionCheck } from "./PhoneSessionCheck";
-import { PhoneSessionQuestion } from "./PhoneSessionQuestion";
-import { pendingCheck } from "./pendingCheck";
+import { PhoneSessionNativeCard } from "./PhoneSessionNativeCard";
 import { pendingPreview } from "./pendingPreview";
-import { pendingQuestion } from "./pendingQuestion";
 import type { usePhoneSessionIo } from "./usePhoneSessionIo";
 
 export function PhoneSessionAsk({
@@ -33,24 +30,9 @@ export function PhoneSessionAsk({
 				{...shared}
 			/>
 		);
-	const question = pendingQuestion(selected);
-	if (question)
-		return (
-			<PhoneSessionQuestion
-				key={question.requestId}
-				sessionId={session.id}
-				cwd={session.cwd}
-				question={question}
-				socket={socket}
-				keyboardOpen={keyboardOpen}
-			/>
-		);
-	const check = pendingCheck(selected);
-	if (check)
-		return (
-			<PhoneSessionCheck key={check.requestId} check={check} {...shared} />
-		);
 	return (
-		<PhoneSessionDock session={session} io={io} keyboardOpen={keyboardOpen} />
+		<PhoneSessionNativeCard selected={selected} {...shared}>
+			<PhoneSessionDock session={session} io={io} keyboardOpen={keyboardOpen} />
+		</PhoneSessionNativeCard>
 	);
 }

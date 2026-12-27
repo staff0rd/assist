@@ -1,4 +1,9 @@
-export type SiteGrantOutcome = "allowed" | "denied" | "timeout" | "unopened";
+export type SiteGrantOutcome =
+	| "allowed"
+	| "denied"
+	| "timeout"
+	| "unopened"
+	| "closed";
 
 type Waiter = {
 	windowId?: number;
@@ -16,11 +21,15 @@ export function setSiteGrantWindow(id: string, windowId: number): void {
 	if (waiter) waiter.windowId = windowId;
 }
 
-export function settleSiteGrant(id: string, outcome: SiteGrantOutcome): void {
+/** Takes the decision from every other answer; undefined once another has it. */
+export function claimSiteGrant(id: string): Waiter["settle"] | undefined {
 	const waiter = waiters.get(id);
-	if (!waiter) return;
 	waiters.delete(id);
-	waiter.settle(outcome);
+	return waiter?.settle;
+}
+
+export function settleSiteGrant(id: string, outcome: SiteGrantOutcome): void {
+	claimSiteGrant(id)?.(outcome);
 }
 
 export function settleClosedGrantWindow(windowId: number): void {

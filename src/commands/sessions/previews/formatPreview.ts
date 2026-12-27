@@ -1,5 +1,6 @@
 import { askCheckInputSchema } from "../shared/askCheckInputSchema";
 import type { PrPreview } from "../shared/SessionInfoBase";
+import { parseBrowserRequestBody } from "../shared/parseBrowserRequestBody";
 import { previewName } from "../shared/previewName";
 import { parseQuestions } from "../shared/parseQuestions";
 
@@ -30,11 +31,24 @@ function checkLines(body: string): string[] | undefined {
 	}
 }
 
+function browserRequestLines(body: string): string[] | undefined {
+	const request = parseBrowserRequestBody(body);
+	if (!request) return undefined;
+	const { doing, tab, browser } = request;
+	return [
+		...(doing ? [`Doing: ${doing}`] : []),
+		...(tab ? [`Tab: ${tab}`] : []),
+		`Browser: ${browser}`,
+	];
+}
+
 function bodyLines(preview: PrPreview): string[] {
 	if (preview.kind === "question")
 		return questionLines(preview.body) ?? [preview.body];
 	if (preview.kind === "check")
 		return checkLines(preview.body) ?? [preview.body];
+	if (preview.kind === "browser-request")
+		return browserRequestLines(preview.body) ?? [preview.body];
 	return [preview.body];
 }
 

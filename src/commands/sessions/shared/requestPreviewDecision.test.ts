@@ -66,4 +66,12 @@ describe("requestPreviewDecision", () => {
 
 		expect(logged).toEqual([]);
 	});
+
+	it("stops waiting when its caller no longer needs an answer", async () => {
+		daemon.replies = [];
+		const caller = new AbortController();
+		const waiting = requestPreviewDecision(request, { signal: caller.signal });
+		caller.abort();
+		await expect(waiting).rejects.toThrow("no longer waiting");
+	});
 });

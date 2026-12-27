@@ -4,11 +4,11 @@ import { deferToDaemon } from "./deferToDaemon";
 import { exitNoPreview } from "./exitNoPreview";
 import { pendingPreviewMessage } from "./pendingPreviewMessage";
 import { previewAwaitingMessage } from "./previewAwaitingMessage";
+import type { PreviewOutcome } from "./PreviewOutcome";
 import { previewName } from "./previewName";
 import { reportPreviewRejection } from "./reportPreviewRejection";
 import { supersededPreviewMessage } from "./supersededPreviewMessage";
 import {
-	type PreviewOutcome,
 	type PreviewRequest,
 	requestPreviewDecision,
 } from "./requestPreviewDecision";

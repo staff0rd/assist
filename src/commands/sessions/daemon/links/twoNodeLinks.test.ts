@@ -239,6 +239,50 @@ describe("two linked nodes", () => {
 		);
 	});
 
+	it("answers a peer session's browser request from the viewer's pane", async () => {
+		const wsl = node("pc-wsl", [WINDOWS]);
+		const windows = node("pc-windows");
+		addSession(windows, "3");
+		const view = viewer();
+		wsl.addClient(view.client);
+		wsl.links.reload();
+		await vi.waitFor(() => expect(view.lastSessions()).toHaveLength(1));
+		const command = viewer();
+		dispatchMessage(command.client, windows, {
+			type: "pr-preview",
+			sessionId: "3",
+			requestId: "r1",
+			title: "Let assist act on unsplash.com?",
+			body: "{}",
+			prNumber: null,
+			kind: "browser-request",
+			previewKey: "r1",
+		});
+		await vi.waitFor(() =>
+			expect(view.lastSessions()[0]).toMatchObject({
+				openPreviews: [{ requestId: "r1", kind: "browser-request" }],
+			}),
+		);
+
+		dispatchMessage(view.client, wsl, {
+			type: "pr-decision",
+			sessionId: "pc-windows:3",
+			requestId: "r1",
+			decision: "approve",
+			answers: { browserAnswer: "allow" },
+		});
+
+		await vi.waitFor(() =>
+			expect(command.received).toContainEqual(
+				expect.objectContaining({
+					type: "pr-decision",
+					requestId: "r1",
+					answers: { browserAnswer: "allow" },
+				}),
+			),
+		);
+	});
+
 	it("names the viewer's node and releases it when the viewer disconnects", async () => {
 		const wsl = node("pc-wsl", [WINDOWS]);
 		const windows = node("pc-windows");

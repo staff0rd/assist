@@ -1,5 +1,6 @@
 import {
 	RELAY_STREAM_TYPE,
+	type RelayedAsk,
 	type RelayLine,
 } from "../extension/browserLink/types";
 
@@ -17,7 +18,7 @@ async function* linesOf(response: Response): AsyncGenerator<string> {
 export async function readRelayResponse(
 	response: Response,
 	prompt: {
-		onWaiting: (wants: string, id: string) => void;
+		onWaiting: (wants: string, id: string, ask?: RelayedAsk) => void;
 		onAnswered: () => void;
 	},
 ): Promise<{ status: number; body: unknown }> {
@@ -30,7 +31,7 @@ export async function readRelayResponse(
 		const line = JSON.parse(text) as RelayLine;
 		if ("status" in line) return line;
 		if ("answered" in line) prompt.onAnswered();
-		else prompt.onWaiting(line.waitingTo, line.id);
+		else prompt.onWaiting(line.waitingTo, line.id, line.ask);
 	}
 	return {
 		status: 502,

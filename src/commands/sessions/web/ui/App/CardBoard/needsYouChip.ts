@@ -18,6 +18,7 @@ const PREVIEW_LABELS: Record<string, string> = {
 	"slack-post": "Review",
 	"miro-board": "Review",
 	rule: "Review",
+	"browser-request": "Browser",
 };
 
 export function needsYouChip(session: SessionInfo): NeedsYouChip {

@@ -130,6 +130,7 @@ describe("requestBrowser", () => {
 					expect(signalBrowserPrompt).toHaveBeenCalledWith(
 						"act on amazon.com",
 						expect.any(Function),
+						expect.any(String),
 					),
 				);
 				expect(release).not.toHaveBeenCalled();
@@ -151,7 +152,11 @@ describe("requestBrowser", () => {
 			].entries()) {
 				onGrant({ state: "waiting", wants, id: "r1" });
 				await vi.waitFor(() =>
-					expect(signal).toHaveBeenLastCalledWith(wants, expect.any(Function)),
+					expect(signal).toHaveBeenLastCalledWith(
+						wants,
+						expect.any(Function),
+						expect.any(String),
+					),
 				);
 				expect(releases[index]).not.toHaveBeenCalled();
 				onGrant({ state: "answered", wants, id: "r1" });

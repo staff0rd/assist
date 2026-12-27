@@ -252,6 +252,7 @@ describe("site grants", () => {
 			expect(onGrant).toHaveBeenCalledWith({
 				state: "waiting",
 				wants: "act on amazon.com",
+				ask: { domain: "amazon.com", tab: undefined, remote: false },
 			});
 		answer(false);
 		await Promise.all([first, second]);

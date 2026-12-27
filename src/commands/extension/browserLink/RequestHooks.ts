@@ -1,4 +1,4 @@
-import type { LocatePrompt } from "./openPrompts";
+import type { OpenPrompt } from "./openPrompts";
 import type { GrantProgress, WindowOwner } from "./types";
 import type { RaiseWindow } from "./windowRaiser";
 
@@ -9,6 +9,6 @@ export type RequestHooks = {
 	/** Runs before Firefox opens a window, which on macOS takes keyboard focus even when asked not to. */
 	beforeOpening?: () => Promise<void>;
 	onGrant?: (progress: GrantProgress) => void;
-	/** Remembers where this request's prompt is; returns a function that forgets it. */
-	trackPrompt?: (locate: LocatePrompt) => () => void;
+	/** Remembers this request's open prompt; returns a function that forgets it. */
+	trackPrompt?: (prompt: OpenPrompt) => () => void;
 };

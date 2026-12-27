@@ -5,7 +5,11 @@ import type { BrowserPrompt } from "../shared/SessionInfoBase";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 
-type OpenPrompt = { sessionId: string; prompt: BrowserPrompt };
+type OpenPrompt = {
+	sessionId: string;
+	prompt: BrowserPrompt;
+	promptId?: string;
+};
 
 export class BrowserPromptTracker {
 	private readonly openByClient = new Map<SessionClient, OpenPrompt>();
@@ -16,7 +20,12 @@ export class BrowserPromptTracker {
 		private readonly notify: () => void,
 	) {}
 
-	open(client: SessionClient, sessionId: string, wants: string): void {
+	open(
+		client: SessionClient,
+		sessionId: string,
+		wants: string,
+		promptId?: string,
+	): void {
 		if (!this.sessions.has(sessionId)) {
 			daemonLog(
 				`browser-prompt for unknown session id=${sessionId} (ignoring)`,
@@ -28,13 +37,14 @@ export class BrowserPromptTracker {
 		this.openByClient.set(client, {
 			sessionId,
 			prompt: { wants, since: Date.now() },
+			promptId,
 		});
 		this.showNewest(sessionId);
 	}
 
-	/** Has the command behind the prompt being shown bring it to the front. */
-	async raise(sessionId: string): Promise<ShowPromptResult> {
-		const newest = this.newest(sessionId);
+	/** Has the command behind that prompt, or else the one being shown, bring it to the front. */
+	async raise(sessionId: string, promptId?: string): Promise<ShowPromptResult> {
+		const newest = this.newest(sessionId, promptId);
 		if (!newest) {
 			daemonLog(`browser-prompt raise: id=${sessionId} has no open prompt`);
 			return { ok: true };
@@ -64,9 +74,13 @@ export class BrowserPromptTracker {
 		this.notify();
 	}
 
-	private newest(sessionId: string) {
+	private newest(sessionId: string, promptId?: string) {
 		return [...this.openByClient]
-			.filter(([, open]) => open.sessionId === sessionId)
+			.filter(
+				([, open]) =>
+					open.sessionId === sessionId &&
+					(promptId === undefined || open.promptId === promptId),
+			)
 			.at(-1);
 	}
 }
