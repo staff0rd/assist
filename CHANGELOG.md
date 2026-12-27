@@ -1,3 +1,10 @@
+## [0.1444.5](https://github.com/staff0rd/assist/compare/v0.1444.4...v0.1444.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* discover the local web server port ([7bd80f2](https://github.com/staff0rd/assist/commit/7bd80f2bbcc562006bcb337a51fe962399f97d53))
+
 ## [0.1444.4](https://github.com/staff0rd/assist/compare/v0.1444.3...v0.1444.4) (2026-12-27)
 
 
