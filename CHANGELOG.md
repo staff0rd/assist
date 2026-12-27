@@ -1,3 +1,10 @@
+# [0.1444.0](https://github.com/staff0rd/assist/compare/v0.1443.0...v0.1444.0) (2026-12-27)
+
+
+### Features
+
+* default --min-size to 800 ([ef7874a](https://github.com/staff0rd/assist/commit/ef7874a6de639df89d80a92650c52fba277afa46))
+
 # [0.1443.0](https://github.com/staff0rd/assist/compare/v0.1442.0...v0.1443.0) (2026-12-27)
 
 
