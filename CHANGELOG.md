@@ -1,3 +1,10 @@
+# [0.1430.0](https://github.com/staff0rd/assist/compare/v0.1429.0...v0.1430.0) (2026-12-27)
+
+
+### Features
+
+* answer script requests in the pane ([dccfcb5](https://github.com/staff0rd/assist/commit/dccfcb5e37a4611d30a453b1f996bd66fbe2616a))
+
 # [0.1429.0](https://github.com/staff0rd/assist/compare/v0.1428.0...v0.1429.0) (2026-12-27)
 
 
