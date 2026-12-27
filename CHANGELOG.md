@@ -1,3 +1,10 @@
+# [0.1434.0](https://github.com/staff0rd/assist/compare/v0.1433.0...v0.1434.0) (2026-12-27)
+
+
+### Features
+
+* update agent Firefox on Linux, WSL ([89cc322](https://github.com/staff0rd/assist/commit/89cc3220a6359fc14e15b81a7fe73e6fdb60c3de))
+
 # [0.1433.0](https://github.com/staff0rd/assist/compare/v0.1432.2...v0.1433.0) (2026-12-27)
 
 
