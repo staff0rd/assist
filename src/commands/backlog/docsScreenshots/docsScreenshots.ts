@@ -30,10 +30,16 @@ export async function docsScreenshots(
 		return;
 	}
 	printUiStories(uiStories, mappings);
-	const problems = findScreenshotProblems(
-		uiStories.map((s) => s.id),
-		mappings,
-	);
+	let problems: string[];
+	try {
+		problems = await findScreenshotProblems(
+			uiStories.map((s) => s.id),
+			mappings,
+		);
+	} catch (error) {
+		fail((error as Error).message);
+		return;
+	}
 	if (problems.length === 0) {
 		console.log(
 			chalk.green("Every UI story has a new or recaptured screenshot"),

@@ -1,19 +1,11 @@
 import type { DocsImagesGit } from "./openDocsImagesGit";
+import { unpublishedImagesArgs } from "./unpublishedImagesArgs";
 
 type UnpublishedImage = { path: string; removed: boolean };
 
 export function listUnpublishedImages(git: DocsImagesGit): UnpublishedImage[] {
 	return git
-		.run([
-			"status",
-			"--porcelain",
-			"-z",
-			"--no-renames",
-			"--untracked-files=all",
-			"--",
-			"screenshots",
-			"og.png",
-		])
+		.run(unpublishedImagesArgs)
 		.split("\0")
 		.filter(Boolean)
 		.map((entry) => ({

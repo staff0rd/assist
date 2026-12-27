@@ -1,9 +1,9 @@
-import { join } from "node:path";
-import { listDeclaredScreenshots } from "../../commands/backlog/docsScreenshots/listDeclaredScreenshots";
 import { fetchPinnedCommit } from "./fetchPinnedCommit";
 import { listUnpublishedImages } from "./listUnpublishedImages";
+import { listUsedImages } from "./listUsedImages";
 import { type DocsImagesGit, openDocsImagesGit } from "./openDocsImagesGit";
 import { readDocsImagesPin } from "./readDocsImagesPin";
+import { restoreImages } from "./restoreImages";
 import { switchToCommit } from "./switchToCommit";
 
 function currentCommit(git: DocsImagesGit): string | undefined {
@@ -14,25 +14,14 @@ function currentCommit(git: DocsImagesGit): string | undefined {
 	}
 }
 
-function listUsedImages(repoRoot: string): Set<string> {
-	const screenshots = listDeclaredScreenshots(
-		join(repoRoot, "docs/src/content/docs"),
-	);
-	return new Set([
-		"og.png",
-		...[...screenshots].map((file) => `screenshots/${file}`),
-	]);
-}
-
 function restoreMissingUsedImages(git: DocsImagesGit, repoRoot: string): void {
 	const used = listUsedImages(repoRoot);
-	const missing = listUnpublishedImages(git).filter(
-		({ path, removed }) => removed && used.has(path),
+	restoreImages(
+		git,
+		listUnpublishedImages(git)
+			.filter(({ path, removed }) => removed && used.has(path))
+			.map(({ path }) => path),
 	);
-	if (missing.length === 0) return;
-	git.run(["checkout-index", "-f", "-z", "--stdin"], {
-		input: missing.map(({ path }) => `${path}\0`).join(""),
-	});
 }
 
 export function syncDocsImages(repoRoot: string): void {

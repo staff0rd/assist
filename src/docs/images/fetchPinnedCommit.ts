@@ -1,7 +1,6 @@
+import { gitErrorText } from "./gitErrorText";
 import type { DocsImagesGit } from "./openDocsImagesGit";
-import type { readDocsImagesPin } from "./readDocsImagesPin";
-
-type DocsImagesPin = ReturnType<typeof readDocsImagesPin>;
+import type { DocsImagesPin } from "./parseDocsImagesPin";
 
 function hasCommit(git: DocsImagesGit, commit: string): boolean {
 	try {
@@ -20,9 +19,8 @@ export function fetchPinnedCommit(
 	try {
 		git.run(["fetch", "-q", "--depth=1", "--no-tags", repository, commit]);
 	} catch (error) {
-		const { stderr, message } = error as Error & { stderr?: string };
 		throw new Error(
-			`Could not fetch the docs images at ${commit} from ${repository}:\n${stderr?.trim() || message}`,
+			`Could not fetch the docs images at ${commit} from ${repository}:\n${gitErrorText(error)}`,
 		);
 	}
 }

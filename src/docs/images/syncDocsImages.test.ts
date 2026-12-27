@@ -1,65 +1,27 @@
-import { execFileSync } from "node:child_process";
 import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
-	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { docsImagesTestRepo } from "./docsImagesTestRepo";
 import { syncDocsImages } from "./syncDocsImages";
 
 let root: string;
 let images: string;
 let site: string;
 
-const GIT_CONFIG = [
-	"user.name=test",
-	"user.email=test@localhost",
-	"commit.gpgsign=false",
-	"core.excludesFile=",
-].flatMap((setting) => ["-c", setting]);
-
-function git(cwd: string, ...args: string[]): string {
-	return execFileSync("git", [...GIT_CONFIG, ...args], {
-		cwd,
-		encoding: "utf8",
-		stdio: "pipe",
-	}).trim();
-}
-
-function write(path: string, content: string): void {
-	mkdirSync(dirname(path), { recursive: true });
-	writeFileSync(path, content);
-}
-
-function commitImages(files: Record<string, string | null>): string {
-	for (const [file, content] of Object.entries(files)) {
-		const path = join(images, file);
-		if (content === null) rmSync(path);
-		else write(path, content);
-	}
-	git(images, "add", "-A");
-	git(images, "commit", "-q", "-m", "images");
-	return git(images, "rev-parse", "HEAD");
-}
-
-function pin(commit: string, repository = pathToFileURL(images).href): void {
-	write(join(site, "docs/images.json"), JSON.stringify({ repository, commit }));
-}
-
-function declare(...files: string[]): void {
-	const screenshots = files.map((file) => `  - file: ${file}\n    theme: dark`);
-	write(
-		join(site, "docs/src/content/docs/page.md"),
-		`---\nscreenshots:\n${screenshots.join("\n")}\n---\n`,
-	);
-}
-
+const { git, write } = docsImagesTestRepo;
+const commitImages = (files: Record<string, string | null>) =>
+	docsImagesTestRepo.commitImages(images, files);
+const pin = (commit: string, from = images) =>
+	docsImagesTestRepo.pin(site, from, commit);
+const declare = (...files: string[]) =>
+	docsImagesTestRepo.declare(site, ...files);
 const local = (file: string) => join(site, "docs/public", file);
 const read = (file: string) => readFileSync(local(file), "utf8");
 const sync = () => syncDocsImages(site);
@@ -201,7 +163,7 @@ describe("syncDocsImages", () => {
 		sync();
 		write(local("screenshots/b.png"), "captured b");
 		const next = commitImages({ "screenshots/a.png": "a2" });
-		pin(next, pathToFileURL(join(root, "nowhere")).href);
+		pin(next, join(root, "nowhere"));
 
 		expect(sync).toThrow(
 			new RegExp(`Could not fetch the docs images at ${next}[^]*nowhere`),

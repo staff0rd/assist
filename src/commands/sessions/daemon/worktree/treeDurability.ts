@@ -3,6 +3,7 @@ import { type GitResult, gitResult, gitSyncResult } from "./git";
 import { holdsNoCheckout } from "./holdsNoCheckout";
 import { commitsHeldElsewhere } from "./commitsHeldElsewhere";
 import { liveItemTreeHead } from "./liveItemTreeHead";
+import { unpublishedDocsImages } from "./unpublishedDocsImages";
 
 type TreeState = {
 	dirty: boolean;
@@ -31,6 +32,8 @@ function* durabilityProbes(
 	if (!status.ok)
 		return { durable: false, reason: `tree state unreadable: ${status.error}` };
 	const dirty = status.out !== "";
+	if (!dirty && (yield* unpublishedDocsImages(cwd)))
+		return { durable: false, reason: "unpublished docs images" };
 	return treeDurability({
 		dirty,
 		localOnlyCommits: !(yield* commitsHeldElsewhere(itemTreeHead)),

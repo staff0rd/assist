@@ -30,6 +30,7 @@
 		"docs:build": "tsx src/docs/fetchDocsImages.ts && npm run --prefix docs build",
 		"docs:preview": "tsx src/docs/previewDocs.ts",
 		"docs:capture": "tsx src/docs/captureDocs.ts",
+		"docs:publish-images": "tsx src/docs/publishDocsImages.ts",
 		"ios:install": "pnpm install --dir ios-app --ignore-workspace --frozen-lockfile --config.node-linker=hoisted",
 		"ios:build": "pnpm run build && tsx src/commands/sessions/web/ios/buildIosWeb.ts && pnpm --dir ios-app run sync",
 		"ios:deploy": "bash scripts/ios-deploy.sh",

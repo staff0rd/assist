@@ -1,16 +1,8 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
+import { listCommitImages } from "./listCommitImages";
 import { listUnpublishedImages } from "./listUnpublishedImages";
 import type { DocsImagesGit } from "./openDocsImagesGit";
-
-function listFiles(git: DocsImagesGit, commit: string): Map<string, string> {
-	const files = new Map<string, string>();
-	for (const entry of git.run(["ls-tree", "-r", "-z", commit]).split("\0")) {
-		const [blob, path] = entry.split("\t");
-		if (path) files.set(path, blob);
-	}
-	return files;
-}
 
 export function switchToCommit(
 	git: DocsImagesGit,
@@ -18,8 +10,8 @@ export function switchToCommit(
 	to: string,
 ): string[] {
 	const kept = new Set(listUnpublishedImages(git).map(({ path }) => path));
-	const before = from ? listFiles(git, from) : new Map<string, string>();
-	const after = listFiles(git, to);
+	const before = from ? listCommitImages(git, from) : new Map<string, string>();
+	const after = listCommitImages(git, to);
 	const write = [...after].flatMap(([path, blob]) =>
 		blob !== before.get(path) && !kept.has(path) ? [path] : [],
 	);

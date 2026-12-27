@@ -36,7 +36,7 @@ function gitReplies(replies: Replies) {
 describe("checkDurability", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		existsMock.mockReturnValue(true);
+		existsMock.mockImplementation((path) => !String(path).includes("docs"));
 	});
 
 	it("marks a tree that no longer exists as gone, not as landed work", async () => {
@@ -250,7 +250,7 @@ describe("checkDurability", () => {
 describe("checkDurabilitySync", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		existsMock.mockReturnValue(true);
+		existsMock.mockImplementation((path) => !String(path).includes("docs"));
 	});
 
 	it("reaches the same verdict as the awaited check on a landed tree", () => {

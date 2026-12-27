@@ -32,7 +32,7 @@ export function checkStoryScreenshots({
 				);
 			else if (!changed.has(file))
 				problems.push(
-					`${story}: ${file} was not added or recaptured (unchanged per git status)`,
+					`${story}: ${file} was not added or recaptured (same as on the default branch)`,
 				);
 		}
 	}
