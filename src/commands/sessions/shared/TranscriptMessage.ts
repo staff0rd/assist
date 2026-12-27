@@ -1,11 +1,14 @@
 import type { ToolInputField } from "../../../shared/harnessAdapters/types";
+import type { BrowserResult } from "./BrowserResult";
 import type { ClosedPreview } from "./ClosedPreview";
 import type { QuestionReply } from "./QuestionReply";
 
 export type TranscriptMessage =
 	| {
 			role: "user";
+			/** Empty for a browser result the user did not answer in the pane. */
 			text: string;
+			result?: BrowserResult;
 			replies?: QuestionReply[];
 			sent?: string;
 			uuid?: string;

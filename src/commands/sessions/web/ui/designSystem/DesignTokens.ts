@@ -115,6 +115,7 @@ type DensityTokens = {
 	inputFontSize: number;
 	filterSelectMinWidth: number;
 	suggestionListMaxHeight: number;
+	resultMaxHeight: number;
 	reviewDialog: { title: number; item: number; option: number };
 	newSessionDialogWidth: number;
 	configSourceColumnWidth: number;

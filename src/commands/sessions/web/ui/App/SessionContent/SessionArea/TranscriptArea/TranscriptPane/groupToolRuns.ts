@@ -17,6 +17,8 @@ function messageKey(m: TranscriptMessage): string {
 	if (m.role === "shell") return `shell:${m.command.slice(0, 40)}`;
 	// why: every summary opens with the same words, so a shorter key would carry one session's opened summary over to another's
 	if (m.role === "compaction") return `compaction:${m.text}`;
+	// why: the same answer or command recurs across sessions, so a shorter key would carry an opened result over
+	if (m.role === "user" && m.result) return `result:${m.sent}`;
 	return `${m.role}:${m.text.slice(0, 40)}`;
 }
 

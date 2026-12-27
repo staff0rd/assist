@@ -1,8 +1,8 @@
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import { touchTarget } from "../../../../../../../designSystem/touchTarget";
 import { sessionTypeSize } from "../../../../../../sessionTypeSize";
+import { DisclosureChevron } from "../DisclosureChevron";
 
 const line = { content: '""', flex: 1, height: "1px", bgcolor: "divider" };
 
@@ -44,14 +44,7 @@ export function CompactionDivider({
 				component="span"
 				sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
 			>
-				<ChevronRightIcon
-					sx={{
-						fontSize: 16,
-						transform: open ? "rotate(90deg)" : "none",
-						transition: "transform .2s ease",
-						"@media (prefers-reduced-motion: reduce)": { transition: "none" },
-					}}
-				/>
+				<DisclosureChevron open={open} />
 				Conversation compacted
 			</Box>
 		</ButtonBase>

@@ -12,6 +12,7 @@ export function TextRowContent({
 	sender,
 	text,
 	replies,
+	detail,
 	term,
 	queued,
 	actions,
@@ -22,6 +23,7 @@ export function TextRowContent({
 	sender: SessionMessage | null;
 	text: string;
 	replies?: QuestionReply[];
+	detail?: ReactNode;
 	term: string;
 	queued?: boolean;
 	actions?: ReactNode;
@@ -47,6 +49,7 @@ export function TextRowContent({
 					/>
 				)}
 			</Box>
+			{detail}
 		</Box>
 	);
 }

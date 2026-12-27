@@ -1,22 +1,29 @@
-import { browserResultHeading } from "../../../../../../shared/browserResultHeading";
+import { parseBrowserResult } from "../../../../../../shared/parseBrowserResult";
 import { splitShellBlocks } from "../../../../../../shared/splitShellBlocks";
 import { unseenPendingTexts } from "../../../../../../shared/unseenPendingTexts";
 import type { SessionInfo, Transcript } from "../../../../types";
 import { SentShellRow } from "./SentShellRow";
+import { BrowserResultRow } from "./TranscriptPane/TranscriptRow/BrowserResultRow";
 import { TextRow } from "./TranscriptPane/TranscriptRow/TextRow";
+
+function PendingText({ text }: { text: string }) {
+	const result = parseBrowserResult(text);
+	return result ? (
+		<BrowserResultRow result={result} standalone />
+	) : (
+		<TextRow role="user" text={text} term="" />
+	);
+}
 
 function PendingRow({ text }: { text: string }) {
 	const split = splitShellBlocks(text);
-	if (!split)
-		return (
-			<TextRow role="user" text={browserResultHeading(text) ?? text} term="" />
-		);
+	if (!split) return <PendingText text={text} />;
 	return (
 		<>
 			{split.shells.map((block, i) => (
 				<SentShellRow key={`${i}:${block.command}`} {...block} />
 			))}
-			{split.text && <TextRow role="user" text={split.text} term="" />}
+			{split.text && <PendingText text={split.text} />}
 		</>
 	);
 }

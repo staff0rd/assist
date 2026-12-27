@@ -9,6 +9,7 @@ export function TextRow({
 	role,
 	text,
 	replies,
+	detail,
 	term,
 	queued,
 	actions,
@@ -18,6 +19,7 @@ export function TextRow({
 	role: "user" | "assistant";
 	text: string;
 	replies?: QuestionReply[];
+	detail?: ReactNode;
 	term: string;
 	queued?: boolean;
 	actions?: ReactNode;
@@ -39,6 +41,7 @@ export function TextRow({
 				sender={sender}
 				text={text}
 				replies={replies}
+				detail={detail}
 				term={term}
 				queued={queued}
 				actions={actions}

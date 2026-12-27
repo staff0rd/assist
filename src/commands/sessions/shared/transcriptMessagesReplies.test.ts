@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { claudeConversationReader } from "../../../shared/harnessAdapters/claudeConversationReader";
+import { browserReplyText } from "../daemon/paneEcho/browserReplyText";
 import { transcriptMessages } from "./transcriptMessages";
 import { unseenPendingTexts } from "./unseenPendingTexts";
 
@@ -56,25 +57,46 @@ describe("transcriptMessages with pane replies", () => {
 			],
 			"Allowed assist to act on x.com",
 		],
-		[
-			"answered in Firefox",
-			[],
-			"`assist browser read` finished with exit code 0",
-		],
-	])(
-		"leaves out a browser command's output when %s",
-		(_where, replies, text) => {
-			const sent =
-				"`assist browser read` finished with exit code 0:\n\ntab: https://x.com/\nbanner [ref_1]";
-			const rows = transcriptMessages(
+		["answered in Firefox", [], ""],
+	])("carries a browser command's result when %s", (_where, replies, text) => {
+		const sent =
+			"`assist browser read` finished with exit code 0:\n\ntab: https://x.com/\nbanner [ref_1]";
+		const rows = transcriptMessages(
+			claudeConversationReader,
+			[userLine(sent, "2026-11-16T10:00:01.000Z")],
+			replies,
+		);
+		const result = {
+			command: "assist browser read",
+			exitCode: 0,
+			output: "tab: https://x.com/\nbanner [ref_1]",
+		};
+		expect(rows).toEqual([{ role: "user", text, result, sent }]);
+		expect(unseenPendingTexts([sent], rows)).toEqual([]);
+	});
+
+	it("carries no result when the user denied the browser request", () => {
+		const sent =
+			"`assist browser read` finished with exit code 1:\n\nassist was not allowed to act on x.com";
+		const text = browserReplyText(
+			JSON.stringify({
+				prompt: "p1",
+				wants: "act on x.com",
+				browser: "agent",
+				allowIn: "pane",
+			}),
+			{ answers: { browserAnswer: "deny" } },
+		);
+		expect(
+			transcriptMessages(
 				claudeConversationReader,
 				[userLine(sent, "2026-11-16T10:00:01.000Z")],
-				replies,
-			);
-			expect(rows).toEqual([{ role: "user", text, sent }]);
-			expect(unseenPendingTexts([sent], rows)).toEqual([]);
-		},
-	);
+				[{ ...reply, command: "browser", text }],
+			),
+		).toEqual([
+			{ role: "user", text: "Did not allow assist to act on x.com", sent },
+		]);
+	});
 
 	it("carries every question of a declined form", () => {
 		const sent =
