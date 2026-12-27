@@ -98,6 +98,20 @@ describe("repoGroupForCwd", () => {
 		expect(clone).toHaveBeenCalledTimes(1);
 	});
 
+	it("regroups a memoised worktree when its clone's origin changes", () => {
+		clone.mockReturnValue("/git/repo-j");
+		origin.mockReturnValue(stable("host/old/repo-j"));
+		repoGroupForCwd("/git/repo-j-2");
+
+		origin.mockReturnValue(stable("host/new/repo-j"));
+
+		expect(repoGroupForCwd("/git/repo-j-2")).toEqual({
+			origin: "host/new/repo-j",
+			clone: "/git/repo-j",
+		});
+		expect(clone).toHaveBeenCalledTimes(1);
+	});
+
 	it("re-resolves a worktree whose clone origin came from a failed remote lookup", () => {
 		clone.mockReturnValue("/git/repo-g");
 		origin.mockReturnValueOnce({ origin: "local:/git/repo-g", stable: false });
