@@ -1,3 +1,10 @@
+# [0.1431.0](https://github.com/staff0rd/assist/compare/v0.1430.0...v0.1431.0) (2026-12-27)
+
+
+### Features
+
+* wait for browser request answers ([1f4ac27](https://github.com/staff0rd/assist/commit/1f4ac277c449c6c8f2eb466a92f6d372a531bd0f))
+
 # [0.1430.0](https://github.com/staff0rd/assist/compare/v0.1429.0...v0.1430.0) (2026-12-27)
 
 
