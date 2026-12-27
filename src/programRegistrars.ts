@@ -43,6 +43,7 @@ import { registerPrompts } from "./commands/registerPrompts";
 import { registerPrs } from "./commands/registerPrs";
 import { registerReadTime } from "./commands/registerReadTime";
 import { registerRavendb } from "./commands/registerRavendb";
+import { registerRedditImages } from "./commands/registerRedditImages";
 import { registerReleases } from "./commands/registerReleases";
 import { registerRootCommands } from "./commands/registerRootCommands";
 import { registerRefactor } from "./commands/registerRefactor";
@@ -90,6 +91,7 @@ export const programRegistrars: ((program: Command) => void)[] = [
 	registerMiro,
 	registerPrs,
 	registerReadTime,
+	registerRedditImages,
 	registerReleases,
 	registerRoam,
 	registerBacklog,

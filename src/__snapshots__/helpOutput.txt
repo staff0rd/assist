@@ -81,6 +81,8 @@ Commands:
   read-time [options] <target>           Estimate how long a document takes to read (target is a
                                          pull request number, a GitHub pull request URL, - for
                                          stdin, or a file path)
+  reddit-images                          Full-quality images from public r/whatthefrockk posts, kept
+                                         on this computer in ~/.assist/reddit-images
   releases                               Inspect the declared release promotion streams
   roam                                   Roam Research utilities
   backlog [options]                      Manage a backlog of work items
@@ -1766,6 +1768,36 @@ Options:
 Config:
   assist config set readTime.wordsPerMinute 250   # nominal prose reading speed 'assist read-time' estimates with (default 200); the effective rate decays with length, so a 500-word document reads at ~70 wpm, and fenced code counts double
   assist config set prs.readingWordsPerMinute 250 # same speed under the command's former name, read only when readTime.wordsPerMinute is unset
+
+=== assist reddit-images --help
+Usage: assist reddit-images [options] [command]
+
+Full-quality images from public r/whatthefrockk posts, kept on this computer in
+~/.assist/reddit-images
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  read [options]  Print the absolute paths of stored images. When fewer than --count are stored,
+                  first collects the missing ones from Reddit, signed out, through the agent browser
+                  (`assist browser open`), downloading at most 50 a day. Says on stderr why any are
+                  missing, and exits non-zero only when there are none to return
+  help [command]  display help for command
+
+=== assist reddit-images read --help
+Usage: assist reddit-images read [options]
+
+Print the absolute paths of stored images. When fewer than --count are stored, first collects the
+missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading
+at most 50 a day. Says on stderr why any are missing, and exits non-zero only when there are none to
+return
+
+Options:
+  --count <n>  How many images to return (default: 1)
+  --json       Print each image's path, size, source URL, post link and post title, and any
+               shortfall with its reason
+  -h, --help   display help for command
 
 === assist releases --help
 Usage: assist releases [options] [command]
