@@ -1,3 +1,10 @@
+# [0.1435.0](https://github.com/staff0rd/assist/compare/v0.1434.1...v0.1435.0) (2026-12-27)
+
+
+### Features
+
+* expand browser results in chat ([a348841](https://github.com/staff0rd/assist/commit/a3488412576bd7e18b27fa44692fb454f3ea31d2))
+
 ## [0.1434.1](https://github.com/staff0rd/assist/compare/v0.1434.0...v0.1434.1) (2026-12-27)
 
 
