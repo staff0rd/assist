@@ -321,18 +321,33 @@ describe("createExtensionUpdate", () => {
 		expect(update.failure()).toContain("could not be started again");
 	});
 
-	it.each(["unknown", "none"] as const)(
-		"leaves Firefox running and says so when the profile's process is %s",
-		async (process) => {
+	it.each([
+		{ process: "unknown", says: "can't be identified" },
+		{ process: "none", says: "can't be identified" },
+		{ process: "unquittable", says: "can't be quit normally" },
+	] as const)(
+		"leaves Firefox running and says so when the profile's process is $process",
+		async ({ process, says }) => {
 			running = process;
 			await pass(60_000);
 			await checkFor(10_000);
 			expect(quit).not.toHaveBeenCalled();
 			expect(start).not.toHaveBeenCalled();
 			expect(attempt).toBeUndefined();
-			expect(await update.describe(OLD)).toContain("can't be identified");
+			expect(await update.describe(OLD)).toContain(says);
 		},
 	);
+
+	it("looks for the process again only once a minute, and restarts once it is found", async () => {
+		running = "unknown";
+		await pass(60_000);
+		await checkFor(10_000);
+		running = PID;
+		await checkFor(40_000);
+		expect(quit).not.toHaveBeenCalled();
+		await checkFor(30_000);
+		expect(quit).toHaveBeenCalledExactlyOnceWith(PID);
+	});
 
 	it("starts nothing when the agent profile is not running", async () => {
 		firefox.disconnect();

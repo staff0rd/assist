@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { win32 } from "node:path";
-import { isWindowsFirefox } from "./isWindowsFirefox";
+import { firefoxHost } from "./firefoxHost";
 import {
 	type FirefoxProbe,
 	firefoxProbe,
@@ -22,12 +22,7 @@ export async function isFirefoxRunning(
 	path?: string,
 	probe: FirefoxProbe = firefoxProbe,
 ): Promise<boolean | undefined> {
-	const host =
-		platform === "wsl"
-			? isWindowsFirefox(platform, path ?? "")
-				? "windows"
-				: "linux"
-			: platform;
+	const host = firefoxHost(platform, path ?? "");
 	try {
 		const running = await runningFirefoxPaths(host, probe);
 		if (path === undefined) return running.length > 0;

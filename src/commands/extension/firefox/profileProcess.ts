@@ -1,40 +1,24 @@
-import { basename, join } from "node:path";
-import { firefoxProbe, type FirefoxProbe } from "./runningFirefoxPaths";
+import { basename } from "node:path";
+import { type LockProbe, lockHolders, lockProbe } from "./lockHolders";
 
-/** A process id, or `unknown` where a profile's own process can't be told from another's. */
-export type ProfileProcess = number | "none" | "unknown";
+/** A process id, `unknown` where a profile's own process can't be told from another's, or `unquittable` where it can but this Firefox can't be quit normally. */
+export type ProfileProcess = number | "none" | "unknown" | "unquittable";
 
-async function lockHolders(
-	run: FirefoxProbe["run"],
-	profileDir: string,
-): Promise<number[]> {
-	try {
-		const pids = await run("lsof", [
-			"-t",
-			"--",
-			join(profileDir, ".parentlock"),
-		]);
-		return pids.split(/\s+/).filter(Boolean).map(Number);
-	} catch (error) {
-		// why: lsof exits 1 when nothing has the file open; anything else means it could not look
-		if ((error as { code?: unknown }).code === 1) return [];
-		throw error;
-	}
-}
-
-/** The Firefox process that has a profile open, found by the profile's lock, as several profiles can run on one Firefox program. */
+/** The Firefox process that has a profile open, found by the profile's lock, as several profiles can run on one Firefox program. `host` is the system that Firefox runs on. */
 export async function profileProcess(
-	platform: string,
+	host: string,
 	profileDir: string,
-	run: FirefoxProbe["run"] = firefoxProbe.run,
+	probe: LockProbe = lockProbe,
 ): Promise<ProfileProcess> {
-	if (platform !== "macos") return "unknown";
 	try {
-		const [pid, ...others] = await lockHolders(run, profileDir);
-		if (pid === undefined) return "none";
-		if (others.length > 0) return "unknown";
-		const program = await run("ps", ["-p", String(pid), "-o", "comm="]);
-		return basename(program.trim()) === "firefox" ? pid : "unknown";
+		const [holder, ...others] = await lockHolders(host, profileDir, probe);
+		if (!holder) return "none";
+		if (others.length > 0 || !Number.isInteger(holder.pid)) return "unknown";
+		// why: some Linux packages name the program for its channel, such as firefox-esr
+		if (!/^firefox(-.+)?$/.test(basename(holder.program))) return "unknown";
+		if (host === "linux" && !(await probe.quitsOnSignal(holder.program)))
+			return "unquittable";
+		return holder.pid;
 	} catch {
 		return "unknown";
 	}

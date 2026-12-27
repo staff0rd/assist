@@ -22,6 +22,9 @@ export type UpdateAttempt = {
 	windows: number;
 };
 
+/** Why the agent profile's process can't be quit. */
+export type LeftRunning = Exclude<ProfileProcess, number>;
+
 export type UpdateDeps = {
 	port: number;
 	profile: () => string;

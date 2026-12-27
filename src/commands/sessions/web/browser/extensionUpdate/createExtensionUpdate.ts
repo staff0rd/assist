@@ -23,7 +23,7 @@ export function createExtensionUpdate(deps: UpdateDeps) {
 			return describeUpdate({
 				packed,
 				attempt: attempts.at(packed),
-				untellable: check.untellable(),
+				leftRunning: check.leftRunning(),
 				blocker: link && updateBlocker(link, Date.now()),
 			});
 		},
