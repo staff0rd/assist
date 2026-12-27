@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { HistoricalSession } from "../types";
-import { findRepo, mergeRepos } from "../mergeRepos";
+import { mergeRepos } from "../mergeRepos";
+import { findRepo } from "../findRepo";
 
 function entry(
 	cwd: string,
@@ -164,6 +165,25 @@ describe("mergeRepos with clone.baseDir repos", () => {
 				clones: { "": "/git/tool", mac: "/mac/tool" },
 			},
 		]);
+	});
+
+	it("merges clones whose origins differ only in case", () => {
+		const upper = "github.com/Org/tool";
+		const expected = (key: string) => [
+			{ key, origin: key, clones: { "": "/git/tool", mac: "/mac/tool" } },
+		];
+		const macScan = { cwd: "/mac/tool", origin: toolOrigin, node: "mac" };
+
+		expect(
+			mergeRepos("", [], [{ cwd: "/git/tool", origin: upper }, macScan]),
+		).toEqual(expected(upper));
+		expect(
+			mergeRepos(
+				"",
+				[entry("/git/tool", { origin: upper, clone: "/git/tool" })],
+				[macScan],
+			),
+		).toEqual(expected(upper));
 	});
 
 	it("records the same path on two machines under each machine", () => {

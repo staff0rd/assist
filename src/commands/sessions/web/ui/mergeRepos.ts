@@ -3,6 +3,7 @@ import { repoKeyForCwd } from "./repoGroupKey";
 import type { HistoricalSession } from "./types";
 import { appendCloneBaseRepos } from "./mergeRepos/appendCloneBaseRepos";
 import { historyByNode } from "./mergeRepos/historyByNode";
+import { originMergeKey } from "./mergeRepos/originMergeKey";
 import { scannedOriginLookup } from "./mergeRepos/scannedOriginLookup";
 import { uniqueRepos } from "./mergeRepos/uniqueRepos";
 
@@ -27,13 +28,14 @@ export function mergeRepos(
 		for (const cwd of uniqueRepos(nodeCwd, sessions)) {
 			const grouped = repoKeyForCwd(cwd, sessions);
 			const key = grouped === cwd ? originOf(node, cwd) || cwd : grouped;
-			const repo = byKey.get(key) ?? {
+			const mergeKey = key === cwd ? cwd : originMergeKey(key);
+			const repo = byKey.get(mergeKey) ?? {
 				key,
 				origin: key === cwd ? undefined : key,
 				clones: {},
 			};
 			repo.clones[node] ??= cwd;
-			byKey.set(key, repo);
+			byKey.set(mergeKey, repo);
 		}
 	}
 	appendCloneBaseRepos(byKey, byNode, cloneBaseRepos, LOCAL_NODE);
@@ -45,19 +47,5 @@ export function preferredClone(repo: MergedRepo, node: string): string {
 		repo.clones[node] ??
 		repo.clones[LOCAL_NODE] ??
 		Object.values(repo.clones)[0]
-	);
-}
-
-/** Pass the node `cwd` is on when known: different repos can share a path across machines. */
-export function findRepo(
-	repos: MergedRepo[],
-	cwd: string,
-	node?: string,
-): MergedRepo | undefined {
-	return (
-		(node === undefined
-			? undefined
-			: repos.find((repo) => repo.clones[node] === cwd)) ??
-		repos.find((repo) => Object.values(repo.clones).includes(cwd))
 	);
 }

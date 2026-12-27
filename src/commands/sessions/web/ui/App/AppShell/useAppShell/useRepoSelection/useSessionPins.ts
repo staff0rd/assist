@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { reportCaughtError } from "../../../../clientFailures/reportCaughtError";
-import { findRepo, LOCAL_NODE, type MergedRepo } from "../../../../mergeRepos";
+import { LOCAL_NODE, type MergedRepo } from "../../../../mergeRepos";
 import { fetchSessionPins } from "./fetchSessionPins";
+import { findRepo } from "../../../../findRepo";
 
 /** Looks up each repo's `sessions.node` from its local clone's config. */
 export function useSessionPins(merged: MergedRepo[]) {

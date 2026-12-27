@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { sameOrigin } from "../../../../../../rules/shared/sameOrigin";
 import { cardForRepo } from "./useAdoptRepoCard/cardForRepo";
 import { findActiveSession } from "../../../findActiveSession";
 import { repoGroupCwd } from "../../../repoGroupKey";
@@ -24,8 +25,9 @@ export function useAdoptRepoCard({
 }): void {
 	const selected = findActiveSession(selectedCardId, sessions, history);
 	const selectedRepo = selected && repoGroupCwd(selected);
+	const cardOrigin = selected?.repoGroup?.origin;
 	const selectedOriginMatches = Boolean(
-		selectedOrigin && selected?.repoGroup?.origin === selectedOrigin,
+		selectedOrigin && cardOrigin && sameOrigin(cardOrigin, selectedOrigin),
 	);
 	const inSelectedRepo =
 		Boolean(selectedRepo && selectedRepo === selectedCwd) ||

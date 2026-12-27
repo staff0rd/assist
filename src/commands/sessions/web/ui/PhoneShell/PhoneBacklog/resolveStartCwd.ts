@@ -1,4 +1,5 @@
-import { findRepo, type MergedRepo } from "../../mergeRepos";
+import type { MergedRepo } from "../../mergeRepos";
+import { findRepo } from "../../findRepo";
 
 function sameKey(a: string, b: string): boolean {
 	return a.toLowerCase() === b.toLowerCase();

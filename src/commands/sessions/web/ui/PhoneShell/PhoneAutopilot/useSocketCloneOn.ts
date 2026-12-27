@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from "react";
-import { findRepo, LOCAL_NODE, mergeRepos } from "../../mergeRepos";
+import { LOCAL_NODE, mergeRepos } from "../../mergeRepos";
 import { nodeKey } from "../../nodeKey";
 import type { SessionSocket } from "../../useSessionSocket";
+import { findRepo } from "../../findRepo";
 
 export function useSocketCloneOn({
 	currentCwd,

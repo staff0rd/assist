@@ -1,7 +1,8 @@
 import { useCallback } from "react";
-import { findRepo, LOCAL_NODE, type MergedRepo } from "../../../../mergeRepos";
+import { LOCAL_NODE, type MergedRepo } from "../../../../mergeRepos";
 import { nodeKey } from "../../../../nodeKey";
 import type { RepoPick } from "./resolveSelectedNode";
+import { findRepo } from "../../../../findRepo";
 
 export function useRepoLookups(
 	merged: MergedRepo[],

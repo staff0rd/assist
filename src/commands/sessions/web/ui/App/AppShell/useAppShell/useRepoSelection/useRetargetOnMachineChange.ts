@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { findRepo, type MergedRepo } from "../../../../mergeRepos";
+import type { MergedRepo } from "../../../../mergeRepos";
+import { findRepo } from "../../../../findRepo";
 
 export function useRetargetOnMachineChange(
 	machine: string,

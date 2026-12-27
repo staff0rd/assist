@@ -1,5 +1,6 @@
 import type { CloneBaseRepo } from "../../../shared/CloneBaseRepo";
 import type { HistoricalSession } from "../types";
+import { originMergeKey } from "./originMergeKey";
 
 type Repo = { key: string; origin?: string; clones: Record<string, string> };
 
@@ -42,13 +43,13 @@ export function appendCloneBaseRepos(
 		knownByNode.set(node, known);
 		if (known.has(cwd)) continue;
 		known.add(cwd);
-		const key = origin || cwd;
-		const repo = byKey.get(key) ?? {
-			key,
+		const mergeKey = origin ? originMergeKey(origin) : cwd;
+		const repo = byKey.get(mergeKey) ?? {
+			key: origin || cwd,
 			origin: origin || undefined,
 			clones: {},
 		};
 		repo.clones[node] ??= cwd;
-		byKey.set(key, repo);
+		byKey.set(mergeKey, repo);
 	}
 }
