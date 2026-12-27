@@ -1,3 +1,11 @@
+## [0.1444.6](https://github.com/staff0rd/assist/compare/v0.1444.5...v0.1444.6) (2026-12-27)
+
+
+### Bug Fixes
+
+* fetch docs images from assist-docs ([5fcc1f3](https://github.com/staff0rd/assist/commit/5fcc1f38228c3c49141c4419036c6afb9e1963c9))
+* lazy-load shared rule commands ([c20bbc7](https://github.com/staff0rd/assist/commit/c20bbc78ff8498daec5f4e0e47b8d7123037c95b))
+
 ## [0.1444.5](https://github.com/staff0rd/assist/compare/v0.1444.4...v0.1444.5) (2026-12-27)
 
 
