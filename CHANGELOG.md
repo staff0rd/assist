@@ -1,3 +1,10 @@
+## [0.1444.7](https://github.com/staff0rd/assist/compare/v0.1444.6...v0.1444.7) (2026-12-27)
+
+
+### Bug Fixes
+
+* stop repo picker scrolling sideways ([90e2004](https://github.com/staff0rd/assist/commit/90e20042dbe56c8b0c61902f08c7aa1272fd72f4))
+
 ## [0.1444.6](https://github.com/staff0rd/assist/compare/v0.1444.5...v0.1444.6) (2026-12-27)
 
 
