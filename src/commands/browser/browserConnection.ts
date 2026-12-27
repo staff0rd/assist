@@ -7,9 +7,12 @@ import { requestBrowser } from "./requestBrowser";
 
 const GONE_STATUSES = [404, 502, 503];
 
-type BrowserConnection =
-	| { state: "ready" | "no tab"; id: string }
-	| { state: "none" };
+export type ConnectedBrowser = {
+	state: "ready" | "no tab";
+	version: string;
+};
+
+type BrowserConnection = ConnectedBrowser | { state: "none" };
 
 /** Whether the agent profile is connected and has a tab to report on. */
 export async function browserConnection(
@@ -30,7 +33,7 @@ export async function browserConnection(
 			{ server, browser: id },
 			{ op: "status" },
 		);
-		return { state: reply.ok ? "ready" : "no tab", id };
+		return { state: reply.ok ? "ready" : "no tab", version: reply.version };
 	} catch (error) {
 		// why: it can disconnect between the two requests
 		if (GONE_STATUSES.includes((error as { status?: number }).status ?? 0))

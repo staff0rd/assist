@@ -3443,17 +3443,18 @@ Options:
 
 Commands:
   status [options]               Print the connected extension's version, the target tab's URL and
-                                 whether the assist content script runs there. Also says when the
-                                 agent profile lacks the Firefox permission for all sites, which
-                                 allowing a site from the preview pane needs
+                                 whether the assist content script runs there. Also says when a
+                                 newer packed extension is waiting to be installed in the agent
+                                 profile, and when the agent profile lacks the Firefox permission
+                                 for all sites, which allowing a site from the preview pane needs
   open [options]                 Start the Firefox profile kept for agents, creating it if it is
-                                 missing, wait for its assist extension to connect and print its
-                                 status. Opens nothing when that profile is already connected; other
-                                 connected browsers don't count. Also lets pages in that profile
-                                 open popups, as tabs in the session's window, and says when a
-                                 running one must be restarted for that. Starting a profile without
-                                 the Firefox permission for all sites opens assist options at the
-                                 button that allows it
+                                 missing, wait for its assist extension to connect, and for a newer
+                                 packed one to install, and print its status. Opens nothing when
+                                 that profile is already connected; other connected browsers don't
+                                 count. Also lets pages in that profile open popups, as tabs in the
+                                 session's window, and says when a running one must be restarted for
+                                 that. Starting a profile without the Firefox permission for all
+                                 sites opens assist options at the button that allows it
   snapshot [options]             Write the target tab's DOM to
                                  ~/.assist/browser/<host>-<timestamp>.html and print its path
   inspect [options] [selector]   Print the ancestor chain (tag#id.class), text and size of each
@@ -3520,8 +3521,9 @@ Config:
 Usage: assist browser status [options]
 
 Print the connected extension's version, the target tab's URL and whether the assist content script
-runs there. Also says when the agent profile lacks the Firefox permission for all sites, which
-allowing a site from the preview pane needs
+runs there. Also says when a newer packed extension is waiting to be installed in the agent profile,
+and when the agent profile lacks the Firefox permission for all sites, which allowing a site from
+the preview pane needs
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
@@ -3539,10 +3541,11 @@ Options:
 Usage: assist browser open [options]
 
 Start the Firefox profile kept for agents, creating it if it is missing, wait for its assist
-extension to connect and print its status. Opens nothing when that profile is already connected;
-other connected browsers don't count. Also lets pages in that profile open popups, as tabs in the
-session's window, and says when a running one must be restarted for that. Starting a profile without
-the Firefox permission for all sites opens assist options at the button that allows it
+extension to connect, and for a newer packed one to install, and print its status. Opens nothing
+when that profile is already connected; other connected browsers don't count. Also lets pages in
+that profile open popups, as tabs in the session's window, and says when a running one must be
+restarted for that. Starting a profile without the Firefox permission for all sites opens assist
+options at the button that allows it
 
 Options:
   --server <url>  assist web server the extension connects to (default: the one running on this

@@ -1,5 +1,7 @@
 import { formatAllSites } from "./formatAllSites";
+import { formatPendingExtension } from "./formatPendingExtension";
 import { formatSiteStatus } from "./formatSiteStatus";
+import { newerPackedVersion } from "./newerPackedVersion";
 import { requestTab } from "./requestTab";
 
 export async function browserStatus(options: {
@@ -12,6 +14,11 @@ export async function browserStatus(options: {
 		url: options.url,
 	});
 	console.log(`extension: connected (v${result.version})`);
+	const pending = formatPendingExtension(
+		result.browser,
+		await newerPackedVersion(result.version),
+	);
+	if (pending) console.log(pending);
 	console.log(formatSiteStatus(result));
 	const allSites = formatAllSites(result.browser, result);
 	if (allSites) console.log(allSites);

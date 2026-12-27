@@ -3,6 +3,7 @@ import { loadConfig } from "../../shared/loadConfig";
 import { createFirefoxProfile } from "../extension/firefox/createFirefoxProfile";
 import { firefoxExists } from "../extension/firefox/firefoxExists";
 import { startFirefox } from "../extension/firefox/startFirefox";
+import { readLocalBuild } from "../extension/readLocalBuild";
 import { allowAgentPopups } from "./allowAgentPopups";
 import { askWebServer } from "./askWebServer";
 import { browserOpen } from "./browserOpen";
@@ -19,6 +20,7 @@ vi.mock("../extension/firefox/createFirefoxProfile", () => ({
 	createFirefoxProfile: vi.fn(),
 }));
 vi.mock("../extension/firefox/startFirefox", () => ({ startFirefox: vi.fn() }));
+vi.mock("../extension/readLocalBuild", () => ({ readLocalBuild: vi.fn() }));
 vi.mock("./allowAgentPopups", () => ({ allowAgentPopups: vi.fn() }));
 vi.mock("./reportPopupRestart", () => ({ reportPopupRestart: vi.fn() }));
 vi.mock("./askWebServer", () => ({ askWebServer: vi.fn() }));
@@ -42,6 +44,7 @@ const noTab = { ok: false as const, error: "no tab", version: "1.2.3" };
 describe("browserOpen", () => {
 	const request = vi.mocked(requestBrowser);
 	let printed: ReturnType<typeof vi.spyOn>;
+	let logged: ReturnType<typeof vi.spyOn>;
 
 	/** Answers each look at the connected browsers in turn, then repeats the last. */
 	function browsersAre(...looks: object[][]): void {
@@ -52,7 +55,7 @@ describe("browserOpen", () => {
 
 	beforeEach(() => {
 		vi.useFakeTimers();
-		vi.spyOn(console, "log").mockImplementation(() => {});
+		logged = vi.spyOn(console, "log").mockImplementation(() => {});
 		printed = vi.spyOn(console, "error").mockImplementation(() => {});
 		vi.mocked(loadConfig).mockReturnValue({
 			browser: { agentProfile: "assist-agent" },
@@ -151,6 +154,43 @@ describe("browserOpen", () => {
 		await browserOpen({ server });
 		expect(request).toHaveBeenCalledTimes(2);
 		expect(browserStatus).toHaveBeenCalledOnce();
+	});
+
+	it("reports only once the newer packed extension has replaced the one that connected first", async () => {
+		vi.mocked(readLocalBuild).mockResolvedValue({
+			version: "1.3.0.1",
+			xpiPath: "",
+		});
+		browsersAre([], [agent], [agent], [], [agent]);
+		request
+			.mockResolvedValueOnce(connected)
+			.mockResolvedValueOnce(connected)
+			.mockResolvedValue({ ...connected, version: "1.3.0.1" });
+		vi.mocked(browserStatus).mockImplementation(async () => {
+			expect(request).toHaveBeenCalledTimes(3);
+		});
+		await browserOpen({ server });
+		expect(browserStatus).toHaveBeenCalledOnce();
+		expect(logged.mock.calls.flat().join("\n")).not.toContain(
+			"extension not updated",
+		);
+		expect(process.exitCode).toBeUndefined();
+	});
+
+	it("says so and still reports when the newer packed extension never connects", async () => {
+		vi.mocked(readLocalBuild).mockResolvedValue({
+			version: "1.3.0.1",
+			xpiPath: "",
+		});
+		browsersAre([], [agent]);
+		await browserOpen({ server });
+		expect(logged).toHaveBeenCalledWith(
+			expect.stringContaining(
+				"extension not updated: v1.3.0.1 did not connect within 30s",
+			),
+		);
+		expect(browserStatus).toHaveBeenCalledOnce();
+		expect(process.exitCode).toBeUndefined();
 	});
 
 	it("opens nothing when no Firefox is at the path", async () => {

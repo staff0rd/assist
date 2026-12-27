@@ -6,6 +6,7 @@ import { browserStatus } from "./browserStatus";
 import { reportPopupRestart } from "./reportPopupRestart";
 import { startAgentProfile } from "./startAgentProfile";
 import { waitForBrowser } from "./waitForBrowser";
+import { waitForPackedExtension } from "./waitForPackedExtension";
 
 // why: a new profile also installs the extension on its first start
 const CONNECT_TIMEOUT_MS = 60_000;
@@ -24,11 +25,16 @@ async function openAndWait(server: string): Promise<void> {
 		return;
 	}
 	const profileDir = await startAgentProfile(server, browser);
-	const id = await waitForBrowser(server, agentProfile, CONNECT_TIMEOUT_MS);
-	if (!id)
+	const connected = await waitForBrowser(
+		server,
+		agentProfile,
+		CONNECT_TIMEOUT_MS,
+	);
+	if (!connected)
 		throw new Error(
 			`the agent profile ${agentProfile} did not connect to ${server} within ${CONNECT_TIMEOUT_MS / 1000}s; check that the assist extension is installed, enabled and up to date in that profile; \`assist extension firefox setup\` writes the policy that installs it`,
 		);
+	await waitForPackedExtension(server, agentProfile, connected);
 	if (profileDir)
 		await reportPopupRestart(profileDir, agentProfile, SAVE_SETTINGS_MS);
 }

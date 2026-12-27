@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { browserStatus } from "./browserStatus";
+import { readLocalBuild } from "../extension/readLocalBuild";
 import { requestBrowser } from "./requestBrowser";
 
+vi.mock("../extension/readLocalBuild", () => ({ readLocalBuild: vi.fn() }));
 vi.mock("./requestBrowser", () => ({ requestBrowser: vi.fn() }));
 
 const user = { id: "ab12cd", name: "Firefox 146.0" };
@@ -42,6 +44,37 @@ describe("browserStatus", () => {
 			await browserStatus({ server: "http://localhost:3100" });
 			const printed = log.mock.calls.flat().join("\n");
 			expect(printed.includes("all sites: not allowed in Firefox")).toBe(says);
+		},
+	);
+
+	it.each([
+		{ when: "newer", packed: "1.2.4.1", says: true },
+		{ when: "the one in use", packed: "1.2.3", says: false },
+		{ when: "missing", says: false },
+		{
+			when: "newer, but the browser is the user's own",
+			packed: "1.2.4.1",
+			browser: user,
+			says: false,
+		},
+	])(
+		"says an extension update is waiting: $says when the packed build is $when",
+		async ({ packed, browser = agent, says }) => {
+			vi.mocked(readLocalBuild).mockResolvedValue(
+				packed ? { version: packed, xpiPath: "" } : undefined,
+			);
+			vi.mocked(requestBrowser).mockResolvedValue({
+				ok: true,
+				version: "1.2.3",
+				browser,
+				result: { tabUrl: "", contentScript: false },
+			});
+			await browserStatus({ server: "http://localhost:3100" });
+			const printed = log.mock.calls.flat().join("\n");
+			expect(printed).toContain("extension: connected (v1.2.3)");
+			expect(printed.includes("extension update: v1.2.4.1 is packed")).toBe(
+				says,
+			);
 		},
 	);
 });
