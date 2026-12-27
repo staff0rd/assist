@@ -58,7 +58,7 @@ it("says why only this computer can open the page", async () => {
 
 it("closes the Tailscale listener when localhost's port is in use", async () => {
 	vi.mocked(chooseListenTarget).mockResolvedValue({
-		address: "127.0.0.2",
+		address: "::1",
 		linkHost: "desk.example",
 		alsoLocalhost: true,
 	});
@@ -66,5 +66,5 @@ it("closes the Tailscale listener when localhost's port is in use", async () => 
 	await vi.waitFor(() => expect(process.exitCode).toBe(1));
 	expect(errors.join("\n")).toContain(`port ${busyPort} is already in use`);
 	expect(openBrowser).not.toHaveBeenCalled();
-	await expect(fetch(`http://127.0.0.2:${busyPort}/`)).rejects.toThrow();
+	await expect(fetch(`http://[::1]:${busyPort}/`)).rejects.toThrow();
 });

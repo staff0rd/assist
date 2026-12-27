@@ -80,6 +80,7 @@ delete process.env.ASSIST_SDK_AGENT;
 delete process.env.ASSIST_SESSION;
 delete process.env.ASSIST_SESSION_ID;
 delete process.env.ASSIST_DEFERRED_RUN;
+delete process.env.ASSIST_HARNESS;
 
 afterAll(async () => {
 	rmSync(storeDir, { recursive: true, force: true });

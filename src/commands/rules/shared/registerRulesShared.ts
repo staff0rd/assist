@@ -1,7 +1,6 @@
 import type { Command } from "commander";
 import { configHelp } from "../../../shared/configHelp";
 import { registerSharedRuleWrites } from "./registerSharedRuleWrites";
-import { sharedRuleAction } from "./sharedRuleAction";
 import { sharedRulesConfigHelp } from "./sharedRulesConfigHelp";
 
 export function registerRulesShared(rulesCommand: Command): void {
@@ -16,11 +15,12 @@ export function registerRulesShared(rulesCommand: Command): void {
 		.command("list")
 		.description("List every shared rule with the repos it applies to")
 		.option("--full", "Show each rule's full text as well")
-		.action(
-			sharedRuleAction(
-				async () => (await import("./listSharedRules")).listSharedRules,
-			),
-		);
+		.action(async (options) => {
+			const { listSharedRules } = await import("./listSharedRules");
+			const { reportSharedRuleErrors } =
+				await import("./reportSharedRuleErrors");
+			await reportSharedRuleErrors(() => listSharedRules(options));
+		});
 
 	registerSharedRuleWrites(shared);
 }
