@@ -1,3 +1,10 @@
+## [0.1431.1](https://github.com/staff0rd/assist/compare/v0.1431.0...v0.1431.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* report browser requests accurately ([65b22b7](https://github.com/staff0rd/assist/commit/65b22b7f10a1b400b6c2dd837b3fdb8d9fc83de4))
+
 # [0.1431.0](https://github.com/staff0rd/assist/compare/v0.1430.0...v0.1431.0) (2026-12-27)
 
 
