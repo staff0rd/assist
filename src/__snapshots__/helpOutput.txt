@@ -107,9 +107,10 @@ Commands:
   netcap [options]                       Start a local receiver that captures browser network
                                          traffic (fetch/XHR) to a JSONL file via the netcap browser
                                          extension
-  extension [options]                    Print the directory to load the assist browser extension
-                                         from (load unpacked) and pack the Firefox xpi into
-                                         ~/.assist/extension
+  extension                              Pack the unsigned assist browser extension into
+                                         ~/.assist/extension for Firefox Developer Edition, which
+                                         `assist extension firefox setup` configures to install it,
+                                         and print the directory it is packed from
   browser                                Drive the Firefox profile kept for agents through the
                                          assist extension, relayed by the assist web server. `assist
                                          browser open` starts it; other connected browsers are
@@ -3453,12 +3454,11 @@ Options:
 === assist extension --help
 Usage: assist extension [options] [command]
 
-Print the directory to load the assist browser extension from (load unpacked) and pack the Firefox
-xpi into ~/.assist/extension
+Pack the unsigned assist browser extension into ~/.assist/extension for Firefox Developer Edition,
+which `assist extension firefox setup` configures to install it, and print the directory it is
+packed from
 
 Options:
-  --url       Print the download URL of the latest signed Firefox build, read from the update
-              manifest on main
   -h, --help  display help for command
 
 Commands:

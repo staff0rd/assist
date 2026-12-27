@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 const manifest = JSON.parse(
 	readFileSync("extension/manifest.json", "utf8"),
 ) as {
-	description: string;
 	content_scripts: { js: string[]; matches: string[] }[];
 	host_permissions: string[];
 	optional_permissions?: string[];
@@ -16,10 +15,6 @@ const manifest = JSON.parse(
 };
 
 describe("extension manifest", () => {
-	it("keeps the description within AMO's 250 character limit", () => {
-		expect(manifest.description.length).toBeLessThanOrEqual(250);
-	});
-
 	it("declares a CSP without upgrade-insecure-requests so the browser link's ws:// socket is not upgraded to wss://", () => {
 		const csp = manifest.content_security_policy?.extension_pages;
 		expect(csp).toBeDefined();

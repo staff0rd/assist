@@ -6,8 +6,7 @@
 	"browser_specific_settings": {
 		"gecko": {
 			"id": "assist@staff0rd.github.io",
-			"strict_min_version": "109.0",
-			"update_url": "https://raw.githubusercontent.com/staff0rd/assist/main/extension/updates.json"
+			"strict_min_version": "109.0"
 		}
 	},
 	"icons": {

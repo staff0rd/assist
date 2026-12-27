@@ -29,5 +29,11 @@ export async function extension(): Promise<void> {
 	console.log(chalk.bold("assist — GitHub browser extension"));
 	console.log(chalk.dim(`load the unpacked extension from ${path}`));
 	const xpi = await packExtension();
-	if (xpi) console.log(chalk.dim(`packed the Firefox xpi to ${xpi}`));
+	if (!xpi) return;
+	console.log(chalk.dim(`packed the unsigned Firefox xpi to ${xpi}`));
+	console.log(
+		chalk.dim(
+			"install it in Firefox Developer Edition with `assist extension firefox setup`",
+		),
+	);
 }

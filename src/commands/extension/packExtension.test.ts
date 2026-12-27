@@ -11,6 +11,7 @@ import { inflateRawSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { detectPlatform } from "../../lib/detectPlatform";
 import { localXpiPath } from "./localXpiPath";
+import { firefoxPolicies } from "./firefox/firefoxPolicies";
 import { packExtension } from "./packExtension";
 
 vi.mock("../../lib/detectPlatform", () => ({ detectPlatform: vi.fn() }));
@@ -75,9 +76,28 @@ describe("packExtension", () => {
 		expect(readFileSync(xpiPath).length).toBeGreaterThan(0);
 	});
 
-	const packedVersion = () =>
-		JSON.parse(zipEntries(readFileSync(xpiPath)).get("manifest.json") ?? "{}")
-			.version;
+	const packedManifest = () =>
+		JSON.parse(zipEntries(readFileSync(xpiPath)).get("manifest.json") ?? "{}");
+	const packedVersion = () => packedManifest().version;
+
+	it("packs the shipped manifest with no update URL, under the id the Developer Edition policy installs, across updates", async () => {
+		const policy = firefoxPolicies({}, "file:///assist-extension.xpi");
+		const shipped = readFileSync("extension/manifest.json");
+		writeFileSync(join(source, "manifest.json"), shipped);
+		for (const build of [1, 2]) {
+			writeFileSync(join(source, "icons", "icon.svg"), `<svg ${build}/>`);
+			await pack();
+			const { version, browser_specific_settings } = packedManifest();
+			expect(version).toBe(`0.1325.0.${build}`);
+			expect(browser_specific_settings.gecko).not.toHaveProperty("update_url");
+			expect(browser_specific_settings.gecko.id).toBe(
+				"assist@staff0rd.github.io",
+			);
+			expect(policy.ExtensionSettings).toHaveProperty([
+				browser_specific_settings.gecko.id,
+			]);
+		}
+	});
 
 	it("stamps the version and a build number into the packed manifest", async () => {
 		await pack();

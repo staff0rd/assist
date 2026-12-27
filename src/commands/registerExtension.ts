@@ -5,18 +5,9 @@ export function registerExtension(program: Command): void {
 	const extensionCommand = program
 		.command("extension")
 		.description(
-			"Print the directory to load the assist browser extension from (load unpacked) and pack the Firefox xpi into ~/.assist/extension",
+			"Pack the unsigned assist browser extension into ~/.assist/extension for Firefox Developer Edition, which `assist extension firefox setup` configures to install it, and print the directory it is packed from",
 		)
-		.option(
-			"--url",
-			"Print the download URL of the latest signed Firefox build, read from the update manifest on main",
-		)
-		.action(async (options: { url?: boolean }) => {
-			const { extension } = await import("./extension/extension");
-			const { printExtensionUrl } =
-				await import("./extension/printExtensionUrl");
-			return options.url ? printExtensionUrl() : extension();
-		});
+		.action(lazyAction(() => import("./extension/extension"), "extension"));
 
 	extensionCommand
 		.command("firefox")
