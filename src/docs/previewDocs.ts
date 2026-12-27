@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { join } from "node:path";
 import { docsPaths } from "./docsPaths";
+import { syncDocsImages } from "./images/syncDocsImages";
 import { watchPreviewInputs } from "./preview/watchPreviewInputs";
 
 const docsDir = join(docsPaths.repoRoot, "docs");
@@ -25,6 +26,12 @@ function hasExited(child: ChildProcess): boolean {
 }
 
 export function previewDocs(): void {
+	try {
+		syncDocsImages(docsPaths.repoRoot);
+	} catch (error) {
+		console.error((error as Error).message);
+		process.exit(1);
+	}
 	let astro = startAstro();
 	let restarting = false;
 	watchPreviewInputs(() => {

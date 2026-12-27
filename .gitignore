@@ -5,7 +5,7 @@ books
 .assist/reviews/
 .assist/activity-*.json
 screenshots
-!docs/public/screenshots
+docs/public/og.png
 .astro
 .claude/settings.local.json
 assist-test.txt

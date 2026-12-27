@@ -7,6 +7,7 @@ import { withCaptureEnvironment } from "./capture/withCaptureEnvironment";
 import type { DocsScreenshot } from "./docsPageSchema";
 import { docsPaths } from "./docsPaths";
 import { findUnknownScenes } from "./findUnknownScenes";
+import { syncDocsImages } from "./images/syncDocsImages";
 import { type CaptureScenes, loadCaptureScenes } from "./loadCaptureScenes";
 import { loadDocsPages } from "./loadDocsPages";
 
@@ -52,6 +53,7 @@ export async function captureDocs(argv: string[]): Promise<void> {
 		return;
 	}
 	requireDocker();
+	syncDocsImages(docsPaths.repoRoot);
 	if (!values["skip-build"]) build();
 	mkdirSync(docsPaths.screenshotsDir, { recursive: true });
 
