@@ -1,3 +1,11 @@
+# [0.1440.0](https://github.com/staff0rd/assist/compare/v0.1439.1...v0.1440.0) (2026-12-27)
+
+
+### Features
+
+* add --min-size to reddit-images ([da55817](https://github.com/staff0rd/assist/commit/da55817c250fee33a0a1847d1754f2e3271839f5))
+* stop signing the extension ([345e437](https://github.com/staff0rd/assist/commit/345e437ffaf998049de05e65510e065e405b6c64))
+
 ## [0.1439.1](https://github.com/staff0rd/assist/compare/v0.1439.0...v0.1439.1) (2026-12-27)
 
 
