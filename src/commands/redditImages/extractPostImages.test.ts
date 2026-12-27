@@ -6,7 +6,7 @@ import { extractPostImages } from "./extractPostImages";
 const html = readFileSync(join(__dirname, "fixtures", "feed.html.txt"), "utf8");
 
 describe("extractPostImages", () => {
-	it("takes each original once, only from r/whatthefrockk posts", () => {
+	it("takes each large original once, only from r/whatthefrockk posts", () => {
 		const ashley = {
 			postUrl:
 				"https://www.reddit.com/r/whatthefrockk/comments/1yuepfq/ashley_park/",

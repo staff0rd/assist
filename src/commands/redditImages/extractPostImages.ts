@@ -1,3 +1,4 @@
+import { MIN_SHORT_SIDE } from "./constants";
 import { tagAttributes } from "./tagAttributes";
 
 export type PostImage = {
@@ -13,12 +14,32 @@ const IMG = /<img(?=[\s>])((?:"[^"]*"|[^">])*)>/g;
 // why: award and avatar art on the same host sits in subfolders
 const ORIGINAL = /^https:\/\/i\.redd\.it\/[\w-]+\.(?:jpe?g|png|webp)$/i;
 
-function originalsIn(post: Record<string, string>, body: string): string[] {
-	const sources = [...body.matchAll(IMG)].map(
-		([, attributes]) => tagAttributes(attributes).src,
+const PREVIEW = /^https:\/\/preview\.redd\.it\/(?:[^?]*-)?(\w+\.\w+)(?:\?|$)/;
+
+/** Files whose previews state an original too small to keep, which saves downloading them. */
+function smallFiles(images: Record<string, string>[]): Set<string> {
+	return new Set(
+		images
+			.filter(
+				({ width, height }) =>
+					Math.min(Number(width), Number(height)) < MIN_SHORT_SIDE,
+			)
+			.flatMap(
+				(image) =>
+					PREVIEW.exec(image.src ?? image["data-lazy-src"] ?? "")?.[1] ?? [],
+			),
 	);
-	return [...new Set([post["content-href"], ...sources])].filter(
-		(url) => url !== undefined && ORIGINAL.test(url),
+}
+
+function originalsIn(post: Record<string, string>, body: string): string[] {
+	const images = [...body.matchAll(IMG)].map(([, tag]) => tagAttributes(tag));
+	const small = smallFiles(images);
+	const sources = [post["content-href"], ...images.map(({ src }) => src)];
+	return [...new Set(sources)].filter(
+		(url) =>
+			url !== undefined &&
+			ORIGINAL.test(url) &&
+			!small.has(new URL(url).pathname.slice(1)),
 	);
 }
 

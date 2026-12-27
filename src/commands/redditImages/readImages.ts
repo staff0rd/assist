@@ -1,44 +1,49 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { CollectionStopError } from "./CollectionStopError";
-import { collectImages } from "./collectImages";
-import { type ImageIndex, imageIndex, type StoredImage } from "./imageIndex";
-import { imagesDir } from "./imagesDir";
+import { collectShortfall } from "./collectShortfall";
+import { imageIndex, type StoredImage } from "./imageIndex";
+import { storedImages } from "./storedImages";
 import { withReadLock } from "./withReadLock";
 
-type ReadImage = Omit<StoredImage, "file" | "sha256"> & { path: string };
+type ReadImage = Omit<StoredImage, "file" | "sha256" | "servedAt"> & {
+	path: string;
+};
 
 export type ReadResult = {
 	images: ReadImage[];
-	shortfall?: { missing: number; reason: string; url?: string };
+	/** Why some images are not new: `repeated` ones come last in `images`, `missing` ones are not there at all. */
+	shortfall?: {
+		repeated: number;
+		missing: number;
+		reason: string;
+		url?: string;
+	};
 };
 
-function storedImages({ images }: ImageIndex): ReadImage[] {
-	return images
-		.map(({ file, sha256: _, ...image }) => ({
-			path: join(imagesDir(), file),
-			...image,
-		}))
-		.filter(({ path }) => existsSync(path));
+function describeImage(image: StoredImage): ReadImage {
+	const { file: _, sha256: __, servedAt: ___, ...rest } = image;
+	return { path: storedImages.pathOf(image), ...rest };
 }
 
-/** Up to `count` stored images, collecting the missing ones first. */
+/** Up to `count` stored images, new ones first and then those served longest ago, after collecting any missing new ones. */
 export function readImages(count: number): Promise<ReadResult> {
 	return withReadLock(async () => {
 		const index = imageIndex.load();
-		const wanted = count - storedImages(index).length;
-		let stop: Pick<CollectionStopError, "reason" | "url"> = {
-			reason: "the first feed page has no more new images",
-		};
-		if (wanted > 0)
-			await collectImages(index, wanted).catch((error: unknown) => {
-				if (!(error instanceof CollectionStopError)) throw error;
-				stop = error;
-			});
-		const images = storedImages(index).slice(0, count);
-		const missing = count - images.length;
-		if (missing === 0) return { images };
-		const { reason, url } = stop;
-		return { images, shortfall: { missing, reason, ...(url && { url }) } };
+		const stop = await collectShortfall(index, count);
+		const chosen = storedImages
+			.list(index)
+			.sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0))
+			.slice(0, count);
+		const result: ReadResult = { images: chosen.map(describeImage) };
+		if (stop)
+			result.shortfall = {
+				repeated: chosen.filter(({ servedAt }) => servedAt !== undefined)
+					.length,
+				missing: count - chosen.length,
+				reason: stop.reason,
+				...(stop.url && { url: stop.url }),
+			};
+		const servedAt = Date.now();
+		for (const image of chosen) image.servedAt = servedAt;
+		imageIndex.save(index);
+		return result;
 	});
 }

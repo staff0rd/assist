@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CollectionStopError } from "./CollectionStopError";
+import { MAX_PAGES } from "./constants";
 import { downloadOriginal } from "./downloadOriginal";
 import { imageIndex } from "./imageIndex";
 import { loadFeedPage } from "./loadFeedPage";
@@ -29,13 +30,31 @@ function png(width: number, height: number, marker = ""): Buffer {
 	return bytes;
 }
 
-function feedOf(names: string[]): void {
+const pageUrl = (at: number) => (at === 0 ? url : `${url}?after=t3_${at}`);
+
+function pageOf(names: string[], next?: number): string {
 	const images = names.map((name) => `<img src="${source(name)}">`).join("");
-	vi.mocked(loadFeedPage).mockResolvedValue({
-		url,
-		html: `<shreddit-app microapp-pool="logged-out"><a id="login-button"></a><shreddit-post subreddit-name="whatthefrockk" permalink="/r/whatthefrockk/comments/1/a/" post-title="A">${images}</shreddit-post></shreddit-app>`,
+	const more = next
+		? `<faceplate-partial slot="load-after" src="/svc/?after=${btoa(`t3_${next}`)}"></faceplate-partial>`
+		: "";
+	return `<shreddit-app microapp-pool="logged-out"><a id="login-button"></a><shreddit-post subreddit-name="whatthefrockk" permalink="/r/whatthefrockk/comments/1/a/" post-title="A">${images}</shreddit-post>${more}</shreddit-app>`;
+}
+
+function feedOf(...pages: string[][]): void {
+	vi.mocked(loadFeedPage).mockImplementation(async (from) => {
+		const at = pages.findIndex((_, page) => pageUrl(page) === from);
+		return {
+			url: from,
+			html: pageOf(pages[at], at + 1 < pages.length ? at + 1 : undefined),
+		};
 	});
 }
+
+const loadedPages = () =>
+	vi.mocked(loadFeedPage).mock.calls.map(([from]) => from);
+
+const names = (images: { sourceUrl: string }[]) =>
+	images.map(({ sourceUrl }) => sourceUrl.slice(18, -4));
 
 const source = (name: string) => `https://i.redd.it/${name}.png`;
 
@@ -43,6 +62,25 @@ function originals(files: Record<string, Buffer> = {}): void {
 	vi.mocked(downloadOriginal).mockImplementation(async (from, path) => {
 		const name = from.slice("https://i.redd.it/".length, -".png".length);
 		writeFileSync(path, files[name] ?? png(1080, 1920, name));
+	});
+}
+
+function storeUnserved(stored: string[]): void {
+	const store = join(dir, "reddit-images");
+	mkdirSync(store);
+	for (const name of stored) writeFileSync(join(store, `${name}.png`), name);
+	imageIndex.save({
+		images: stored.map((name) => ({
+			file: `${name}.png`,
+			sha256: name,
+			width: 1080,
+			height: 1920,
+			sourceUrl: source(name),
+			postUrl: "",
+			postTitle: "",
+		})),
+		rejected: {},
+		downloads: { day: "", count: 0 },
 	});
 }
 
@@ -77,17 +115,76 @@ describe("readImages", () => {
 		});
 		expect(readFileSync(images[0].path)).toEqual(png(1080, 1920, "a"));
 
-		await readImages(3);
+		expect(names((await readImages(1)).images)).toEqual(["c"]);
 		expect(downloadOriginal).toHaveBeenCalledTimes(3);
 	});
 
-	it("makes no request when enough images are stored", async () => {
-		feedOf(["a"]);
-		await readImages(1);
-		vi.clearAllMocks();
-		expect((await readImages(1)).images).toHaveLength(1);
+	it("makes no request when enough unserved images are stored", async () => {
+		storeUnserved(["a", "b", "c"]);
+		const { images, shortfall } = await readImages(2);
+		expect(names(images)).toEqual(["a", "b"]);
+		expect(shortfall).toBeUndefined();
 		expect(loadFeedPage).not.toHaveBeenCalled();
 		expect(downloadOriginal).not.toHaveBeenCalled();
+	});
+
+	it("collects only what the unserved images leave missing", async () => {
+		storeUnserved(["a", "b"]);
+		feedOf(["a", "b", "c", "d"]);
+		const { images, shortfall } = await readImages(3);
+		expect(names(images)).toEqual(["a", "b", "c"]);
+		expect(shortfall).toBeUndefined();
+		expect(downloadOriginal).toHaveBeenCalledTimes(1);
+	});
+
+	it("follows the feed past collected posts, only as far as needed", async () => {
+		feedOf(["a", "b"], ["c"], ["d", "e"], ["f"]);
+		await readImages(2);
+		expect(loadedPages()).toEqual([pageUrl(0)]);
+
+		vi.mocked(loadFeedPage).mockClear();
+		expect(names((await readImages(2)).images)).toEqual(["c", "d"]);
+		expect(loadedPages()).toEqual([pageUrl(0), pageUrl(1), pageUrl(2)]);
+	});
+
+	it("loads a fixed number of pages at most", async () => {
+		feedOf(...Array.from({ length: MAX_PAGES + 5 }, (_, at) => [`p${at}`]));
+		const { images, shortfall } = await readImages(MAX_PAGES + 1);
+		expect(images).toHaveLength(MAX_PAGES);
+		expect(loadFeedPage).toHaveBeenCalledTimes(MAX_PAGES);
+		expect(shortfall).toMatchObject({
+			missing: 1,
+			reason: expect.stringContaining(`first ${MAX_PAGES} feed pages`),
+		});
+	});
+
+	it("loads no further page once the daily cap is reached", async () => {
+		feedOf(
+			Array.from({ length: 50 }, (_, at) => `first${at}`),
+			["second"],
+		);
+		const { shortfall } = await readImages(51);
+		expect(loadedPages()).toEqual([pageUrl(0)]);
+		expect(shortfall?.reason).toContain("limit of 50");
+	});
+
+	it("repeats the images served longest ago when there are too few new ones", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		feedOf(["a", "b", "c"]);
+		for (const name of ["a", "b", "c"]) {
+			expect(names((await readImages(1)).images)).toEqual([name]);
+			vi.advanceTimersByTime(1000);
+		}
+		feedOf(["d", "a", "b", "c"]);
+		const { images, shortfall } = await readImages(3);
+		expect(names(images)).toEqual(["d", "a", "b"]);
+		expect(shortfall).toEqual({
+			repeated: 2,
+			missing: 0,
+			reason: "the r/whatthefrockk feed has no more new images",
+		});
+		vi.advanceTimersByTime(1000);
+		expect(names((await readImages(1)).images)).toEqual(["c"]);
 	});
 
 	it("rejects small, duplicate and unreadable images, and does not download them again", async () => {
@@ -103,8 +200,9 @@ describe("readImages", () => {
 			source("a"),
 		]);
 		expect(first.shortfall).toEqual({
+			repeated: 0,
 			missing: 3,
-			reason: "the first feed page has no more new images",
+			reason: "the r/whatthefrockk feed has no more new images",
 		});
 		expect(imageIndex.load().rejected).toEqual({
 			[source("small")]: "small",
@@ -128,6 +226,7 @@ describe("readImages", () => {
 		const { images, shortfall } = await readImages(3);
 		expect(images).toHaveLength(1);
 		expect(shortfall).toEqual({
+			repeated: 0,
 			missing: 2,
 			reason: "HTTP 429",
 			url: source("b"),

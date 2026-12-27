@@ -1779,24 +1779,27 @@ Options:
   -h, --help      display help for command
 
 Commands:
-  read [options]  Print the absolute paths of stored images. When fewer than --count are stored,
-                  first collects the missing ones from Reddit, signed out, through the agent browser
-                  (`assist browser open`), downloading at most 50 a day. Says on stderr why any are
-                  missing, and exits non-zero only when there are none to return
+  read [options]  Print the absolute paths of stored images, those no read has returned yet first.
+                  When fewer than --count of those are stored, first collects the missing ones from
+                  Reddit, signed out, through the agent browser (`assist browser open`), downloading
+                  at most 50 a day. If there are still too few, adds the images returned longest
+                  ago. Says on stderr how many are repeated or missing and why, and exits non-zero
+                  only when there are none to return
   help [command]  display help for command
 
 === assist reddit-images read --help
 Usage: assist reddit-images read [options]
 
-Print the absolute paths of stored images. When fewer than --count are stored, first collects the
-missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading
-at most 50 a day. Says on stderr why any are missing, and exits non-zero only when there are none to
-return
+Print the absolute paths of stored images, those no read has returned yet first. When fewer than
+--count of those are stored, first collects the missing ones from Reddit, signed out, through the
+agent browser (`assist browser open`), downloading at most 50 a day. If there are still too few,
+adds the images returned longest ago. Says on stderr how many are repeated or missing and why, and
+exits non-zero only when there are none to return
 
 Options:
   --count <n>  How many images to return (default: 1)
   --json       Print each image's path, size, source URL, post link and post title, and any
-               shortfall with its reason
+               shortfall of new images with its reason
   -h, --help   display help for command
 
 === assist releases --help

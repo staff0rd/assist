@@ -1,25 +1,41 @@
+import { CollectionStopError } from "./CollectionStopError";
 import { collectImage } from "./collectImage";
-import { FEED_URL } from "./constants";
+import { FEED_URL, MAX_PAGES } from "./constants";
 import { dailyDownloads } from "./dailyDownloads";
 import type { ImageIndex } from "./imageIndex";
 import { loadFeedPage } from "./loadFeedPage";
+import { nextFeedUrl } from "./nextFeedUrl";
 import { readFeedPage } from "./readFeedPage";
 
-/** Adds up to `wanted` new images from the first feed page to the index. */
+/** Adds `wanted` new images to the index, following the feed from its first page; throws when it stops short. */
 export async function collectImages(
 	index: ImageIndex,
 	wanted: number,
 ): Promise<void> {
-	dailyDownloads.requireRoom(index);
 	const seen = new Set([
 		...index.images.map(({ sourceUrl }) => sourceUrl),
 		...Object.keys(index.rejected),
 	]);
 	let missing = wanted;
-	for (const image of readFeedPage(await loadFeedPage(FEED_URL))) {
-		if (missing === 0) return;
-		if (seen.has(image.sourceUrl)) continue;
-		seen.add(image.sourceUrl);
-		if (await collectImage(index, image)) missing -= 1;
+	let url: string | undefined = FEED_URL;
+	for (let page = 0; page < MAX_PAGES; page += 1) {
+		dailyDownloads.requireRoom(index);
+		const loaded = await loadFeedPage(url);
+		for (const image of readFeedPage(loaded)) {
+			if (seen.has(image.sourceUrl)) continue;
+			seen.add(image.sourceUrl);
+			if (await collectImage(index, image)) missing -= 1;
+			if (missing === 0) return;
+		}
+		url = nextFeedUrl(loaded.html);
+		if (!url)
+			throw new CollectionStopError(
+				"feed-end",
+				"the r/whatthefrockk feed has no more new images",
+			);
 	}
+	throw new CollectionStopError(
+		"page-limit",
+		`found no more new images in the first ${MAX_PAGES} feed pages, the most one read loads`,
+	);
 }

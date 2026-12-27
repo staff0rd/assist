@@ -3,8 +3,13 @@ import { type ReadResult, readImages } from "./readImages";
 
 function describeShortfall({ images, shortfall }: ReadResult): string {
 	if (!shortfall) return "";
-	const { missing, reason, url } = shortfall;
-	return `returned ${images.length} of ${images.length + missing} images: ${reason}${url ? ` (${url})` : ""}`;
+	const { repeated, missing, reason, url } = shortfall;
+	const counts = [
+		`${images.length - repeated} of ${images.length + missing} images are new`,
+		repeated && `${repeated} returned before`,
+		missing && `${missing} missing`,
+	].filter(Boolean);
+	return `${counts.join(", ")}: ${reason}${url ? ` (${url})` : ""}`;
 }
 
 export async function redditImagesRead(options: {

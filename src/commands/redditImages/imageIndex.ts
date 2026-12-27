@@ -14,6 +14,8 @@ const storedImageSchema = z.object({
 	sourceUrl: z.string(),
 	postUrl: z.string(),
 	postTitle: z.string(),
+	/** When a read last returned it, in milliseconds; absent until one has. */
+	servedAt: z.number().optional(),
 });
 
 const indexSchema = z.object({
