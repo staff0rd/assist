@@ -241,6 +241,20 @@ describe("readImages", () => {
 		);
 	});
 
+	it("returns stored images when collection fails unexpectedly", async () => {
+		storeUnserved(["a"]);
+		feedOf(["b"]);
+		vi.mocked(downloadOriginal).mockRejectedValueOnce(new Error("EPERM"));
+		const { images, shortfall } = await readImages(2);
+		expect(names(images)).toEqual(["a"]);
+		expect(shortfall).toEqual({
+			repeated: 0,
+			missing: 1,
+			reason: "collection failed: EPERM",
+		});
+		expect(imageIndex.load().block).toBeUndefined();
+	});
+
 	it("makes no request after a block until it is cleared", async () => {
 		feedOf(["a", "b"]);
 		vi.mocked(downloadOriginal).mockRejectedValueOnce(

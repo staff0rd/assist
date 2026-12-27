@@ -18,7 +18,12 @@ export async function collectShortfall(
 		await collectImages(index, wanted);
 		return undefined;
 	} catch (error) {
-		if (!(error instanceof CollectionStopError)) throw error;
+		// why: a local fault, such as a file that cannot be moved, must not cost the caller the stored images
+		if (!(error instanceof CollectionStopError))
+			return new CollectionStopError(
+				"unavailable",
+				`collection failed: ${(error as Error).message}`,
+			);
 		if (error.kind !== "blocked") return error;
 		collectionBlock.record(index, error);
 		return collectionBlock.stop(index);

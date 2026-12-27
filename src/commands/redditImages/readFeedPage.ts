@@ -41,6 +41,14 @@ export function readFeedPage({
 			"Reddit returned a block or check page instead of the feed",
 			url,
 		);
+	const { posts, images } = extractPostImages(markup);
+	// why: before the sign-in check, since a block page may lack the log-in button too
+	if (posts === 0 && BLOCK_TEXT.test(markup))
+		throw new CollectionStopError(
+			"blocked",
+			"Reddit returned a block page instead of the feed",
+			url,
+		);
 	const pool = tagAttributes(app[1])["microapp-pool"];
 	if (!LOGIN_BUTTON.test(markup) || (pool && pool !== "logged-out"))
 		throw new CollectionStopError(
@@ -48,14 +56,7 @@ export function readFeedPage({
 			"the Reddit page appears to be signed in to an account; images are collected only while signed out, so sign out of Reddit in the agent browser",
 			url,
 		);
-	const { posts, images } = extractPostImages(markup);
 	if (posts > 0) return images;
-	if (BLOCK_TEXT.test(markup))
-		throw new CollectionStopError(
-			"blocked",
-			"Reddit returned a block page instead of the feed",
-			url,
-		);
 	throw new CollectionStopError(
 		"no-posts",
 		"the Reddit page loaded without any r/whatthefrockk posts",

@@ -43,6 +43,8 @@ describe("readFeedPage", () => {
 			"<p>You've been blocked by network security.</p></shreddit-app>",
 		);
 		expect(stopOf(blocked)).toMatchObject({ kind: "blocked" });
+		const withoutLogin = blocked.replace('id="login-button"', "");
+		expect(stopOf(withoutLogin)).toMatchObject({ kind: "blocked" });
 	});
 
 	it("stops when the browser was sent elsewhere", () => {
