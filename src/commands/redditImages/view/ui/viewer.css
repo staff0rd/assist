@@ -2,6 +2,7 @@
 	color-scheme: light dark;
 	--bg: light-dark(#fff, #0e1116);
 	--surface: light-dark(#fff, #141820);
+	--raised: light-dark(#f3f4f6, #1b202a);
 	--line: light-dark(#dfdfdf, #262c37);
 	--ink: light-dark(#212121, #e3e7ee);
 	--muted: light-dark(#616161, #8a93a3);
@@ -25,6 +26,32 @@ body {
 		system-ui,
 		sans-serif;
 	overflow-x: clip;
+}
+
+html:has(dialog[open]) {
+	overflow: hidden;
+}
+
+button,
+input,
+select {
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--surface);
+	color: inherit;
+	font: inherit;
+}
+
+button {
+	font-weight: 600;
+	cursor: pointer;
+}
+
+button:hover,
+select:hover {
+	background: var(--raised);
 }
 
 :focus-visible {
@@ -53,6 +80,12 @@ h1 {
 	margin: 0 8px 0 0;
 	font-size: 18px;
 	font-weight: 600;
+}
+
+input[type="search"] {
+	flex: 1 1 200px;
+	max-width: 340px;
+	font-size: 16px;
 }
 
 .count {
@@ -102,8 +135,16 @@ h2 a:hover {
 	position: relative;
 	flex: 0 1 auto;
 	height: 240px;
+	padding: 0;
 	overflow: hidden;
-	border-radius: 6px;
+	border: 0;
+	cursor: zoom-in;
+}
+
+.tile,
+.tile:hover,
+.zoom,
+.zoom:hover {
 	background: var(--placeholder);
 }
 
@@ -147,14 +188,104 @@ code {
 	overflow-wrap: anywhere;
 }
 
+dialog {
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: var(--bg);
+	color: var(--ink);
+}
+
+dialog[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.stage {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	padding: 16px;
+	overflow: hidden;
+	container-type: size;
+}
+
+.stage.full-size {
+	overflow: auto;
+}
+
+/* Auto margins centre the image without cutting off its top left when it overflows. */
+.zoom {
+	flex: none;
+	width: min(100cqw, 100cqh * var(--ratio));
+	aspect-ratio: var(--ratio);
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	cursor: zoom-in;
+}
+
+.zoom img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.full-size .zoom {
+	width: auto;
+	aspect-ratio: auto;
+	cursor: zoom-out;
+}
+
+.full-size .zoom img {
+	width: auto;
+}
+
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	padding: 12px 24px;
+	border-top: 1px solid var(--line);
+	background: var(--surface);
+}
+
+.caption {
+	flex: 1 1 260px;
+	margin-right: 8px;
+	overflow-wrap: anywhere;
+}
+
+.caption small {
+	display: block;
+	color: var(--muted);
+	font-size: 13px;
+}
+
 @media (max-width: 600px) {
 	header,
-	main {
+	main,
+	footer {
 		padding-right: 16px;
 		padding-left: 16px;
 	}
 
 	.tile {
 		height: 180px;
+	}
+
+	input[type="search"] {
+		flex-basis: 100%;
+		max-width: none;
+	}
+
+	.count {
+		margin-left: 0;
 	}
 }

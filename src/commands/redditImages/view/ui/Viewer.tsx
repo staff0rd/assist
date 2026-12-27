@@ -1,49 +1,55 @@
+import { useState } from "react";
 import { countImages } from "./countImages";
-import { Message } from "./Message";
+import { EnlargedImage } from "./EnlargedImage";
+import { FilterControls } from "./FilterControls";
+import { filterImages, type ImageFilter } from "./filterImages";
+import { Gallery } from "./Gallery";
 import { groupByPost } from "./groupByPost";
-import { PostSection } from "./PostSection";
 import { useImages } from "./useImages";
 
-function Gallery({ loaded }: { loaded: ReturnType<typeof useImages> }) {
-	if (loaded.state === "loading") return null;
-	if (loaded.state === "failed")
-		return (
-			<Message title="Could not load the images">
-				{loaded.reason ? (
-					<>The viewer {loaded.reason}. Fix that, then reload this page.</>
-				) : (
-					<>
-						The viewer may have stopped. Run{" "}
-						<code>assist reddit-images view</code> again, then reload this page.
-					</>
-				)}
-			</Message>
-		);
-	if (loaded.images.length === 0)
-		return (
-			<Message title="No images stored yet">
-				Run <code>assist reddit-images read</code> to collect some, then reload
-				this page.
-			</Message>
-		);
-	return groupByPost(loaded.images).map((post) => (
-		<PostSection key={post.url} {...post} />
-	));
+function countMatches(shown: number, total: number): string {
+	return total === 0 ? countImages(0) : `${shown} of ${countImages(total)}`;
 }
 
 export function Viewer() {
 	const loaded = useImages();
+	const [filter, setFilter] = useState<ImageFilter>({
+		title: "",
+		minShortSide: 0,
+		unreadOnly: false,
+	});
+	const [selected, setSelected] = useState<number>();
+	const images = loaded.state === "loaded" ? loaded.images : [];
+	const posts = groupByPost(filterImages(images, filter));
+	const shown = posts.flatMap((post) => post.images);
 	return (
 		<>
 			<header>
 				<h1>Reddit images</h1>
+				<FilterControls
+					filter={filter}
+					onChange={(change) => setFilter({ ...filter, ...change })}
+				/>
 				<span className="count" role="status">
-					{loaded.state === "loaded" && countImages(loaded.images.length)}
+					{loaded.state === "loaded" &&
+						countMatches(shown.length, images.length)}
 				</span>
 			</header>
 			<main>
-				<Gallery loaded={loaded} />
+				<Gallery
+					loaded={loaded}
+					posts={posts}
+					onSelect={(image) => setSelected(shown.indexOf(image))}
+				/>
 			</main>
+			{selected !== undefined && (
+				<EnlargedImage
+					images={shown}
+					at={selected}
+					onMove={setSelected}
+					onClose={() => setSelected(undefined)}
+				/>
+			)}
 		</>
 	);
 }

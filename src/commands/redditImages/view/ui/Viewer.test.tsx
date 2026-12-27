@@ -44,14 +44,12 @@ it("shows each post once, latest first, with its title as text above its images"
 	]);
 	const one = titles[1].closest("section") as HTMLElement;
 	expect(
-		within(one)
-			.getAllByRole("img")
-			.map((img) => img.getAttribute("src")),
+		[...one.querySelectorAll("img")].map((img) => img.getAttribute("src")),
 	).toEqual(["/images/a.jpg", "/images/c.jpg"]);
 	for (const link of within(one).getAllByRole("link"))
 		expect(link.getAttribute("href")).toBe(postUrl("one"));
 	expect(screen.getAllByText("Not read")).toHaveLength(1);
-	expect(screen.getByRole("status").textContent).toBe("3 images");
+	expect(screen.getByRole("status").textContent).toBe("3 of 3 images");
 });
 
 it("says how to collect images when none are stored", async () => {

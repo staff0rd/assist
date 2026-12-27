@@ -6,10 +6,12 @@ export function PostSection({
 	url,
 	title,
 	images,
+	onSelect,
 }: {
 	url: string;
 	title: string;
 	images: ViewerImage[];
+	onSelect: (image: ViewerImage) => void;
 }) {
 	const link = { href: url, target: "_blank", rel: "noreferrer" };
 	return (
@@ -22,7 +24,11 @@ export function PostSection({
 			</p>
 			<div className="row">
 				{images.map((image) => (
-					<ImageTile key={image.file} image={image} />
+					<ImageTile
+						key={image.file}
+						image={image}
+						onSelect={() => onSelect(image)}
+					/>
 				))}
 			</div>
 		</section>
