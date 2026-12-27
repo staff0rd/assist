@@ -1,3 +1,10 @@
+## [0.1432.1](https://github.com/staff0rd/assist/compare/v0.1432.0...v0.1432.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* fit phone browser request buttons ([a04cab6](https://github.com/staff0rd/assist/commit/a04cab649d836dc69c8c7f1b7ec8021b81b90a06))
+
 # [0.1432.0](https://github.com/staff0rd/assist/compare/v0.1431.1...v0.1432.0) (2026-12-27)
 
 
