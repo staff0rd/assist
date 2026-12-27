@@ -1,24 +1,25 @@
 import type { CloneBaseRepo } from "../../../shared/CloneBaseRepo";
 import type { HistoricalSession } from "../types";
 
-type Repo = { key: string; clones: Record<string, string> };
+type Repo = { key: string; origin?: string; clones: Record<string, string> };
 
 function repoName(cwd: string): string {
 	return cwd.split(/[\\/]/).filter(Boolean).pop() ?? cwd;
 }
 
-function knownLocalCwds(
+function knownCwds(
 	byKey: Map<string, Repo>,
-	localHistory: HistoricalSession[],
-	localNode: string,
+	history: HistoricalSession[],
+	node: string,
 ): Set<string> {
 	const known = new Set<string>();
-	for (const s of localHistory) {
+	for (const s of history) {
+		if (s.cwdMissing) continue;
 		if (s.cwd) known.add(s.cwd);
 		if (s.repoGroup?.clone) known.add(s.repoGroup.clone);
 	}
 	for (const repo of byKey.values()) {
-		const clone = repo.clones[localNode];
+		const clone = repo.clones[node];
 		if (clone) known.add(clone);
 	}
 	return known;
@@ -26,24 +27,28 @@ function knownLocalCwds(
 
 export function appendCloneBaseRepos(
 	byKey: Map<string, Repo>,
-	localHistory: HistoricalSession[],
+	historyByNode: Map<string, HistoricalSession[]>,
 	cloneBaseRepos: CloneBaseRepo[],
 	localNode: string,
 ): void {
-	const known = knownLocalCwds(byKey, localHistory, localNode);
+	const knownByNode = new Map<string, Set<string>>();
 	const sorted = [...cloneBaseRepos].sort((a, b) =>
 		repoName(a.cwd).localeCompare(repoName(b.cwd)),
 	);
-	for (const { cwd, origin } of sorted) {
+	for (const { cwd, origin, node = localNode } of sorted) {
+		const known =
+			knownByNode.get(node) ??
+			knownCwds(byKey, historyByNode.get(node) ?? [], node);
+		knownByNode.set(node, known);
 		if (known.has(cwd)) continue;
 		known.add(cwd);
-		const sameOrigin = origin ? byKey.get(origin) : undefined;
-		if (sameOrigin) {
-			sameOrigin.clones[localNode] ??= cwd;
-			continue;
-		}
-		const repo = byKey.get(cwd) ?? { key: cwd, clones: {} };
-		repo.clones[localNode] = cwd;
-		byKey.set(cwd, repo);
+		const key = origin || cwd;
+		const repo = byKey.get(key) ?? {
+			key,
+			origin: origin || undefined,
+			clones: {},
+		};
+		repo.clones[node] ??= cwd;
+		byKey.set(key, repo);
 	}
 }

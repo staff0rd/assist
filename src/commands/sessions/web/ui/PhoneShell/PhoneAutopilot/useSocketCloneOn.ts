@@ -17,7 +17,7 @@ export function useSocketCloneOn({
 	return useCallback(
 		(cwd: string, node: string | undefined) => {
 			const key = nodeKey(node, localNode);
-			const repo = findRepo(merged, cwd);
+			const repo = findRepo(merged, cwd, LOCAL_NODE);
 			if (repo) return repo.clones[key];
 			return key === LOCAL_NODE ? cwd : undefined;
 		},

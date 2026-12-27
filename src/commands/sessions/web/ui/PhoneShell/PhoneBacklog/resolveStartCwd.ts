@@ -1,4 +1,4 @@
-import type { MergedRepo } from "../../mergeRepos";
+import { findRepo, type MergedRepo } from "../../mergeRepos";
 
 function sameKey(a: string, b: string): boolean {
 	return a.toLowerCase() === b.toLowerCase();
@@ -9,9 +9,7 @@ export function resolveStartCwd(
 	item: { cwd?: string; origin?: string; key: string },
 	key: string,
 ): string | undefined {
-	const scoped = repos.find(
-		(r) => item.cwd && Object.values(r.clones).includes(item.cwd),
-	);
+	const scoped = item.cwd ? findRepo(repos, item.cwd, item.key) : undefined;
 	const foreign =
 		!!item.origin && !!scoped?.origin && !sameKey(scoped.origin, item.origin);
 	if (key === item.key && !foreign) return item.cwd;

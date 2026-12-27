@@ -4,8 +4,9 @@ import type { HistoricalSession, SessionInfo } from "../../../types";
 import type { RepoSelection } from "../../../useRepoSelectionContext";
 import type { NodeSelection } from "../../../useNodeSelection";
 import { deriveWorktree } from "./useRepoSelection/deriveWorktree";
-import { mergeRepos, preferredClone } from "../../../mergeRepos";
+import { mergeRepos } from "../../../mergeRepos";
 import { nodeKey } from "../../../nodeKey";
+import { listedRepos } from "./useRepoSelection/listedRepos";
 import { useRepoLookups } from "./useRepoSelection/useRepoLookups";
 import { useRetargetOnMachineChange } from "./useRepoSelection/useRetargetOnMachineChange";
 import { useStableSelection } from "./useRepoSelection/useStableSelection";
@@ -34,13 +35,7 @@ export function useRepoSelection(
 	const { cloneOn, originOf } = useRepoLookups(merged, localNode, selectedPick);
 	const pinOf = useSessionPins(merged);
 
-	const repos = useMemo(
-		() =>
-			merged
-				.filter((repo) => repo.origin || repo.clones[machine])
-				.map((repo) => preferredClone(repo, machine)),
-		[merged, machine],
-	);
+	const repos = useMemo(() => listedRepos(merged, machine), [merged, machine]);
 	const { cwd: worktreeCwd, node: worktreeNode } = deriveWorktree(
 		activeId,
 		sessions,

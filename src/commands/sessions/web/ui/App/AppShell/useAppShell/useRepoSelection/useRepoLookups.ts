@@ -12,7 +12,11 @@ export function useRepoLookups(
 	const cloneOn = useCallback(
 		(cwd: string, node: string | undefined) => {
 			const key = nodeKey(node, localNode);
-			const repo = findRepo(merged, cwd);
+			const repo = findRepo(
+				merged,
+				cwd,
+				cwd === pickCwd ? pickNode : undefined,
+			);
 			if (repo) return repo.clones[key];
 			const owner = cwd === pickCwd ? pickNode : LOCAL_NODE;
 			return key === owner ? cwd : undefined;
@@ -21,9 +25,9 @@ export function useRepoLookups(
 	);
 	const originOf = useCallback(
 		(cwd: string) =>
-			findRepo(merged, cwd)?.origin ??
+			findRepo(merged, cwd, cwd === pickCwd ? pickNode : undefined)?.origin ??
 			(cwd === pickCwd ? pickOrigin : undefined),
-		[merged, pickCwd, pickOrigin],
+		[merged, pickCwd, pickNode, pickOrigin],
 	);
 	return { cloneOn, originOf };
 }

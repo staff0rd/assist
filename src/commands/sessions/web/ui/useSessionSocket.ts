@@ -27,7 +27,7 @@ export function useSessionSocket() {
 		() => showBrowserPromptAction(send, conn.setError),
 		[send, conn.setError],
 	);
-	const cloneBaseRepos = useCloneBaseRepos(conn.history);
+	const cloneBaseRepos = useCloneBaseRepos(conn.history, conn.nodes);
 	useActiveSelectionSync(activeId, sessions, conn.history, send);
 	useReportRenderedStatus(sessions, send);
 	const activeNode = sessions.find((s) => s.id === activeId)?.node;

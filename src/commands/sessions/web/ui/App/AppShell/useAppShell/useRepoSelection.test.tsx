@@ -63,6 +63,7 @@ function useShell(
 	cards: SessionInfo[],
 	nodeSelection: NodeSelection = singleNode,
 	past: HistoricalSession[] = history,
+	cloneBaseRepos: CloneBaseRepo[] = noCloneBaseRepos,
 ) {
 	const [activeId, setActiveId] = useState<string | null>(null);
 	const [viewingTranscriptSessionId, setViewingTranscriptSessionId] = useState<
@@ -84,7 +85,7 @@ function useShell(
 		selectedCardId,
 		cards,
 		nodeSelection,
-		noCloneBaseRepos,
+		cloneBaseRepos,
 	);
 	useAdoptRepoCard({
 		selectedCwd: selection.selectedCwd,
@@ -318,6 +319,60 @@ describe("useRepoSelection", () => {
 			expect(result.current.selection.repos).toContain(pcOnly);
 			expect(result.current.selection.repos).toContain(pcOriginOnly);
 			expect(result.current.selection.repos).not.toContain(otherClone);
+		});
+
+		it("lists scanned clones that have no history", () => {
+			const scanned: CloneBaseRepo[] = [
+				{ cwd: "/pc/fresh", origin: "host/org/fresh", node: "pc" },
+				{ cwd: "/pc/loose", node: "pc" },
+				{ cwd: "/repos/fresh-local", origin: "host/org/fresh-local" },
+				{ cwd: "/repos/loose" },
+			];
+			const { result, rerender } = renderHook(
+				({ node }: { node: string | undefined }) =>
+					useShell({}, [], onNode(node), [], scanned),
+				{ initialProps: { node: "pc" }, wrapper: MemoryRouter },
+			);
+
+			expect(result.current.selection.repos).toEqual([
+				"/pc/fresh",
+				"/repos/fresh-local",
+				"/pc/loose",
+			]);
+
+			act(() => result.current.selection.setSelectedCwd("/pc/fresh"));
+			expect(result.current.selection.selectedNode).toBe("pc");
+			expect(result.current.selection.cloneOn("/pc/fresh", "pc")).toBe(
+				"/pc/fresh",
+			);
+
+			rerender({ node: "wsl" });
+
+			expect(result.current.selection.repos).toEqual([
+				"/pc/fresh",
+				"/repos/fresh-local",
+				"/repos/loose",
+			]);
+		});
+
+		it("resolves a path shared by different repos to the selected machine's", () => {
+			const shared = "/git/app";
+			const scanned: CloneBaseRepo[] = [
+				{ cwd: shared, origin: "host/org/local-app" },
+				{ cwd: shared, origin: "host/org/pc-app", node: "pc" },
+			];
+			const { result } = renderHook(
+				() => useShell({}, [], onNode("pc"), [], scanned),
+				{ wrapper: MemoryRouter },
+			);
+
+			act(() => result.current.selection.setSelectedCwd(shared));
+
+			const { repos, originOf, cloneOn } = result.current.selection;
+			expect(repos).toEqual([shared]);
+			expect(originOf(shared)).toBe("host/org/pc-app");
+			expect(cloneOn(shared, "pc")).toBe(shared);
+			expect(cloneOn(shared, "wsl")).toBeUndefined();
 		});
 	});
 });

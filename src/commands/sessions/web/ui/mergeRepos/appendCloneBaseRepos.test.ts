@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HistoricalSession } from "../types";
-import { mergeRepos } from "../mergeRepos";
+import { findRepo, mergeRepos } from "../mergeRepos";
 
 function entry(
 	cwd: string,
@@ -19,6 +19,8 @@ function entry(
 }
 
 const keysOf = (repos: { key: string }[]) => repos.map((r) => r.key);
+
+const toolOrigin = "github.com/org/tool";
 
 const base = (...cwds: string[]) => cwds.map((cwd) => ({ cwd }));
 
@@ -53,7 +55,7 @@ describe("mergeRepos with clone.baseDir repos", () => {
 		]);
 	});
 
-	it("adds base repos to the local node only, not peers", () => {
+	it("adds a base repo with no node to the local node", () => {
 		const history = [entry("/git/peer-app", undefined, "peer")];
 		expect(mergeRepos("", history, base("/git/app"))).toEqual([
 			{
@@ -131,6 +133,83 @@ describe("mergeRepos with clone.baseDir repos", () => {
 					{ cwd: "/git/tool", origin: "github.com/org/tool" },
 				]),
 			),
-		).toEqual(["github.com/org/app", "/git/tool"]);
+		).toEqual(["github.com/org/app", "github.com/org/tool"]);
+	});
+
+	it("lists a linked machine's clone with no history under that machine", () => {
+		expect(
+			mergeRepos(
+				"",
+				[],
+				[{ cwd: "/mac/tool", origin: toolOrigin, node: "mac" }],
+			),
+		).toEqual([
+			{ key: toolOrigin, origin: toolOrigin, clones: { mac: "/mac/tool" } },
+		]);
+	});
+
+	it("merges scanned clones of one origin across machines", () => {
+		const repos = mergeRepos(
+			"",
+			[],
+			[
+				{ cwd: "/git/tool", origin: toolOrigin },
+				{ cwd: "/mac/tool", origin: toolOrigin, node: "mac" },
+			],
+		);
+		expect(repos).toEqual([
+			{
+				key: toolOrigin,
+				origin: toolOrigin,
+				clones: { "": "/git/tool", mac: "/mac/tool" },
+			},
+		]);
+	});
+
+	it("records the same path on two machines under each machine", () => {
+		const history = [
+			entry("/git/tool", { origin: toolOrigin, clone: "/git/tool" }),
+		];
+		const other = "github.com/org/other";
+		const repos = mergeRepos("", history, [
+			{ cwd: "/git/tool", origin: toolOrigin },
+			{ cwd: "/git/tool", origin: toolOrigin, node: "mac" },
+			{ cwd: "/git/tool", origin: other, node: "pc" },
+		]);
+		expect(repos).toEqual([
+			{
+				key: toolOrigin,
+				origin: toolOrigin,
+				clones: { "": "/git/tool", mac: "/git/tool" },
+			},
+			{ key: other, origin: other, clones: { pc: "/git/tool" } },
+		]);
+		expect(findRepo(repos, "/git/tool", "pc")?.origin).toBe(other);
+		expect(findRepo(repos, "/git/tool", "mac")?.origin).toBe(toolOrigin);
+	});
+
+	it("keys the current cwd by its scanned origin", () => {
+		const repos = mergeRepos(
+			"/git/tool",
+			[],
+			[
+				{ cwd: "/git/tool", origin: toolOrigin },
+				{ cwd: "/mac/tool", origin: toolOrigin, node: "mac" },
+			],
+		);
+		expect(repos).toEqual([
+			{
+				key: toolOrigin,
+				origin: toolOrigin,
+				clones: { "": "/git/tool", mac: "/mac/tool" },
+			},
+		]);
+	});
+
+	it("lists a scanned clone whose old sessions are marked missing", () => {
+		const history = [{ ...entry("/git/back"), cwdMissing: true }];
+		expect(keysOf(mergeRepos("", history, base("/git/back")))).toEqual([
+			"/git/back",
+		]);
 	});
 });
