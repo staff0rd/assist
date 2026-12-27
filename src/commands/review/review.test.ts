@@ -255,6 +255,7 @@ describe("review", () => {
 	describe("when --high-level is given with a PR number outside a Claude session", () => {
 		beforeEach(() => {
 			vi.stubEnv("CLAUDECODE", undefined);
+			vi.stubEnv("ASSIST_HARNESS", undefined);
 		});
 		afterEach(() => {
 			vi.unstubAllEnvs();
@@ -326,6 +327,7 @@ describe("review", () => {
 	describe("when --high-level is a daemon-run deferred command outside a Claude session", () => {
 		beforeEach(() => {
 			vi.stubEnv("CLAUDECODE", undefined);
+			vi.stubEnv("ASSIST_HARNESS", undefined);
 			vi.stubEnv("ASSIST_DEFERRED_RUN", "1");
 		});
 		afterEach(() => {
