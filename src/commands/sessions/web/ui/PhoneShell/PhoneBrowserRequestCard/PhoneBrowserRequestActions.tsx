@@ -4,7 +4,13 @@ import type { BrowserAnswer } from "../../../../shared/browserRequestSchema";
 import { browserChoiceLook } from "../../App/SessionContent/PrPreviewSlideInPane/BrowserRequestPane/browserChoiceLook";
 import type { BrowserRequestChoice } from "../../App/SessionContent/PrPreviewSlideInPane/BrowserRequestPane/browserRequestChoices";
 
-const buttonSx = { borderRadius: "12px", flex: 1, whiteSpace: "nowrap" };
+const buttonSx = {
+	borderRadius: "12px",
+	flex: 1,
+	// why: MUI's own minWidth lets a long label spill out of an equal share
+	minWidth: "max-content",
+	whiteSpace: "nowrap",
+};
 
 export function PhoneBrowserRequestActions({
 	choices,
