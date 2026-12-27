@@ -3,6 +3,9 @@ import { ALL_SITES_HASH, SCREENSHOT_ORIGIN } from "./types";
 
 const ALL_SITES = { origins: [SCREENSHOT_ORIGIN] };
 
+const KEPT =
+	"Allowed. Firefox did not take it back, as it keeps this for an extension installed by policy.";
+
 export async function attachAllSitesGrant(
 	root: ParentNode = document,
 ): Promise<void> {
@@ -23,7 +26,11 @@ export async function attachAllSitesGrant(
 	const change = (changing: Promise<boolean>) =>
 		void changing.catch(() => false).then(show);
 	allow.addEventListener("click", () => change(permissions.request(ALL_SITES)));
-	remove.addEventListener("click", () => change(permissions.remove(ALL_SITES)));
+	remove.addEventListener("click", async () => {
+		const removed = await permissions.remove(ALL_SITES).catch(() => false);
+		await show();
+		if (!removed) status.textContent = KEPT;
+	});
 	permissions.onAdded?.addListener(() => void show());
 	permissions.onRemoved?.addListener(() => void show());
 	await show();

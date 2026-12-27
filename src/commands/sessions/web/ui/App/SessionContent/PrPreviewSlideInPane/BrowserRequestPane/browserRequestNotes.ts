@@ -5,7 +5,8 @@ export function browserRequestNotes({
 	allowIn,
 	domain,
 	script,
-}: Pick<BrowserRequestDetails, "allowIn" | "domain" | "script">): {
+	wants,
+}: Pick<BrowserRequestDetails, "allowIn" | "domain" | "script" | "wants">): {
 	lead?: string;
 	small: string[];
 } {
@@ -27,6 +28,13 @@ export function browserRequestNotes({
 		return {
 			small: [
 				`Allowing for 1 hour runs later scripts on ${domain ?? "this site"} without showing them to you.`,
+			],
+		};
+	if (wants === "take screenshots")
+		return {
+			small: [
+				"Once allowed, agents can take screenshots of GitHub, Azure DevOps, http:// pages and every site you have allowed, without asking again.",
+				"Remove it any time in assist options.",
 			],
 		};
 	return {

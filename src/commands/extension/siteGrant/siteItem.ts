@@ -15,7 +15,7 @@ export function siteItem(
 }
 
 function allowedOn(time: number | undefined): string {
-	if (time === undefined) return "";
+	if (!time) return "";
 	const date = new Date(time).toLocaleDateString(undefined, {
 		day: "numeric",
 		month: "short",

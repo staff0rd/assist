@@ -1,16 +1,14 @@
-import { grantedDomains } from "./grantedDomains";
 import { coversEverySite } from "./coversEverySite";
+import { grantedDomains } from "./grantedDomains";
 
-// why: Firefox answers a request for an origin <all_urls> already covers with true but never stores it, so only assist's own record shows the user allowed the site
+/** The sites the user allowed in assist that Firefox still lets it reach. Firefox access alone allows none. */
 export function allowedDomains(
 	origins: string[],
 	recorded: string[],
 ): string[] {
-	const coversRecorded = coversEverySite(origins);
-	return [
-		...new Set([
-			...grantedDomains(origins),
-			...(coversRecorded ? recorded : []),
-		]),
-	];
+	if (coversEverySite(origins)) return recorded;
+	const held = grantedDomains(origins);
+	return recorded.filter((domain) =>
+		held.some((site) => domain === site || domain.endsWith(`.${site}`)),
+	);
 }

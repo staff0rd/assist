@@ -19,7 +19,7 @@ export type BrowserRequestDetails = z.infer<typeof browserRequestSchema>;
 
 export const BROWSER_ANSWER_KEY = "browserAnswer";
 
-/** `allow` is for a site, `run` and `allow-hour` for a script. */
+/** `allow` is for a site or screenshots, `run` and `allow-hour` for a script. */
 export const BROWSER_ANSWERS = ["allow", "run", "allow-hour", "deny"] as const;
 
 export type BrowserAnswer = (typeof BROWSER_ANSWERS)[number];

@@ -74,20 +74,23 @@ describe("grantPage", () => {
 
 	it.each([
 		["site", [[{ siteGrants: { "amazon.com.au": expect.any(Number) } }]]],
-		["screenshots", []],
-	])("records the site only when allowing it (%s)", async (subject, saved) => {
-		const { request, sendMessage, set } = load(
-			`?domain=amazon.com.au&id=1&for=${subject}`,
-		);
-		request.mockResolvedValue(true);
-		document.querySelector<HTMLButtonElement>("[data-allow]")?.click();
-		await vi.waitFor(() =>
-			expect(sendMessage).toHaveBeenCalledWith({
-				type: "assist-site-grant",
-				id: "1",
-				allowed: true,
-			}),
-		);
-		expect(set.mock.calls).toEqual(saved);
-	});
+		["screenshots", [[{ screenshotsAllowedAt: expect.any(Number) }]]],
+	])(
+		"records only what was asked for when allowing it (%s)",
+		async (subject, saved) => {
+			const { request, sendMessage, set } = load(
+				`?domain=amazon.com.au&id=1&for=${subject}`,
+			);
+			request.mockResolvedValue(true);
+			document.querySelector<HTMLButtonElement>("[data-allow]")?.click();
+			await vi.waitFor(() =>
+				expect(sendMessage).toHaveBeenCalledWith({
+					type: "assist-site-grant",
+					id: "1",
+					allowed: true,
+				}),
+			);
+			expect(set.mock.calls).toEqual(saved);
+		},
+	);
 });

@@ -79,6 +79,14 @@ function setup({
 			contains: async () => true,
 			getAll: async () => ({ origins }),
 		},
+		storage: {
+			local: {
+				get: async () => ({
+					siteGrants: { "example.com": 1 },
+					siteGrantsImported: true,
+				}),
+			},
+		},
 		scripting: {
 			executeScript: async () => {
 				await inject();

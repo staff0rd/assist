@@ -1,7 +1,7 @@
 import type { browserApi } from "../browserLink/browserApi";
 import { canAllowRemotely } from "./canAllowRemotely";
+import { recordGrant } from "./recordGrant";
 import { claimSiteGrant } from "./settleSiteGrant";
-import { setSiteGrantDate } from "./siteGrantDates";
 import type { GrantRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -18,7 +18,5 @@ export async function answerSiteGrant(
 	const settle = claimSiteGrant(grantId);
 	if (!settle) throw new Error("the prompt was already answered");
 	if (!allowed) return settle("denied");
-	await setSiteGrantDate(request.domain, Date.now()).finally(() =>
-		settle("allowed"),
-	);
+	await recordGrant(request).finally(() => settle("allowed"));
 }

@@ -1,6 +1,7 @@
 import { allowedDomains } from "./allowedDomains";
 import { manifestOrigins } from "./manifestOrigins";
-import { setSiteGrantDate, siteGrantDates } from "./siteGrantDates";
+import { recordedSites } from "./recordedSites";
+import { setSiteGrantDate } from "./siteGrantDates";
 import { siteOrigin } from "./siteOrigin";
 import { type SitePermissions, sitePermissions } from "./sitePermissions";
 import { siteItem } from "./siteItem";
@@ -10,10 +11,8 @@ async function renderSites(
 	list: HTMLElement,
 	empty: HTMLElement,
 ): Promise<void> {
-	const [all, dates] = await Promise.all([
-		permissions.getAll(),
-		siteGrantDates(),
-	]);
+	const all = await permissions.getAll();
+	const dates = await recordedSites(all.origins);
 	const declared = manifestOrigins();
 	const domains = allowedDomains(all.origins ?? [], Object.keys(dates))
 		.filter((domain) => !declared.has(siteOrigin(domain)))
@@ -22,7 +21,10 @@ async function renderSites(
 	const items = domains.map((domain) =>
 		siteItem(domain, dates[domain], async () => {
 			await setSiteGrantDate(domain, undefined);
-			await permissions.remove({ origins: [siteOrigin(domain)] });
+			// why: Firefox refuses for an extension installed by policy, and assist's record alone decides
+			await permissions
+				.remove({ origins: [siteOrigin(domain)] })
+				.catch(() => false);
 			await rerender();
 		}),
 	);

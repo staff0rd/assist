@@ -98,6 +98,12 @@ describe.each([
 
 	const script = "const photos = [];\nreturn photos.length;";
 
+	it("says what allowing screenshots covers, not what allowing a site does", () => {
+		open({ wants: "take screenshots" });
+		expect(screen.getByText(/agents can take screenshots of/)).toBeTruthy();
+		expect(screen.queryByText(/click, type/)).toBeNull();
+	});
+
 	it("shows the whole script and what allowing for 1 hour covers", () => {
 		open({ script });
 		expect(screen.getByRole("region", { name: "Script" }).textContent).toBe(

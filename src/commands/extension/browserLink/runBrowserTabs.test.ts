@@ -18,7 +18,7 @@ const shop = {
 function stub(
 	tabs: Record<string, unknown>,
 	windows: Record<string, unknown> = {},
-	screenshotsAllowed = true,
+	{ allSites = true, screenshotsAllowed = true } = {},
 ) {
 	vi.stubGlobal("browser", {
 		runtime: {
@@ -29,8 +29,15 @@ function stub(
 		windows: { getLastFocused: async () => ({ id: 1 }), ...windows },
 		permissions: {
 			contains: async ({ origins }: { origins?: string[] }) =>
-				screenshotsAllowed && origins?.[0] === "<all_urls>",
-			getAll: async () => ({ origins: [] }),
+				allSites && origins?.[0] === "<all_urls>",
+			getAll: async () => ({ origins: allSites ? ["<all_urls>"] : [] }),
+		},
+		storage: {
+			local: {
+				get: async () =>
+					screenshotsAllowed ? { screenshotsAllowedAt: 1 } : {},
+				set: async () => undefined,
+			},
 		},
 	});
 }
@@ -64,21 +71,30 @@ describe("runBrowserRequest screenshot", () => {
 		});
 	});
 
-	it("opens the screenshots grant window before capturing without <all_urls>", async () => {
-		const captureTab = vi.fn();
-		const create = vi.fn().mockResolvedValue({ id: undefined });
-		stub({ captureTab }, { create }, false);
-		await expect(
-			runBrowserRequest({ op: "screenshot" }),
-		).resolves.toMatchObject({
-			ok: false,
-			error: expect.stringContaining("did not open the window"),
-		});
-		expect(create.mock.calls[0][0].url).toMatch(
-			/^moz-extension:\/\/x\/grant\.html\?domain=github\.com&id=.+&for=screenshots&tab=a%2Fb$/,
-		);
-		expect(captureTab).not.toHaveBeenCalled();
-	});
+	it.each([
+		[
+			"Firefox has every site but the user never allowed screenshots",
+			{ screenshotsAllowed: false },
+		],
+		["Firefox took <all_urls> away", { allSites: false }],
+	])(
+		"opens the screenshots grant window before capturing when %s",
+		async (_when, state) => {
+			const captureTab = vi.fn();
+			const create = vi.fn().mockResolvedValue({ id: undefined });
+			stub({ captureTab }, { create }, state);
+			await expect(
+				runBrowserRequest({ op: "screenshot" }),
+			).resolves.toMatchObject({
+				ok: false,
+				error: expect.stringContaining("did not open the window"),
+			});
+			expect(create.mock.calls[0][0].url).toMatch(
+				/^moz-extension:\/\/x\/grant\.html\?domain=github\.com&id=.+&for=screenshots&tab=a%2Fb$/,
+			);
+			expect(captureTab).not.toHaveBeenCalled();
+		},
+	);
 
 	it("says the same when captureTab is withheld entirely", async () => {
 		stub({});

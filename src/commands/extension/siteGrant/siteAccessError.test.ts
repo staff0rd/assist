@@ -153,6 +153,25 @@ describe("site grants", () => {
 		expect(create).not.toHaveBeenCalled();
 	});
 
+	it("keeps a site an older version left only in Firefox, and once removed asks again", async () => {
+		const { create, answer, stored } = stubBrowser([
+			"https://*.amazon.com/*",
+			"<all_urls>",
+		]);
+		await expect(read()).resolves.toMatchObject({ ok: true });
+		expect(stored).toMatchObject({
+			siteGrants: { "amazon.com": 0 },
+			siteGrantsImported: true,
+		});
+		expect(create).not.toHaveBeenCalled();
+
+		stored.siteGrants = {};
+		const reply = read();
+		await untilWindowOpens(create);
+		answer(false);
+		await expect(reply).resolves.toMatchObject({ ok: false });
+	});
+
 	it("covers subdomains of a site allowed after screenshots", async () => {
 		const { create } = stubBrowser(
 			["<all_urls>"],

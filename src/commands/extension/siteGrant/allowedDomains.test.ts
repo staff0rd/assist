@@ -3,17 +3,26 @@ import { allowedDomains } from "./allowedDomains";
 
 describe("allowedDomains", () => {
 	it.each(["<all_urls>", "https://*/*"])(
-		"adds recorded sites only while %s covers them",
+		"allows every recorded site, and only those, while %s covers them",
 		(everySite) => {
-			const site = "https://*.ebay.com/*";
-			expect(allowedDomains([site], ["amazon.com"])).toEqual(["ebay.com"]);
 			expect(
-				allowedDomains([site, everySite], ["amazon.com", "ebay.com"]),
-			).toEqual(["ebay.com", "amazon.com"]);
+				allowedDomains(["https://*.ebay.com/*", everySite], ["amazon.com"]),
+			).toEqual(["amazon.com"]);
 		},
 	);
 
-	it("allows nothing from the screenshots permission alone", () => {
-		expect(allowedDomains(["<all_urls>", "http://*/*"], [])).toEqual([]);
+	it("leaves out recorded sites Firefox no longer reaches", () => {
+		expect(
+			allowedDomains(
+				["https://*.ebay.com/*"],
+				["ebay.com", "pages.ebay.com", "notebay.com", "amazon.com"],
+			),
+		).toEqual(["ebay.com", "pages.ebay.com"]);
+	});
+
+	it("allows nothing from Firefox access alone", () => {
+		expect(allowedDomains(["<all_urls>", "https://*.ebay.com/*"], [])).toEqual(
+			[],
+		);
 	});
 });

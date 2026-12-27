@@ -6,6 +6,11 @@ export const SITE_GRANT_KEEPALIVE_MS = 10_000;
 
 export const SITE_GRANTS_KEY = "siteGrants";
 
+/** Set once sites that only Firefox remembered are in assist's own record. */
+export const SITE_GRANTS_IMPORTED_KEY = "siteGrantsImported";
+
+export const SCREENSHOTS_ALLOWED_KEY = "screenshotsAllowedAt";
+
 export const SCREENSHOT_ORIGIN = "<all_urls>";
 
 /** Where assist options offers Allow all sites. */

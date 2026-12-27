@@ -1,5 +1,5 @@
 import { extensionRuntime } from "../sendToAssist/extensionRuntime";
-import { setSiteGrantDate } from "./siteGrantDates";
+import { recordGrant } from "./recordGrant";
 import { siteOrigin } from "./siteOrigin";
 import { sitePermissions } from "./sitePermissions";
 import {
@@ -35,7 +35,11 @@ export function grantPage(root: Document = document): void {
 		void (request ?? Promise.resolve(false))
 			.catch(() => false)
 			.then(async (allowed) => {
-				if (allowed && !screenshots) await setSiteGrantDate(domain, Date.now());
+				if (allowed)
+					await recordGrant({
+						domain,
+						subject: screenshots ? "screenshots" : "site",
+					});
 				await answer(id, allowed);
 			});
 	});

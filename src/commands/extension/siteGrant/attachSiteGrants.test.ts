@@ -95,6 +95,20 @@ describe("attachSiteGrants", () => {
 		expect(stored.siteGrants).toEqual({});
 	});
 
+	it("forgets a site on Remove although Firefox keeps it for a policy install", async () => {
+		const { remove, stored } = stubBrowser([
+			"<all_urls>",
+			"https://*.amazon.com/*",
+		]);
+		remove.mockRejectedValue(new Error("locked by enterprise policies"));
+		await attachSiteGrants();
+		document.querySelector<HTMLButtonElement>("[data-sites] button")?.click();
+		await vi.waitFor(() => expect(rows()).toEqual([]));
+		expect(stored.siteGrants).toEqual({});
+		await attachSiteGrants();
+		expect(rows()).toEqual([]);
+	});
+
 	it("leaves out a recorded site Firefox no longer has access to", async () => {
 		stubBrowser([]);
 		await attachSiteGrants();

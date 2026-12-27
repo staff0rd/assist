@@ -24,6 +24,7 @@ const ADS = 13;
 const mainDocument = document;
 let frames: Map<number, Frame>;
 let origins: string[];
+let siteGrants: Record<string, number>;
 let firefoxAllows: (url: string) => boolean;
 const create = vi.fn(async (_window: { url: string }) => ({ id: 99 }));
 
@@ -140,7 +141,10 @@ function answerGrant(allowed: boolean, meanwhile = () => {}) {
 	listenForSiteGrants(undefined);
 	const settle = addListener.mock.lastCall?.[0] as Listener;
 	create.mockImplementationOnce(async ({ url }) => {
-		if (allowed) origins.push("https://*.ads.test/*");
+		if (allowed) {
+			origins.push("https://*.ads.test/*");
+			siteGrants["ads.test"] = 1;
+		}
 		meanwhile();
 		const id = new URL(url).searchParams.get("id");
 		settle({ type: "assist-site-grant", id, allowed });
@@ -172,6 +176,7 @@ describe("runBrowserRequest in embedded pages", () => {
 			"https://*.shop.test/*",
 			"https://*.pay.test/*",
 		];
+		siteGrants = { "admin.test": 1, "shop.test": 1, "pay.test": 1 };
 		firefoxAllows = (url) =>
 			origins.some((o) => o.includes(new URL(url).hostname));
 		shop = embed(
@@ -206,6 +211,11 @@ describe("runBrowserRequest in embedded pages", () => {
 				remove: async () => {},
 			},
 			permissions: { getAll: async () => ({ origins }) },
+			storage: {
+				local: {
+					get: async () => ({ siteGrants, siteGrantsImported: true }),
+				},
+			},
 			scripting: { executeScript },
 		});
 	});

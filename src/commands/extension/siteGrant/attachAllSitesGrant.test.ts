@@ -79,6 +79,16 @@ describe("attachAllSitesGrant", () => {
 		expect(remove).toHaveBeenCalledWith({ origins: ["<all_urls>"] });
 	});
 
+	it("says so when Firefox keeps the permission", async () => {
+		const { remove } = stubBrowser({ granted: true });
+		remove.mockRejectedValue(new Error("locked by enterprise policies"));
+		await attachAllSitesGrant();
+		button("remove")?.click();
+		await vi.waitFor(() =>
+			expect(state().status).toMatch(/^Allowed\. Firefox did not take it back/),
+		);
+	});
+
 	it("focuses the button when options is opened at it", async () => {
 		stubBrowser();
 		location.hash = "#all-sites";
