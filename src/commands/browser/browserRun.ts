@@ -22,7 +22,9 @@ export async function browserRun(options: {
 		);
 		process.exit(1);
 	}
-	console.log("waiting for the browser; the script may need approval there…");
+	console.log(
+		"waiting for the browser; the script may need the user's approval…",
+	);
 	const result = await requestTab(options, {
 		op: "run",
 		url: options.url,

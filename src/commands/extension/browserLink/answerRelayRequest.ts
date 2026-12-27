@@ -40,10 +40,12 @@ export async function answerRelayRequest(
 	if (request.type !== "request") return;
 	const reply = await runBrowserRequest(request, {
 		owner: request.owner,
+		untilAnswered: request.untilAnswered,
 		...windowRaiser(browserApi(), ws, request),
 		onGrant: (progress) =>
 			sendLinkMessage(ws, { ...progress, type: "grant", id }),
-		trackPrompt: (prompt) => openPrompts.add(id, prompt),
+		trackPrompt: (prompt) =>
+			openPrompts.add(id, prompt, request.untilAnswered ? ws : undefined),
 	}).catch(failedReply);
 	sendLinkMessage(ws, { ...reply, type: "response", id });
 }

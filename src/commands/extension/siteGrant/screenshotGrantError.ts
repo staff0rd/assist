@@ -5,6 +5,7 @@ import { grantWants } from "./grantWants";
 import { holdsAllSites } from "./holdsAllSites";
 import { requestSiteGrant } from "./requestSiteGrant";
 import { siteDomain } from "./siteDomain";
+import { tabStillOn } from "./tabStillOn";
 import type { GrantRequest } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -21,5 +22,8 @@ export async function screenshotGrantError(
 		tabId: tab.id,
 	};
 	const outcome = await requestSiteGrant(api, request, hooks);
-	return grantRefusal(outcome, grantWants(request));
+	const refused = grantRefusal(outcome, grantWants(request));
+	if (refused) return refused;
+	const now = await tabStillOn(api, tab.id, request.domain);
+	return "error" in now ? now.error : undefined;
 }

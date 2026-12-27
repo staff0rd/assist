@@ -22,6 +22,7 @@ export async function answerRunApproval(
 	tabId: number,
 	approval: string,
 	answer: PromptAnswer,
+	onNotTaken: () => void,
 ): Promise<void> {
 	const decision = DECISIONS[answer];
 	// why: an older pane offers a plain Allow without showing the script
@@ -34,5 +35,7 @@ export async function answerRunApproval(
 	const taken = await api.tabs
 		.sendMessage(tabId, message, { frameId: MAIN_FRAME_ID })
 		.catch(() => undefined);
-	if (taken !== true) throw new Error("the prompt was already answered");
+	if (taken === true) return;
+	onNotTaken();
+	throw new Error("the prompt was already answered");
 }

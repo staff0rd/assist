@@ -6,7 +6,7 @@ import type {
 export type Pending<S> = {
 	ws: S;
 	owner?: WindowOwner;
-	timer: NodeJS.Timeout;
+	timer?: NodeJS.Timeout;
 	resolve: (reply: BrowserReply) => void;
 	reject: (error: Error) => void;
 };

@@ -46,6 +46,9 @@ type BrowserApi = {
 		goBack?: (tabId: number) => Promise<void>;
 		goForward?: (tabId: number) => Promise<void>;
 		onActivated?: Listener<unknown>;
+		onRemoved?: Listener<number> & {
+			removeListener?: (listener: (tabId: number) => void) => void;
+		};
 		onUpdated?: {
 			addListener: (
 				listener: (tabId: number, change: { url?: string }) => void,

@@ -1,8 +1,11 @@
 import {
 	RELAY_STREAM_TYPE,
-	type RelayedAsk,
 	type RelayLine,
 } from "../extension/browserLink/types";
+
+type WaitingLine = Extract<RelayLine, { waitingTo: string }>;
+
+export type RelayResult = { status: number; body: unknown };
 
 async function* linesOf(response: Response): AsyncGenerator<string> {
 	const decoder = new TextDecoder();
@@ -15,23 +18,23 @@ async function* linesOf(response: Response): AsyncGenerator<string> {
 	}
 }
 
+/** Reads until the command's result, or until another process takes the request over. */
 export async function readRelayResponse(
 	response: Response,
-	prompt: {
-		onWaiting: (wants: string, id: string, ask?: RelayedAsk) => void;
-		onAnswered: () => void;
-	},
-): Promise<{ status: number; body: unknown }> {
+	prompt: { onWaiting: (line: WaitingLine) => void; onAnswered: () => void },
+): Promise<RelayResult | "handed over"> {
 	if (!response.headers.get("content-type")?.includes(RELAY_STREAM_TYPE))
 		return {
 			status: response.status,
 			body: await response.json().catch(() => ({})),
 		};
 	for await (const text of linesOf(response)) {
+		if (!text) continue;
 		const line = JSON.parse(text) as RelayLine;
 		if ("status" in line) return line;
+		if ("handedOver" in line) return "handed over";
 		if ("answered" in line) prompt.onAnswered();
-		else prompt.onWaiting(line.waitingTo, line.id, line.ask);
+		else prompt.onWaiting(line);
 	}
 	return {
 		status: 502,

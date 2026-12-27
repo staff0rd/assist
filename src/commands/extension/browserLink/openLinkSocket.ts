@@ -1,4 +1,5 @@
 import { answerRelayRequest } from "./answerRelayRequest";
+import { openPrompts } from "./openPrompts";
 import { BROWSER_LINK_PATH } from "./types";
 
 type LinkSocketEvents = {
@@ -19,6 +20,9 @@ export function openLinkSocket(
 		"message",
 		(event) => void answerRelayRequest(ws, event.data, onAgentProfile),
 	);
-	ws.addEventListener("close", () => onClose(ws));
+	ws.addEventListener("close", () => {
+		openPrompts.closeOn(ws);
+		onClose(ws);
+	});
 	return ws;
 }

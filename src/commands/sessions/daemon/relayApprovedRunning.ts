@@ -2,6 +2,7 @@ import { approvedRunningPrefix } from "../shared/approvedRunningMessage";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
 import { deferredCommandLabel } from "./deferredCommandLabel";
 import { deliverToSession } from "./deliverToSession";
+import { isBrowserCommand } from "./isBrowserCommand";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
 
 export function relayApprovedRunning(
@@ -10,7 +11,7 @@ export function relayApprovedRunning(
 	command: PendingDeferredCommand,
 	output: string,
 ): void {
-	if (command.approved) return;
+	if (command.approved || isBrowserCommand(command)) return;
 	const line = output
 		.split("\n")
 		.slice(0, -1)

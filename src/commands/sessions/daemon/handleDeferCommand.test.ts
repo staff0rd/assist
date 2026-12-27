@@ -270,6 +270,27 @@ describe("defer-command handler", () => {
 		expect(mockRun.mock.calls[0][0].env).toEqual(env);
 	});
 
+	it("delivers a browser command's page text whole, whatever it says", () => {
+		const sdk = { send: vi.fn() };
+		const { sessions, manager } = managerWith(sdk);
+		const resume = '{"id":"r1"}';
+		handleDeferCommand({ send: vi.fn() }, manager, {
+			...request,
+			argv: ["browser", "type", "ref_1", "s3cret"],
+			env: { ASSIST_BROWSER_RESUME: resume },
+		});
+		expect(sessions.get("7")?.deferredCommands?.[0].env).toEqual({
+			ASSIST_BROWSER_RESUME: resume,
+		});
+
+		finishWith({ output: `${supersededPreviewMessage}\n`, exitCode: 0 });
+
+		expect(sdk.send).toHaveBeenCalledWith(
+			`\`assist browser type\` finished with exit code 0:\n\n${supersededPreviewMessage}`,
+		);
+		expect(mockLog.mock.calls.flat().join("\n")).not.toContain("s3cret");
+	});
+
 	it("stops tracking a superseded preview", () => {
 		const { sessions, manager } = managerWith({ send: vi.fn() });
 		handleDeferCommand({ send: vi.fn() }, manager, request);

@@ -34,7 +34,7 @@ export async function answerProbe(request: ProbeRequest): Promise<ProbeAnswer> {
 				result: {
 					decision: await showRunApproval(
 						request.code,
-						RUN_APPROVAL_TIMEOUT_MS,
+						request.untilAnswered ? undefined : RUN_APPROVAL_TIMEOUT_MS,
 						request.approval,
 					),
 					host: location.host,

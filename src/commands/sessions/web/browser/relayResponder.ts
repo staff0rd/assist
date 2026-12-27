@@ -4,27 +4,36 @@ import {
 	RELAY_STREAM_TYPE,
 	type RelayLine,
 } from "../../../extension/browserLink/types";
-import type { OnGrant } from "./createGrantListeners";
+import type { RelayListener } from "./HeldRequest";
 
-export function relayResponder(req: IncomingMessage, res: ServerResponse) {
+// why: the CLI's fetch gives up on a response that sends nothing for 5 minutes
+const STILL_OPEN_MS = 30_000;
+
+/** Answers with one JSON body, or, once the user is asked, with a line for each step. */
+export function relayResponder(
+	req: IncomingMessage,
+	res: ServerResponse,
+): RelayListener {
 	const streams = req.headers.accept?.includes(RELAY_STREAM_TYPE) === true;
-	const writeLine = (line: RelayLine) => res.write(`${JSON.stringify(line)}\n`);
+	const send = (text: string) => {
+		if (!res.writableEnded && !res.destroyed) res.write(text);
+	};
+
+	function startStream(): void {
+		res.writeHead(200, { "Content-Type": RELAY_STREAM_TYPE });
+		const timer = setInterval(() => send("\n"), STILL_OPEN_MS);
+		res.on("close", () => clearInterval(timer));
+	}
 
 	return {
-		onGrant({ state, wants, id, ask }: Parameters<OnGrant>[0]): void {
-			if (!streams || (state !== "waiting" && state !== "answered")) return;
-			if (!res.headersSent)
-				res.writeHead(200, { "Content-Type": RELAY_STREAM_TYPE });
-			writeLine(
-				state === "waiting"
-					? { waitingTo: wants, id, ask }
-					: { answered: wants },
-			);
-		},
-		respond(status: number, body: unknown): void {
-			if (!res.headersSent) return respondJson(res, status, body);
-			writeLine({ status, body });
-			res.end();
+		write(line: RelayLine): void {
+			const ends = "status" in line || "handedOver" in line;
+			if ("status" in line && !res.headersSent)
+				return respondJson(res, line.status, line.body);
+			if (!streams) return;
+			if (!res.headersSent) startStream();
+			send(`${JSON.stringify(line)}\n`);
+			if (ends) res.end();
 		},
 	};
 }

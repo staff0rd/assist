@@ -1,8 +1,9 @@
 import type { browserApi } from "../browserLink/browserApi";
 import type { RequestHooks } from "../browserLink/RequestHooks";
 import { reportPrompt } from "../browserLink/reportPrompt";
-import type { PromptAnswer } from "../browserLink/types";
+import { type PromptAnswer, SITE_GRANT_TIMEOUT_MS } from "../browserLink/types";
 import { answerSiteGrant } from "./answerSiteGrant";
+import { createGrantEnd } from "./createGrantEnd";
 import { describeAsk } from "./describeAsk";
 import { grantWants } from "./grantWants";
 import { sharedGrants } from "./sharedGrants";
@@ -21,12 +22,13 @@ export async function requestSiteGrant(
 	const wants = grantWants(request);
 	const ask = await describeAsk(api, request);
 
-	let close = (): void => undefined;
-	const closed = new Promise<"closed">((resolve) => {
-		close = () => resolve("closed");
-	});
+	const end = createGrantEnd(
+		api,
+		request.tabId,
+		hooks.untilAnswered ? undefined : SITE_GRANT_TIMEOUT_MS,
+	);
 	const answer = async (given: PromptAnswer) => {
-		if (given === "close") return close();
+		if (given === "close") return end.close();
 		if (given !== "allow" && given !== "deny")
 			throw new Error("that answer is only for a script");
 		const open = sharedGrants.get(key);
@@ -39,6 +41,6 @@ export async function requestSiteGrant(
 		return { windowId: open.windowId, overTabId: open.tabId };
 	};
 	return reportPrompt(hooks, { wants, ask, locate, answer }, () =>
-		sharedGrants.join(api, key, request, hooks, closed),
-	);
+		sharedGrants.join(api, key, request, hooks, end.ended),
+	).finally(end.stop);
 }

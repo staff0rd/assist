@@ -75,4 +75,15 @@ describe("showRunApproval", () => {
 		await expect(decision).resolves.toBe("timeout");
 		expect(shown()).toBeNull();
 	});
+
+	it("stays without a countdown when it has no time limit", async () => {
+		const decision = showRunApproval("return 1;", undefined);
+		await vi.advanceTimersByTimeAsync(5 * 60 * 60_000);
+		expect(shown()).not.toBeNull();
+		expect(view.panel().querySelector<HTMLElement>(".countdown")?.hidden).toBe(
+			true,
+		);
+		view.userClick("button.run");
+		await expect(decision).resolves.toBe("run");
+	});
 });

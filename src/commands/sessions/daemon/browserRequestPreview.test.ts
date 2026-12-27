@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
 import type { SessionClient } from "./broadcast";
+import { closeEndedSessionRequests } from "./closeEndedSessionRequests";
 import type { Session } from "./createSession";
 import { persistedOpenPreviews } from "./persistedOpenPreviews";
 import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
+import { daemonRestartInterruption } from "./SessionInterruption";
 
 vi.mock("./yoloEnabled", () => ({ yoloEnabled: () => true }));
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
@@ -105,7 +107,36 @@ describe("browser request previews", () => {
 		expect(openIds()).toEqual([]);
 	});
 
-	it("are not kept over a daemon restart, which ends their command's wait", () => {
-		expect(persistedOpenPreviews(open().session)).toBeUndefined();
+	it("keep their place over a daemon restart only when their command is run again", () => {
+		const { session } = open();
+		expect(persistedOpenPreviews(session)).toBeUndefined();
+		session.deferredCommands = [
+			{ argv: ["browser", "read"], cwd: "/repo", previewKey: "r1" },
+		];
+		expect(persistedOpenPreviews(session)).toEqual([{ previewKey: "r1" }]);
 	});
+
+	it.each([
+		["done", undefined, []],
+		["error", undefined, []],
+		["waiting", undefined, ["r1"]],
+		["done", daemonRestartInterruption(), ["r1"]],
+	] as const)(
+		"when the session is %s (interruption: %j) leave %j open",
+		(status, interrupted, left) => {
+			const { session, sent, openIds } = open({ status, interrupted });
+			closeEndedSessionRequests(session);
+			expect(openIds()).toEqual(left);
+			expect(sent).toEqual(
+				left.length > 0
+					? []
+					: [
+							expect.objectContaining({
+								dismissed: true,
+								reason: "the session ended",
+							}),
+						],
+			);
+		},
+	);
 });

@@ -1,3 +1,5 @@
+import { cutLongOutput } from "./cutLongOutput";
+import { isBrowserCommand } from "./isBrowserCommand";
 import { closedPreviewLine } from "../shared/closedPreviewMessage";
 import { supersededPreviewMessage } from "../shared/supersededPreviewMessage";
 import { daemonLog } from "./daemonLog";
@@ -25,6 +27,11 @@ export function deliverDeferredResult(
 		return;
 	}
 	if (session) untrackDeferredCommand(session, command);
+	if (isBrowserCommand(command)) {
+		const shown = { ...result, output: cutLongOutput(result.output) };
+		deliverToSession(m, id, formatDeferredResult(name, shown), label);
+		return;
+	}
 	if (
 		result.exitCode === 0 &&
 		result.output.includes(supersededPreviewMessage)

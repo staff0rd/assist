@@ -1,6 +1,12 @@
-import { createServer } from "node:http";
+import {
+	createServer,
+	type IncomingMessage,
+	type ServerResponse,
+} from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { OnGrant } from "../sessions/web/browser/createGrantListeners";
+import { grantLine } from "../sessions/web/browser/grantLine";
 import { relayResponder } from "../sessions/web/browser/relayResponder";
 import { signalBrowserPrompt } from "../sessions/signalBrowserPrompt";
 import { requestBrowser } from "./requestBrowser";
@@ -9,7 +15,18 @@ vi.mock("../sessions/signalBrowserPrompt", () => ({
 	signalBrowserPrompt: vi.fn(() => () => {}),
 }));
 
-type Relay = ReturnType<typeof relayResponder>;
+function relayOf(req: IncomingMessage, res: ServerResponse) {
+	const { write } = relayResponder(req, res);
+	return {
+		respond: (status: number, body: unknown) => write({ status, body }),
+		onGrant: (progress: Parameters<OnGrant>[0]) => {
+			const line = grantLine(progress);
+			if (line) write(line);
+		},
+	};
+}
+
+type Relay = ReturnType<typeof relayOf>;
 
 vi.mock("../sessions/daemon/readDaemonPidFile", () => ({
 	readDaemonPidFile: () => 88,
@@ -20,7 +37,7 @@ vi.mock("../../shared/loadConfig", () => ({
 }));
 
 async function serve(answer: (relay: Relay) => void) {
-	const server = createServer((req, res) => answer(relayResponder(req, res)));
+	const server = createServer((req, res) => answer(relayOf(req, res)));
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const { port } = server.address() as AddressInfo;
 	return { server, url: `http://127.0.0.1:${port}` };
@@ -30,6 +47,10 @@ const reply = { ok: true, result: { tabUrl: "", tree: "caf\u00e9" } };
 
 describe("requestBrowser", () => {
 	let close = () => {};
+	beforeEach(() => {
+		vi.stubEnv("ASSIST_SESSION", "");
+		vi.stubEnv("ASSIST_SESSION_ID", "");
+	});
 	afterEach(() => {
 		close();
 		vi.restoreAllMocks();
@@ -59,7 +80,7 @@ describe("requestBrowser", () => {
 			let body = "";
 			const server = createServer(async (req, res) => {
 				for await (const chunk of req) body += chunk;
-				relayResponder(req, res).respond(200, reply);
+				relayOf(req, res).respond(200, reply);
 			});
 			await new Promise<void>((resolve) =>
 				server.listen(0, "127.0.0.1", resolve),
@@ -70,7 +91,11 @@ describe("requestBrowser", () => {
 				{ server: `http://127.0.0.1:${port}`, browser },
 				{ op: "read" },
 			);
-			expect(JSON.parse(body)).toEqual({ op: "read", browser: sent });
+			expect(JSON.parse(body)).toEqual({
+				op: "read",
+				browser: sent,
+				...(session && web && { untilAnswered: true }),
+			});
 		},
 	);
 

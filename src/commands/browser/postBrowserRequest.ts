@@ -1,45 +1,44 @@
-import {
-	type BrowserChoice,
-	type BrowserRequest,
-	RELAY_STREAM_TYPE,
-	RUN_APPROVAL_TIMEOUT_MS,
-	SITE_GRANT_TIMEOUT_MS,
+import type {
+	BrowserChoice,
+	BrowserRequest,
 } from "../extension/browserLink/types";
-import { announcePrompt } from "./announcePrompt";
-import { readRelayResponse } from "./readRelayResponse";
-
-const CLI_TIMEOUT_MS = SITE_GRANT_TIMEOUT_MS + 75_000;
-const RUN_CLI_TIMEOUT_MS = CLI_TIMEOUT_MS + RUN_APPROVAL_TIMEOUT_MS;
+import { inWebSession } from "../sessions/shared/inWebSession";
+import { createHandover } from "./createHandover";
+import { createPromptWatch } from "./createPromptWatch";
+import type { RelayResult } from "./readRelayResponse";
+import { readWithinLimit } from "./readWithinLimit";
+import { resumedRequest } from "./resumedRequest";
+import { sendRelayRequest } from "./sendRelayRequest";
+import { serverStopped } from "./serverStopped";
 
 export async function postBrowserRequest(
 	server: string,
 	request: BrowserRequest & { browser: BrowserChoice },
-): ReturnType<typeof readRelayResponse> {
-	let release: (() => void) | undefined;
-	const onAnswered = () => {
-		release?.();
-		release = undefined;
-	};
+): Promise<RelayResult> {
+	const { after, resume } = resumedRequest.next(request.op);
+	const untilAnswered = inWebSession();
+	const handover =
+		untilAnswered && !resume
+			? createHandover(server, request.op, after)
+			: undefined;
+	const watch = createPromptWatch(server, request, handover);
+	const sent = untilAnswered ? { ...request, untilAnswered } : request;
 	try {
-		const response = await fetch(`${server}/api/browser`, {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				Accept: `${RELAY_STREAM_TYPE}, application/json`,
-			},
-			body: JSON.stringify(request),
-			signal: AbortSignal.timeout(
-				request.op === "run" ? RUN_CLI_TIMEOUT_MS : CLI_TIMEOUT_MS,
-			),
+		const result = await readWithinLimit(
+			(signal) => sendRelayRequest(server, sent, resume, signal),
+			request.op,
+			untilAnswered,
+			watch,
+		).catch((error: Error) => {
+			const stopped = serverStopped(error, watch.asking(), !!resume);
+			if (!stopped) throw error;
+			return stopped;
 		});
-		return await readRelayResponse(response, {
-			onWaiting: (wants, id, ask) => {
-				onAnswered();
-				release = announcePrompt(server, request, { wants, id, ask });
-			},
-			onAnswered,
-		});
+		// why: the daemon started a newer run of this command, which reports the result
+		if (result === "handed over" && !handover) process.exit(1);
+		await handover?.leaveIfTaken(result === "handed over");
+		return watch.explain(result as RelayResult);
 	} finally {
-		onAnswered();
+		watch.answered();
 	}
 }

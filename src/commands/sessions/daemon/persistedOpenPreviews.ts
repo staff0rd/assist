@@ -9,11 +9,14 @@ type Ranked = { item: PersistedOpenPreview; rank: number };
 export function persistedOpenPreviews(
 	session: Session,
 ): PersistedOpenPreview[] | undefined {
+	const isDeferred = (key: string | undefined) =>
+		session.deferredCommands?.some((c) => c.previewKey === key) === true;
 	const open = (session.openPreviewEntries ?? []).flatMap((e): Ranked[] => {
 		const rank = e.restoredRank ?? -1;
 		if (e.preview.kind === "show") return [{ item: { show: e.preview }, rank }];
-		// why: its command is not re-run after a restart, so nothing would reopen it
-		if (e.preview.kind === "browser-request") return [];
+		// why: only a deferred command is re-run after a restart, so nothing would reopen another's
+		if (e.preview.kind === "browser-request" && !isDeferred(e.previewKey))
+			return [];
 		return e.waiter && e.previewKey !== undefined
 			? [{ item: { previewKey: e.previewKey }, rank }]
 			: [];

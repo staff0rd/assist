@@ -3,7 +3,8 @@ export type SiteGrantOutcome =
 	| "denied"
 	| "timeout"
 	| "unopened"
-	| "closed";
+	| "closed"
+	| "tab-closed";
 
 type Waiter = {
 	windowId?: number;

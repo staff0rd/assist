@@ -1,6 +1,5 @@
 import type { browserApi } from "../browserLink/browserApi";
 import { findTab } from "../browserLink/findTab";
-import { SITE_GRANT_TIMEOUT_MS } from "../browserLink/types";
 import { openGrantWindow } from "./openGrantWindow";
 import {
 	addSiteGrantWaiter,
@@ -35,12 +34,7 @@ export async function askInWindow(
 		return decided;
 	}
 	setSiteGrantWindow(id, windowId);
-	const timer = setTimeout(
-		() => settleSiteGrant(id, "timeout"),
-		SITE_GRANT_TIMEOUT_MS,
-	);
 	const outcome = await decided;
-	clearTimeout(timer);
 	void api.windows?.remove(windowId).catch(() => undefined);
 	return outcome;
 }

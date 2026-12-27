@@ -111,7 +111,13 @@ Commands:
   browser                                Drive the Firefox profile kept for agents through the
                                          assist extension, relayed by the assist web server. `assist
                                          browser open` starts it; other connected browsers are
-                                         reached only with --browser
+                                         reached only with --browser. When a command needs the
+                                         user's permission for a site, a screenshot or a script, it
+                                         asks in Firefox. In an assist web session it also asks in
+                                         the session's preview pane, with no time limit: the command
+                                         exits with 75 at once, and its output and exit code arrive
+                                         as the session's next message once the user answers.
+                                         Elsewhere it waits up to 2 minutes for an answer in Firefox
   litellm                                LiteLLM proxy utilities
   ravendb                                RavenDB query utilities
   seq                                    Seq log query utilities
@@ -3426,7 +3432,11 @@ Options:
 Usage: assist browser [options] [command]
 
 Drive the Firefox profile kept for agents through the assist extension, relayed by the assist web
-server. `assist browser open` starts it; other connected browsers are reached only with --browser
+server. `assist browser open` starts it; other connected browsers are reached only with --browser.
+When a command needs the user's permission for a site, a screenshot or a script, it asks in Firefox.
+In an assist web session it also asks in the session's preview pane, with no time limit: the command
+exits with 75 at once, and its output and exit code arrive as the session's next message once the
+user answers. Elsewhere it waits up to 2 minutes for an answer in Firefox
 
 Options:
   -h, --help                     display help for command
@@ -3452,8 +3462,8 @@ Commands:
                                  ~/.assist/browser/<host>-<timestamp>.png and print its path
   read [options]                 Print the target tab's element tree: one line per element with its
                                  role, accessible name, ref_N id and state. On an https:// site that
-                                 is not an assist host, the first request asks you to allow assist
-                                 on that domain
+                                 is not an assist host, the first request asks the user to allow
+                                 assist on that domain
   find [options] <query>         Print the elements whose role, accessible name, text, placeholder
                                  or aria-label contains <query>, with the same ref_N ids as `assist
                                  browser read`
@@ -3488,12 +3498,13 @@ Commands:
   logins                         List the logins in `browser.logins` with when to use each and its
                                  container in the agent profile, then any other login containers
                                  there
-  run [options]                  Show a script in an approval panel on the target tab and, once the
-                                 user clicks Run, print its return value or error. The user can also
-                                 allow every script on that exact host for 1 hour, which skips the
-                                 panel until then. The script is the body of an async function:
-                                 `return` the value to print. To attach a file to a file input, use
-                                 `assist browser upload` instead: it needs no approval
+  run [options]                  Ask the user to approve a script, in a panel on the target tab and
+                                 in the session's preview pane, then run it in that tab and print
+                                 its return value or error. The user can also allow every script on
+                                 that exact host for 1 hour, which skips the approval until then.
+                                 The script is the body of an async function: `return` the value to
+                                 print. To attach a file to a file input, use `assist browser
+                                 upload` instead: it needs no approval
   console [options]              Print the target tab's recorded console warnings and errors,
                                  uncaught errors and unhandled rejections, oldest first. Recording
                                  is opt-in on the extension's options page
@@ -3607,13 +3618,13 @@ Options:
 Usage: assist browser read [options]
 
 Print the target tab's element tree: one line per element with its role, accessible name, ref_N id
-and state. On an https:// site that is not an assist host, the first request asks you to allow
+and state. On an https:// site that is not an assist host, the first request asks the user to allow
 assist on that domain
 
 Options:
   --interactive      List only controls (links, buttons, fields)
-  --frame <ref>      Print only the page embedded in the iframe with this ref, asking you to allow
-                     assist on its site if it is listed as not allowed
+  --frame <ref>      Print only the page embedded in the iframe with this ref, asking the user to
+                     allow assist on its site if it is listed as not allowed
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the
                      active tab in this session's window (with --browser, in the focused window)
   --browser <id>     Send the command to this connected browser (its id or name, as `assist browser
@@ -3836,10 +3847,11 @@ Options:
 === assist browser run --help
 Usage: assist browser run [options]
 
-Show a script in an approval panel on the target tab and, once the user clicks Run, print its return
-value or error. The user can also allow every script on that exact host for 1 hour, which skips the
-panel until then. The script is the body of an async function: `return` the value to print. To
-attach a file to a file input, use `assist browser upload` instead: it needs no approval
+Ask the user to approve a script, in a panel on the target tab and in the session's preview pane,
+then run it in that tab and print its return value or error. The user can also allow every script on
+that exact host for 1 hour, which skips the approval until then. The script is the body of an async
+function: `return` the value to print. To attach a file to a file input, use `assist browser upload`
+instead: it needs no approval
 
 Options:
   --file <script>    JavaScript file to run

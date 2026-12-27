@@ -11,14 +11,28 @@ export type OpenPrompt = {
 
 const byRequest = new Map<string, OpenPrompt>();
 
+const byLink = new Map<string, WebSocket>();
+
 /** Each relay request's open prompt. */
 export const openPrompts = {
-	/** Returns a function that forgets the prompt. */
-	add(requestId: string, prompt: OpenPrompt): () => void {
+	/** Returns a function that forgets the prompt. One given its link closes when that link does. */
+	add(requestId: string, prompt: OpenPrompt, link?: WebSocket): () => void {
 		byRequest.set(requestId, prompt);
+		if (link) byLink.set(requestId, link);
 		return () => {
-			if (byRequest.get(requestId) === prompt) byRequest.delete(requestId);
+			if (byRequest.get(requestId) !== prompt) return;
+			byRequest.delete(requestId);
+			byLink.delete(requestId);
 		};
+	},
+	// why: nobody is left to take the result, so a later answer must not run the command
+	closeOn(link: WebSocket): void {
+		for (const [requestId, from] of byLink)
+			if (from === link)
+				void byRequest
+					.get(requestId)
+					?.answer?.("close")
+					.catch(() => undefined);
 	},
 	locate: (requestId: string): PromptTarget | undefined =>
 		byRequest.get(requestId)?.locate(),

@@ -12,6 +12,9 @@ export function createPendingReplies<S>() {
 
 	const take = (id: string) => takePending(pending, id);
 
+	const startLimit = (id: string, timeoutMs: number) =>
+		setTimeout(() => take(id)?.reject(noReplyError(timeoutMs)), timeoutMs);
+
 	return {
 		send(
 			ws: S,
@@ -21,13 +24,18 @@ export function createPendingReplies<S>() {
 		): Promise<BrowserReply> {
 			const id = randomUUID();
 			return new Promise((resolve, reject) => {
-				const timer = setTimeout(() => {
-					pending.delete(id);
-					reject(noReplyError(timeoutMs));
-				}, timeoutMs);
+				const timer = startLimit(id, timeoutMs);
 				pending.set(id, { ws, owner, timer, resolve, reject });
 				write(id);
 			});
+		},
+		/** Stops the time limit while the user is asked; a new one starts once they have answered. */
+		limit(id: string, timeoutMs: number | undefined): void {
+			const entry = pending.get(id);
+			if (!entry) return;
+			clearTimeout(entry.timer);
+			entry.timer =
+				timeoutMs === undefined ? undefined : startLimit(id, timeoutMs);
 		},
 		socketOf: (id: string): S | undefined => pending.get(id)?.ws,
 		ownerOf: (id: string): WindowOwner | undefined => pending.get(id)?.owner,

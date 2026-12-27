@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerRelayRequest } from "../browserLink/answerRelayRequest";
+import { openPrompts } from "../browserLink/openPrompts";
 import type { PromptAnswer } from "../browserLink/types";
 import { listenForSiteGrants } from "./listenForSiteGrants";
 
@@ -11,6 +12,7 @@ function setup(origins = ["<all_urls>"], op = "read") {
 	const page = { url: "https://www.unsplash.com/s" };
 	const listeners: ((message: unknown) => unknown)[] = [];
 	const replies: Message[] = [];
+	const tabClosed: ((id: number) => void)[] = [];
 	const create = vi.fn().mockResolvedValue({ id: 99 });
 	const remove = vi.fn().mockResolvedValue(undefined);
 	const sendMessage = vi.fn().mockResolvedValue({
@@ -36,6 +38,9 @@ function setup(origins = ["<all_urls>"], op = "read") {
 				},
 			],
 			sendMessage,
+			onRemoved: {
+				addListener: (l: (id: number) => void) => tabClosed.push(l),
+			},
 		},
 		windows: {
 			getLastFocused: async () => ({ id: 1 }),
@@ -78,8 +83,12 @@ function setup(origins = ["<all_urls>"], op = "read") {
 		sendMessage,
 		replies,
 		responseTo,
-		request: async (id: string) => {
-			receive({ type: "request", id, op });
+		socket,
+		closeTab: () => {
+			for (const l of tabClosed) l(7);
+		},
+		request: async (id: string, untilAnswered?: boolean) => {
+			receive({ type: "request", id, op, untilAnswered });
 			await vi.waitFor(() =>
 				expect(replies).toContainEqual(
 					expect.objectContaining({ id, state: "waiting" }),
@@ -243,5 +252,57 @@ describe("answering a site request from outside Firefox", () => {
 		held.length = 0;
 		expect(await answer("r1", "allow")).toMatchObject({ ok: false });
 		await answer("r1", "deny");
+	});
+
+	it("does nothing when the tab went to another site while the user was asked", async () => {
+		const { request, answer, responseTo, page, sendMessage } = setup();
+		await request("r1");
+		page.url = "https://bank.example/";
+		sendMessage.mockClear();
+		await answer("r1", "allow");
+		expect(await responseTo("r1")).toMatchObject({
+			ok: false,
+			error: expect.stringContaining("no longer on unsplash.com"),
+		});
+		expect(sendMessage).not.toHaveBeenCalled();
+	});
+
+	it("closes, saying why, when the tab closes", async () => {
+		const { request, responseTo, closeTab, remove } = setup();
+		await request("r1", true);
+		closeTab();
+		expect(await responseTo("r1")).toMatchObject({
+			ok: false,
+			error: expect.stringContaining("the tab closed before the user answered"),
+		});
+		await vi.waitFor(() => expect(remove).toHaveBeenCalledWith(99));
+	});
+
+	it("closes a session's window when its link to assist drops, and does nothing more", async () => {
+		const { request, socket, remove, sendMessage, replies } = setup();
+		await request("r1", true);
+		sendMessage.mockClear();
+		openPrompts.closeOn(socket);
+		await vi.waitFor(() => expect(remove).toHaveBeenCalledWith(99));
+		expect(replies.at(-1)).toMatchObject({ id: "r1", ok: false });
+		expect(sendMessage).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["a session waits for hours", true, false],
+		["a command outside one waits 2 minutes", undefined, true],
+	])("%s", async (_who, untilAnswered, gaveUp) => {
+		vi.useFakeTimers();
+		try {
+			const { request, answer, replies } = setup();
+			await request("r1", untilAnswered);
+			await vi.advanceTimersByTimeAsync(gaveUp ? 120_000 : 5 * 60 * 60_000);
+			const reply = replies.find((r) => r.type === "response");
+			expect(reply !== undefined).toBe(gaveUp);
+			if (gaveUp) expect(reply?.error).toMatch(/^nobody answered the request/);
+			else expect(await answer("r1", "allow")).toMatchObject({ ok: true });
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });

@@ -18,6 +18,8 @@ function setup(stored: Record<string, unknown> = {}) {
 		...stored,
 	};
 	const listeners: Listener[] = [];
+	const page = { gone: false };
+	const tabClosed: ((id: number) => void)[] = [];
 	const replies: Message[] = [];
 	const execute = vi.fn(async () => [{ result: { value: "24" } }]);
 	const remove = vi.fn(async () => undefined);
@@ -35,7 +37,14 @@ function setup(stored: Record<string, unknown> = {}) {
 				{ id: 7, windowId: 1, active: true, url: URL_SHOWN, title: "Photos" },
 			],
 			sendMessage: async (_tab: number, message: unknown) =>
-				listeners.map((l) => l(message)).find((reply) => reply !== undefined),
+				page.gone
+					? undefined
+					: listeners
+							.map((l) => l(message))
+							.find((reply) => reply !== undefined),
+			onRemoved: {
+				addListener: (l: (id: number) => void) => tabClosed.push(l),
+			},
 		},
 		windows: {
 			getLastFocused: async () => ({ id: 1 }),
@@ -80,6 +89,10 @@ function setup(stored: Record<string, unknown> = {}) {
 			.filter((button) => button !== null)
 			.at(-1) as HTMLButtonElement;
 	return {
+		page,
+		closeTab: () => {
+			for (const l of tabClosed) l(7);
+		},
 		store,
 		replies,
 		execute,
@@ -205,6 +218,40 @@ describe("answering a script request from outside Firefox", () => {
 		expect(panels()).toHaveLength(1);
 		expect(execute).not.toHaveBeenCalled();
 		await answer("r1", "deny");
+	});
+
+	it("says so when the tab closes before an answer", async () => {
+		const { request, scriptPrompt, closeTab, response, find, execute } =
+			setup();
+		request("r1");
+		await scriptPrompt("r1");
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		closeTab();
+		expect(await response("r1")).toMatchObject({
+			ok: false,
+			error: expect.stringContaining("the page closed, reloaded or changed"),
+		});
+		expect(await find({ id: "r1", state: "answered" })).toBeTruthy();
+		expect(execute).not.toHaveBeenCalled();
+	});
+
+	it("stops waiting on a page that left without telling Firefox", async () => {
+		const { request, scriptPrompt, page, answer, replies, execute } = setup();
+		request("r1");
+		await scriptPrompt("r1");
+		page.gone = true;
+		expect(await answer("r1", "run")).toMatchObject({ ok: false });
+		await vi.waitFor(
+			() =>
+				expect(replies).toContainEqual(
+					expect.objectContaining({
+						id: "r1",
+						error: expect.stringContaining("so the script was not run"),
+					}),
+				),
+			{ timeout: 2_000 },
+		);
+		expect(execute).not.toHaveBeenCalled();
 	});
 
 	it("answers only the named one of two panels in a tab", async () => {

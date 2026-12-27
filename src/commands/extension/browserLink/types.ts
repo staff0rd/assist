@@ -94,7 +94,11 @@ type OpRequest =
 	| SigninRequest
 	| NavigateRequest;
 
-export type BrowserRequest = OpRequest & { doing?: string };
+export type BrowserRequest = OpRequest & {
+	doing?: string;
+	/** Its prompts have no time limit, because it runs in a session, which shows them in its preview pane. */
+	untilAnswered?: boolean;
+};
 
 export type BrowserOp = BrowserRequest["op"];
 
@@ -329,6 +333,9 @@ export const RAISE_PROMPT_PATH = "/api/browser/raise";
 
 export const ANSWER_PROMPT_PATH = "/api/browser/answer";
 
+/** Hands an open request on to another process of the same command. */
+export const RESUME_REQUEST_PATH = "/api/browser/resume";
+
 export const AGENT_CLAIM_PAGE = "/browser/agent";
 
 export const AGENT_CLAIMS_PATH = "/api/browser/agent-claims";
@@ -338,8 +345,11 @@ export const CONNECTED_BROWSERS_PATH = "/api/browser/connected";
 export const RELAY_STREAM_TYPE = "application/x-ndjson";
 
 export type RelayLine =
-	| { waitingTo: string; id: string; ask?: RelayedAsk }
+	/** `held`: another process can take the request over by its id. */
+	| { waitingTo: string; id: string; ask?: RelayedAsk; held?: boolean }
 	| { answered: string }
+	/** Another process of the same command now waits on the request. */
+	| { handedOver: true }
 	| { status: number; body: unknown };
 
 export const BROWSER_LINK_PATH = "/ws/browser";

@@ -16,5 +16,8 @@ export function parseBrowserRequest(body: unknown): BrowserRequest | undefined {
 	const request = parseOpRequest(fields);
 	if (!request || showsNoShade(request)) return request;
 	const doing = parseDoing(fields.doing);
-	return doing ? { ...request, doing } : undefined;
+	if (!doing) return undefined;
+	return fields.untilAnswered === true
+		? { ...request, doing, untilAnswered: true }
+		: { ...request, doing };
 }

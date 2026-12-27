@@ -32,6 +32,7 @@ const bodies = () => decide.mock.calls.map(([{ body }]) => JSON.parse(body));
 describe("askInPane", () => {
 	beforeEach(() => {
 		vi.stubEnv("ASSIST_SESSION_ID", "7");
+		vi.stubEnv("ASSIST_DEFERRED_RUN", "");
 		decide.mockReset().mockReturnValue(new Promise(() => undefined));
 		post.mockReset().mockResolvedValue({ ok: true });
 	});
@@ -127,5 +128,44 @@ describe("askInPane", () => {
 		await Promise.resolve();
 		expect(post).not.toHaveBeenCalled();
 		expect(decide).toHaveBeenCalledOnce();
+	});
+
+	it("says why the session closed the pane, which the user did not", async () => {
+		const onSessionClosed = vi.fn();
+		decide.mockResolvedValueOnce({
+			decision: "reject",
+			dismissed: true,
+			reason: "session restarted",
+		});
+		askInPane("http://s", prompt, onSessionClosed);
+		await vi.waitFor(() => expect(post).toHaveBeenCalled());
+		expect(onSessionClosed).toHaveBeenCalledWith("session restarted");
+	});
+
+	describe("in the daemon's run of the command", () => {
+		beforeEach(() => {
+			vi.stubEnv("ASSIST_DEFERRED_RUN", "1");
+			vi.spyOn(process, "exit").mockImplementation((() => {}) as never);
+		});
+		afterEach(() => vi.restoreAllMocks());
+
+		it("leaves the prompt open for the run that a restarted daemon starts", async () => {
+			decide.mockRejectedValueOnce(new Error("daemon closed"));
+			askInPane("http://s", prompt);
+			await vi.waitFor(() => expect(process.exit).toHaveBeenCalledWith(1));
+			expect(post).not.toHaveBeenCalled();
+		});
+
+		it("closes the prompt when the session is gone", async () => {
+			decide.mockRejectedValueOnce(new Error("No live session 7 for x"));
+			askInPane("http://s", prompt);
+			await vi.waitFor(() =>
+				expect(post).toHaveBeenCalledWith("http://s", "/api/browser/answer", {
+					id: "relay",
+					answer: "close",
+				}),
+			);
+			expect(process.exit).not.toHaveBeenCalled();
+		});
 	});
 });

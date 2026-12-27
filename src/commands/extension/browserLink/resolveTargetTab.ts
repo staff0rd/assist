@@ -1,8 +1,8 @@
 import { injectBrowseScript } from "../siteGrant/injectBrowseScript";
-import { requestSiteAccess } from "../siteGrant/requestSiteAccess";
 import { siteAccessError } from "../siteGrant/siteAccessError";
 import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import { activateTab } from "./activateTab";
+import { askForTabSite } from "./askForTabSite";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
 import { openedTabOverlay } from "./openedTabOverlay";
@@ -26,12 +26,9 @@ export async function resolveTargetTab(
 		await showBadgeBriefly(api, tab, request);
 	await activateTab(api, tab);
 	if (asks) {
-		const refused = await requestSiteAccess(
-			api,
-			{ domain: decision.domain, tabId: tab.id },
-			hooks,
-		);
-		if (refused) return { ok: false, tabUrl: tab.url, error: refused };
+		const allowed = await askForTabSite(api, tab, decision.domain, hooks);
+		if ("ok" in allowed) return allowed;
+		tab.url = allowed.url;
 		await showBadgeBriefly(api, tab, request);
 	}
 	// why: after the permission prompt, which a raise would delay or cover, and before loading the script, which waits for the page to load

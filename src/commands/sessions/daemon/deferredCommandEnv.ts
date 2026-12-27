@@ -1,4 +1,9 @@
-export const PERSISTED_ENV_KEYS = ["ASSIST_BACKLOG_ITEM_ID"] as const;
+import { browserResumeEnv } from "../shared/browserResumeEnv";
+
+export const PERSISTED_ENV_KEYS = [
+	"ASSIST_BACKLOG_ITEM_ID",
+	browserResumeEnv,
+] as const;
 
 export function deferredCommandEnv(
 	env: Record<string, string>,

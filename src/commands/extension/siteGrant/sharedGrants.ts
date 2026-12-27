@@ -1,5 +1,6 @@
 import type { browserApi } from "../browserLink/browserApi";
 import type { RequestHooks } from "../browserLink/RequestHooks";
+import type { GrantEnd } from "./createGrantEnd";
 import { openSharedGrant, type SharedGrant } from "./openSharedGrant";
 import { type SiteGrantOutcome, settleSiteGrant } from "./settleSiteGrant";
 import type { GrantRequest } from "./types";
@@ -22,13 +23,13 @@ export const sharedGrants = {
 		key: string,
 		request: GrantRequest,
 		hooks: RequestHooks,
-		closed: Promise<"closed">,
+		ended: Promise<GrantEnd>,
 	): Promise<SiteGrantOutcome> {
 		const grant = open.get(key) ?? openSharedGrant(api, request, hooks);
 		open.set(key, grant);
 		grant.waiting += 1;
 		try {
-			return await Promise.race([grant.outcome, closed]);
+			return await Promise.race([grant.outcome, ended]);
 		} finally {
 			grant.waiting -= 1;
 			if (grant.waiting === 0) {

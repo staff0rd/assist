@@ -8,7 +8,9 @@ import type { createGrantListeners, OnGrant } from "./createGrantListeners";
 import type { Link } from "./createLinkState";
 import type { createPendingReplies } from "./createPendingReplies";
 import type { createWindowRaises } from "./createWindowRaises";
-import { relayedAsk } from "./relayedAsk";
+import { grantForwarder } from "./grantForwarder";
+import { lostWhileAsking } from "./lostWhileAsking";
+import { sendRequest } from "./sendRequest";
 
 type Socket = { send: (data: string) => void };
 
@@ -25,21 +27,18 @@ export function askLink<S extends Socket>(
 		let asked = "";
 		const write = (id: string) => {
 			asked = id;
-			grants.listen(id, (progress) =>
-				onGrant?.({ ...progress, ask: relayedAsk(progress, link.browser) }),
-			);
-			link.ws.send(
-				JSON.stringify({
-					...request,
-					type: "request",
-					id,
-					raise: raises.offer(link.browser.id, id),
-				}),
-			);
+			const setLimit = (limited: boolean) =>
+				replies.limit(id, limited ? timeoutMs : undefined);
+			const limiter = request.untilAnswered ? setLimit : undefined;
+			grants.listen(id, grantForwarder(link.browser, onGrant, limiter));
+			sendRequest(link, id, request, raises.offer(link.browser.id, id));
 		};
 		let notice: string | undefined;
 		const reply = await replies
 			.send(link.ws, timeoutMs, write, request.owner)
+			.catch((error: Error) => {
+				throw lostWhileAsking(error, grants.waitingOn(asked)?.wants);
+			})
 			.finally(() => {
 				grants.forget(asked);
 				notice = raises.takeNotice(asked);
