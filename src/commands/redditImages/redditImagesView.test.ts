@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { openBrowser } from "../../lib/openBrowser";
 import { redditImagesView } from "./redditImagesView";
 import { chooseListenTarget } from "./view/chooseListenTarget";
 
@@ -53,4 +54,17 @@ it("says why only this computer can open the page", async () => {
 	await redditImagesView({ port: String(busyPort), open: false });
 	expect(errors[0]).toContain("Tailscale is Stopped");
 	await vi.waitFor(() => expect(process.exitCode).toBe(1));
+});
+
+it("closes the Tailscale listener when localhost's port is in use", async () => {
+	vi.mocked(chooseListenTarget).mockResolvedValue({
+		address: "127.0.0.2",
+		linkHost: "desk.example",
+		alsoLocalhost: true,
+	});
+	await redditImagesView({ port: String(busyPort), open: true });
+	await vi.waitFor(() => expect(process.exitCode).toBe(1));
+	expect(errors.join("\n")).toContain(`port ${busyPort} is already in use`);
+	expect(openBrowser).not.toHaveBeenCalled();
+	await expect(fetch(`http://127.0.0.2:${busyPort}/`)).rejects.toThrow();
 });

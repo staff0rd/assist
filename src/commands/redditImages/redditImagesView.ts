@@ -2,7 +2,7 @@ import chalk from "chalk";
 import { parsePort } from "../sessions/nodes/parsePort";
 import { chooseListenTarget } from "./view/chooseListenTarget";
 import { handleViewerRequest } from "./view/handleViewerRequest";
-import { startWebServer } from "../../shared/startWebServer";
+import { LOCALHOST, startWebServer } from "../../shared/startWebServer";
 
 function fail(message: string): void {
 	console.error(chalk.red(`Error: ${message}`));
@@ -20,24 +20,39 @@ export async function redditImagesView(options: {
 		fail((error as Error).message);
 		return;
 	}
-	const { localOnlyReason, ...target } = await chooseListenTarget();
+	const { localOnlyReason, alsoLocalhost, ...target } =
+		await chooseListenTarget();
 	if (localOnlyReason)
 		console.error(
 			chalk.yellow(`Only this computer can open the page: ${localOnlyReason}`),
+		);
+	const open = options.open !== false;
+	const reportListenError = (address: string, error: NodeJS.ErrnoException) =>
+		fail(
+			error.code === "EADDRINUSE"
+				? `port ${port} is already in use; choose another with --port`
+				: `could not listen on ${address}:${port}: ${error.message}`,
 		);
 	const server = startWebServer(
 		"Reddit images",
 		port,
 		handleViewerRequest,
 		undefined,
-		options.open !== false,
+		open && !alsoLocalhost,
 		target,
 	);
-	server.on("error", (error: NodeJS.ErrnoException) =>
-		fail(
-			error.code === "EADDRINUSE"
-				? `port ${port} is already in use; choose another with --port`
-				: `could not listen on ${target.address}:${port}: ${error.message}`,
-		),
-	);
+	server.on("error", (error) => reportListenError(target.address, error));
+	if (!alsoLocalhost) return;
+	server.on("listening", () => {
+		startWebServer(
+			"On this computer",
+			port,
+			handleViewerRequest,
+			undefined,
+			open,
+		).on("error", (error) => {
+			server.close();
+			reportListenError(LOCALHOST.address, error);
+		});
+	});
 }
