@@ -7,10 +7,11 @@ import { loadFeedPage } from "./loadFeedPage";
 import { nextFeedUrl } from "./nextFeedUrl";
 import { readFeedPage } from "./readFeedPage";
 
-/** Adds `wanted` new images to the index, following the feed from its first page; throws when it stops short. */
+/** Adds `wanted` new images of at least `minSize` to the index, following the feed from its first page; throws when it stops short. */
 export async function collectImages(
 	index: ImageIndex,
 	wanted: number,
+	minSize: number,
 ): Promise<void> {
 	const seen = new Set([
 		...index.images.map(({ sourceUrl }) => sourceUrl),
@@ -21,10 +22,10 @@ export async function collectImages(
 	for (let page = 0; page < MAX_PAGES; page += 1) {
 		dailyDownloads.requireRoom(index);
 		const loaded = await loadFeedPage(url);
-		for (const image of readFeedPage(loaded)) {
+		for (const image of readFeedPage(loaded, minSize)) {
 			if (seen.has(image.sourceUrl)) continue;
 			seen.add(image.sourceUrl);
-			if (await collectImage(index, image)) missing -= 1;
+			if (await collectImage(index, image, minSize)) missing -= 1;
 			if (missing === 0) return;
 		}
 		url = nextFeedUrl(loaded.html);

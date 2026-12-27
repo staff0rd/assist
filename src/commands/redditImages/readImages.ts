@@ -1,4 +1,5 @@
 import { collectShortfall } from "./collectShortfall";
+import { DEFAULT_MIN_SIZE } from "./constants";
 import { imageIndex, type StoredImage } from "./imageIndex";
 import { storedImages } from "./storedImages";
 import { withReadLock } from "./withReadLock";
@@ -23,13 +24,17 @@ function describeImage(image: StoredImage): ReadImage {
 	return { path: storedImages.pathOf(image), ...rest };
 }
 
-/** Up to `count` stored images, new ones first and then those served longest ago, after collecting any missing new ones. */
-export function readImages(count: number): Promise<ReadResult> {
+/** Up to `count` stored images of at least `minSize`, new ones first and then those served longest ago, after collecting any missing new ones. */
+export function readImages(
+	count: number,
+	minSize = DEFAULT_MIN_SIZE,
+): Promise<ReadResult> {
 	return withReadLock(async () => {
 		const index = imageIndex.load();
-		const stop = await collectShortfall(index, count);
+		const stop = await collectShortfall(index, count, minSize);
 		const chosen = storedImages
 			.list(index)
+			.filter(storedImages.isAtLeast(minSize))
 			.sort((a, b) => (a.servedAt ?? 0) - (b.servedAt ?? 0))
 			.slice(0, count);
 		const result: ReadResult = { images: chosen.map(describeImage) };

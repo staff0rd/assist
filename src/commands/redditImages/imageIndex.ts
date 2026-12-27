@@ -20,7 +20,7 @@ const storedImageSchema = z.object({
 
 const indexSchema = z.object({
 	images: z.array(storedImageSchema),
-	/** Source URLs downloaded once and not kept. */
+	/** Source URLs downloaded once and not kept. `small` is no longer added: it marks images under 1080 pixels deleted before sizes were stored. */
 	rejected: z.record(z.string(), z.enum(["small", "duplicate", "unsupported"])),
 	downloads: z.object({ day: z.string(), count: z.number() }),
 	/** Set at a block and kept until the user clears it; `at` is in milliseconds. */

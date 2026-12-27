@@ -188,31 +188,80 @@ describe("readImages", () => {
 		expect(names((await readImages(1)).images)).toEqual(["c"]);
 	});
 
-	it("rejects small, duplicate and unreadable images, and does not download them again", async () => {
-		feedOf(["small", "a", "copy", "odd"]);
+	it("rejects duplicate and unreadable images, and does not download them again", async () => {
+		feedOf(["a", "copy", "odd"]);
 		originals({
-			small: png(1079, 4000),
 			a: png(1080, 1080),
 			copy: png(1080, 1080),
 			odd: Buffer.alloc(64),
 		});
-		const first = await readImages(4);
+		const first = await readImages(3);
 		expect(first.images.map(({ sourceUrl }) => sourceUrl)).toEqual([
 			source("a"),
 		]);
 		expect(first.shortfall).toEqual({
 			repeated: 0,
-			missing: 3,
+			missing: 2,
 			reason: "the r/whatthefrockk feed has no more new images",
 		});
 		expect(imageIndex.load().rejected).toEqual({
-			[source("small")]: "small",
 			[source("copy")]: "duplicate",
 			[source("odd")]: "unsupported",
 		});
-		expect(imageIndex.load().downloads.count).toBe(4);
-		await readImages(4);
-		expect(downloadOriginal).toHaveBeenCalledTimes(4);
+		expect(imageIndex.load().downloads.count).toBe(3);
+		await readImages(3);
+		expect(downloadOriginal).toHaveBeenCalledTimes(3);
+	});
+
+	it("stores an image too small for the read, and returns it to a lower minimum without a download", async () => {
+		feedOf(["small", "a"]);
+		originals({ small: png(4000, 800), a: png(1080, 1080) });
+		const first = await readImages(1);
+		expect(names(first.images)).toEqual(["a"]);
+		expect(first.shortfall).toBeUndefined();
+		expect(downloadOriginal).toHaveBeenCalledTimes(2);
+		expect(imageIndex.load()).toMatchObject({
+			rejected: {},
+			downloads: { count: 2 },
+		});
+
+		vi.clearAllMocks();
+		const second = await readImages(1, 800);
+		expect(second.images).toMatchObject([
+			{ sourceUrl: source("small"), width: 4000, height: 800 },
+		]);
+		expect(second.shortfall).toBeUndefined();
+		expect(loadFeedPage).not.toHaveBeenCalled();
+		expect(downloadOriginal).not.toHaveBeenCalled();
+	});
+
+	it("leaves out images under the minimum, new or repeated", async () => {
+		feedOf(["small", "a"]);
+		originals({ small: png(800, 800), a: png(1080, 1080) });
+		await readImages(2, 800);
+
+		const byDefault = await readImages(2);
+		expect(names(byDefault.images)).toEqual(["a"]);
+		expect(byDefault.shortfall).toMatchObject({ repeated: 1, missing: 1 });
+		expect(names((await readImages(2, 801)).images)).toEqual(["a"]);
+		expect(names((await readImages(2, 800)).images).sort()).toEqual([
+			"a",
+			"small",
+		]);
+		expect((await readImages(1, 1081)).images).toEqual([]);
+		expect(downloadOriginal).toHaveBeenCalledTimes(2);
+	});
+
+	it("does not download an image the page shows is too small until a lower minimum allows it", async () => {
+		const preview = `<img width="800" height="1200" src="https://preview.redd.it/x-v0-small.png?width=640">`;
+		vi.mocked(loadFeedPage).mockResolvedValue({
+			url,
+			html: pageOf(["small"]).replace("<img", `${preview}<img`),
+		});
+		originals({ small: png(800, 1200) });
+		expect((await readImages(1)).images).toEqual([]);
+		expect(downloadOriginal).not.toHaveBeenCalled();
+		expect(names((await readImages(1, 800)).images)).toEqual(["small"]);
 	});
 
 	it("stops at the first block and returns what is stored", async () => {

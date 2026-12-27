@@ -8,12 +8,12 @@ import { redditImagesStatus } from "./redditImagesStatus";
 let dir: string;
 const printed: string[] = [];
 
-function image(name: string, servedAt?: number) {
+function image(name: string, servedAt?: number, width = 1080) {
 	writeFileSync(join(dir, "reddit-images", name), name);
 	return {
 		file: name,
 		sha256: name,
-		width: 1080,
+		width,
 		height: 1920,
 		sourceUrl: `https://i.redd.it/${name}`,
 		postUrl: "",
@@ -42,6 +42,7 @@ it("reports an empty store", () => {
 	expect(printed).toEqual([
 		"stored: 0",
 		"not yet returned: 0",
+		"stored but under 1080 pixels: 0",
 		"downloads today: 0 of 50",
 		"block: none",
 	]);
@@ -52,7 +53,11 @@ it("reports stored and unserved images, and a block with how to clear it", () =>
 	const url = "https://i.redd.it/c.png";
 	const block = { reason: "HTTP 429", url, at: 1_000 };
 	imageIndex.save({
-		images: [image("a.png", 1), image("b.png")],
+		images: [
+			image("a.png", 1),
+			image("b.png"),
+			image("d.png", undefined, 1079),
+		],
 		rejected: {},
 		downloads: { day: "2020-01-01", count: 9 },
 		block,
@@ -61,11 +66,13 @@ it("reports stored and unserved images, and a block with how to clear it", () =>
 	expect(JSON.parse(printed[0])).toEqual({
 		stored: 2,
 		unserved: 1,
+		smaller: 1,
 		downloadsToday: 0,
 		dailyCap: 50,
 		block,
 	});
 	redditImagesStatus({});
+	expect(printed).toContain("stored but under 1080 pixels: 1");
 	expect(printed.at(-1)).toMatch(
 		/^block: HTTP 429 at .*`assist reddit-images resume`.*c\.png/,
 	);

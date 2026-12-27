@@ -1,4 +1,3 @@
-import { MIN_SHORT_SIDE } from "./constants";
 import { tagAttributes } from "./tagAttributes";
 
 export type PostImage = {
@@ -16,13 +15,16 @@ const ORIGINAL = /^https:\/\/i\.redd\.it\/[\w-]+\.(?:jpe?g|png|webp)$/i;
 
 const PREVIEW = /^https:\/\/preview\.redd\.it\/(?:[^?]*-)?(\w+\.\w+)(?:\?|$)/;
 
-/** Files whose previews state an original too small to keep, which saves downloading them. */
-function smallFiles(images: Record<string, string>[]): Set<string> {
+/** Files whose previews state an original under `minSize`, which saves downloading them. */
+function smallFiles(
+	images: Record<string, string>[],
+	minSize: number,
+): Set<string> {
 	return new Set(
 		images
 			.filter(
 				({ width, height }) =>
-					Math.min(Number(width), Number(height)) < MIN_SHORT_SIDE,
+					Math.min(Number(width), Number(height)) < minSize,
 			)
 			.flatMap(
 				(image) =>
@@ -31,9 +33,13 @@ function smallFiles(images: Record<string, string>[]): Set<string> {
 	);
 }
 
-function originalsIn(post: Record<string, string>, body: string): string[] {
+function originalsIn(
+	post: Record<string, string>,
+	body: string,
+	minSize: number,
+): string[] {
 	const images = [...body.matchAll(IMG)].map(([, tag]) => tagAttributes(tag));
-	const small = smallFiles(images);
+	const small = smallFiles(images, minSize);
 	const sources = [post["content-href"], ...images.map(({ src }) => src)];
 	return [...new Set(sources)].filter(
 		(url) =>
@@ -43,8 +49,11 @@ function originalsIn(post: Record<string, string>, body: string): string[] {
 	);
 }
 
-/** The feed's posts and, for each r/whatthefrockk one, its original images. */
-export function extractPostImages(html: string): {
+/** The feed's posts and, for each r/whatthefrockk one, its original images not stated to be under `minSize`. */
+export function extractPostImages(
+	html: string,
+	minSize: number,
+): {
 	posts: number;
 	images: PostImage[];
 } {
@@ -56,7 +65,7 @@ export function extractPostImages(html: string): {
 				post.permalink?.startsWith("/r/whatthefrockk/comments/"),
 		);
 	const images = posts.flatMap(({ post, body }) =>
-		originalsIn(post, body).map((sourceUrl) => ({
+		originalsIn(post, body, minSize).map((sourceUrl) => ({
 			sourceUrl,
 			postUrl: new URL(post.permalink, "https://www.reddit.com").href,
 			postTitle: post["post-title"] ?? "",

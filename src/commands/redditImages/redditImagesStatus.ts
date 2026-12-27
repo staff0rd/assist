@@ -1,6 +1,6 @@
 import chalk from "chalk";
 import { collectionBlock } from "./collectionBlock";
-import { DAILY_CAP } from "./constants";
+import { DAILY_CAP, DEFAULT_MIN_SIZE } from "./constants";
 import { dailyDownloads } from "./dailyDownloads";
 import { type ImageIndex, imageIndex } from "./imageIndex";
 import { storedImages } from "./storedImages";
@@ -14,10 +14,12 @@ export function redditImagesStatus(options: { json?: boolean }): void {
 		process.exitCode = 1;
 		return;
 	}
-	const images = storedImages.list(index);
+	const all = storedImages.list(index);
+	const images = all.filter(storedImages.isAtLeast(DEFAULT_MIN_SIZE));
 	const status = {
 		stored: images.length,
 		unserved: images.filter(storedImages.isUnserved).length,
+		smaller: all.length - images.length,
 		downloadsToday: dailyDownloads.today(index),
 		dailyCap: DAILY_CAP,
 		block: index.block,
@@ -28,6 +30,7 @@ export function redditImagesStatus(options: { json?: boolean }): void {
 	}
 	console.log(`stored: ${status.stored}`);
 	console.log(`not yet returned: ${status.unserved}`);
+	console.log(`stored but under ${DEFAULT_MIN_SIZE} pixels: ${status.smaller}`);
 	console.log(`downloads today: ${status.downloadsToday} of ${DAILY_CAP}`);
 	console.log(`block: ${collectionBlock.stop(index)?.message ?? "none"}`);
 }

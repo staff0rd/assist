@@ -14,11 +14,12 @@ function describeShortfall({ images, shortfall }: ReadResult): string {
 
 export async function redditImagesRead(options: {
 	count: number;
+	minSize: number;
 	json?: boolean;
 }): Promise<void> {
 	let result: ReadResult;
 	try {
-		result = await readImages(options.count);
+		result = await readImages(options.count, options.minSize);
 	} catch (error) {
 		console.error(chalk.red(`Error: ${(error as Error).message}`));
 		process.exitCode = 1;

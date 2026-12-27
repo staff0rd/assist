@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { lazyAction } from "../shared/lazyAction";
 import { parseTopCount } from "./github/parseTopCount";
+import { DEFAULT_MIN_SIZE } from "./redditImages/constants";
 
 export function registerRedditImages(program: Command): void {
 	const command = program
@@ -12,9 +13,15 @@ export function registerRedditImages(program: Command): void {
 	command
 		.command("read")
 		.description(
-			"Print the absolute paths of stored images, those no read has returned yet first. When fewer than --count of those are stored, first collects the missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading at most 50 a day. If there are still too few, adds the images returned longest ago. Says on stderr how many are repeated or missing and why, and exits non-zero only when there are none to return. When Reddit or i.redd.it blocks a request, collection stays paused until `assist reddit-images resume`",
+			"Print the absolute paths of stored images, those no read has returned yet first. When fewer than --count of those are stored at --min-size or larger, first collects the missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading at most 50 a day. If there are still too few, adds the images returned longest ago. Says on stderr how many are repeated or missing and why, and exits non-zero only when there are none to return. When Reddit or i.redd.it blocks a request, collection stays paused until `assist reddit-images resume`",
 		)
 		.option("--count <n>", "How many images to return", parseTopCount, 1)
+		.option(
+			"--min-size <pixels>",
+			"Return only images whose short side is at least this many pixels; applies to this read only",
+			parseTopCount,
+			DEFAULT_MIN_SIZE,
+		)
 		.option(
 			"--json",
 			"Print each image's path, size, source URL, post link and post title, and any shortfall of new images with its reason",
@@ -29,7 +36,7 @@ export function registerRedditImages(program: Command): void {
 	command
 		.command("status")
 		.description(
-			"Show how many images are stored, how many of those no read has returned yet, today's downloads against the daily limit, and any block that has paused collection. Makes no request and never collects",
+			`Show how many images of at least ${DEFAULT_MIN_SIZE} pixels on the short side are stored, how many of those no read has returned yet, how many smaller ones are stored, today's downloads against the daily limit, and any block that has paused collection. Makes no request and never collects`,
 		)
 		.option(
 			"--json",

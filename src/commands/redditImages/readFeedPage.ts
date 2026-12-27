@@ -24,13 +24,10 @@ function requireFeedUrl(url: string): void {
 }
 
 /** The images on a loaded feed page; throws when it is a block, is not signed out, or has no posts. */
-export function readFeedPage({
-	url,
-	html,
-}: {
-	url: string;
-	html: string;
-}): PostImage[] {
+export function readFeedPage(
+	{ url, html }: { url: string; html: string },
+	minSize: number,
+): PostImage[] {
 	requireFeedUrl(url);
 	// why: Reddit's scripts name its block messages on every page
 	const markup = html.replace(/<script\b.*?<\/script>/gis, "");
@@ -41,7 +38,7 @@ export function readFeedPage({
 			"Reddit returned a block or check page instead of the feed",
 			url,
 		);
-	const { posts, images } = extractPostImages(markup);
+	const { posts, images } = extractPostImages(markup, minSize);
 	// why: before the sign-in check, since a block page may lack the log-in button too
 	if (posts === 0 && BLOCK_TEXT.test(markup))
 		throw new CollectionStopError(
