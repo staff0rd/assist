@@ -1,3 +1,10 @@
+# [0.1439.0](https://github.com/staff0rd/assist/compare/v0.1438.0...v0.1439.0) (2026-12-27)
+
+
+### Features
+
+* pause reddit collection at a block ([6718f51](https://github.com/staff0rd/assist/commit/6718f51e7e813211928ae36200e98f672d330562))
+
 # [0.1438.0](https://github.com/staff0rd/assist/compare/v0.1437.0...v0.1438.0) (2026-12-27)
 
 
