@@ -1,3 +1,4 @@
+import Box from "@mui/material/Box";
 import MenuItem from "@mui/material/MenuItem";
 import { useHighlightScroll } from "../useHighlightScroll";
 import { repoName } from "../repoName";
@@ -32,7 +33,17 @@ export function RepoMenuItem({
 				...(highlighted && { bgcolor: "action.hover" }),
 			}}
 		>
-			{repoName(cwd)}
+			<Box
+				component="span"
+				sx={{
+					minWidth: 0,
+					overflow: "hidden",
+					textOverflow: "ellipsis",
+					whiteSpace: "nowrap",
+				}}
+			>
+				{repoName(cwd)}
+			</Box>
 		</MenuItem>
 	);
 }

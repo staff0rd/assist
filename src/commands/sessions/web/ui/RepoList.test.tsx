@@ -92,3 +92,13 @@ describe("RepoList filtering", () => {
 		expect(screen.queryByText("home")).toBeNull();
 	});
 });
+
+describe("RepoList overflow", () => {
+	it("never scrolls the dropdown horizontally", () => {
+		const { input } = renderList([
+			"/repos/a-very-long-repository-name-that-overflows",
+		]);
+		const paper = input.closest(".MuiPaper-root") as HTMLElement;
+		expect(getComputedStyle(paper).overflowX).toBe("hidden");
+	});
+});

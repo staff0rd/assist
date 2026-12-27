@@ -9,6 +9,7 @@ import { useListKeyboardNav } from "./useListKeyboardNav";
 
 const menuSx: SxProps<Theme> = {
 	...dropdownStyle,
+	overflowX: "hidden",
 } as SxProps<Theme>;
 
 export function RepoList({
