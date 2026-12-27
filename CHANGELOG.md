@@ -1,3 +1,12 @@
+# [0.1441.0](https://github.com/staff0rd/assist/compare/v0.1440.0...v0.1441.0) (2026-12-27)
+
+
+### Features
+
+* drop signed extension downloads ([742a0af](https://github.com/staff0rd/assist/commit/742a0af6791b82e9d15e215ba6298066f80301b5))
+* recover small reddit images ([3220595](https://github.com/staff0rd/assist/commit/32205950d12b10e12e37cec9dca388a4bf38c77f))
+* require all-sites Firefox access ([4257a7f](https://github.com/staff0rd/assist/commit/4257a7f65a97a04ef184ddd07d73ac425ea0e6fd))
+
 # [0.1440.0](https://github.com/staff0rd/assist/compare/v0.1439.1...v0.1440.0) (2026-12-27)
 
 
