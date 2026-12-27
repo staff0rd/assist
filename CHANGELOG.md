@@ -1,3 +1,10 @@
+## [0.1444.4](https://github.com/staff0rd/assist/compare/v0.1444.3...v0.1444.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* count a zombie Firefox as quit ([ca8fb6a](https://github.com/staff0rd/assist/commit/ca8fb6ac5b7dc019ae3903a1796b4654070bd1c2))
+
 ## [0.1444.3](https://github.com/staff0rd/assist/compare/v0.1444.2...v0.1444.3) (2026-12-27)
 
 
