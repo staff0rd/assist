@@ -1,3 +1,10 @@
+## [0.1439.1](https://github.com/staff0rd/assist/compare/v0.1439.0...v0.1439.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep reddit reads up on failures ([6e51f3e](https://github.com/staff0rd/assist/commit/6e51f3ed5c16968dff1a72c4713cc0eaf8617e1a))
+
 # [0.1439.0](https://github.com/staff0rd/assist/compare/v0.1438.0...v0.1439.0) (2026-12-27)
 
 
