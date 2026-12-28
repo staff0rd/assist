@@ -1,6 +1,6 @@
 ## Authoring the docs site
 
-An [Astro Starlight](https://starlight.astro.build/) site: pages in `src/content/docs/`, PNGs in `public/screenshots/`. Install its dependencies once with `npm run docs:install`.
+An [Astro Starlight](https://starlight.astro.build/) site: pages in `src/content/docs/`, images in the separate `staff0rd/assist-docs` repo (see [Images](#images)). Install its dependencies once with `npm run docs:install`.
 
 ### Pages
 
@@ -51,11 +51,19 @@ Setup steps:
 
 Screenshots sharing a scene and setup are captured together. Between states the capture repos' working copies are reset, sessions are drained, `~/.assist.yml` is restored, the backlog, backups, usage and repo config tables are emptied, and the web server restarts after a `sandboxOrigin` state or before an `openPr` or `gh` one, since it caches origins and `gh` output.
 
+### Images
+
+`public/screenshots/` and `public/og.png` come from [`staff0rd/assist-docs`](https://github.com/staff0rd/assist-docs) and are ignored here; `docs/images.json` names the commit to use. Building, previewing or capturing fetches that commit when it isn't already here, and keeps images you captured, changed or deleted but haven't published. A deleted image that a page still uses comes back.
+
+Once image changes are approved, and before committing the pages, run `npm run docs:publish-images`. It pushes this worktree's added, changed and removed images on top of the latest `assist-docs` and updates `docs/images.json`; commit that with the pages. It is refused while the docs are locked.
+
+If `docs/images.json` conflicts in a merge, keep whichever commit is later in `assist-docs`: each publish builds on the one before, so the later one has both sides' images.
+
 ### Recapture
 
 Before recapturing, run `docker info`. If it fails, do not start the capture: stop and ask the user to start Docker (on WSL, enable the distro under Docker Desktop → Settings → Resources → WSL integration), and wait for them to confirm.
 
-`npm run docs:capture [-- <file.png>...] [--skip-build] [--keep-home]` builds assist and, in a temporary `HOME` with a throwaway Postgres container (Docker), clones of `staff0rd/sandbox` plus local `api` and `website` repos, and the real daemon and web server on a free port, captures with Playwright (`npx playwright install chromium` once). A failed screenshot doesn't stop the run: the page at the failure is saved as `failed-<file>` in the OS temp directory, and the run ends listing every failure. Commit the changed PNGs.
+`npm run docs:capture [-- <file.png>...] [--skip-build] [--keep-home]` builds assist and, in a temporary `HOME` with a throwaway Postgres container (Docker), clones of `staff0rd/sandbox` plus local `api` and `website` repos, and the real daemon and web server on a free port, captures with Playwright (`npx playwright install chromium` once). A failed screenshot doesn't stop the run: the page at the failure is saved as `failed-<file>` in the OS temp directory, and the run ends listing every failure. Then publish the changed images.
 
 ### Preview
 
