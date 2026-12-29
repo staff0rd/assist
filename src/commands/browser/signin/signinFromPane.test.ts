@@ -1,0 +1,356 @@
+// @vitest-environment jsdom
+// @vitest-environment-options {"url":"https://github.com/login"}
+import { EventEmitter } from "node:events";
+import { createServer, type RequestListener } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { answerBrowserProbes } from "../../extension/browserLink/answerBrowserProbes";
+import { answerRelayRequest } from "../../extension/browserLink/answerRelayRequest";
+import { runBrowserRequest } from "../../extension/browserLink/runBrowserRequest";
+import type { PreviewOutcome } from "../../sessions/shared/PreviewOutcome";
+import { requestPreviewDecision } from "../../sessions/shared/requestPreviewDecision";
+import { sendDeferCommand } from "../../sessions/shared/sendDeferCommand";
+import { answerBrowserPrompt } from "../../sessions/web/browser/answerBrowserPrompt";
+import { browserLink } from "../../sessions/web/browser/browserLink";
+import { browserRelay } from "../../sessions/web/browser/browserRelay";
+import type * as Links from "../../sessions/web/browser/createBrowserLink";
+import { resumeBrowserRequest } from "../../sessions/web/browser/resumeBrowserRequest";
+import { submitBrowserSignin } from "../../sessions/web/browser/submitBrowserSignin";
+import { resumedRequest } from "../resumedRequest";
+import { browserSignin } from "./browserSignin";
+import { createOpRunner } from "./createOpRunner";
+
+vi.mock("../../sessions/web/browser/browserLink", async () => {
+	const { createBrowserLink } = await vi.importActual<typeof Links>(
+		"../../sessions/web/browser/createBrowserLink",
+	);
+	return { browserLink: createBrowserLink() };
+});
+vi.mock("../../sessions/shared/sendDeferCommand", () => ({
+	sendDeferCommand: vi.fn(),
+}));
+vi.mock("../../sessions/shared/requestPreviewDecision", () => ({
+	requestPreviewDecision: vi.fn(),
+}));
+vi.mock("../../sessions/signalBrowserPrompt", () => ({
+	signalBrowserPrompt: () => () => {},
+}));
+vi.mock("../../sessions/daemon/readDaemonPidFile", () => ({
+	readDaemonPidFile: () => 88,
+}));
+vi.mock("../../../shared/loadConfig", () => ({
+	loadConfig: () => ({ browser: { agentProfile: "agent" } }),
+}));
+vi.mock("../../extension/browserLink/showMouseAt", () => ({
+	showMouseAt: vi.fn(async () => undefined),
+}));
+vi.mock("./createOpRunner", () => ({ createOpRunner: vi.fn() }));
+
+const USERNAME = "sam@example.com";
+const PASSWORD = "hunter2-Sup3rSecret";
+
+const routes: Record<string, RequestListener> = {
+	"/api/browser": browserRelay,
+	"/api/browser/resume": resumeBrowserRequest,
+	"/api/browser/answer": answerBrowserPrompt,
+	"/api/browser/signin": submitBrowserSignin,
+};
+
+type Listener = (message: unknown) => unknown;
+
+/** Firefox with the extension's real background and page code, linked to the web server. */
+function openFirefox({ outdated = false } = {}) {
+	const tab = {
+		id: 7,
+		windowId: 1,
+		active: true,
+		url: "https://github.com/login",
+		title: "Sign in to GitHub",
+	};
+	const page: Listener[] = [];
+	const toServer: string[] = [];
+	vi.stubGlobal("browser", {
+		runtime: {
+			getManifest: () => ({ version: "1.0.0" }),
+			getURL: (path: string) => `https://x/${path}`,
+			onMessage: { addListener: (l: Listener) => page.push(l) },
+		},
+		tabs: {
+			query: async () => [tab],
+			sendMessage: async (_tab: number, message: unknown) =>
+				page.map((l) => l(message)).find((reply) => reply !== undefined),
+		},
+		windows: { getLastFocused: async () => ({ id: 1 }) },
+		permissions: {
+			contains: async () => true,
+			getAll: async () => ({ origins: ["<all_urls>"] }),
+		},
+		storage: {
+			local: {
+				get: async () => ({ siteGrants: { "github.com": 1 } }),
+				set: async () => undefined,
+			},
+		},
+		scripting: { executeScript: async () => [] },
+	});
+	answerBrowserProbes();
+	const server = new EventEmitter();
+	const socket = {
+		readyState: 1,
+		send(data: string) {
+			toServer.push(data);
+			server.emit(
+				"message",
+				outdated ? data.replace(',"signinForm":true', "") : data,
+			);
+		},
+	} as unknown as WebSocket;
+	browserLink.attach(
+		Object.assign(server, {
+			send: (data: string) =>
+				void answerRelayRequest(socket, data, async () => undefined),
+		}) as never,
+	);
+	server.emit(
+		"message",
+		JSON.stringify({
+			type: "hello",
+			version: "1.0.0",
+			browser: { id: "a", name: "Firefox" },
+		}),
+	);
+	return { tab, toServer, quit: () => server.emit("close") };
+}
+
+const input = (id: string) => document.getElementById(id) as HTMLInputElement;
+
+describe("signing in to github.com from the preview pane", () => {
+	let url = "";
+	let stopServer = () => {};
+	let firefox: ReturnType<typeof openFirefox>;
+	let answerPane: (outcome: PreviewOutcome) => void;
+	const printed: string[] = [];
+	const submitted = vi.fn();
+
+	beforeEach(async () => {
+		vi.stubEnv("ASSIST_SESSION", "1");
+		vi.stubEnv("ASSIST_SESSION_ID", "7");
+		vi.stubEnv("ASSIST_DEFERRED_RUN", "");
+		resumedRequest.reset();
+		printed.length = 0;
+		submitted.mockReset();
+		for (const method of ["log", "error", "warn", "info", "debug"] as const)
+			vi.spyOn(console, method).mockImplementation(
+				(...args: unknown[]) => void printed.push(args.join(" ")),
+			);
+		vi.spyOn(process, "exit").mockImplementation((code) => {
+			throw new Error(`exit ${code}`);
+		});
+		vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+		vi.mocked(createOpRunner).mockReset();
+		vi.mocked(sendDeferCommand).mockReset();
+		vi.mocked(requestPreviewDecision)
+			.mockReset()
+			.mockImplementation(
+				() => new Promise((resolve) => (answerPane = resolve)),
+			);
+		document.body.innerHTML = `
+			<form>
+				<input id="user" name="login" autocomplete="username">
+				<input id="pass" type="password">
+				<button>Sign in</button>
+			</form>`;
+		document.querySelector("form")?.addEventListener("submit", (event) => {
+			event.preventDefault();
+			submitted(input("user").value, input("pass").value);
+			document.body.innerHTML = "<h1>Dashboard</h1>";
+		});
+		const server = createServer((req, res) =>
+			routes[req.url ?? ""]?.(req, res),
+		);
+		await new Promise<void>((resolve) =>
+			server.listen(0, "127.0.0.1", resolve),
+		);
+		url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+		stopServer = () => {
+			server.closeAllConnections();
+			server.close();
+		};
+		firefox = openFirefox();
+	});
+	afterEach(() => {
+		firefox.quit();
+		stopServer();
+		vi.unstubAllGlobals();
+		vi.unstubAllEnvs();
+		vi.restoreAllMocks();
+	});
+
+	const signin = () =>
+		browserSignin({ server: url, browser: "a", doing: "Checking the build" });
+
+	/** Runs the command as the agent does, then again as the daemon does, and waits for its form. */
+	async function askToSignIn() {
+		let daemonRun = Promise.resolve();
+		vi.mocked(sendDeferCommand).mockImplementation(async ({ env }) => {
+			vi.stubEnv("ASSIST_DEFERRED_RUN", "1");
+			for (const [key, value] of Object.entries(env ?? {}))
+				vi.stubEnv(key, value);
+			resumedRequest.reset();
+			daemonRun = signin();
+			daemonRun.catch(() => undefined);
+			return { accepted: true };
+		});
+		await expect(signin()).rejects.toThrow("exit");
+		expect(process.exit).toHaveBeenCalledWith(75);
+		await vi.waitFor(() => expect(requestPreviewDecision).toHaveBeenCalled());
+		const [asked] = vi.mocked(requestPreviewDecision).mock.calls[0];
+		return { result: daemonRun, asked, body: JSON.parse(asked.body) };
+	}
+
+	async function send(request: string, fields: object, origin = url) {
+		const response = await fetch(`${url}/api/browser/signin`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json", Origin: origin },
+			body: JSON.stringify({ request, ...fields }),
+		});
+		return { status: response.status, text: await response.text() };
+	}
+
+	const details = { username: USERNAME, password: PASSWORD };
+
+	function expectNoValues(...more: string[]) {
+		const places = [
+			...printed,
+			...more,
+			...firefox.toServer,
+			process.argv.join(" "),
+			JSON.stringify(vi.mocked(requestPreviewDecision).mock.calls),
+			JSON.stringify(vi.mocked(sendDeferCommand).mock.calls),
+		].join("\n");
+		expect(places).not.toContain(PASSWORD);
+		expect(places).not.toContain(USERNAME);
+	}
+
+	it("asks for the page's details, naming its real site, and ends the agent's command", async () => {
+		const { asked, body } = await askToSignIn();
+		expect(printed.join("\n")).toMatch(
+			/asked to sign in to github\.com, in the session's web preview pane\. .*End your turn now/,
+		);
+		expect(asked).toMatchObject({
+			sessionId: "7",
+			kind: "browser-request",
+			title: "Sign in to github.com?",
+		});
+		expect(body).toMatchObject({
+			doing: "Checking the build",
+			tab: "Sign in to GitHub",
+			signin: { host: "github.com", fields: ["username", "password"] },
+		});
+		expect(createOpRunner).not.toHaveBeenCalled();
+	});
+
+	it("fills and submits the site's form, telling the agent only that it worked", async () => {
+		const { result, body } = await askToSignIn();
+		const sent = await send(body.signin.request, details);
+		expect(sent).toEqual({ status: 200, text: '{"ok":true}' });
+		await result;
+		expect(submitted).toHaveBeenCalledExactlyOnceWith(USERNAME, PASSWORD);
+		expect(printed).toContain("Signed in to github.com.");
+		expect(createOpRunner).not.toHaveBeenCalled();
+		expectNoValues(sent.text);
+	});
+
+	it("holds back a command that would read the page meanwhile", async () => {
+		const { body } = await askToSignIn();
+		const sending = send(body.signin.request, details);
+		await vi.waitFor(() => expect(submitted).toHaveBeenCalled());
+		let read = "";
+		const reading = runBrowserRequest({ op: "snapshot" }).then((reply) => {
+			read = JSON.stringify(reply);
+		});
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		expect(read).toBe("");
+		await Promise.all([sending, reading]);
+		expect(read).toContain("Dashboard");
+	});
+
+	it.each([
+		[
+			"declines",
+			{ decision: "reject", answers: { browserAnswer: "deny" } },
+			"The user declined to sign in to github.com.",
+		],
+		[
+			"closes the form",
+			{ decision: "reject", dismissed: true },
+			"without deciding",
+		],
+	] as [string, PreviewOutcome, string][])(
+		"says so and fills nothing when the user %s",
+		async (_how, outcome, says) => {
+			const { result } = await askToSignIn();
+			answerPane(outcome);
+			await expect(result).rejects.toThrow("exit 1");
+			expect(printed.join("\n")).toContain(says);
+			expect(input("pass").value).toBe("");
+			expect(submitted).not.toHaveBeenCalled();
+		},
+	);
+
+	it("fills nothing once the tab is on another site, and leaves the request open", async () => {
+		const { result, body } = await askToSignIn();
+		firefox.tab.url = "https://github.com.evil.test/login";
+		const sent = await send(body.signin.request, details);
+		expect(sent.status).toBe(409);
+		expect(sent.text).toContain(
+			"no longer on github.com (it is on github.com.evil.test), so nothing was filled",
+		);
+		expect(input("pass").value).toBe("");
+		expect(submitted).not.toHaveBeenCalled();
+		expectNoValues(sent.text);
+		answerPane({ decision: "reject", dismissed: true });
+		await expect(result).rejects.toThrow("exit 1");
+	});
+
+	it("does not ask when the extension predates the form", async () => {
+		firefox.quit();
+		firefox = openFirefox({ outdated: true });
+		await expect(signin()).rejects.toThrow("exit 1");
+		expect(printed.join("\n")).toMatch(/too old .* Update it there/);
+		expect(requestPreviewDecision).not.toHaveBeenCalled();
+		expect(createOpRunner).not.toHaveBeenCalled();
+	});
+
+	it("takes details only from assist's own pages", async () => {
+		const { body } = await askToSignIn();
+		const sent = await send(
+			body.signin.request,
+			details,
+			"https://evil.example",
+		);
+		expect(sent.status).toBe(403);
+		expect(submitted).not.toHaveBeenCalled();
+		expectNoValues(sent.text);
+	});
+
+	it.each([
+		["the request is not open", "unknown", details, 404],
+		["a value is not text", "unknown", { password: [PASSWORD] }, 400],
+	])("echoes and logs nothing when %s", async (_why, id, fields, status) => {
+		const sent = await send(id, fields);
+		expect(sent.status).toBe(status);
+		expectNoValues(sent.text);
+	});
+
+	it("echoes and logs nothing when Firefox goes away while sending", async () => {
+		const { result, body } = await askToSignIn();
+		const sending = send(body.signin.request, details);
+		await vi.waitFor(() => expect(submitted).toHaveBeenCalled());
+		firefox.quit();
+		const sent = await sending;
+		expect(sent.status).toBe(502);
+		await expect(result).rejects.toThrow("exit 1");
+		expectNoValues(sent.text);
+	});
+});

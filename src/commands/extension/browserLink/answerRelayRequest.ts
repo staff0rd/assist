@@ -39,6 +39,7 @@ export async function answerRelayRequest(
 		request: runRequest,
 		"show-prompt": answerServerMessage,
 		"answer-prompt": answerServerMessage,
+		"submit-signin": answerServerMessage,
 		"adopt-windows": answerServerMessage,
 	}[message.type] as
 		| ((ws: WebSocket, asked: typeof message) => Promise<BrowserReply>)

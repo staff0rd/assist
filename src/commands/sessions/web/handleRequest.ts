@@ -16,6 +16,7 @@ import {
 	ANSWER_PROMPT_PATH,
 	RAISE_PROMPT_PATH,
 	RESUME_REQUEST_PATH,
+	SUBMIT_SIGNIN_PATH,
 } from "../../extension/browserLink/types";
 import { WINDOW_MARKER_PAGE } from "../../extension/browserLink/windowMarker";
 import { agentPageHtml } from "./browser/agentPageHtml";
@@ -24,6 +25,7 @@ import { issueAgentClaim } from "./browser/issueAgentClaim";
 import { browserRelay } from "./browser/browserRelay";
 import { resumeBrowserRequest } from "./browser/resumeBrowserRequest";
 import { answerBrowserPrompt } from "./browser/answerBrowserPrompt";
+import { submitBrowserSignin } from "./browser/submitBrowserSignin";
 import { raiseBrowserPrompt } from "./browser/raiseBrowserPrompt";
 import { clientErrors } from "./clientErrors/clientErrors";
 import { clientTimings } from "./clientTimings/clientTimings";
@@ -163,6 +165,7 @@ const routes: Record<string, Handler> = {
 	[`POST ${RAISE_PROMPT_PATH}`]: raiseBrowserPrompt,
 	[`POST ${RESUME_REQUEST_PATH}`]: resumeBrowserRequest,
 	[`POST ${ANSWER_PROMPT_PATH}`]: answerBrowserPrompt,
+	[`POST ${SUBMIT_SIGNIN_PATH}`]: submitBrowserSignin,
 	[`POST ${AGENT_CLAIMS_PATH}`]: issueAgentClaim,
 	[`GET ${CONNECTED_BROWSERS_PATH}`]: connectedBrowsers,
 	[`GET ${AGENT_CLAIM_PAGE}`]: createHtmlHandler(agentPageHtml),

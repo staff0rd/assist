@@ -99,6 +99,23 @@ describe("browser request previews", () => {
 		expect(openIds()).toEqual([]);
 	});
 
+	it("take only a refusal for a sign-in, whose details never come this way", () => {
+		const { sent, decide, openIds, session } = open();
+		const [entry] = session.openPreviewEntries ?? [];
+		entry.preview.body = JSON.stringify({
+			prompt: "p1",
+			wants: "sign in to github.com",
+			browser: "agent",
+			allowIn: "pane",
+			signin: { request: "r", host: "github.com", fields: ["password"] },
+		});
+		decide({ decision: "approve", answers: { browserAnswer: "allow" } });
+		expect(sent).toEqual([]);
+		expect(openIds()).toEqual(["r1"]);
+		decide({ decision: "reject", answers: { browserAnswer: "deny" } });
+		expect(openIds()).toEqual([]);
+	});
+
 	it("stay open side by side and close when their command goes away", () => {
 		const { set, coord, openIds, waiter } = open();
 		set("r2");

@@ -1,4 +1,5 @@
 import type { PrPreview } from "../../../../../shared/SessionInfoBase";
+import { isSigninPreview } from "../../../isSigninPreview";
 import { type ChipSpec, kindChips } from "./previewChip/kindChips";
 
 const newSessionChips = {
@@ -8,6 +9,7 @@ const newSessionChips = {
 } as const;
 
 export function previewChip(preview: PrPreview, draft: boolean): ChipSpec {
+	if (isSigninPreview(preview)) return { label: "Sign-in", color: "warning" };
 	const fixed = preview.kind && kindChips[preview.kind];
 	if (fixed) return fixed;
 

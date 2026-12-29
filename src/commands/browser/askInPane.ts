@@ -20,11 +20,15 @@ export function askInPane(
 		answered.signal,
 		onSessionClosed,
 	).catch((error: Error) => {
-		// why: without a pane the prompt can still be answered in Firefox
-		if (answered.signal.aborted || !inDeferredRun()) return;
+		if (answered.signal.aborted) return;
+		// why: without a pane the prompt can still be answered in Firefox, except a sign-in
+		if (!inDeferredRun() && !prompt.ask.signin) return;
+		const ended = error.message.startsWith("No live session");
 		// why: the restarted daemon runs the command again, and that run takes the request over
-		if (!error.message.startsWith("No live session")) return process.exit(1);
-		onSessionClosed("the session ended");
+		if (!ended && inDeferredRun()) return process.exit(1);
+		onSessionClosed(
+			ended ? "the session ended" : "the preview pane could not be opened",
+		);
 		const body = { id: prompt.id, answer: "close" };
 		void postToPrompt(server, ANSWER_PROMPT_PATH, body);
 	});

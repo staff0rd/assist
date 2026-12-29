@@ -252,6 +252,7 @@ describe("session windows", () => {
 				contentScript: false,
 				noWindow: true,
 				allSites: false,
+				signinForm: true,
 			},
 		});
 		expect(await listed(first)).toEqual([]);

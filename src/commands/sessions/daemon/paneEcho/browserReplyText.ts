@@ -8,9 +8,10 @@ export function browserReplyText(
 	d: Record<string, unknown>,
 ): string {
 	const answer = browserAnswerIn(d.answers);
-	const wants = parseBrowserRequestBody(body)?.wants;
+	const { wants, signin } = parseBrowserRequestBody(body) ?? {};
 	if (!answer || !wants) return "";
 	if (answer === "deny") return browserDenial.text(wants);
+	if (signin) return "";
 	const later =
 		answer === "allow-hour" ? ", and later scripts there for 1 hour" : "";
 	return `Allowed assist to ${wants}${later}`;

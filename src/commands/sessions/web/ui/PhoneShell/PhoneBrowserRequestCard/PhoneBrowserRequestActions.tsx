@@ -3,14 +3,7 @@ import Button from "@mui/material/Button";
 import type { BrowserAnswer } from "../../../../shared/browserRequestSchema";
 import { browserChoiceLook } from "../../App/SessionContent/PrPreviewSlideInPane/BrowserRequestPane/browserChoiceLook";
 import type { BrowserRequestChoice } from "../../App/SessionContent/PrPreviewSlideInPane/BrowserRequestPane/browserRequestChoices";
-
-const buttonSx = {
-	borderRadius: "12px",
-	flex: 1,
-	// why: MUI's own minWidth lets a long label spill out of an equal share
-	minWidth: "max-content",
-	whiteSpace: "nowrap",
-};
+import { phoneChoiceSx } from "./phoneChoiceSx";
 
 export function PhoneBrowserRequestActions({
 	choices,
@@ -28,7 +21,7 @@ export function PhoneBrowserRequestActions({
 					key={answer}
 					{...browserChoiceLook(answer)}
 					disableElevation
-					sx={buttonSx}
+					sx={phoneChoiceSx}
 					disabled={disabled}
 					onClick={() => onAnswer(answer)}
 				>

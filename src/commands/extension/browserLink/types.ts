@@ -55,6 +55,33 @@ export type SigninRequest = {
 
 export type SigninResult = { host: string; filled: SigninField[] };
 
+/** What the user typed for a sign-in. Never log, echo or store the values. */
+export type SigninValues = Partial<Record<SigninField, string>>;
+
+/** Asks the user, in the session's preview pane, for the sign-in details of the page the tab is on. */
+type SigninFormRequest = { op: "signin-form"; url?: string };
+
+/** `next`: the site took the details and now asks for `fields`. `moved`: the tab went to a site assist cannot check. `unclear`: the page shows no field, but nothing that proves a sign-in was sent. */
+export type SigninOutcome =
+	| { outcome: "signed-in" | "refused" | "unclear" | "declined" }
+	| { outcome: "next"; fields: SigninField[] }
+	| { outcome: "moved"; to: string };
+
+export type SigninFormResult = { host: string } & SigninOutcome;
+
+/** One step of a sign-in form, taken in the page itself. `fill` types only while the page is still on `origin`. */
+export type SigninStepRequest = { op: "signin-step" } & (
+	| { step: "look" | "send" }
+	| { step: "clear"; fields: SigninField[] }
+	| ({ step: "fill"; origin: string } & SigninValues)
+);
+
+export type SigninPage = {
+	origin: string;
+	host: string;
+	fields: SigninField[];
+};
+
 export type ReadRequest = {
 	op: "read";
 	url?: string;
@@ -92,6 +119,7 @@ type OpRequest =
 	| ConsoleRequest
 	| ActionRequest
 	| SigninRequest
+	| SigninFormRequest
 	| NavigateRequest;
 
 export type BrowserRequest = OpRequest & {
@@ -122,6 +150,8 @@ export type ProbeResults = {
 		/** Whether Firefox has granted every site, which allowing a site from outside Firefox needs. Older extensions leave it out. */
 		allSites?: boolean;
 		login?: TabLogin;
+		/** Whether it takes sign-in details from the preview pane. Older extensions leave it out. */
+		signinForm?: boolean;
 	};
 	snapshot: { html: string };
 	inspect: InspectResult;
@@ -136,6 +166,7 @@ export type ProbeResults = {
 	upload: ActionResult;
 	navigate: ActionResult;
 	signin: SigninResult;
+	"signin-form": SigninFormResult;
 };
 
 type ActionResult = Record<never, never>;
@@ -206,6 +237,7 @@ export type ProbeAnswer = {
 		| PageRead
 		| ActionResult
 		| SigninResult
+		| SigninPage
 		| RunApproval;
 };
 
@@ -243,6 +275,14 @@ export type AnswerPromptMessage = {
 	answer: PromptAnswer;
 };
 
+/** Fills and submits the sign-in form that the request `prompt` waits on. */
+export type SubmitSigninMessage = {
+	type: "submit-signin";
+	id: string;
+	prompt: string;
+	values: SigninValues;
+};
+
 /** After a restart, asks the extension to give the `windows` windows marked with `code` back to their sessions. */
 export type AdoptWindowsMessage = {
 	type: "adopt-windows";
@@ -270,6 +310,8 @@ export type PromptAsk = {
 	tab?: string;
 	/** Whether allowing it needs no click in Firefox. */
 	remote: boolean;
+	/** The site and fields of a sign-in, whose details only the preview pane can send. */
+	signin?: { host: string; fields: SigninField[] };
 };
 
 export type RelayedAsk = PromptAsk & {
@@ -327,7 +369,10 @@ export type RunAnswerMessage = {
 };
 
 /** `approval` names the panel that a script request opens. */
-export type ProbeRequest = BrowserRequest & { approval?: string };
+export type ProbeRequest = (
+	| BrowserRequest
+	| (SigninStepRequest & { doing?: string })
+) & { approval?: string };
 
 export const BROWSER_KEEPALIVE_TYPE = "assist-browser-keepalive";
 
@@ -344,6 +389,9 @@ export const SITE_GRANT_TIMEOUT_MS = 120_000;
 export const RAISE_PROMPT_PATH = "/api/browser/raise";
 
 export const ANSWER_PROMPT_PATH = "/api/browser/answer";
+
+/** Takes sign-in details from the preview pane, for the open request they are for. */
+export const SUBMIT_SIGNIN_PATH = "/api/browser/signin";
 
 /** Hands an open request on to another process of the same command. */
 export const RESUME_REQUEST_PATH = "/api/browser/resume";

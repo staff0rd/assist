@@ -29,6 +29,7 @@ describe("runBrowserRequest", () => {
 				tabUrl: github.url,
 				contentScript: true,
 				siteAccess: "granted",
+				signinForm: true,
 			},
 		});
 	});
@@ -43,6 +44,7 @@ describe("runBrowserRequest", () => {
 				tabUrl: "https://member.example.com/x",
 				contentScript: false,
 				siteAccess: "not granted",
+				signinForm: true,
 			},
 		});
 		expect(sendMessage).not.toHaveBeenCalled();

@@ -5,6 +5,11 @@ import type { RelayResult } from "./readRelayResponse";
 
 type Waiting = Extract<RelayLine, { waitingTo: string }>;
 
+const askedOf = (wants: string, ask: Waiting["ask"]): string =>
+	ask?.signin
+		? `${wants}, in the session's web preview pane`
+		: `let assist ${wants}, in the session's web preview pane and in Firefox`;
+
 /** Follows a request's prompts: tells the user's session about each, and hands the first to the daemon if it takes it. */
 export function createPromptWatch(
 	server: string,
@@ -35,7 +40,7 @@ export function createPromptWatch(
 				);
 			};
 			if (!handover || !held) return announce();
-			void handover.offer(id, wants).then((taken) => {
+			void handover.offer(id, askedOf(wants, ask)).then((taken) => {
 				if (!taken && open === prompt) announce();
 			});
 		},

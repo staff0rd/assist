@@ -1,20 +1,17 @@
-import { Box, Divider, Stack } from "@mui/material";
 import { useMemo } from "react";
 import { parseBrowserRequestBody } from "../../../../../shared/parseBrowserRequestBody";
 import { useShowBrowserPrompt } from "../../../useShowBrowserPrompt";
-import { PrPreviewHeader } from "../PrPreviewHeader";
-import { prPreviewPaneSx } from "../prPreviewPaneSx";
 import { BrowserRequestActions } from "./BrowserRequestPane/BrowserRequestActions";
 import { BrowserRequestBody } from "./BrowserRequestPane/BrowserRequestBody";
 import { browserRequestChoices } from "./BrowserRequestPane/browserRequestChoices";
 import { browserRequestHandlers } from "./BrowserRequestPane/browserRequestHandlers";
+import { RequestPaneLayout } from "./BrowserRequestPane/RequestPaneLayout";
+import { SigninPane } from "./BrowserRequestPane/SigninPane";
 import type { PrPreviewPaneProps } from "./PrPreviewPaneProps";
 
-export function BrowserRequestPane({
-	preview,
-	session,
-	onDecision,
-}: Pick<PrPreviewPaneProps, "preview" | "session" | "onDecision">) {
+type Props = Pick<PrPreviewPaneProps, "preview" | "session" | "onDecision">;
+
+export function BrowserRequestPane({ preview, session, onDecision }: Props) {
 	const request = useMemo(
 		() => parseBrowserRequestBody(preview.body),
 		[preview.body],
@@ -25,22 +22,31 @@ export function BrowserRequestPane({
 		? () => void showBrowserPrompt(session.id, request?.prompt)
 		: undefined;
 
-	return (
-		<Box sx={prPreviewPaneSx}>
-			<PrPreviewHeader preview={preview} draft={false} onClose={onClose} />
-			<Divider />
-			<Stack
-				spacing={2}
-				sx={{ flex: 1, minHeight: 0, overflowY: "auto", p: 2 }}
-			>
-				{request && <BrowserRequestBody request={request} />}
-			</Stack>
-			<Divider />
-			<BrowserRequestActions
-				choices={browserRequestChoices(request)}
+	if (request?.signin)
+		return (
+			<SigninPane
+				preview={preview}
+				request={request}
+				signin={request.signin}
 				onShow={onShow}
-				onAnswer={onAnswer}
+				onDecline={() => onAnswer("deny")}
+				onClose={onClose}
 			/>
-		</Box>
+		);
+
+	return (
+		<RequestPaneLayout
+			preview={preview}
+			onClose={onClose}
+			actions={
+				<BrowserRequestActions
+					choices={browserRequestChoices(request)}
+					onShow={onShow}
+					onAnswer={onAnswer}
+				/>
+			}
+		>
+			{request && <BrowserRequestBody request={request} />}
+		</RequestPaneLayout>
 	);
 }

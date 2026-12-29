@@ -13,7 +13,7 @@ const factsSx = {
 } as const;
 
 export function BrowserRequestFacts({
-	request: { doing, tab, browser },
+	request: { doing, tab, browser, signin },
 }: {
 	request: BrowserRequestDetails;
 }) {
@@ -27,7 +27,7 @@ export function BrowserRequestFacts({
 			)}
 			{tab && (
 				<>
-					<dt>Tab</dt>
+					<dt>{signin ? "Page" : "Tab"}</dt>
 					<dd>{tab}</dd>
 				</>
 			)}

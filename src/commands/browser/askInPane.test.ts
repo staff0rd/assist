@@ -168,4 +168,25 @@ describe("askInPane", () => {
 			expect(process.exit).not.toHaveBeenCalled();
 		});
 	});
+
+	it("closes a sign-in whose pane could not be opened, as only the pane can take it", async () => {
+		decide.mockRejectedValueOnce(new Error("connect ENOENT"));
+		const closed = vi.fn();
+		const wants = "sign in to x.com";
+		const signin = { host: "x.com", fields: ["password" as const] };
+		askInPane(
+			"http://s",
+			{ ...prompt, wants, ask: { ...prompt.ask, signin } },
+			closed,
+		);
+		await vi.waitFor(() =>
+			expect(post).toHaveBeenCalledWith("http://s", "/api/browser/answer", {
+				id: "relay",
+				answer: "close",
+			}),
+		);
+		expect(closed).toHaveBeenCalledWith("the preview pane could not be opened");
+		expect(decide.mock.calls[0][0].title).toBe("Sign in to x.com?");
+		expect(bodies()[0].signin).toEqual({ request: "relay", ...signin });
+	});
 });

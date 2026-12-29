@@ -5,6 +5,7 @@ import type {
 	BrowserRaisedMessage,
 	BrowserRelayRequest,
 	ShowPromptMessage,
+	SubmitSigninMessage,
 } from "./types";
 
 type ServerMessage =
@@ -12,6 +13,7 @@ type ServerMessage =
 	| BrowserRaisedMessage
 	| ShowPromptMessage
 	| AnswerPromptMessage
+	| SubmitSigninMessage
 	| AdoptWindowsMessage
 	| AgentProfileMessage;
 

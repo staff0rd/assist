@@ -16,12 +16,13 @@ const titleSx = {
 
 export function PhoneBrowserRequestHeading({
 	title,
+	eyebrow = "Browser request",
 	...head
-}: PhoneCardHeadProps & { title: string }) {
+}: PhoneCardHeadProps & { title: string; eyebrow?: string }) {
 	return (
 		<>
 			<PhoneCardHead {...head}>
-				<Box sx={eyebrowSx}>Browser request</Box>
+				<Box sx={eyebrowSx}>{eyebrow}</Box>
 			</PhoneCardHead>
 			<Box sx={titleSx}>{title}</Box>
 		</>

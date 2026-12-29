@@ -1,4 +1,4 @@
-import type { PromptAnswer } from "./types";
+import type { PromptAnswer, SigninValues } from "./types";
 
 /** A window of its own asking about a tab, or a panel shown in the tab. */
 type PromptTarget = { windowId: number; overTabId: number } | { tabId: number };
@@ -7,6 +7,8 @@ export type OpenPrompt = {
 	locate: () => PromptTarget | undefined;
 	/** Answers the prompt from outside Firefox, or throws saying why it cannot. */
 	answer?: (answer: PromptAnswer) => Promise<void>;
+	/** Fills and submits the sign-in form it asks about, or throws saying why it cannot. */
+	submit?: (values: SigninValues) => Promise<void>;
 };
 
 const byRequest = new Map<string, OpenPrompt>();
@@ -38,4 +40,6 @@ export const openPrompts = {
 		byRequest.get(requestId)?.locate(),
 	answerer: (requestId: string): OpenPrompt["answer"] =>
 		byRequest.get(requestId)?.answer,
+	submitter: (requestId: string): OpenPrompt["submit"] =>
+		byRequest.get(requestId)?.submit,
 };

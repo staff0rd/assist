@@ -1,19 +1,22 @@
 import type { BrowserRequest } from "../../../extension/browserLink/types";
 import { parseActionRequest } from "./parseActionRequest";
 import { parseConsoleRequest } from "./parseConsoleRequest";
+import { parseInspectRequest } from "./parseInspectRequest";
 import { parseNavigateRequest } from "./parseNavigateRequest";
 import { parseReadRequest } from "./parseReadRequest";
 import { parseSigninRequest } from "./parseSigninRequest";
 import { parseTabsRequest } from "./parseTabsRequest";
 import { parseUploadRequest } from "./parseUploadRequest";
 
+const PLAIN_OPS = ["status", "snapshot", "screenshot", "signin-form"] as const;
+
 export function parseOpRequest(
 	fields: Record<string, unknown>,
 ): BrowserRequest | undefined {
-	const { op, url, selector, text, code } = fields;
+	const { op, url, code } = fields;
 	if (!optionalString(url)) return undefined;
-	if (op === "status" || op === "snapshot" || op === "screenshot")
-		return { op, url };
+	const plain = PLAIN_OPS.find((known) => known === op);
+	if (plain) return { op: plain, url };
 	if (op === "tabs") return parseTabsRequest(fields);
 	if (op === "find")
 		return typeof fields.query === "string" && fields.query.trim()
@@ -29,10 +32,7 @@ export function parseOpRequest(
 		return typeof code === "string" && code.trim()
 			? { op, url, code }
 			: undefined;
-	if (op !== "inspect") return undefined;
-	if (typeof selector === "string" && selector) return { op, url, selector };
-	if (typeof text === "string" && text) return { op, url, text };
-	return undefined;
+	return op === "inspect" ? parseInspectRequest(url, fields) : undefined;
 }
 
 function optionalString(value: unknown): value is string | undefined {

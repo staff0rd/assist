@@ -1,3 +1,5 @@
+import { pressEnterKey } from "./pressEnterKey";
+
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 export function isField(element: Element): element is Field {
@@ -25,17 +27,7 @@ function fillEditable(element: HTMLElement, text: string): void {
 }
 
 function pressEnter(element: Element): void {
-	const init: KeyboardEventInit = {
-		key: "Enter",
-		code: "Enter",
-		keyCode: 13,
-		bubbles: true,
-		cancelable: true,
-		composed: true,
-	};
-	const proceed = element.dispatchEvent(new KeyboardEvent("keydown", init));
-	element.dispatchEvent(new KeyboardEvent("keypress", init));
-	element.dispatchEvent(new KeyboardEvent("keyup", init));
+	const proceed = pressEnterKey(element);
 	const form = (element as HTMLInputElement).form;
 	if (proceed && form && element.tagName === "INPUT") form.requestSubmit();
 }

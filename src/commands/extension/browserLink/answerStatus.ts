@@ -1,27 +1,14 @@
-import type { grantDecision } from "../siteGrant/grantDecision";
 import { holdsAllSites } from "../siteGrant/holdsAllSites";
 import { siteAccessError } from "../siteGrant/siteAccessError";
-import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import type { browserApi } from "./browserApi";
 import { findTargetTab } from "./findTargetTab";
 import { loginContainers } from "./loginContainers";
 import { openTabs } from "./openTabs";
 import { probeTab } from "./probeTab";
-import type {
-	BrowserReply,
-	BrowserRequest,
-	SiteAccess,
-	WindowOwner,
-} from "./types";
+import { siteAccessOf } from "./siteAccessOf";
+import type { BrowserReply, BrowserRequest, WindowOwner } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
-
-const ACCESS: Record<ReturnType<typeof grantDecision>["kind"], SiteAccess> = {
-	assist: "granted",
-	granted: "granted",
-	ask: "not granted",
-	unsupported: "unsupported",
-};
 
 export async function answerStatus(
 	api: Api,
@@ -32,11 +19,17 @@ export async function answerStatus(
 	if (owner && (await openTabs(api, owner)).length === 0)
 		return {
 			ok: true,
-			result: { tabUrl: "", contentScript: false, noWindow: true, allSites },
+			result: {
+				tabUrl: "",
+				contentScript: false,
+				noWindow: true,
+				allSites,
+				signinForm: true,
+			},
 		};
 	const tab = await findTargetTab(api, request.url, owner);
 	if ("ok" in tab) return tab;
-	const siteAccess = ACCESS[(await tabGrantDecision(api, tab.url)).kind];
+	const siteAccess = await siteAccessOf(api, tab.url);
 	const reachable =
 		siteAccess === "granted" &&
 		(await siteAccessError(api, tab.id, tab.url)) === undefined;
@@ -49,6 +42,7 @@ export async function answerStatus(
 			contentScript: answer?.running === true,
 			siteAccess,
 			allSites,
+			signinForm: true,
 			...(login && { login }),
 		},
 	};

@@ -1,15 +1,12 @@
 import { actOnRef } from "./actOnRef";
+import { askRunApproval } from "./askRunApproval";
 import { fillSignin } from "./fillSignin";
 import { pageRefs } from "./createRefMap";
 import { inspectPage } from "./inspectPage";
 import { isActionRequest } from "./isActionRequest";
 import { pageTree } from "./pageTree";
-import { showRunApproval } from "./showRunApproval";
-import {
-	type ProbeAnswer,
-	type ProbeRequest,
-	RUN_APPROVAL_TIMEOUT_MS,
-} from "./types";
+import { takeSigninStep } from "./takeSigninStep";
+import type { ProbeAnswer, ProbeRequest } from "./types";
 
 export async function answerProbe(request: ProbeRequest): Promise<ProbeAnswer> {
 	try {
@@ -28,18 +25,10 @@ export async function answerProbe(request: ProbeRequest): Promise<ProbeAnswer> {
 		}
 		if (request.op === "signin")
 			return { running: true, result: await fillSignin(request) };
+		if (request.op === "signin-step")
+			return { running: true, result: await takeSigninStep(request) };
 		if (request.op === "run")
-			return {
-				running: true,
-				result: {
-					decision: await showRunApproval(
-						request.code,
-						request.untilAnswered ? undefined : RUN_APPROVAL_TIMEOUT_MS,
-						request.approval,
-					),
-					host: location.host,
-				},
-			};
+			return { running: true, result: await askRunApproval(request) };
 		return { running: true };
 	} catch (error) {
 		return {

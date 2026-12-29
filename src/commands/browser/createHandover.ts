@@ -16,7 +16,7 @@ export function createHandover(server: string, op: BrowserOp, after: number) {
 	function leave(): never {
 		clearTimeout(timer);
 		console.log(
-			`The user is being asked to let assist ${asked}, in the session's web preview pane and in Firefox. This is not a failure: the command has not run yet, so it exits with ${NOT_RUN_YET}. End your turn now and do nothing else, and do not run it again: once the user answers, its output and exit code arrive as your next message.`,
+			`The user is being asked to ${asked}. This is not a failure: the command has not run yet, so it exits with ${NOT_RUN_YET}. End your turn now and do nothing else, and do not run it again: once the user answers, its output and exit code arrive as your next message.`,
 		);
 		process.exit(NOT_RUN_YET);
 	}
@@ -34,9 +34,9 @@ export function createHandover(server: string, op: BrowserOp, after: number) {
 	}
 
 	return {
-		/** Resolves whether the daemon took it. It is offered only once. */
-		offer(id: string, wants: string): Promise<boolean> {
-			asked = wants;
+		/** Resolves whether the daemon took it. It is offered only once. `request` completes "being asked to …". */
+		offer(id: string, request: string): Promise<boolean> {
+			asked = request;
 			accepted ??= offer(id);
 			return accepted;
 		},

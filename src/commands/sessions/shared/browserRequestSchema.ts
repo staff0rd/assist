@@ -13,6 +13,14 @@ export const browserRequestSchema = z.object({
 	script: z.string().optional(),
 	/** `firefox`: Firefox needs its own click. `outdated`: the extension takes no answer from the pane. */
 	allowIn: z.enum(["pane", "firefox", "outdated"]),
+	/** What a sign-in asks for. The details go to the web server for `request`, never with the pane's answer. */
+	signin: z
+		.object({
+			request: z.string(),
+			host: z.string(),
+			fields: z.array(z.enum(["username", "password", "code"])).min(1),
+		})
+		.optional(),
 });
 
 export type BrowserRequestDetails = z.infer<typeof browserRequestSchema>;

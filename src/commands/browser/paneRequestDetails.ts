@@ -22,6 +22,7 @@ function allowInFor({
 }
 
 export function paneRequestDetails({
+	id,
 	promptId,
 	wants,
 	doing,
@@ -37,5 +38,6 @@ export function paneRequestDetails({
 		browser: paneBrowserName(ask.browser),
 		script,
 		allowIn: allowInFor(ask),
+		...(ask.signin && { signin: { request: id, ...ask.signin } }),
 	};
 }

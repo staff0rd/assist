@@ -1,0 +1,42 @@
+import { answerConsoleRequest } from "../consoleCapture/answerConsoleRequest";
+import { actInTab } from "./actInTab";
+import type { browserApi } from "./browserApi";
+import { captureScreenshot } from "./captureScreenshot";
+import { isActionRequest } from "./isActionRequest";
+import { navigateWithBadge } from "./navigateWithBadge";
+import { probeReply } from "./probeReply";
+import { probeTab } from "./probeTab";
+import { readTab } from "./readTab";
+import type { RequestHooks } from "./RequestHooks";
+import { sendBadge } from "./sendBadge";
+import { signinInTab } from "./signinInTab";
+import type { BrowserReply, BrowserRequest } from "./types";
+
+type Api = NonNullable<ReturnType<typeof browserApi>>;
+
+/** Reads or acts on the tab's page. Nothing here may run while a sign-in is being submitted there. */
+export async function runOnPage(
+	api: Api,
+	tab: { id: number; url: string },
+	request: Exclude<
+		BrowserRequest,
+		{ op: "tabs" | "status" | "signin-form" | "run" }
+	>,
+	hooks: RequestHooks,
+): Promise<BrowserReply> {
+	if (request.op === "signin") {
+		await sendBadge(api, tab.id, "show", request.doing);
+		return signinInTab(api, tab, request, hooks);
+	}
+	if (request.op === "screenshot" || request.op === "console") {
+		await sendBadge(api, tab.id, "show", request.doing);
+		return request.op === "screenshot"
+			? captureScreenshot(api, tab, hooks)
+			: answerConsoleRequest(request, { tabs: [tab], tabUrl: tab.url });
+	}
+	if (request.op === "navigate") return navigateWithBadge(api, tab, request);
+	if (request.op === "read" || request.op === "find")
+		return readTab(api, tab, request, hooks);
+	if (isActionRequest(request)) return actInTab(api, tab, request);
+	return probeReply(request.op, tab.url, await probeTab(api, tab.id, request));
+}

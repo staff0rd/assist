@@ -6,6 +6,7 @@ import type { RequestHooks } from "./RequestHooks";
 import { sendBadge } from "./sendBadge";
 import { storedRunAllowances } from "./storedRunAllowances";
 import { storeRunAllowance } from "./storeRunAllowance";
+import { tabTurns } from "./tabTurns";
 import type { BrowserReply } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -21,7 +22,9 @@ export async function runApprovedScript(
 	const runner = await approvedScriptRunner(api, hooks.owner);
 	if (typeof runner === "string") return { ok: false, tabUrl, error: runner };
 	const execute = (host: string) =>
-		executeApprovedScript(runner, tab.id, code, host);
+		tabTurns.shared(tab.id, () =>
+			executeApprovedScript(runner, tab.id, code, host),
+		);
 
 	const tabHost = new URL(tabUrl).host;
 	const allowance = (await storedRunAllowances()).find(

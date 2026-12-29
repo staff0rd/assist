@@ -16,10 +16,10 @@ export function announcePrompt(
 	{ wants, id, ask }: { wants: string; id: string; ask?: RelayedAsk },
 	onSessionClosed: (reason: string) => void = () => {},
 ): () => void {
-	const where =
-		ask && inWebSession()
-			? "the request is in the session's preview pane and in Firefox"
-			: "the prompt is in Firefox";
+	const places = ask?.signin
+		? "the request is in the session's preview pane"
+		: "the request is in the session's preview pane and in Firefox";
+	const where = ask && inWebSession() ? places : "the prompt is in Firefox";
 	// why: a deferred run's output reaches the agent only after the user has answered
 	if (!inDeferredRun())
 		console.error(`Waiting for the user to let assist ${wants}: ${where}`);

@@ -2,6 +2,7 @@ import type { LinkPresenceOptions } from "./createLinkPresence";
 import { attachLinkSocket } from "./attachLinkSocket";
 import { askToAnswerPrompt } from "./askToAnswerPrompt";
 import { askToShowPrompt } from "./askToShowPrompt";
+import { askToSubmitSignin } from "./askToSubmitSignin";
 import { createAgentAccess } from "./createAgentAccess";
 import { createAgentClaims } from "./createAgentClaims";
 import { createGrantListeners } from "./createGrantListeners";
@@ -51,6 +52,8 @@ export function createBrowserLink({
 		showPrompt: askToShowPrompt(parts),
 
 		answerPrompt: askToAnswerPrompt(parts),
+
+		submitSignin: askToSubmitSignin(parts),
 
 		request: requestFromLinks(parts),
 	};
