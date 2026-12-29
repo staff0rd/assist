@@ -1,3 +1,10 @@
+# [0.1449.0](https://github.com/staff0rd/assist/compare/v0.1448.1...v0.1449.0) (2026-12-29)
+
+
+### Features
+
+* check branch on the picked node ([df9b2db](https://github.com/staff0rd/assist/commit/df9b2dbe18ba90e36b9014f01327a38b92ee684c))
+
 ## [0.1448.1](https://github.com/staff0rd/assist/compare/v0.1448.0...v0.1448.1) (2026-12-29)
 
 
