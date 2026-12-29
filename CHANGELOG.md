@@ -1,3 +1,10 @@
+## [0.1456.1](https://github.com/staff0rd/assist/compare/v0.1456.0...v0.1456.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* say why the image store failed ([c320d85](https://github.com/staff0rd/assist/commit/c320d853a381d09eff18d1b8b74403f99caa1c08))
+
 # [0.1456.0](https://github.com/staff0rd/assist/compare/v0.1455.0...v0.1456.0) (2026-12-29)
 
 
