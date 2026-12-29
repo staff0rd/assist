@@ -1,3 +1,11 @@
+# [0.1445.0](https://github.com/staff0rd/assist/compare/v0.1444.8...v0.1445.0) (2026-12-29)
+
+
+### Features
+
+* capture Reddit page failures ([b8a8f68](https://github.com/staff0rd/assist/commit/b8a8f68f7b339866f0e04f92ebe041b916453a89))
+* sign in from the preview pane ([d7bc619](https://github.com/staff0rd/assist/commit/d7bc6196550956640f780483bb9d3615e5a23314))
+
 ## [0.1444.8](https://github.com/staff0rd/assist/compare/v0.1444.7...v0.1444.8) (2026-12-27)
 
 
