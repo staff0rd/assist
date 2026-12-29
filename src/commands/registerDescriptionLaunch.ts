@@ -29,7 +29,7 @@ export function registerDescriptionLaunch(
 		.option("--once", "Exit when the initial task completes")
 		.option(
 			"--repo <repo>",
-			`Start a ${name} session in another repo through the sessions daemon instead of launching here; a path, or the folder name of a clone under clone.baseDir. Needs a description of at most ${maxHandoffPromptLength} characters. In a web session the prompt is previewed first and the session starts on approval`,
+			`Start a new ${name} session through the sessions daemon instead of launching here, in this repo or another; a path (. or any folder inside this checkout means this repo), or the folder name of a clone under clone.baseDir. Needs a description of at most ${maxHandoffPromptLength} characters. In a web session the prompt is previewed first and the session starts on approval`,
 		)
 		.option(
 			"--confirmed",

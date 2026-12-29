@@ -8,7 +8,8 @@ type Entry = {
 	message?: { content?: unknown };
 };
 
-const DRAFTED = /\bassist\s+backlog\s+(?:add|propose)\b/;
+const DRAFTED =
+	/\bassist\s+(?:backlog\s+(?:add|propose)\b|(?:draft|bug)\b[^\n]*\s--repo\b)/;
 
 function blocksOf(entry: Entry): Block[] {
 	const content = entry.message?.content;

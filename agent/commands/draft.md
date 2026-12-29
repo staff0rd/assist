@@ -1,5 +1,5 @@
 ---
-description: Draft a new backlog item with LLM-assisted questioning. Also use whenever the user mentions a /draft for another repo, in any phrasing or as a question, before reading anything in that repo
+description: Draft a new backlog item with LLM-assisted questioning. Also use whenever the user mentions a /draft, for this repo or another, in any phrasing or as a question, before reading anything for it
 allowed_args: "[rough description of what you want to build]"
 ---
 
@@ -7,7 +7,7 @@ You are helping the user create a well-structured backlog item with a phased imp
 
 ## Step 1: Understand the idea
 
-### Check which repo it is for
+### Check where to draft it
 
 Do this before any investigation. Work out from the meaning of the request, in $ARGUMENTS or the user's messages, whether it is for a different repo. There is no fixed format; these are examples, not patterns to match:
 
@@ -15,15 +15,21 @@ Do this before any investigation. Work out from the meaning of the request, in $
 - "it sounds like we need some /draft in ~/git/other for this new problem"
 - "should this be a ~/git/other /draft ?"
 
-A worktree or another clone of this repo is this repo, not a different one. If you can't tell, compare `git remote get-url origin` in both. If it is for this repo, or names no repo, skip to the next heading.
+A worktree or another clone of this repo is this repo, not a different one. If you can't tell, compare `git remote get-url origin` in both.
 
-If it is for a different repo, hand it off to a new session there. Do not `cd` into that repo, read its source, or propose the item yourself:
+- **A different repo:** hand it off to a new session there, with `<repo>` as its path or the folder name of a clone. Do not `cd` into that repo, read its source, or propose the item yourself.
+- **This repo, or no repo named, and this session already did other work before the request:** hand it off to a new session in this repo, with `.` as `<repo>`, before reading anything for it. Do not investigate the codebase or propose the item yourself.
+- **Otherwise draft it here** and skip to the next heading. That is when `/draft` is how this session began (including a session a hand-off started, so a hand-off never leads to another), when everything earlier in the session was drafting or filing items (so a session asked for several items creates them all itself), and when the request comes from an `/autopilot` tick (its findings are the substance of the item, and it records the created ids).
+
+To hand it off:
 
 1. Write a prompt for an agent that knows nothing of this conversation. Say what the user wants or what went wrong, why it matters, and the example from this session that prompted it, in the user's terms and at the level of the product. Include any issue, Jira or Slack links.
    - Keep a question a question ("Is this a bug? ..."), so the new session answers it.
-   - Leave out how to build it: source paths, functions, design options, constraints, approaches "ruled out" and related items you came up with. You have not read that repo, so they mislead the agent that will. Include a technical detail only if the user stated it or it is observed evidence, such as an error message or the command that failed.
-   - Do not present your own guesses as facts or as the user's decisions.
-2. Pipe it to assist in the foreground. `<repo>` is the path, or the folder name of a clone:
+   - Leave out how to build it: design options, constraints, approaches "ruled out" and related items you came up with. Do not present your own guesses as facts or as the user's decisions.
+   - For a different repo, you have not read it, so leave out source paths and functions too. Include a technical detail only if the user stated it or it is observed evidence, such as an error message or the command that failed.
+   - For this repo, you may include evidence this session has **already found**, such as an error, a failing command or the file at fault. Do not read or run anything more to write the prompt.
+   - For this repo, the new session may start in a fresh worktree off the default branch. If the request depends on uncommitted or unmerged work, say so and name the branch.
+2. Pipe it to assist in the foreground:
 
    ```
    cat <<'PROMPT' | assist draft --repo <repo> - 2>&1
@@ -31,7 +37,7 @@ If it is for a different repo, hand it off to a new session there. Do not `cd` i
    PROMPT
    ```
 
-   In a web session this previews the prompt and starts nothing until the user approves it. It returns at once, so end your turn; the result arrives as your next message. Approval starts the session. If the user approved with comments, they are edits to the prompt: apply them, then re-run with the edited prompt and `--confirmed`, which starts the session without another preview. Never pass the comments themselves on. If it is rejected, revise the prompt and re-run. If it prints "Draft only", show the prompt in chat and re-run with `--confirmed` once the user agrees. If it fails for another reason, report that; do not fall back to creating the item here.
+   In a web session this previews the prompt and starts nothing until the user approves it. It returns at once, so end your turn; the result arrives as your next message. Approval starts the session. If the user approved with comments, they are edits to the prompt: apply them, then re-run with the edited prompt and `--confirmed`, which starts the session without another preview. Never pass the comments themselves on. If it is rejected, revise the prompt and re-run. If it prints "Draft only", show the prompt in chat and re-run with `--confirmed` once the user agrees. If it reports that no sessions daemon is running and `<repo>` is `.`, draft the item here instead, from the next heading. If it fails for any other reason, report that; do not fall back to creating the item here.
 
 3. Tell the user the new session's id, and skip every remaining step for this item.
 4. Return to the work you were doing before the request. If there was none and nothing else is left to draft, run `assist signal done [a<id> ...] 2>&1` with the ids of any items you created in this session, or with no ids.
@@ -206,7 +212,7 @@ If Step 3 published a design artifact, attach it to the created item as `/design
 
 Then show the user the item was created. If `propose` printed `Started a backlog run session for a<id>.`, the user chose **Approve & start** and implementation is already running — say so, and do not suggest running it. Otherwise suggest they can run `assist backlog run a<id>` to start implementation.
 
-If the conversation established that more items still need to be drafted, do not signal yet. Draft each remaining item for this repo now, repeating Steps 3 to 5 for it, and hand off each one for another repo as Step 1 describes.
+If the conversation established that more items still need to be drafted, do not signal yet. Draft each remaining item for this repo now, repeating Steps 3 to 5 for it, and hand off each one for another repo as Step 1 describes. Items drafted here do not count as earlier work, so never hand one off to this repo.
 
 Finally, once the last item is created, signal that the drafting task is complete, passing every item id created in this session (a-prefixed, e.g. `a555 a556`):
 

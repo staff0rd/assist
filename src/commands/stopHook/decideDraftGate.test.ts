@@ -56,6 +56,33 @@ describe("decideDraftGate", () => {
 			).toBeUndefined();
 	});
 
+	it("passes a turn that hands off via assist draft or bug --repo", () => {
+		for (const command of [
+			"cat <<'PROMPT' | assist draft --repo . - 2>&1\nfix it\nPROMPT",
+			"cat p.md | assist bug --repo ~/git/other --confirmed - 2>&1",
+			"assist draft - --repo other",
+		])
+			expect(
+				decideDraftGate([
+					prompt("go"),
+					assistant(toolUse("Bash", { command })),
+					toolResult,
+					assistant(text(promise)),
+				]),
+			).toBeUndefined();
+	});
+
+	it("still blocks a local assist draft launch without --repo", () => {
+		expect(
+			decideDraftGate([
+				prompt("go"),
+				assistant(toolUse("Bash", { command: "assist draft --once" })),
+				toolResult,
+				assistant(text(promise)),
+			]),
+		).toBeDefined();
+	});
+
 	it("ignores a draft made in an earlier turn", () => {
 		expect(
 			decideDraftGate([
