@@ -4,7 +4,7 @@ import { SidebarTabs } from "./Sidebar/SidebarTabs";
 import type { SidebarProps } from "../../types";
 
 const sidebarSx = {
-	width: 400,
+	width: "clamp(300px, 21vw, 400px)",
 	flexShrink: 0,
 	borderRight: 1,
 	borderColor: "divider",

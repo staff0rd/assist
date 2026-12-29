@@ -14,6 +14,16 @@ import type {
 } from "../../../../../../types";
 import { ApiNodeContext } from "../../../../../../useApiNode";
 
+const chipsSx = {
+	flex: 1,
+	minWidth: 0,
+	display: "flex",
+	flexWrap: "wrap",
+	alignItems: "center",
+	columnGap: 1,
+	rowGap: 0.5,
+} as const;
+
 function ResumeButton({ onResume }: { onResume: () => void }) {
 	return (
 		<IconButton
@@ -45,8 +55,9 @@ export function HistoryCard({
 			>
 				<Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
 					<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-						<HistoryCardChips session={session} />
-						<Box sx={{ flex: 1 }} />
+						<Box sx={chipsSx}>
+							<HistoryCardChips session={session} />
+						</Box>
 						<StopCardActivation>
 							<ResumeButton onResume={() => onResume(session)} />
 						</StopCardActivation>

@@ -5,7 +5,7 @@ import { InRepoGroupContext } from "../../../../../useInRepoGroupContext";
 import type { SessionInfo } from "../../../../../../../types";
 import { useCollapsedGroups } from "../../../../../useCollapsedGroups";
 
-const containerSx = { mb: 0.5 } as const;
+const containerSx = { mb: 0.5, containerType: "inline-size" } as const;
 
 export function SessionGroupSection({
 	groupKey,

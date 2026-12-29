@@ -7,6 +7,7 @@ const captionSx = {
 	color: "text.disabled",
 	fontSize: sessionTextSize("0.65rem"),
 	lineHeight: 1.4,
+	whiteSpace: "nowrap",
 } as const;
 
 export function CardToggleCaptions({ toggles }: { toggles: SessionToggle[] }) {

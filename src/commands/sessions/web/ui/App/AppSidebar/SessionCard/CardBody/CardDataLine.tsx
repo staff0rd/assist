@@ -8,9 +8,10 @@ const dataSx = {
 	gridColumn: 3,
 	gridRow: 2,
 	display: "flex",
+	flexWrap: "wrap",
 	alignItems: "center",
 	justifyContent: "flex-end",
-	gap: 0.75,
+	columnGap: 0.75,
 	minWidth: 0,
 } as const;
 

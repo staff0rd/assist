@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useEffect } from "react";
+import { narrowGroupQuery } from "./narrowGroupQuery";
 import type { SessionInfo } from "../../../../../../../../../types";
 import { useWrapUpContext } from "../../../../../../../wrapUp/useWrapUpContext";
 import {
@@ -13,6 +14,7 @@ const tallySx = {
 	color: "text.secondary",
 	fontVariantNumeric: "tabular-nums",
 	whiteSpace: "nowrap",
+	[narrowGroupQuery]: { order: 1, flexBasis: "100%", whiteSpace: "normal" },
 } as const;
 
 function plural(count: number, noun: string): string {

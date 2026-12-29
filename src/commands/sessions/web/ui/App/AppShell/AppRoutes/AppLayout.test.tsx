@@ -116,6 +116,14 @@ function styleOf(el: HTMLElement): CSSStyleDeclaration {
 	return globalThis.getComputedStyle(el);
 }
 
+/* why: jsdom drops clamp() from computed styles, so read the emitted rule */
+function cssRuleOf(el: HTMLElement): string {
+	const css = document.head.textContent ?? "";
+	return [...el.classList]
+		.map((name) => css.split(`.${name}{`)[1]?.split("}")[0] ?? "")
+		.join("");
+}
+
 function toggleSidebar() {
 	fireEvent.click(screen.getByRole("button", { name: "toggle sidebar" }));
 }
@@ -133,11 +141,11 @@ function pressNextWaitingHotkey() {
 }
 
 describe("AppLayout sidebar collapse", () => {
-	it("gives the sidebar a fixed width and a divider when expanded", () => {
+	it("scales the sidebar with the window and gives it a divider when expanded", () => {
 		renderLayout();
 
 		expect(styleOf(sidebar()).display).toBe("flex");
-		expect(styleOf(sidebar()).width).toBe("400px");
+		expect(cssRuleOf(sidebar())).toContain("width:clamp(300px, 21vw, 400px)");
 		expect(styleOf(sidebar()).borderRightStyle).toBe("solid");
 	});
 

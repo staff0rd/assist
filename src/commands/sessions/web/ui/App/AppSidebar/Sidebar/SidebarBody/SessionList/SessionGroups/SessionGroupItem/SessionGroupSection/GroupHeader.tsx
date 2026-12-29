@@ -11,8 +11,9 @@ import type { SessionInfo } from "../../../../../../../../types";
 
 const headerSx = {
 	display: "flex",
+	flexWrap: "wrap",
 	alignItems: "center",
-	gap: 0.75,
+	columnGap: 0.75,
 	p: "8px 12px 4px",
 	bgcolor: "background.paper",
 	position: "sticky",
