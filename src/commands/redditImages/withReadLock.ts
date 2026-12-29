@@ -7,6 +7,13 @@ import { imagesDir } from "./imagesDir";
 const WAIT_MS = 10 * 60_000;
 const POLL_MS = 250;
 
+export class ReadLockedError extends Error {
+	constructor() {
+		super("another reddit-images read is still running");
+		this.name = "ReadLockedError";
+	}
+}
+
 function tryLock(db: ReturnType<typeof Database>): boolean {
 	try {
 		db.exec("BEGIN EXCLUSIVE");
@@ -28,8 +35,7 @@ export async function withReadLock<T>(
 	try {
 		const deadline = Date.now() + waitMs;
 		while (!tryLock(db)) {
-			if (Date.now() >= deadline)
-				throw new Error("another reddit-images read is still running");
+			if (Date.now() >= deadline) throw new ReadLockedError();
 			await sleep(POLL_MS);
 		}
 		return await run();

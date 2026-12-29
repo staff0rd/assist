@@ -8,8 +8,8 @@ export async function redditImagesRead(options: {
 	minSize: number;
 	json?: boolean;
 }): Promise<void> {
-	const result = await readImages(options.count, options.minSize).catch(() =>
-		unreadableStore(options.count),
+	const result = await readImages(options.count, options.minSize).catch(
+		(error) => unreadableStore(options.count, error),
 	);
 	const { outcome } = result.collection;
 	const unsuccessful = outcome === "failed" || outcome === "paused";

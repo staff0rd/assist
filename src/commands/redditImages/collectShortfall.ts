@@ -2,27 +2,24 @@ import { CollectionStopError } from "./CollectionStopError";
 import { collectionBlock } from "./collectionBlock";
 import { collectImages } from "./collectImages";
 import type { CollectionEnd } from "./describeCollection";
+import { errorCode } from "./errorCode";
 import { failureScreenshots } from "./failureScreenshots";
 import type { ImageIndex } from "./imageIndex";
 import { stopPolicy } from "./stopPolicy";
 import { storedImages } from "./storedImages";
 
-/** The system error code alone, since the message names local paths. */
-function errorCode(error: unknown): string {
-	const { code } = error as NodeJS.ErrnoException;
-	return typeof code === "string" && /^E[A-Z]+$/.test(code) ? ` (${code})` : "";
-}
-
 function endOf(index: ImageIndex, error: unknown): CollectionEnd {
 	// why: a local fault, such as a file that cannot be moved, must not cost the caller the stored images
-	if (!(error instanceof CollectionStopError))
+	if (!(error instanceof CollectionStopError)) {
+		const code = errorCode(error);
 		return {
 			outcome: "failed",
 			stop: new CollectionStopError(
 				"local-error",
-				`collection failed locally${errorCode(error)}`,
+				`collection failed locally${code ? ` (${code})` : ""}`,
 			),
 		};
+	}
 	if (error.failure) {
 		const { failure, capture } = error;
 		failure.screenshot = failureScreenshots.save(failure.at, capture);
