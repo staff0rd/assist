@@ -1,3 +1,10 @@
+# [0.1453.0](https://github.com/staff0rd/assist/compare/v0.1452.3...v0.1453.0) (2026-12-29)
+
+
+### Features
+
+* keep the Yolo toggle in Review ([3926def](https://github.com/staff0rd/assist/commit/3926deff21a295436b4d3f34b00f2129ff61a163))
+
 ## [0.1452.3](https://github.com/staff0rd/assist/compare/v0.1452.2...v0.1452.3) (2026-12-29)
 
 
