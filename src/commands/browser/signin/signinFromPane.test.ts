@@ -150,6 +150,15 @@ function openFirefox({ outdated = false } = {}) {
 
 const input = (id: string) => document.getElementById(id) as HTMLInputElement;
 
+/** Unlike a fixed low port, a port just released is refused at once on every machine. */
+async function closedPortUrl(): Promise<string> {
+	const server = createServer();
+	await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+	const { port } = server.address() as AddressInfo;
+	await new Promise((done) => server.close(done));
+	return `http://127.0.0.1:${port}`;
+}
+
 describe("signing in to github.com from the preview pane", () => {
 	let url = "";
 	let stopServer = () => {};
@@ -429,7 +438,7 @@ describe("signing in to github.com from the preview pane", () => {
 
 		it("says the node is unreachable and leaves the request open", async () => {
 			const { result, body } = await askToSignIn();
-			links[0].url = "http://127.0.0.1:1";
+			links[0].url = await closedPortUrl();
 			const failed = await sendFromViewer(body.signin.request);
 			expect(failed.status).toBe(502);
 			expect(failed.text).toMatch(
