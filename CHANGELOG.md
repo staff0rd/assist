@@ -1,3 +1,10 @@
+# [0.1450.0](https://github.com/staff0rd/assist/compare/v0.1449.0...v0.1450.0) (2026-12-29)
+
+
+### Features
+
+* finish multi-step sign-ins in pane ([b454194](https://github.com/staff0rd/assist/commit/b4541944690697c7a4517c6d702a8bdc853aef65))
+
 # [0.1449.0](https://github.com/staff0rd/assist/compare/v0.1448.1...v0.1449.0) (2026-12-29)
 
 
