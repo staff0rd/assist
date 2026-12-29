@@ -1,4 +1,5 @@
 import { CollectionStopError } from "./CollectionStopError";
+import { snapshotReasons } from "./pageFailure";
 
 export function snapshotFailure(error: unknown): never {
 	const stop =
@@ -9,6 +10,7 @@ export function snapshotFailure(error: unknown): never {
 		at: Date.now(),
 		url: stop.url,
 		snapshot: false,
+		hasTitle: null,
 		title: [],
 		controls: [],
 		wording: [],
@@ -16,7 +18,9 @@ export function snapshotFailure(error: unknown): never {
 		loginButton: null,
 		challengeMarker: null,
 		interaction: "unknown",
-		reason: "Reddit snapshot unavailable",
+		reason:
+			snapshotReasons.find((reason) => stop.reason.startsWith(reason)) ??
+			"Reddit snapshot unavailable",
 		nextAction: "Check agent browser access to Reddit and retry.",
 	};
 	throw stop;

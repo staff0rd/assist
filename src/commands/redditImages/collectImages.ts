@@ -32,7 +32,7 @@ export async function collectImages(
 			if (await collectImage(index, image, minSize)) missing -= 1;
 			if (missing === 0) return;
 		}
-		url = nextFeedUrl(loaded.html);
+		url = nextFeedUrl(loaded);
 		if (!url)
 			throw new CollectionStopError(
 				"feed-end",

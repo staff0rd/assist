@@ -64,10 +64,12 @@ describe("loadFeedPage", () => {
 	});
 
 	it("reports a browser that is not connected", async () => {
-		vi.mocked(requestBrowser).mockRejectedValue(new Error("not connected"));
+		vi.mocked(requestBrowser).mockRejectedValue(
+			new Error("the agent profile is not connected (http://private:1)"),
+		);
 		await expect(loadFeedPage(FEED_URL)).rejects.toMatchObject({
 			kind: "unavailable",
-			reason: "not connected",
+			reason: "the agent browser is not connected",
 		});
 	});
 });

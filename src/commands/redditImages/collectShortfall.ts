@@ -4,6 +4,12 @@ import { collectImages } from "./collectImages";
 import type { ImageIndex } from "./imageIndex";
 import { storedImages } from "./storedImages";
 
+/** The system error code alone, since the message names local paths. */
+function errorCode(error: unknown): string {
+	const { code } = error as NodeJS.ErrnoException;
+	return typeof code === "string" && /^E[A-Z]+$/.test(code) ? ` (${code})` : "";
+}
+
 /** Collects what the unserved images of at least `minSize` leave missing of `count`; returns why it stopped short, if it did. */
 export async function collectShortfall(
 	index: ImageIndex,
@@ -26,10 +32,7 @@ export async function collectShortfall(
 		if (!(error instanceof CollectionStopError))
 			return new CollectionStopError(
 				"unavailable",
-				error instanceof Error &&
-					/^(?:EPERM|ENOENT|EACCES|ENOSPC|EIO)$/.test(error.message)
-					? `collection failed: ${error.message}`
-					: "collection failed locally",
+				`collection failed locally${errorCode(error)}`,
 			);
 		if (error.failure) index.lastFailure = error.failure;
 		if (error.kind !== "blocked") return error;

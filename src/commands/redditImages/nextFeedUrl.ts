@@ -1,5 +1,6 @@
-import { CollectionStopError } from "./CollectionStopError";
 import { FEED_URL } from "./constants";
+import { pageEvidence } from "./pageEvidence";
+import { pageStop } from "./pageStop";
 import { tagAttributes } from "./tagAttributes";
 
 const PARTIAL = /<faceplate-partial(?=[\s>])((?:"[^"]*"|[^">])*)>/g;
@@ -13,7 +14,13 @@ function cursorOf(tag: string): string | null {
 }
 
 /** The ordinary address of the feed page after this one, or undefined on the last page. */
-export function nextFeedUrl(html: string): string | undefined {
+export function nextFeedUrl({
+	url,
+	html,
+}: {
+	url: string;
+	html: string;
+}): string | undefined {
 	const cursor = [...html.matchAll(PARTIAL)]
 		.map(([, tag]) => cursorOf(tag))
 		.find((after) => after !== null);
@@ -23,7 +30,9 @@ export function nextFeedUrl(html: string): string | undefined {
 		Buffer.from(cursor, "base64").toString("latin1"),
 	].find((id) => POST_ID.test(id));
 	if (!postId)
-		throw new CollectionStopError(
+		throw pageStop(
+			pageEvidence(html, url),
+			url,
 			"unavailable",
 			"could not tell which Reddit page comes next",
 		);

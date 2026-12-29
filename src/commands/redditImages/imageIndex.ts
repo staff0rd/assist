@@ -25,7 +25,8 @@ const indexSchema = z.object({
 	/** Source URLs downloaded once and not kept. `small` is no longer added: it marks images under 1080 pixels deleted before sizes were stored. */
 	rejected: z.record(z.string(), z.enum(["small", "duplicate", "unsupported"])),
 	downloads: z.object({ day: z.string(), count: z.number() }),
-	lastFailure: pageFailure.optional(),
+	// why: a failure saved by another version of assist must not make the whole index unreadable
+	lastFailure: pageFailure.optional().catch(undefined),
 	/** Set at a block and kept until the user clears it; `at` is in milliseconds. */
 	block: z
 		.object({

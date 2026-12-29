@@ -53,15 +53,31 @@ describe("readFeedPage", () => {
 	});
 });
 
-it("treats a challenge marker alone as inconclusive", () => {
-	expect(
-		stopOf(feed, `${FEED_URL}?js_challenge=1&token=private`),
-	).toMatchObject({
+it("does not let a challenge marker alone decide anything", () => {
+	const url = `${FEED_URL}?js_challenge=1&token=private`;
+	expect(readFeedPage({ url, html: feed }, 1080)).toHaveLength(3);
+	const withoutLogin = feed.replace('id="login-button"', "");
+	expect(stopOf(withoutLogin, url)).toMatchObject({
 		kind: "unavailable",
 		url: FEED_URL,
-		failure: { challengeMarker: true, interaction: "unknown" },
+		failure: {
+			challengeMarker: true,
+			loginButton: false,
+			interaction: "unknown",
+			reason: "could not confirm a signed-out Reddit feed",
+		},
 	});
 });
+
+it("tells a missing title from one it does not recognise", () => {
+	expect(stopOf("<p>Hello</p>")).toMatchObject({
+		failure: { hasTitle: false, title: [] },
+	});
+	expect(stopOf("<title>u/private</title>")).toMatchObject({
+		failure: { hasTitle: true, title: [] },
+	});
+});
+
 it("distinguishes an automatic check from hidden prompts", () => {
 	expect(
 		stopOf(

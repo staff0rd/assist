@@ -58,12 +58,27 @@ export const phrases = [
 	"what the frockk",
 	"whatthefrockk",
 ];
+/** Why no snapshot was taken; a stop reason that starts with one of these is safe to keep. */
+export const snapshotReasons = [
+	"the agent browser is not connected",
+	"the assist web server is unreachable",
+	"the assist web server did not answer",
+	"the assist web server refused the request",
+	"the tab crashed",
+	"agent browser request failed",
+	"assist is not allowed on reddit.com in the agent browser",
+	"the Reddit page did not start loading in the agent browser",
+	"the agent browser did not say which tab it opened",
+	"Reddit snapshot unavailable",
+] as const;
 const labels = z.array(z.enum(phrases)).max(8);
 export const inspect = "Inspect Reddit in the agent browser before retrying.";
 export const pageFailure = z.object({
 	at: z.number(),
 	url: z.string().optional().transform(safeRedditUrl),
 	snapshot: z.boolean(),
+	/** Whether the page had a title at all, since `title` keeps only recognised phrases; null when unknown. */
+	hasTitle: z.boolean().nullable().default(null),
 	title: labels,
 	wording: labels,
 	controls: labels,
@@ -79,7 +94,8 @@ export const pageFailure = z.object({
 		"Reddit is signed in",
 		"could not confirm a signed-out Reddit feed",
 		"the Reddit feed had no matching posts",
-		"Reddit snapshot unavailable",
+		"could not tell which Reddit page comes next",
+		...snapshotReasons,
 	]),
 	nextAction: z.enum([
 		inspect,

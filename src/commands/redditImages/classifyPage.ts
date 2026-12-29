@@ -1,4 +1,4 @@
-import {signedOutFeed} from "./signedOutFeed";
+import { signedOutFeed } from "./signedOutFeed";
 import type { CollectionStopError } from "./CollectionStopError";
 import type { pageEvidence } from "./pageEvidence";
 import {
@@ -47,7 +47,7 @@ function checkPrompt(labels: string[]): Decision | undefined {
 
 export function classifyPage(
 	e: ReturnType<typeof pageEvidence>,
-	
+
 	url: string,
 ): Decision | undefined {
 	if (!e.snapshot)
@@ -56,8 +56,8 @@ export function classifyPage(
 			"Reddit snapshot unavailable",
 			"Check agent browser access to Reddit and retry.",
 		];
-	const labels=[...e.title,...e.wording,...e.controls];
- const check = checkPrompt(labels);
+	const labels = [...e.title, ...e.wording, ...e.controls];
+	const check = checkPrompt(labels);
 	if (check) return check;
 	if (!feedUrl(url)) return ["blocked", "Reddit redirected away from the feed"];
 	if (e.pool === "logged-in")
@@ -66,6 +66,7 @@ export function classifyPage(
 			"Reddit is signed in",
 			"Sign out of Reddit in the agent browser.",
 		];
-	if(!signedOutFeed(e,labels)) return ["unavailable", "could not confirm a signed-out Reddit feed"];
+	if (!signedOutFeed(e, labels))
+		return ["unavailable", "could not confirm a signed-out Reddit feed"];
 	return undefined;
 }

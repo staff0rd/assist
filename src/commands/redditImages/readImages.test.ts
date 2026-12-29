@@ -355,13 +355,17 @@ describe("readImages", () => {
 	it("returns stored images when collection fails unexpectedly", async () => {
 		storeUnserved(["a"]);
 		feedOf(["b"]);
-		vi.mocked(downloadOriginal).mockRejectedValueOnce(new Error("EPERM"));
+		vi.mocked(downloadOriginal).mockRejectedValueOnce(
+			Object.assign(new Error("EPERM: rename /home/private"), {
+				code: "EPERM",
+			}),
+		);
 		const { images, shortfall } = await readImages(2);
 		expect(names(images)).toEqual(["a"]);
 		expect(shortfall).toEqual({
 			repeated: 0,
 			missing: 1,
-			reason: "collection failed: EPERM",
+			reason: "collection failed locally (EPERM)",
 		});
 		expect(imageIndex.load().block).toBeUndefined();
 	});
@@ -458,7 +462,11 @@ it("retains only safe challenge evidence after the tab closes and after resume",
 			readFileSync(join(dir, "reddit-images", "index.json"), "utf8"),
 	).not.toMatch(/private|token|<button/);
 	expect((await readImages(1)).shortfall?.failure).toEqual(evidence);
-	vi.spyOn(console, "log").mockImplementation(() => {});
+	const out = vi.spyOn(console, "log").mockImplementation(() => {});
+	redditImagesStatus({});
+	expect(out.mock.calls.flat().join("\n")).toContain(
+		"latest page failure (collection is paused by it)",
+	);
 	await redditImagesResume();
 	expect(imageIndex.load().block).toBeUndefined();
 	expect(imageIndex.load().lastFailure).toEqual(evidence);
@@ -491,8 +499,46 @@ it("shows a transient failure separately from a pause in stderr and status", asy
 	expect(status.lastFailure).toEqual(read.shortfall.failure);
 	expect(status.lastFailure.interaction).toBe("automatic");
 	expect(out.mock.calls.flat()).toContain("block: none");
+	expect(out.mock.calls.flat().join("\n")).toContain(
+		"latest page failure (historical, not pausing collection)",
+	);
 	expect(err.mock.calls.flat().join(" ")).toContain("Retry later.");
 	expect(JSON.stringify([out.mock.calls, err.mock.calls])).not.toContain(
 		"private",
 	);
+});
+
+it("keeps why no snapshot was taken", async () => {
+	vi.mocked(loadFeedPage).mockRejectedValueOnce(
+		new CollectionStopError(
+			"unavailable",
+			"assist is not allowed on reddit.com in the agent browser; to ask the user",
+		),
+	);
+	await readImages(1);
+	expect(imageIndex.load().lastFailure?.reason).toBe(
+		"assist is not allowed on reddit.com in the agent browser",
+	);
+});
+
+it("records the page whose next page cannot be told", async () => {
+	vi.mocked(loadFeedPage).mockResolvedValueOnce({
+		url,
+		html: pageOf(["a"], 1).replace(btoa("t3_1"), "bogus"),
+	});
+	expect((await readImages(2)).images).toHaveLength(1);
+	expect(imageIndex.load().lastFailure).toMatchObject({
+		snapshot: true,
+		pool: "logged-out",
+		reason: "could not tell which Reddit page comes next",
+	});
+});
+
+it("reads an index whose saved failure it does not recognise", () => {
+	storeUnserved(["a"]);
+	const path = join(dir, "reddit-images", "index.json");
+	const saved = JSON.parse(readFileSync(path, "utf8"));
+	writeFileSync(path, JSON.stringify({ ...saved, lastFailure: { at: "?" } }));
+	expect(imageIndex.load()).toMatchObject({ images: [{ file: "a.png" }] });
+	expect(imageIndex.load().lastFailure).toBeUndefined();
 });

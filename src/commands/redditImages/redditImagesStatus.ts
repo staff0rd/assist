@@ -34,6 +34,14 @@ export function redditImagesStatus(options: { json?: boolean }): void {
 	console.log(`not yet returned: ${status.unserved}`);
 	console.log(`stored but under ${DEFAULT_MIN_SIZE} pixels: ${status.smaller}`);
 	console.log(`downloads today: ${status.downloadsToday} of ${DAILY_CAP}`);
-	if (index.lastFailure) console.log(describeFailure(index.lastFailure));
+	if (index.lastFailure) {
+		const paused = index.block?.at === index.lastFailure.at;
+		console.log(
+			describeFailure(
+				index.lastFailure,
+				`latest page failure (${paused ? "collection is paused by it" : "historical, not pausing collection"})`,
+			),
+		);
+	}
 	console.log(`block: ${collectionBlock.stop(index)?.message ?? "none"}`);
 }

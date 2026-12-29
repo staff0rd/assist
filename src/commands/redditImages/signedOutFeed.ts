@@ -1,7 +1,20 @@
-import type {pageEvidence} from "./pageEvidence";
+import type { pageEvidence } from "./pageEvidence";
 
-const uncertain = new Set(["captcha","security check","security verification","log out","sign out"]);
+const uncertain = new Set([
+	"captcha",
+	"security check",
+	"security verification",
+	"log out",
+	"sign out",
+]);
 
-export function signedOutFeed(evidence:ReturnType<typeof pageEvidence>, labels:string[]){
- return evidence.loginButton && evidence.pool==="logged-out" && !evidence.challengeMarker && !labels.some(label=>uncertain.has(label));
+export function signedOutFeed(
+	evidence: ReturnType<typeof pageEvidence>,
+	labels: string[],
+) {
+	return (
+		evidence.loginButton &&
+		evidence.pool === "logged-out" &&
+		!labels.some((label) => uncertain.has(label))
+	);
 }
