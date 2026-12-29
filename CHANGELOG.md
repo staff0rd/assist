@@ -1,3 +1,10 @@
+## [0.1458.1](https://github.com/staff0rd/assist/compare/v0.1458.0...v0.1458.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* start trunk worktrees from upstream ([7928895](https://github.com/staff0rd/assist/commit/7928895a422d2e35d8154c931843f5673d762bb6))
+
 # [0.1458.0](https://github.com/staff0rd/assist/compare/v0.1457.0...v0.1458.0) (2026-12-29)
 
 
