@@ -1,3 +1,10 @@
+# [0.1455.0](https://github.com/staff0rd/assist/compare/v0.1454.0...v0.1455.0) (2026-12-29)
+
+
+### Features
+
+* switch Yolo off during Review ([a1495d8](https://github.com/staff0rd/assist/commit/a1495d8d3969303d3a165b8b074d19ad3ed336ca))
+
 # [0.1454.0](https://github.com/staff0rd/assist/compare/v0.1453.0...v0.1454.0) (2026-12-29)
 
 
