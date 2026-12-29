@@ -1,3 +1,10 @@
+# [0.1451.0](https://github.com/staff0rd/assist/compare/v0.1450.0...v0.1451.0) (2026-12-29)
+
+
+### Features
+
+* fill pane sign-ins from 1Password ([8ee34f3](https://github.com/staff0rd/assist/commit/8ee34f3e5590985cbc71421695e147c0e6580bd2))
+
 # [0.1450.0](https://github.com/staff0rd/assist/compare/v0.1449.0...v0.1450.0) (2026-12-29)
 
 
