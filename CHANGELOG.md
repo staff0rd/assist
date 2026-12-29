@@ -1,3 +1,10 @@
+## [0.1447.1](https://github.com/staff0rd/assist/compare/v0.1447.0...v0.1447.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep picked node across revisions ([ca437a0](https://github.com/staff0rd/assist/commit/ca437a094554261d37599255333d4821db3ce808))
+
 # [0.1447.0](https://github.com/staff0rd/assist/compare/v0.1446.1...v0.1447.0) (2026-12-29)
 
 
