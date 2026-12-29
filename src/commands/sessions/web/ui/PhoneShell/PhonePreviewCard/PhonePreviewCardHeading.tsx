@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import type { PrPreview } from "../../../../shared/SessionInfoBase";
 import { NewSessionBand } from "../../App/SessionContent/PreviewLead/NewSessionBand";
+import type { BranchCheck } from "../../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/usePrPane/useNewSessionSettings/useBranchCheck";
 import { PhoneCardHead } from "../PhoneCardHead";
 import { previewKindColor } from "./previewKindColor";
 import { previewKindLabel } from "./previewKindLabel";
@@ -27,10 +28,12 @@ const summarySx = {
 
 export function PhonePreviewCardHeading({
 	preview,
+	branchCheck,
 	closing,
 	onClose,
 }: {
 	preview: PrPreview;
+	branchCheck: BranchCheck | undefined;
 	closing: boolean;
 	onClose: () => void;
 }) {
@@ -48,7 +51,11 @@ export function PhonePreviewCardHeading({
 			</PhoneCardHead>
 			<Box sx={titleSx}>{preview.title}</Box>
 			{preview.newSession && (
-				<NewSessionBand newSession={preview.newSession} card />
+				<NewSessionBand
+					newSession={preview.newSession}
+					branchCheck={branchCheck}
+					card
+				/>
 			)}
 			{summary && <Box sx={summarySx}>{summary}</Box>}
 		</>

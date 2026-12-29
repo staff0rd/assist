@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import type { ReactNode } from "react";
 import type { PrPreview } from "../../../shared/SessionInfoBase";
+import type { BranchCheck } from "../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/usePrPane/useNewSessionSettings/useBranchCheck";
 import { safeAreaInsets } from "../designSystem/safeAreaInsets";
 import { touchTarget } from "../designSystem/touchTarget";
 import { PhonePreviewCardHeading } from "./PhonePreviewCard/PhonePreviewCardHeading";
@@ -15,6 +16,7 @@ const reviewSx = {
 
 export function PhonePreviewCard({
 	preview,
+	branchCheck,
 	keyboardOpen,
 	reviewLabel,
 	onReview,
@@ -23,6 +25,7 @@ export function PhonePreviewCard({
 	actions,
 }: {
 	preview: PrPreview;
+	branchCheck?: BranchCheck | undefined;
 	keyboardOpen: boolean;
 	reviewLabel: string;
 	onReview: () => void;
@@ -36,6 +39,7 @@ export function PhonePreviewCard({
 		<Box sx={{ ...phoneCardSx, pb }} data-testid="phone-preview-card">
 			<PhonePreviewCardHeading
 				preview={preview}
+				branchCheck={branchCheck}
 				closing={closing}
 				onClose={onClose}
 			/>

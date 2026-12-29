@@ -24,6 +24,7 @@ export function PhoneReviewPreview(props: PhonePreviewProps) {
 		<>
 			<PhonePreviewCard
 				preview={preview}
+				branchCheck={pane.newSessionNode?.branchCheck}
 				keyboardOpen={keyboardOpen}
 				reviewLabel={reviewLabel(preview)}
 				onReview={() => setOpen(true)}

@@ -27,3 +27,4 @@ export const newSessionDetailsSchema = z.object({
 });
 
 export type NewSessionDetails = z.infer<typeof newSessionDetailsSchema>;
+export type NewSessionBranch = NonNullable<NewSessionDetails["branch"]>;

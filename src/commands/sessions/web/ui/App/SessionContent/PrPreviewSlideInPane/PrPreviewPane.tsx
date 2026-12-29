@@ -20,7 +20,10 @@ export function PrPreviewPane(props: PrPreviewPaneProps) {
 				draft={pane.chain.draft}
 				onClose={close}
 			/>
-			<PreviewLead newSession={preview.newSession}>
+			<PreviewLead
+				newSession={preview.newSession}
+				branchCheck={pane.newSessionNode?.branchCheck}
+			>
 				<PreviewLinks preview={preview} />
 			</PreviewLead>
 			<PrPreviewContent pane={pane} sender={sender} screenshots={screenshots} />

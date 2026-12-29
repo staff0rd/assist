@@ -1,22 +1,11 @@
 import { useState } from "react";
 import { useKeepNewSessionSettings } from "../../../../../useKeepNewSessionSettings";
-import type { NewSessionDetails } from "../../../../../../../shared/newSessionDetailsSchema";
 import type { NewSessionSettings } from "../../../../../../../shared/newSessionSettingsSchema";
 import type { PreviewStartTarget } from "../../../../../../../shared/PreviewDecision";
 import type { PrPaneOptions } from "../PrPaneOptions";
+import { useBranchCheck } from "./useNewSessionSettings/useBranchCheck";
 import { useNewSessionNode } from "./useNewSessionSettings/useNewSessionNode";
-
-function initialSettings(
-	newSession: NewSessionDetails | undefined,
-): NewSessionSettings | undefined {
-	// why: a preview that does not say the repo's yolo setting comes from a CLI or daemon that would drop the choices
-	if (newSession?.yolo === undefined) return undefined;
-	return {
-		yolo: newSession.yolo,
-		...(newSession.type !== "prompt" && { autoStart: false }),
-		...newSession.settings,
-	};
-}
+import { initialSettings } from "./useNewSessionSettings/initialSettings";
 
 function withStartOn(
 	{ startOn: _, ...settings }: NewSessionSettings,
@@ -41,13 +30,19 @@ export function useNewSessionSettings(
 		if (sessionId) keep(sessionId, requestId, chosen);
 	};
 
-	const newSessionNode = useNewSessionNode(
+	const node = useNewSessionNode(
 		settings && newSession,
 		sessionId,
 		settings?.startOn,
 		(startOn) =>
 			settings && setNewSessionSettings(withStartOn(settings, startOn)),
 	);
+	const branchCheck = useBranchCheck(
+		newSession?.branch?.name,
+		node?.startOn,
+		settings?.startOn,
+	);
+	const newSessionNode = node && { ...node, branchCheck };
 
 	const decideWithSettings: PrPaneOptions["onDecision"] = (decision, details) =>
 		onDecision(

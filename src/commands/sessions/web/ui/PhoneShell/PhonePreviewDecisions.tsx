@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { PreviewStartTarget } from "../../../shared/PreviewDecision";
+import { startBlocked } from "../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/usePrPane/useNewSessionSettings/startBlocked";
 import type { NewSessionNode } from "../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/usePrPane/useNewSessionSettings/useNewSessionNode";
 import { useStartNodeChoice } from "../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/PrPreviewFooter/PrPreviewActions/PrPreviewApproveButtons/useStartNodeChoice";
 import { PhoneDecisionButton } from "./PhoneDecisionButton";
@@ -43,7 +44,7 @@ export function PhonePreviewDecisions({
 				</PhoneDecisionButton>
 				<PhoneDecisionButton
 					variant={canStart ? "tonal" : "contained"}
-					disabled={sending || !!newSessionNode?.pin?.error}
+					disabled={sending || startBlocked(newSessionNode)}
 					onClick={onApprove}
 				>
 					{approveText}

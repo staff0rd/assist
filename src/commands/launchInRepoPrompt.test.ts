@@ -284,6 +284,25 @@ describe("assist prompt --repo", () => {
 			expect(printed.join("\n")).toContain("on branch feat/x");
 		});
 
+		it("starts on the branch on the picked node, in its clone", async () => {
+			const startOn = { node: "win", cwd: String.raw`C:\git\target` };
+			preview.mockResolvedValue({
+				decision: "approve",
+				newSession: { yolo: false, startOn },
+			});
+			await onBranch("feat/x");
+
+			expect(request).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({
+					cwd: startOn.cwd,
+					node: "win",
+					branch: "feat/x",
+				}),
+			);
+			expect(request.mock.calls[0]?.[0]).not.toHaveProperty("launchedFrom");
+			expect(printed.join("\n")).toContain("on win on branch feat/x");
+		});
+
 		it("previews a new worktree", async () => {
 			await onBranch("feat/x");
 			expect(previewed()?.body).toBe(state.stdin);

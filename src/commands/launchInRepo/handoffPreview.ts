@@ -2,23 +2,10 @@ import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { getCurrentOrigin } from "../backlog/getCurrentOrigin";
 import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
-import type { NewSessionDetails } from "../sessions/shared/newSessionDetailsSchema";
+import { newSessionBranch } from "../sessions/shared/newSessionBranch";
 import type { PreviewRequest } from "../sessions/shared/requestPreviewDecision";
 import type { HandoffMode } from "./planHandoffLaunch";
 import { targetRepoSessions } from "./targetRepoSessions";
-
-function branchDetails(
-	name: string | undefined,
-	start: NodeBranchStart | undefined,
-): NewSessionDetails["branch"] {
-	if (name === undefined || !start) return undefined;
-	return {
-		name,
-		start: start.kind,
-		ref: start.kind === "default" ? start.ref : undefined,
-		node: start.node,
-	};
-}
 
 export function handoffPreview(
 	sessionId: string,
@@ -48,7 +35,7 @@ export function handoffPreview(
 			repo: basename(cwd),
 			origin: getCurrentOrigin(cwd),
 			...targetRepoSessions(cwd),
-			branch: branchDetails(branch, start),
+			branch: branch && start ? newSessionBranch(branch, start) : undefined,
 		},
 	};
 }

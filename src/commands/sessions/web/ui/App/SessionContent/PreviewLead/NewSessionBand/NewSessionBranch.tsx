@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import type { NewSessionDetails } from "../../../../../../shared/newSessionDetailsSchema";
+import type { NewSessionBranch as Branch } from "../../../../../../shared/newSessionDetailsSchema";
 
 const codeSx = {
 	fontFamily: "fontFamilyMono",
@@ -11,7 +11,7 @@ const codeSx = {
 export function NewSessionBranch({
 	branch: { name, start, ref, node },
 }: {
-	branch: NonNullable<NewSessionDetails["branch"]>;
+	branch: Branch;
 }) {
 	const isDefault = start === "default";
 	return (

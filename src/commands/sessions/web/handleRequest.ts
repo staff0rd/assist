@@ -117,7 +117,9 @@ import { updatesControl } from "./updates/updatesControl";
 import { updateHistory } from "./updates/updateHistory";
 import { linkUpdateStatus } from "./updates/linkUpdateStatus";
 import { restartWebViaLink } from "./updates/restartWebViaLink";
+import { branchStart } from "./branchStart";
 import {
+	BRANCH_START_PATH,
 	LINK_UPDATE_STATUS_PATH,
 	RESTART_WEB_VIA_LINK_PATH,
 } from "../shared/viaDaemonLinkPaths";
@@ -141,6 +143,7 @@ const routes: Record<string, Handler> = {
 	"GET /api/backlog/docs-refresh": getDocsRefresh,
 	"POST /api/backlog/docs-refresh": postDocsRefresh,
 	"GET /api/repo-location": getRepoLocation,
+	[`GET ${BRANCH_START_PATH}`]: branchStart,
 	"POST /api/sessions/from-github": sessionFromGithub,
 	"OPTIONS /api/sessions/from-github": sessionFromGithubPreflight,
 	"POST /api/sessions/from-link": sessionFromLink,

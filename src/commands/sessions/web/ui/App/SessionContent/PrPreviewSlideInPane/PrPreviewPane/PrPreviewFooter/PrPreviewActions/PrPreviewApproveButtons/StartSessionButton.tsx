@@ -1,3 +1,4 @@
+import { startBlocked } from "../../../usePrPane/useNewSessionSettings/startBlocked";
 import type { NewSessionNode } from "../../../usePrPane/useNewSessionSettings/useNewSessionNode";
 import { NewSessionNodeSelector } from "./NewSessionNodeSelector";
 import { PlainApproveButton } from "./PlainApproveButton";
@@ -17,7 +18,7 @@ export function StartSessionButton({
 			<PlainApproveButton
 				text={text}
 				onApprove={onApprove}
-				disabled={!!node.pin?.error}
+				disabled={startBlocked(node)}
 			/>
 		</>
 	);

@@ -23,9 +23,11 @@ function parseReply(data: Record<string, unknown>): Reply | undefined {
 	return undefined;
 }
 
+/** `node` names the node to ask; without it the repo's own pin decides. `cwd` is then a path on that node. */
 export function requestBranchStart(
 	cwd: string,
 	branch: string,
+	node?: string,
 ): Promise<NodeBranchStart> {
 	return withDaemonConnection(async (socket, lines) => {
 		const reply = readDaemonMessage<Reply>(
@@ -37,7 +39,7 @@ export function requestBranchStart(
 			},
 			parseReply,
 		);
-		socket.write(`${JSON.stringify({ type: TYPE, cwd, branch })}\n`);
+		socket.write(`${JSON.stringify({ type: TYPE, cwd, branch, node })}\n`);
 		const result = await reply;
 		if ("error" in result) throw new Error(result.error);
 		return result.start;

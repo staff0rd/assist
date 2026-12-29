@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+	act,
 	cleanup,
 	fireEvent,
 	screen,
@@ -32,11 +33,19 @@ const links: NodesState["links"] = (
 ).map(([name, state]) => ({ name, state, url: `http://${name}:3100` }));
 
 const macLocation = vi.fn(() => ({}));
+const branchStart = vi.fn<(query: URLSearchParams) => Promise<object>>();
 
 beforeEach(() => {
 	vi.stubGlobal(
 		"fetch",
-		vi.fn(async () => Response.json(macLocation())),
+		vi.fn(async (input: string) => {
+			const url = new URL(input, "http://localhost");
+			return Response.json(
+				url.pathname === "/api/branch-start"
+					? await branchStart(url.searchParams)
+					: macLocation(),
+			);
+		}),
 	);
 });
 
@@ -45,6 +54,7 @@ afterEach(() => {
 	localStorage.clear();
 	vi.unstubAllGlobals();
 	macLocation.mockReset().mockReturnValue({});
+	branchStart.mockReset();
 });
 
 type Options = Partial<NewSessionDetails> & {
@@ -293,12 +303,160 @@ describe.each(["desktop pane", "phone card", "phone sheet"])(
 
 		it.each<[string, Options]>([
 			["there is only one node", { nodeLinks: [] }],
-			["it names a branch", { branch: { name: "feat/x", start: "new" } }],
 			["the asking node does not say the repo's origin", { origin: undefined }],
 		])("shows no selector when %s", (_, options) => {
 			renderPreview(options);
 			expect(picker()).toBeNull();
 			expect(startButton().disabled).toBe(false);
+		});
+
+		describe("with a named branch", () => {
+			const named: Options = {
+				type: "prompt",
+				branch: { name: "feat/x", start: "new" },
+			};
+			const band = () => view().getByTestId("new-session-band").textContent;
+			const startsAs = (branch: object) =>
+				branchStart.mockResolvedValue({
+					branch: { name: "feat/x", node: "win", ...branch },
+				});
+			const holdReplies = () => {
+				const replies: ((reply: object) => void)[] = [];
+				branchStart.mockImplementation(
+					() => new Promise((resolve) => replies.push(resolve)),
+				);
+				return replies;
+			};
+			const held = { branch: { name: "feat/x", start: "held" } };
+
+			it("asks nothing for the asking session's node", () => {
+				renderPreview(named);
+				expect(picker()?.textContent).toBe("wsl");
+				expect(band()).toBe("Starts intargetOn branch feat/x");
+				expect(startButton().disabled).toBe(false);
+				expect(branchStart).not.toHaveBeenCalled();
+			});
+
+			it.each([
+				[{ start: "new" }, "On branch feat/x"],
+				[
+					{ start: "held" },
+					"On branch feat/xStarts in the branch's existing worktree, which another session may be using",
+				],
+				[
+					{ start: "default", ref: "origin/main" },
+					"On a new branch off origin/main, the default branch",
+				],
+			])("checks the picked node and shows %j", async (branch, text) => {
+				startsAs(branch);
+				const onDecision = renderPreview(named);
+				pick("win");
+				expect(band()).toContain("Checking the branch on win…");
+				expect(startButton().disabled).toBe(true);
+
+				await waitFor(() => expect(band()).toBe(`Starts intarget${text}`));
+				expect(
+					Object.fromEntries(branchStart.mock.calls[0]?.[0] ?? []),
+				).toEqual({ node: "win", cwd: clones.win, branch: "feat/x" });
+				fireEvent.click(startButton());
+				expect(decided(onDecision).startOn).toEqual({
+					node: "win",
+					cwd: clones.win,
+				});
+			});
+
+			it("says why it can't start there, until another node is picked", async () => {
+				branchStart.mockResolvedValue({ refused: "no such branch" });
+				renderPreview(named);
+				pick("win");
+				expect((await view().findByRole("alert")).textContent).toBe(
+					"Can't start on win: no such branch",
+				);
+				expect(startButton().disabled).toBe(true);
+
+				pick("wsl");
+				expect(band()).toBe("Starts intargetOn branch feat/x");
+				expect(startButton().disabled).toBe(false);
+			});
+
+			it("asks again when the same node is picked again", async () => {
+				branchStart.mockResolvedValue({ refused: "no such branch" });
+				renderPreview(named);
+				pick("win");
+				await view().findByRole("alert");
+				startsAs({ start: "new" });
+				pick("win");
+				expect(startButton().disabled).toBe(true);
+				await waitFor(() => expect(startButton().disabled).toBe(false));
+			});
+
+			it("ignores a late reply for a node no longer picked", async () => {
+				macLocation.mockReturnValue({ cwd: "/elsewhere/target" });
+				const replies = holdReplies();
+				renderPreview(named);
+				openMenu();
+				await waitFor(() =>
+					expect(menuItem("mac").getAttribute("aria-disabled")).toBeNull(),
+				);
+				fireEvent.click(menuItem("mac"));
+				pick("win");
+				await waitFor(() => expect(replies).toHaveLength(2));
+
+				await act(async () => replies[0]?.({ refused: "not on mac" }));
+				expect(band()).toContain("Checking the branch on win…");
+				expect(startButton().disabled).toBe(true);
+
+				await act(async () => replies[1]?.(held));
+				await waitFor(() => expect(band()).toContain("existing worktree"));
+				expect(startButton().disabled).toBe(false);
+			});
+
+			it("ignores a late reply once the asking session's node is picked again", async () => {
+				const replies = holdReplies();
+				renderPreview(named);
+				pick("win");
+				await waitFor(() => expect(replies).toHaveLength(1));
+				pick("wsl");
+				await act(async () => replies[0]?.({ refused: "not on win" }));
+				expect(band()).toBe("Starts intargetOn branch feat/x");
+				expect(startButton().disabled).toBe(false);
+			});
+
+			it("keeps the check when Yolo changes", async () => {
+				startsAs({ start: "new" });
+				renderPreview(named);
+				pick("win");
+				await waitFor(() => expect(startButton().disabled).toBe(false));
+				fireEvent.click(view().getByLabelText("Yolo"));
+				expect(startButton().disabled).toBe(false);
+				expect(branchStart).toHaveBeenCalledOnce();
+			});
+
+			it("checks a node kept from the last preview as it opens", async () => {
+				startsAs({ start: "held" });
+				renderPreview({
+					...named,
+					settings: {
+						yolo: false,
+						startOn: { node: "win", cwd: clones.win as string },
+					},
+				});
+				expect(startButton().disabled).toBe(true);
+				await waitFor(() => expect(band()).toContain("existing worktree"));
+				expect(startButton().disabled).toBe(false);
+			});
+
+			it("shows a pinned node without checking it again", () => {
+				renderPreview({
+					...named,
+					pin: "win",
+					branch: { name: "feat/x", start: "new", node: "win" },
+				});
+				expect(picker()).toBeNull();
+				expect(band()).toContain("On branch feat/x on win");
+				expect(startButton().disabled).toBe(false);
+				expect(branchStart).not.toHaveBeenCalled();
+			});
 		});
 
 		it("sits between Reject and Start session, or above both on the phone", () => {

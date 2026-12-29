@@ -20,7 +20,10 @@ export function PhoneReviewSheetBody({
 				draft={review.pane.chain.draft}
 				onClose={review.close}
 			/>
-			<PreviewLead newSession={preview.newSession}>
+			<PreviewLead
+				newSession={preview.newSession}
+				branchCheck={review.pane.newSessionNode?.branchCheck}
+			>
 				<PreviewMetadataList items={preview.metadata ?? []} />
 			</PreviewLead>
 			<PhoneCommentableContent review={review} />

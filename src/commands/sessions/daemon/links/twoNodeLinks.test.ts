@@ -420,6 +420,31 @@ describe("two linked nodes", () => {
 			});
 		});
 
+		it("is resolved, and started on, in the named node's clone", async () => {
+			branchStart.mockResolvedValue({ kind: "new" });
+			const { windows, view, send } = await linked();
+			const spawn = vi.spyOn(windows, "spawn").mockReturnValue("5");
+			const picked = { node: "pc-windows", cwd: "D:/other/app" };
+
+			send({ type: "resolve-branch", ...picked });
+			await vi.waitFor(() =>
+				expect(view.received).toContainEqual(
+					expect.objectContaining({ type: "branch-resolved" }),
+				),
+			);
+			expect(branchStart).toHaveBeenLastCalledWith("D:/other/app", "feat/x", {
+				fetch: true,
+			});
+
+			send({ type: "create", prompt: "go", ...picked });
+			await vi.waitFor(() =>
+				expect(spawn).toHaveBeenCalledWith(
+					expect.objectContaining({ cwd: "D:/other/app", branch: "feat/x" }),
+					expect.anything(),
+				),
+			);
+		});
+
 		it("returns the peer's refusal", async () => {
 			branchStart.mockRejectedValue(new Error("Unknown branch"));
 			const { view, send } = await linked();
