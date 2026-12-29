@@ -314,6 +314,7 @@ describe("launchInRepo", () => {
 		});
 
 		describe("approved with comments", () => {
+			const startOn = { node: "win", cwd: String.raw`C:\git\target` };
 			const revised = {
 				repo: "target",
 				description: "a thing, because",
@@ -323,7 +324,7 @@ describe("launchInRepo", () => {
 			beforeEach(async () => {
 				preview.mockResolvedValue({
 					decision: "approve",
-					newSession: { yolo: false, autoStart: true },
+					newSession: { yolo: false, autoStart: true, startOn },
 					comments: [{ quote: "a thing", note: "say why" }],
 				});
 				await launchInRepo("draft", handoff);
@@ -339,20 +340,32 @@ describe("launchInRepo", () => {
 				expect(preview).toHaveBeenCalledOnce();
 				expect(request).toHaveBeenCalledExactlyOnceWith(
 					["draft", "--once", "a thing, because"],
-					clone,
+					startOn.cwd,
 					expect.anything(),
 				);
 			});
 
-			it("starts with the settings chosen at approval", async () => {
+			it("starts nothing when the picked node has since gone offline", async () => {
+				request.mockRejectedValue(new Error("win unavailable: disconnected"));
+
+				await launchInRepo("draft", revised);
+
+				expect(request).toHaveBeenCalledOnce();
+				expect(errors.join("\n")).toContain(
+					"No draft session started: win unavailable: disconnected",
+				);
+				expect(process.exitCode).toBe(1);
+			});
+
+			it("starts on the node and with the settings chosen at approval", async () => {
 				state.targetYolo = true;
 
 				await launchInRepo("draft", revised);
 
 				expect(request).toHaveBeenCalledExactlyOnceWith(
 					expect.anything(),
-					clone,
-					{ yolo: false, autoApprove: true },
+					startOn.cwd,
+					{ yolo: false, autoApprove: true, node: "win" },
 				);
 			});
 

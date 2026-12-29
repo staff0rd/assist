@@ -202,10 +202,11 @@ describe("assist prompt --repo", () => {
 		expect(process.exitCode).toBe(1);
 	});
 
-	it("returns approval comments, then --confirmed starts the revised prompt once without a second preview", async () => {
+	it("returns approval comments, then --confirmed starts the revised prompt once, on the picked node, without a second preview", async () => {
+		const startOn = { node: "win", cwd: String.raw`C:\git\target` };
 		preview.mockResolvedValue({
 			decision: "approve",
-			newSession: { yolo: false },
+			newSession: { yolo: false, startOn },
 			comments: [{ quote: "My Documents", note: "say why" }],
 		});
 		await handOff();
@@ -218,7 +219,12 @@ describe("assist prompt --repo", () => {
 
 		expect(preview).toHaveBeenCalledOnce();
 		expect(request).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({ prompt: "revised", yolo: false }),
+			expect.objectContaining({
+				prompt: "revised",
+				yolo: false,
+				node: "win",
+				cwd: startOn.cwd,
+			}),
 		);
 		expect(errors.join("\n")).toContain(
 			"only follows an approval with comments",

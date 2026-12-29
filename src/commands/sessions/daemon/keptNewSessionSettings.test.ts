@@ -6,7 +6,11 @@ import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
 
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
 
-const chosen = { yolo: false, autoStart: true };
+const chosen = {
+	yolo: false,
+	autoStart: true,
+	startOn: { node: "win", cwd: String.raw`C:\git\target` },
+};
 
 function setup() {
 	const sessions = new Map<string, Session>(

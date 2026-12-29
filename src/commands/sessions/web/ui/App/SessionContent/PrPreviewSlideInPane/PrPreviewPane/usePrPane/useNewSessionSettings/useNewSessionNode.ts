@@ -43,7 +43,9 @@ export function useNewSessionNode(
 		);
 	if (!visible) return undefined;
 	const options = names.map((name) =>
-		name === asking ? { name } : startNodeOption(nodes, name, cloneOf(name)),
+		name === asking
+			? { name }
+			: startNodeOption(nodes, name, cloneOf(name), picked),
 	);
 	return pickableSessionNode(nodes, options, asking, picked?.node, onPick);
 }

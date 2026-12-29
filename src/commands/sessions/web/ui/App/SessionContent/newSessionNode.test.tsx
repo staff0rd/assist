@@ -209,6 +209,51 @@ describe.each(["desktop pane", "phone card", "phone sheet"])(
 			});
 		});
 
+		describe("with a node kept from the last preview", () => {
+			const kept = (node: string, cwd: string) => ({
+				settings: {
+					yolo: true,
+					autoStart: true,
+					startOn: { node, cwd },
+				},
+			});
+
+			it("opens on it and starts there", () => {
+				const onDecision = renderPreview(kept("win", clones.win as string));
+				expect(picker()?.textContent).toBe("win");
+				fireEvent.click(startButton());
+				expect(decided(onDecision)).toEqual(
+					kept("win", clones.win as string).settings,
+				);
+			});
+
+			it("opens on it while its clone is still being looked up", () => {
+				const onDecision = renderPreview(kept("mac", "/elsewhere/target"));
+				expect(picker()?.textContent).toBe("mac");
+				fireEvent.click(startButton());
+				expect(decided(onDecision).startOn).toEqual({
+					node: "mac",
+					cwd: "/elsewhere/target",
+				});
+			});
+
+			it("falls back to the default when its clone is gone", async () => {
+				macLocation.mockReturnValue({ cloneTarget: "/git/target" });
+				renderPreview(kept("mac", "/elsewhere/target"));
+				await waitFor(() => expect(picker()?.textContent).toBe("wsl"));
+			});
+
+			it.each([
+				["has gone offline", "laptop"],
+				["is no longer linked", "gone"],
+			])("falls back to the default when it %s", (_, node) => {
+				const onDecision = renderPreview(kept(node, "/Users/me/target"));
+				expect(picker()?.textContent).toBe("wsl");
+				fireEvent.click(startButton());
+				expect(decided(onDecision)).toEqual({ yolo: true, autoStart: true });
+			});
+		});
+
 		it("shows only a pinned node, locked", () => {
 			const onDecision = renderPreview({ pin: "win" });
 			expect(picker()).toBeNull();
