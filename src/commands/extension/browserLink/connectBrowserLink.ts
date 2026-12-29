@@ -1,7 +1,6 @@
 import { SERVER_URL_KEY } from "../sendToAssist/storedServerUrl";
 import { adoptClaimServer } from "./adoptClaimServer";
 import { browserApi } from "./browserApi";
-import { agentProfileHandler } from "./agentProfileHandler";
 import { keepLinkOpen } from "./keepLinkOpen";
 import { buildLinkHello } from "./buildLinkHello";
 import { createAgentRole } from "./createAgentRole";
@@ -17,13 +16,10 @@ export function connectBrowserLink(): void {
 	const role = createAgentRole();
 	let lastActiveAt: number | undefined;
 
-	const link = createLinkSocket(
-		async () => {
-			lastActiveAt ??= await storedActiveAt();
-			return buildLinkHello(api, () => lastActiveAt, role);
-		},
-		agentProfileHandler(api, role),
-	);
+	const link = createLinkSocket(async () => {
+		lastActiveAt ??= await storedActiveAt();
+		return buildLinkHello(api, () => lastActiveAt, role);
+	}, role.remember);
 
 	function markActive(): void {
 		lastActiveAt = Date.now();

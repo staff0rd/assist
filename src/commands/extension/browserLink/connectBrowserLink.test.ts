@@ -120,37 +120,9 @@ describe("connectBrowserLink", () => {
 		expect(restarted.sent[0]).not.toHaveProperty("claim");
 	});
 
-	it("opens assist options at Allow all sites, in a window of its own, when it becomes the agent's", async () => {
-		allSites = false;
-		tabs = [{ id: 1, windowId: 1, url: CLAIM_URL }];
-		const ws = await startExtension();
-		ws.open();
-		expect(createWindow).not.toHaveBeenCalled();
-		ws.answer({ type: "agent", profile: "assist-agent" });
-		await vi.waitFor(() =>
-			expect(createWindow).toHaveBeenCalledExactlyOnceWith({
-				url: "moz-extension://x/options.html#all-sites",
-			}),
-		);
-		expect(updateTab).not.toHaveBeenCalled();
-	});
-
-	it("goes to assist options that are already open", async () => {
+	it("opens nothing when it becomes the agent's without Firefox access to all sites", async () => {
 		allSites = false;
 		tabs = [{ id: 5, windowId: 2, url: "moz-extension://x/options.html" }];
-		const ws = await startExtension();
-		ws.open();
-		ws.answer({ type: "agent", profile: "assist-agent" });
-		await vi.waitFor(() =>
-			expect(updateWindow).toHaveBeenCalledWith(2, { focused: true }),
-		);
-		expect(updateTab).toHaveBeenCalledWith(5, {
-			url: "moz-extension://x/options.html#all-sites",
-		});
-		expect(createWindow).not.toHaveBeenCalled();
-	});
-
-	it("opens no options when the profile already has all sites", async () => {
 		const ws = await startExtension();
 		ws.open();
 		ws.answer({ type: "agent", profile: "assist-agent" });
@@ -159,6 +131,8 @@ describe("connectBrowserLink", () => {
 		);
 		await new Promise((resolve) => setTimeout(resolve));
 		expect(createWindow).not.toHaveBeenCalled();
+		expect(updateTab).not.toHaveBeenCalled();
+		expect(updateWindow).not.toHaveBeenCalled();
 	});
 
 	it("does not claim from other pages", async () => {

@@ -48,16 +48,25 @@ describe("browserStatus", () => {
 		},
 	);
 
-	it("leaves the all-sites permission of the user's own browser unsaid", async () => {
-		vi.mocked(requestBrowser).mockResolvedValue({
-			ok: true,
-			version: "1.2.3",
-			browser: user,
-			result: { tabUrl: "", contentScript: false, allSites: false },
-		});
-		await browserStatus({ server: "http://localhost:3100" });
-		expect(log.mock.calls.flat().join("\n")).not.toContain("all sites:");
-	});
+	it.each([
+		{ when: "missing", allSites: false, says: true },
+		{ when: "given", allSites: true, says: false },
+		{ when: "left out", says: false },
+	])(
+		"mentions the user's own browser's all-sites permission: $says when it is $when",
+		async ({ allSites, says }) => {
+			vi.mocked(requestBrowser).mockResolvedValue({
+				ok: true,
+				version: "1.2.3",
+				browser: user,
+				result: { tabUrl: "", contentScript: false, allSites },
+			});
+			await browserStatus({ server: "http://localhost:3100" });
+			const printed = log.mock.calls.flat().join("\n");
+			expect(printed.includes("all sites:")).toBe(says);
+			expect(printed.includes("Permissions tab in about:addons")).toBe(says);
+		},
+	);
 
 	it("prints what the web server says the extension update waits for", async () => {
 		vi.mocked(readLocalBuild).mockResolvedValue({

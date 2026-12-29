@@ -87,7 +87,7 @@ describe.each([
 	});
 
 	it.each([
-		["firefox", /has not given assist access to all sites/],
+		["firefox", /Permissions tab in about:addons/],
 		["outdated", /too old to be answered from here/],
 	] as const)("offers only Deny when allowIn is %s", (allowIn, why) => {
 		open({ allowIn });

@@ -20,7 +20,7 @@ export function browserRequestNotes({
 		return {
 			lead: "This Firefox profile has not given assist access to all sites, so this has to be allowed in Firefox on that computer.",
 			small: [
-				"Allow all sites once in assist options there, and later requests can be answered here.",
+				"Turn on access to all websites in the assist extension's Permissions tab in about:addons there, and later requests can be answered here.",
 			],
 		};
 	if (script !== undefined)

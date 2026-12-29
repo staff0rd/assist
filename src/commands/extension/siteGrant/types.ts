@@ -11,9 +11,6 @@ export const SITE_GRANTS_IMPORTED_KEY = "siteGrantsImported";
 
 export const SCREENSHOT_ORIGIN = "<all_urls>";
 
-/** Where assist options offers Allow all sites. */
-export const ALL_SITES_HASH = "#all-sites";
-
 export type GrantRequest = {
 	domain: string;
 	/** The tab the command acts on. */
