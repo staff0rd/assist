@@ -5,7 +5,7 @@ import type { SessionInfo } from "../../types";
 import { askedText } from "./askedText";
 import { CardPhaseProgress } from "./CardPhaseProgress";
 import { cardTextSx } from "./cardTextSx";
-import { clampSx } from "./clampSx";
+import { clampSx } from "../clampSx";
 import { needsYouChip } from "./needsYouChip";
 import { NeedsYouCardHead } from "./NeedsYouCardHead";
 import { sessionTypeSize } from "../sessionTypeSize";

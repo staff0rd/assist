@@ -29,53 +29,81 @@ function Stars({ children }: { children: ReactNode }) {
 }
 
 describe("CardHeader title", () => {
-	it("clamps the title to a single line with an ellipsis", () => {
+	it("clamps the title to two lines with an ellipsis", () => {
 		render(
 			<CardHeader session={session} loading={false} onDismiss={() => {}} />,
 			{ wrapper: Stars },
 		);
 
 		const style = getComputedStyle(screen.getByText("my session"));
-		expect(style.whiteSpace).toBe("nowrap");
-		expect(style.textOverflow).toBe("ellipsis");
+		expect(style.getPropertyValue("-webkit-line-clamp")).toBe("2");
+		expect(style.getPropertyValue("-webkit-box-orient")).toBe("vertical");
+		expect(style.whiteSpace).not.toBe("nowrap");
 		expect(style.overflow).toBe("hidden");
 	});
 
-	it("shares the row-1 container with the actions, spanning past the data line column", () => {
+	it("shares the row-1 container with the glyph and actions, spanning every column", () => {
 		render(
 			<CardHeader session={session} loading={false} onDismiss={() => {}} />,
 			{ wrapper: Stars },
 		);
 
 		const title = screen.getByText("my session");
-		const row = title.parentElement as HTMLElement;
+		const row = title.parentElement?.parentElement as HTMLElement;
 		const rowStyle = getComputedStyle(row);
 		expect(
 			row.contains(
 				screen.getByTitle("Dismiss session 1 (Shift skips confirmation)"),
 			),
 		).toBe(true);
-		expect(rowStyle.gridColumn.replace(/\s/g, "")).toBe("2/-1");
+		expect(rowStyle.gridColumn.replace(/\s/g, "")).toBe("1/-1");
 		expect(rowStyle.display).toBe("flex");
 		expect(getComputedStyle(title).minWidth).toBe("0px");
 	});
+});
 
-	it("keeps a long untruncated title on one line", () => {
-		const wordy: SessionInfo = {
-			...session,
-			name: "the login page redirects to the wrong place every single time",
-		};
-		render(
-			<CardHeader session={wordy} loading={false} onDismiss={() => {}} />,
-			{
-				wrapper: Stars,
-			},
-		);
+describe("CardHeader first-line alignment", () => {
+	const cases: [string, Partial<SessionInfo>, boolean, () => HTMLElement][] = [
+		[
+			"status glyph",
+			{ status: "done" },
+			false,
+			() => screen.getByTitle("done"),
+		],
+		["running dot", {}, false, () => screen.getByTitle("running")],
+		["loading spinner", {}, true, () => screen.getByRole("progressbar")],
+		[
+			"transfer glyph",
+			{ transfer: { target: "mac-mini", queued: {} } },
+			false,
+			() => screen.getByTestId("transfer-glyph-queued"),
+		],
+	];
 
-		const style = getComputedStyle(screen.getByText(wordy.name));
-		expect(style.whiteSpace).toBe("nowrap");
-		expect(style.textOverflow).toBe("ellipsis");
-	});
+	it.each(cases)(
+		"holds the %s on the title's first line",
+		(_, overrides, loading, glyph) => {
+			render(
+				<CardHeader
+					session={{ ...session, ...overrides }}
+					loading={loading}
+					onDismiss={() => {}}
+				/>,
+				{ wrapper: Stars },
+			);
+
+			const rail = screen.getByTestId("status-rail");
+			const title = screen.getByText("my session");
+			expect(rail.contains(glyph())).toBe(true);
+			expect(rail.parentElement).toBe(title.parentElement);
+			expect(
+				getComputedStyle(rail.parentElement as HTMLElement).alignItems,
+			).toBe("flex-start");
+			expect(getComputedStyle(rail).height).toBe(
+				getComputedStyle(title).lineHeight,
+			);
+		},
+	);
 });
 
 describe("CardHeader loading", () => {

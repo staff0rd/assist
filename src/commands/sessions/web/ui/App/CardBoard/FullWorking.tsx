@@ -6,7 +6,7 @@ import { CardRepo } from "./CardRepo";
 import { CardClose } from "./CardClose";
 import { CardPhaseProgress } from "./CardPhaseProgress";
 import { cardTextSx } from "./cardTextSx";
-import { clampSx } from "./clampSx";
+import { clampSx } from "../clampSx";
 import { workingActivity } from "./workingActivity";
 import { workingDotSx } from "./workingDotSx";
 import { sessionTypeSize } from "../sessionTypeSize";

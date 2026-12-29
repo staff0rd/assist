@@ -1,12 +1,9 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { cardTitleClassName } from "./cardTitleClassName";
 import { CardHeaderActions } from "./CardHeader/CardHeaderActions";
-import { sessionTitle } from "../../../../../shared/sessionTitle";
 import type { CardHeaderProps } from "../../../types";
-import { sessionTextSize } from "../../sessionTextSize";
 import { sessionTypeSize } from "../../sessionTypeSize";
-import { StatusRail } from "./CardHeader/StatusRail";
+import { CardTitle } from "./CardHeader/CardTitle";
 
 const busySx = {
 	gridColumn: 2,
@@ -16,23 +13,12 @@ const busySx = {
 } as const;
 
 const headerRowSx = {
-	gridColumn: "2 / -1",
+	gridColumn: "1 / -1",
 	gridRow: 1,
 	display: "flex",
 	alignItems: "center",
 	columnGap: 1,
 	minWidth: 0,
-} as const;
-
-const titleSx = {
-	flex: 1,
-	color: "text.primary",
-	fontSize: sessionTextSize("0.845rem"),
-	lineHeight: "20px",
-	minWidth: 0,
-	overflow: "hidden",
-	textOverflow: "ellipsis",
-	whiteSpace: "nowrap",
 } as const;
 
 export function CardHeader({
@@ -46,11 +32,8 @@ export function CardHeader({
 }: CardHeaderProps) {
 	return (
 		<>
-			<StatusRail session={session} loading={loading} />
 			<Box sx={headerRowSx}>
-				<Typography variant="body2" className={cardTitleClassName} sx={titleSx}>
-					{sessionTitle(session)}
-				</Typography>
+				<CardTitle session={session} loading={loading} />
 				<CardHeaderActions
 					session={session}
 					loading={loading}
