@@ -17,6 +17,9 @@ import { browserLink } from "../../sessions/web/browser/browserLink";
 import { browserRelay } from "../../sessions/web/browser/browserRelay";
 import type * as Links from "../../sessions/web/browser/createBrowserLink";
 import { resumeBrowserRequest } from "../../sessions/web/browser/resumeBrowserRequest";
+import { listOnePasswordLogins } from "../../sessions/web/browser/onePassword/listOnePasswordLogins";
+import { offerOnePassword } from "../../sessions/web/browser/onePassword/offerOnePassword";
+import { signInWithOnePassword } from "../../sessions/web/browser/onePassword/signInWithOnePassword";
 import { submitBrowserSignin } from "../../sessions/web/browser/submitBrowserSignin";
 import { proxyToNode } from "../../sessions/web/proxyToNode";
 import { resumedRequest } from "../resumedRequest";
@@ -64,6 +67,12 @@ const routes: Record<string, RequestListener> = {
 	"/api/browser/resume": resumeBrowserRequest,
 	"/api/browser/answer": answerBrowserPrompt,
 	"/api/browser/signin": submitBrowserSignin,
+};
+
+const onePasswordRoutes: Record<string, RequestListener> = {
+	"/api/browser/1password": offerOnePassword,
+	"/api/browser/1password/logins": listOnePasswordLogins,
+	"/api/browser/1password/signin": signInWithOnePassword,
 };
 
 /** One node's web server, which passes a `?node=` request on to that node. */
@@ -223,7 +232,10 @@ describe("signing in to github.com from the preview pane", () => {
 			submitted(input("user").value, input("pass").value);
 			goTo("/", "<h1>Dashboard</h1>");
 		});
-		({ url, stop: stopServer } = await startNode(routes));
+		({ url, stop: stopServer } = await startNode({
+			...routes,
+			...onePasswordRoutes,
+		}));
 		firefox = openFirefox();
 		refs = {};
 	});
@@ -595,6 +607,208 @@ describe("signing in to github.com from the preview pane", () => {
 		firefox.quit();
 		await expect(result).rejects.toThrow("exit 1");
 		expectNoValues(sent.text);
+	});
+
+	describe("with Fill from 1Password", () => {
+		const SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+		const item = (id: string, title: string, website: string, otp = true) => ({
+			id,
+			title,
+			vault: { name: "Work" },
+			urls: [{ href: website }],
+			fields: [
+				{ purpose: "USERNAME", value: USERNAME },
+				{ purpose: "PASSWORD", value: PASSWORD },
+				...(otp
+					? [
+							{
+								type: "OTP",
+								value: `otpauth://totp/GitHub?secret=${SECRET}`,
+								totp: CODE,
+							},
+						]
+					: []),
+			],
+		});
+		const items = [
+			item("gh1", "GitHub", "https://github.com"),
+			item("gh2", "GitHub personal", "github.com", false),
+			item("ev1", "Bank", "https://bank.example"),
+		];
+		const opCalls: string[][] = [];
+
+		beforeEach(() => {
+			opCalls.length = 0;
+			vi.mocked(createOpRunner).mockReturnValue(async (args) => {
+				opCalls.push(args);
+				if (args[0] === "account") return "[{}]";
+				if (args[1] === "list")
+					return JSON.stringify(items.map(({ fields: _, ...rest }) => rest));
+				return JSON.stringify(items.find(({ id }) => id === args[2]));
+			});
+		});
+
+		const post = async (path: string, body: object, at = url, origin = at) => {
+			const response = await fetch(`${at}/api/browser/1password${path}`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json", Origin: origin },
+				body: JSON.stringify(body),
+			});
+			return { status: response.status, text: await response.text() };
+		};
+		const choose = (request: string, more: object = {}, at = url) =>
+			post(
+				"/signin",
+				{
+					request,
+					host: "github.com",
+					login: "gh1",
+					fields: ["username", "password"],
+					...more,
+				},
+				at,
+			);
+		const expectNoSecrets = (...more: string[]) => {
+			expectNoValues(...more, opCalls.flat().join(" "));
+			expect([...printed, ...more].join("\n")).not.toContain(SECRET);
+		};
+
+		it("offers it without asking for an unlock, unless op is missing", async () => {
+			const offer = async () =>
+				(await fetch(`${url}/api/browser/1password`)).json();
+			expect(await offer()).toEqual({ usable: true });
+			expect(opCalls).toEqual([["account", "list", "--format", "json"]]);
+			vi.mocked(createOpRunner).mockImplementation(() => {
+				throw new Error("could not find the 1Password CLI");
+			});
+			expect(await offer()).toEqual({
+				usable: false,
+				problem: "could not find the 1Password CLI",
+			});
+		});
+
+		it("lists only the site's logins, by title and vault, with the named one preferred", async () => {
+			const { text } = await post("/logins", {
+				host: "github.com",
+				item: "github personal",
+			});
+			expect(JSON.parse(text)).toEqual({
+				logins: [
+					{ id: "gh1", title: "GitHub", vault: "Work" },
+					{ id: "gh2", title: "GitHub personal", vault: "Work" },
+				],
+				preferred: "gh2",
+			});
+			const other = await post("/logins", { host: "github.com", item: "ev1" });
+			expect(JSON.parse(other.text).preferred).toBeUndefined();
+			expectNoSecrets(text);
+		});
+
+		it("tells only the pane why 1Password could not be read", async () => {
+			vi.mocked(createOpRunner).mockReturnValue(async () => {
+				throw new Error(`not signed in: ${USERNAME}`);
+			});
+			const { status, text } = await post("/logins", { host: "github.com" });
+			expect(status).toBe(409);
+			expect(text).toContain("not signed in");
+			expectNoValues();
+		});
+
+		it("signs in with the chosen login, giving the pane and the agent no value or item", async () => {
+			const { result, body } = await askToSignIn();
+			const sent = await choose(body.signin.request);
+			expect(sent).toEqual({ status: 200, text: '{"ok":true}' });
+			await result;
+			expect(submitted).toHaveBeenCalledExactlyOnceWith(USERNAME, PASSWORD);
+			expect(printed.join("\n")).not.toMatch(/GitHub|gh1|Work/);
+			expectNoSecrets(sent.text);
+		});
+
+		it("answers a later one-time code without opening 1Password again", async () => {
+			const codes: string[] = [];
+			onSubmit(() => {
+				goTo("/sessions/two-factor", CODE_PAGE);
+				onSubmit(() => {
+					codes.push(input("otp").value);
+					goTo("/", "<h1>Dashboard</h1>");
+				});
+			});
+			const { result, body } = await askToSignIn();
+			await choose(body.signin.request);
+			await nextAsk();
+			await choose(body.signin.request, { fields: ["code"] });
+			await result;
+			expect(codes).toEqual([expect.stringMatching(/^\d{6}$/)]);
+			expect(opCalls).toHaveLength(1);
+			expect(printed.join("\n")).not.toContain(codes[0]);
+			expectNoSecrets();
+		}, 30_000);
+
+		it.each([
+			[
+				"the login is for another site",
+				{ login: "ev1" },
+				409,
+				"is not for github.com",
+			],
+			[
+				"the login lacks what is asked for",
+				{ login: "gh2", fields: ["code"] },
+				409,
+				"has no one-time code",
+			],
+			[
+				"the request is for another site than the form",
+				{ login: "ev1", host: "bank.example" },
+				409,
+				"now asks for a sign-in to github.com and not bank.example",
+			],
+			["the login reads as an option", { login: "--help" }, 400, "Invalid"],
+		])("fills nothing when %s", async (_why, more, status, says) => {
+			const { body } = await askToSignIn();
+			const sent = await choose(body.signin.request, more);
+			expect(sent.status).toBe(status);
+			expect(sent.text).toContain(says);
+			expect(submitted).not.toHaveBeenCalled();
+			expectNoSecrets(sent.text);
+		});
+
+		it("does not use 1Password for a page that is not assist's own", async () => {
+			const sent = await post(
+				"/logins",
+				{ host: "github.com" },
+				url,
+				"https://evil.example",
+			);
+			expect(sent.status).toBe(403);
+			expect(opCalls).toHaveLength(0);
+		});
+
+		it("signs in on a linked node with the 1Password of the computer the pane is on", async () => {
+			const viewer = await startNode(onePasswordRoutes);
+			links.push({ name: "peer", url });
+			try {
+				const { result, body } = await askToSignIn();
+				const sent = await choose(
+					body.signin.request,
+					{ node: "peer" },
+					viewer.url,
+				);
+				expect(sent).toEqual({ status: 200, text: '{"ok":true}' });
+				await result;
+				expect(submitted).toHaveBeenCalledExactlyOnceWith(USERNAME, PASSWORD);
+				expectNoSecrets(sent.text);
+
+				links[0].url = await closedPortUrl();
+				const failed = await choose("gone", { node: "peer" }, viewer.url);
+				expect(failed.status).toBe(502);
+				expect(failed.text).toContain("peer unreachable");
+				expectNoSecrets(failed.text);
+			} finally {
+				links.length = 0;
+				viewer.stop();
+			}
+		});
 	});
 
 	describe("on a linked node", () => {

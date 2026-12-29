@@ -69,6 +69,11 @@ const type = (label: string, value: string) =>
 	fireEvent.change(field(label), { target: { value } });
 
 const request = vi.fn<typeof fetch>();
+// why: every form asks this as it opens, so tests that count requests leave it out
+const NOT_HERE = () => Response.json({ usable: false });
+let offered = NOT_HERE;
+const answer: typeof fetch = async (url, init) =>
+	url === "/api/browser/1password" ? offered() : request(url, init);
 const signins = () =>
 	request.mock.calls.filter(([url]) =>
 		String(url).startsWith("/api/browser/signin"),
@@ -76,7 +81,8 @@ const signins = () =>
 
 beforeEach(() => {
 	request.mockReset().mockImplementation(async () => new Response("{}"));
-	vi.stubGlobal("fetch", request);
+	offered = NOT_HERE;
+	vi.stubGlobal("fetch", answer);
 	clearClientFailures();
 });
 afterEach(() => {
@@ -254,5 +260,144 @@ describe.each([
 		});
 		expect(screen.getByRole("alert").textContent).toContain(problem);
 		expect(field("Password").value).toBe("");
+	});
+
+	describe("with 1Password on this computer", () => {
+		const LOGINS = {
+			logins: [
+				{ id: "gh1", title: "GitHub", vault: "Work" },
+				{ id: "gh2", title: "GitHub personal", vault: "Private" },
+			],
+			preferred: "gh2",
+		};
+		let replies: Record<string, () => Response>;
+		const json = (body: object, status = 200) =>
+			Response.json(body, { status });
+		const sentTo = (path: string) =>
+			request.mock.calls
+				.filter(([url]) => url === path)
+				.map(([, init]) => JSON.parse(String(init?.body)));
+		const signedIn = () => sentTo("/api/browser/1password/signin");
+		const asking = (signin: object): BrowserRequestDetails => ({
+			...details,
+			signin: {
+				request: `relay-${Math.random()}`,
+				host: "github.com",
+				fields: ["username", "password"],
+				...signin,
+			},
+		});
+		const fill = async () =>
+			fireEvent.click(
+				await screen.findByRole("button", { name: "Fill from 1Password" }),
+			);
+		const picker = () => screen.findByLabelText("1Password login");
+
+		beforeEach(() => {
+			offered = () => json({ usable: true });
+			replies = {
+				"/api/browser/1password/logins": () => json(LOGINS),
+			};
+			request.mockImplementation(
+				async (url) => replies[String(url)]?.() ?? json({}),
+			);
+		});
+
+		it("signs in with the chosen login, starting from the one the agent named", async () => {
+			const body = asking({ item: "GitHub personal" });
+			open(body, "pc-windows");
+			await fill();
+			const select = (await picker()) as HTMLSelectElement;
+			expect(select.value).toBe("gh2");
+			expect(sentTo("/api/browser/1password/logins")).toEqual([
+				{ host: "github.com", item: "GitHub personal" },
+			]);
+			expect(screen.queryByLabelText("Password")).toBeNull();
+			fireEvent.change(select, { target: { value: "gh1" } });
+			fireEvent.click(button("Sign in"));
+			await vi.waitFor(() => expect(signedIn()).toHaveLength(1));
+			expect(signedIn()[0]).toEqual({
+				request: body.signin?.request,
+				host: "github.com",
+				login: "gh1",
+				fields: ["username", "password"],
+				node: "pc-windows",
+			});
+			expect(signins()).toHaveLength(0);
+		});
+
+		it("answers the code step with the same login once, but not after a refusal", async () => {
+			const body = asking({});
+			open(body);
+			await fill();
+			await picker();
+			fireEvent.click(button("Sign in"));
+			await vi.waitFor(() => expect(signedIn()).toHaveLength(1));
+			cleanup();
+			const { request: id } = body.signin ?? {};
+			open(asking({ request: id, fields: ["code"] }));
+			await vi.waitFor(() => expect(signedIn()).toHaveLength(2));
+			expect(signedIn()[1]).toMatchObject({ login: "gh2", fields: ["code"] });
+			cleanup();
+			open(asking({ request: id, fields: ["code"], problem: "Refused." }));
+			await picker();
+			expect(signedIn()).toHaveLength(2);
+			cleanup();
+			open(asking({ request: id, host: "idp.example", fields: ["code"] }));
+			expect(screen.queryByLabelText("1Password login")).toBeNull();
+			expect(signedIn()).toHaveLength(2);
+		});
+
+		it.each([
+			[
+				"has no login for the site",
+				() => json({ logins: [] }),
+				/No login in 1Password has github\.com/,
+			],
+			[
+				"is locked",
+				() => json({ error: "1Password was not unlocked in time" }, 409),
+				/not unlocked in time/,
+			],
+		])(
+			"says so and takes typed details when it %s",
+			async (_why, reply, says) => {
+				replies["/api/browser/1password/logins"] = reply;
+				open(asking({}));
+				await fill();
+				expect(await screen.findByText(says)).toBeTruthy();
+				expect(getClientFailures()).toHaveLength(0);
+				type("Username or email", USERNAME);
+				type("Password", PASSWORD);
+				fireEvent.click(button("Sign in"));
+				await vi.waitFor(() => expect(signins()).toHaveLength(1));
+			},
+		);
+
+		it("returns to the typed fields when the login could not be sent", async () => {
+			replies["/api/browser/1password/signin"] = () =>
+				json({ error: '"GitHub" in 1Password has no password' }, 409);
+			open(asking({}));
+			await fill();
+			await picker();
+			fireEvent.click(button("Sign in"));
+			expect(await screen.findByText(/has no password/)).toBeTruthy();
+			expect(field("Password").disabled).toBe(false);
+			expect(getClientFailures()).toHaveLength(0);
+		});
+
+		it.each([
+			["the page is on another device", {}, undefined],
+			["op is missing", { problem: "could not find it" }, /Could not find it/],
+		])("hides the button when %s", async (_why, offer, says) => {
+			offered = vi.fn(() => json({ usable: false, ...offer }));
+			open(asking({}));
+			if (says) expect(await screen.findByText(says)).toBeTruthy();
+			else await vi.waitFor(() => expect(offered).toHaveBeenCalled());
+			expect(
+				screen.queryByRole("button", { name: "Fill from 1Password" }),
+			).toBeNull();
+			expect(field("Password")).toBeTruthy();
+		});
 	});
 });

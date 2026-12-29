@@ -6,7 +6,7 @@ import { apiFetch } from "../../../../apiFetch";
 import { reportCaughtError } from "../../../../clientFailures/reportCaughtError";
 import { failedResponseError } from "../../../../failedResponseError";
 import { withNode } from "../../../../withNode";
-import { unansweredByPeer } from "./unansweredByPeer";
+import { unansweredByPeer } from "../../../../../../shared/unansweredByPeer";
 
 // why: the reply comes once the form is submitted, which first waits for other commands on the tab
 const TIMEOUT_MS = 75_000;

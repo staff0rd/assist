@@ -68,6 +68,8 @@ export type SigninFormRequest = {
 	op: "signin-form";
 	url?: string;
 	frame?: string;
+	/** The 1Password item for the pane to offer first. It does not go to Firefox. */
+	item?: string;
 } & SigninRefs;
 
 /** `moved`: the tab went to a site assist cannot check. `unclear`: the page shows neither a field to fill nor anything that proves the sign-in worked. */

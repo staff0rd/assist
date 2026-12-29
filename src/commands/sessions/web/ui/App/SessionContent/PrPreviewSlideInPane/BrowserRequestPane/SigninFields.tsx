@@ -1,19 +1,22 @@
 import { Alert, Typography } from "@mui/material";
+import { OnePasswordFill } from "./OnePasswordFill";
 import { SigninFieldInput } from "./SigninFieldInput";
 import type { useSigninForm } from "./useSigninForm";
 
 export function SigninFields({
 	host,
-	form: { fields, later, values, busy, error, change },
+	form: { fields, later, values, busy, error, change, onePassword },
 }: {
 	host: string;
 	form: ReturnType<typeof useSigninForm>;
 }) {
+	const typing = onePassword.logins ? [] : fields;
 	const laterNote = `${host} may ask for this next. You can leave it empty.`;
 	return (
 		<>
 			{error && <Alert severity="error">{error}</Alert>}
-			{fields.map((name) => (
+			<OnePasswordFill onePassword={onePassword} disabled={busy} />
+			{typing.map((name) => (
 				<SigninFieldInput
 					key={name}
 					name={name}

@@ -13,11 +13,17 @@ type OpItem = {
 	title: string;
 	vault?: { name?: string };
 	fields?: OpField[];
+	urls?: { href?: string }[];
 };
 
-type Login = { id: string; title: string; vault: string } & Partial<
-	Record<SigninField, string>
->;
+type Login = {
+	id: string;
+	title: string;
+	vault: string;
+	websites: string[];
+	/** The address that gives its one-time codes. */
+	otpauth?: string;
+} & Partial<Record<SigninField, string>>;
 
 function purposeValue(fields: OpField[], purpose: string): string | undefined {
 	const value = fields.find((field) => field.purpose === purpose)?.value;
@@ -31,16 +37,20 @@ export async function readLogin(op: OpRunner, item: string): Promise<Login> {
 		title,
 		vault,
 		fields = [],
+		urls = [],
 	} = JSON.parse(
 		await op(["item", "get", item, "--reveal", "--format", "json"]),
 	) as OpItem;
 	const username = purposeValue(fields, "USERNAME");
 	const password = purposeValue(fields, "PASSWORD");
-	const code = fields.find((field) => field.type === "OTP")?.totp || undefined;
+	const otp = fields.find((field) => field.type === "OTP");
+	const code = otp?.totp || undefined;
 	return {
 		id,
 		title,
 		vault: vault?.name ?? "",
+		websites: urls.flatMap(({ href }) => (href ? [href] : [])),
+		...(otp?.value && { otpauth: otp.value }),
 		...(username !== undefined && { username }),
 		...(password !== undefined && { password }),
 		...(code !== undefined && { code }),

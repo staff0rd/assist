@@ -25,6 +25,8 @@ export const browserRequestSchema = z.object({
 			later: z.array(signinField).optional(),
 			/** Why the user is asked again. */
 			problem: z.string().optional(),
+			/** The name or ID of the 1Password item to offer first. */
+			item: z.string().optional(),
 		})
 		.optional(),
 });

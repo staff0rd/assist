@@ -1,11 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../../shared/web";
 import { readJsonBody } from "../readJsonBody";
-import { browserLink } from "./browserLink";
 import { parseSigninSubmission } from "./parseSigninSubmission";
 import { refusesSigninOrigin } from "./refusesSigninOrigin";
-
-const SUBMIT_TIMEOUT_MS = 60_000;
+import { sendSigninToFirefox } from "./sendSigninToFirefox";
 
 /** Takes sign-in details from assist's own pages and sends them straight to Firefox. They are never logged, stored or echoed. */
 export async function submitBrowserSignin(
@@ -19,20 +17,6 @@ export async function submitBrowserSignin(
 	);
 	if (!submission)
 		return respondJson(res, 400, { error: "Invalid sign-in details" });
-	try {
-		const reply = await browserLink.submitSignin(
-			submission.request,
-			submission.values,
-			SUBMIT_TIMEOUT_MS,
-		);
-		console.log(
-			`browser link: sign-in sent from the preview pane${reply.ok ? "" : `, not taken: ${reply.error}`}`,
-		);
-		if (reply.ok) return respondJson(res, 200, { ok: true });
-		respondJson(res, 409, { error: reply.error });
-	} catch (error) {
-		const { message, status = 502 } = error as Error & { status?: number };
-		console.log(`browser link: sign-in not sent: ${message}`);
-		respondJson(res, status, { error: message });
-	}
+	const { status, body } = await sendSigninToFirefox(submission);
+	respondJson(res, status, body);
 }

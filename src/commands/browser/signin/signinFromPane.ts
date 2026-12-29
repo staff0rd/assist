@@ -7,7 +7,10 @@ import { signinPlace } from "./signinPlace";
 
 async function askUser(options: SigninOptions) {
 	// why: the extension finds the embedded page itself, as part of the request that asks the user
-	const { takesForm } = await signinPlace({ ...options, frame: undefined });
+	const { takesForm, loginItemId } = await signinPlace({
+		...options,
+		frame: undefined,
+	});
 	if (!takesForm)
 		throw new Error(
 			`the assist extension in this Firefox is too old to take a sign-in from the preview pane, so the user was not asked. ${updateExtensionHint}`,
@@ -20,6 +23,7 @@ async function askUser(options: SigninOptions) {
 		usernameRef: options.usernameRef,
 		passwordRef: options.passwordRef,
 		codeRef: options.codeRef,
+		item: options.item ?? loginItemId,
 	});
 	if (!reply.ok) throw new Error(reply.error);
 	return describeSignin(reply.result);

@@ -10,6 +10,8 @@ export type PanePrompt = {
 	doing?: string;
 	/** The whole script, when the prompt asks to run one. */
 	script?: string;
+	/** The 1Password item for a sign-in to offer first. */
+	item?: string;
 	ask: RelayedAsk;
 };
 
@@ -27,6 +29,7 @@ export function paneRequestDetails({
 	wants,
 	doing,
 	script,
+	item,
 	ask,
 }: PanePrompt): BrowserRequestDetails {
 	return {
@@ -38,6 +41,6 @@ export function paneRequestDetails({
 		browser: paneBrowserName(ask.browser),
 		script,
 		allowIn: allowInFor(ask),
-		...(ask.signin && { signin: { request: id, ...ask.signin } }),
+		...(ask.signin && { signin: { request: id, ...ask.signin, item } }),
 	};
 }

@@ -4,10 +4,9 @@ import type {
 	RelayedAsk,
 } from "../extension/browserLink/types";
 import { signalBrowserPrompt } from "../sessions/signalBrowserPrompt";
-import { inWebSession } from "../sessions/shared/inWebSession";
 import { askInPane } from "./askInPane";
-import { inDeferredRun } from "./inDeferredRun";
 import { raisePrompt } from "./raisePrompt";
+import { sayWaiting } from "./sayWaiting";
 
 type Announced = { wants: string; id: string; ask?: RelayedAsk };
 
@@ -18,22 +17,17 @@ export function announcePrompt(
 	{ wants, id, ask }: Announced,
 	onSessionClosed: (reason: string) => void = () => {},
 ): { close: () => void; askAgain: (next: Announced) => boolean } {
-	const places = ask?.signin
-		? "the request is in the session's preview pane"
-		: "the request is in the session's preview pane and in Firefox";
-	const where = ask && inWebSession() ? places : "the prompt is in Firefox";
-	// why: a deferred run's output reaches the agent only after the user has answered
-	if (!inDeferredRun())
-		console.error(`Waiting for the user to let assist ${wants}: ${where}`);
+	sayWaiting(wants, ask);
 	const promptId = randomUUID();
 	const { doing } = request;
+	const item = request.op === "signin-form" ? request.item : undefined;
 	const closers = [
 		signalBrowserPrompt(wants, () => raisePrompt(server, id), promptId),
 	];
 	let step = 0;
 	function openPane(asked: RelayedAsk): void {
 		const mine = ++step;
-		const prompt = { id, promptId, wants, doing, script: asked.script };
+		const prompt = { id, promptId, wants, doing, item, script: asked.script };
 		closers.push(
 			askInPane(
 				server,

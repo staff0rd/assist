@@ -26,6 +26,10 @@ import { browserRelay } from "./browser/browserRelay";
 import { resumeBrowserRequest } from "./browser/resumeBrowserRequest";
 import { answerBrowserPrompt } from "./browser/answerBrowserPrompt";
 import { submitBrowserSignin } from "./browser/submitBrowserSignin";
+import { listOnePasswordLogins } from "./browser/onePassword/listOnePasswordLogins";
+import { offerOnePassword } from "./browser/onePassword/offerOnePassword";
+import { signInWithOnePassword } from "./browser/onePassword/signInWithOnePassword";
+import { onePasswordPaths } from "../shared/onePasswordPaths";
 import { raiseBrowserPrompt } from "./browser/raiseBrowserPrompt";
 import { clientErrors } from "./clientErrors/clientErrors";
 import { clientTimings } from "./clientTimings/clientTimings";
@@ -169,6 +173,9 @@ const routes: Record<string, Handler> = {
 	[`POST ${RESUME_REQUEST_PATH}`]: resumeBrowserRequest,
 	[`POST ${ANSWER_PROMPT_PATH}`]: answerBrowserPrompt,
 	[`POST ${SUBMIT_SIGNIN_PATH}`]: submitBrowserSignin,
+	[`GET ${onePasswordPaths.offer}`]: offerOnePassword,
+	[`POST ${onePasswordPaths.logins}`]: listOnePasswordLogins,
+	[`POST ${onePasswordPaths.signin}`]: signInWithOnePassword,
 	[`POST ${AGENT_CLAIMS_PATH}`]: issueAgentClaim,
 	[`GET ${CONNECTED_BROWSERS_PATH}`]: connectedBrowsers,
 	[`GET ${AGENT_CLAIM_PAGE}`]: createHtmlHandler(agentPageHtml),

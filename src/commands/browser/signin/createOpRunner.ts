@@ -18,7 +18,15 @@ function howToSignIn(platform: string): string {
 }
 
 function opFailure(path: string, platform: string, error: unknown): Error {
-	const { code, stderr } = error as { code?: unknown; stderr?: string };
+	const { code, stderr, killed } = error as {
+		code?: unknown;
+		stderr?: string;
+		killed?: boolean;
+	};
+	if (killed)
+		return new Error(
+			"1Password was not unlocked in time; unlock it and try again",
+		);
 	if (code === "ENOENT")
 		return new Error(
 			`could not run the 1Password CLI at ${path}; set the one to use with ${SET_PATH}`,
@@ -40,9 +48,11 @@ function opFailure(path: string, platform: string, error: unknown): Error {
 export function createOpRunner({
 	platform,
 	configured,
+	timeoutMs,
 }: {
 	platform: string;
 	configured?: string;
+	timeoutMs?: number;
 }): OpRunner {
 	const found = resolveOpPath({ configured, platform });
 	if ("tried" in found)
@@ -53,6 +63,7 @@ export function createOpRunner({
 		try {
 			const { stdout } = await run(found.path, args, {
 				maxBuffer: 20 * 1024 * 1024,
+				timeout: timeoutMs,
 			});
 			return stdout;
 		} catch (error) {
