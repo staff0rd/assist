@@ -1,3 +1,10 @@
+# [0.1458.0](https://github.com/staff0rd/assist/compare/v0.1457.0...v0.1458.0) (2026-12-29)
+
+
+### Features
+
+* scale sessions list with window ([31b41c2](https://github.com/staff0rd/assist/commit/31b41c29fabe79b846a104988fc27de9b6b220f0))
+
 # [0.1457.0](https://github.com/staff0rd/assist/compare/v0.1456.1...v0.1457.0) (2026-12-29)
 
 
