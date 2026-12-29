@@ -1,3 +1,10 @@
+# [0.1457.0](https://github.com/staff0rd/assist/compare/v0.1456.1...v0.1457.0) (2026-12-29)
+
+
+### Features
+
+* wrap session titles to two lines ([aa724e9](https://github.com/staff0rd/assist/commit/aa724e9c47beee92aeeeadf449a49d57e169ed79))
+
 ## [0.1456.1](https://github.com/staff0rd/assist/compare/v0.1456.0...v0.1456.1) (2026-12-29)
 
 
