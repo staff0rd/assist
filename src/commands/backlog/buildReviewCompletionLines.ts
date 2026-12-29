@@ -1,10 +1,10 @@
 import type { BacklogComment } from "./types";
+import { yoloCompletionRuleLines } from "./yoloCompletionRuleLines";
 
 function yoloCompletionLines(numbered: string[], rewindLine: string): string[] {
 	return [
 		"This session runs in yolo mode, and yolo mode is the completion instruction — read carefully:",
-		"- Once every acceptance criterion passes and /commit has run, run the completion steps below straight away. Do not ask the user to confirm completion and do not wait for them.",
-		"- If a criterion cannot be made to pass, do not run the completion steps: report what fails and wait for the user's explicit instruction, as you would outside yolo mode.",
+		...yoloCompletionRuleLines(),
 		"",
 		"Completion steps:",
 		...numbered,

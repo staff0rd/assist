@@ -19,7 +19,7 @@ describe("buildReviewCompletionLines", () => {
 
 		expect(text).toContain("yolo mode is the completion instruction");
 		expect(text).toContain(
-			"Once every acceptance criterion passes and /commit has run, run the completion steps below straight away.",
+			"Once every acceptance criterion passes and /commit has run, run the completion steps straight away.",
 		);
 		expect(text).toContain("1. Run: /commit");
 		expect(text).toContain('2. Run: assist backlog done a12 "<summary>"');

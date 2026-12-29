@@ -30,15 +30,13 @@ export function sessionToggles(session: SessionInfo): SessionToggle[] {
 	if (session.activity?.kind === "backlog") {
 		const checked = session.autoAdvance ?? true;
 		if (!isReviewPhase(session))
-			toggles.push(
-				{
-					key: "autoAdvance",
-					label: "Continue",
-					checked,
-					...(checked ? {} : { caption: "won't continue" }),
-				},
-				yoloToggle(session),
-			);
+			toggles.push({
+				key: "autoAdvance",
+				label: "Continue",
+				checked,
+				...(checked ? {} : { caption: "won't continue" }),
+			});
+		toggles.push(yoloToggle(session));
 	}
 
 	return toggles;

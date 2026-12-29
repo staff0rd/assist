@@ -183,17 +183,27 @@ describe("sessionToggles backlog run yolo", () => {
 		).toEqual({ key: "yolo", label: "Yolo", checked: false });
 	});
 
-	it("offers no yolo toggle in the review phase, even when the run is yolo", () => {
-		expect(
-			sessionToggles(
-				makeSessionInfo({
-					commandType: "assist",
-					activity: { ...backlogActivity, phase: 3 },
-					yolo: true,
-				}),
-			),
-		).toEqual([]);
-	});
+	it.each([true, false])(
+		"offers a yolo toggle in the review phase reflecting the setting (yolo %s)",
+		(yolo) => {
+			expect(
+				sessionToggles(
+					makeSessionInfo({
+						commandType: "assist",
+						activity: { ...backlogActivity, phase: 3 },
+						yolo,
+					}),
+				),
+			).toEqual([
+				{
+					key: "yolo",
+					label: "Yolo",
+					checked: yolo,
+					...(yolo ? { caption: "yolo" } : {}),
+				},
+			]);
+		},
+	);
 });
 
 describe("sessionToggles review phase", () => {
@@ -207,8 +217,8 @@ describe("sessionToggles review phase", () => {
 						activity: { ...backlogActivity, phase: 3 },
 						autoAdvance,
 					}),
-				),
-			).toEqual([]);
+				).map((t) => t.key),
+			).toEqual(["yolo"]);
 		},
 	);
 });

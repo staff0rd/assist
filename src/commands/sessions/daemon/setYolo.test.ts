@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
+import { buildReviewYoloOnMessage } from "../../backlog/buildReviewYoloOnMessage";
 import type { SessionManager } from "./SessionManager";
+import type { Session } from "./types";
 
 const daemonLog = vi.fn();
 vi.mock("./daemonLog", () => ({
@@ -36,19 +38,35 @@ describe("setYolo", () => {
 });
 
 describe("set-yolo handler", () => {
-	function run(enabled: boolean) {
-		const sessions = new Map([["1", makeSession({ id: "1" })]]);
+	function run(enabled: boolean, session: Partial<Session> = {}) {
+		const sessions = new Map([
+			[
+				"1",
+				makeSession({
+					id: "1",
+					status: "waiting",
+					pty: {} as Session["pty"],
+					...session,
+				}),
+			],
+		]);
 		const manager = {
 			links: { route: () => false },
+			session: (id: string) => sessions.get(id),
 			update: (mutate: (s: typeof sessions) => boolean) => mutate(sessions),
 			prPreview: { answerYolo: vi.fn() },
+			io: { typePrompt: vi.fn() },
 		};
 		sessionSettingHandlers["set-yolo"](
 			{ send: vi.fn() },
 			manager as unknown as SessionManager,
 			{ sessionId: "1", enabled },
 		);
-		return { sessions, answerYolo: manager.prPreview.answerYolo };
+		return {
+			sessions,
+			answerYolo: manager.prPreview.answerYolo,
+			typePrompt: manager.io.typePrompt,
+		};
 	}
 
 	it("answers a pending preview when switched on", () => {
@@ -61,5 +79,36 @@ describe("set-yolo handler", () => {
 		const { sessions, answerYolo } = run(false);
 		expect(sessions.get("1")?.yolo).toBe(false);
 		expect(answerYolo).not.toHaveBeenCalled();
+	});
+
+	it("answers checks and tells the agent in Review to finish without asking when switched on", () => {
+		const { answerYolo, typePrompt } = run(true, {
+			reviewStarted: true,
+			yolo: false,
+		});
+		expect(answerYolo).toHaveBeenCalledWith("1");
+		expect(typePrompt).toHaveBeenCalledExactlyOnceWith(
+			"1",
+			buildReviewYoloOnMessage(),
+		);
+	});
+
+	it("sends nothing when switched on outside Review", () => {
+		const { typePrompt } = run(true, { reviewStarted: false });
+		expect(typePrompt).not.toHaveBeenCalled();
+	});
+
+	it("sends nothing when yolo is already on", () => {
+		const { answerYolo, typePrompt } = run(true, {
+			reviewStarted: true,
+			yolo: true,
+		});
+		expect(answerYolo).toHaveBeenCalledWith("1");
+		expect(typePrompt).not.toHaveBeenCalled();
+	});
+
+	it("sends no switch-on message when switched off in Review", () => {
+		const { typePrompt } = run(false, { reviewStarted: true, yolo: true });
+		expect(typePrompt).not.toHaveBeenCalled();
 	});
 });
