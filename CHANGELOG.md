@@ -1,3 +1,10 @@
+# [0.1446.0](https://github.com/staff0rd/assist/compare/v0.1445.0...v0.1446.0) (2026-12-29)
+
+
+### Features
+
+* pick node in New session preview ([61973dc](https://github.com/staff0rd/assist/commit/61973dcf724555ef162cf7bec9246f29ca8b5639))
+
 # [0.1445.0](https://github.com/staff0rd/assist/compare/v0.1444.8...v0.1445.0) (2026-12-29)
 
 
