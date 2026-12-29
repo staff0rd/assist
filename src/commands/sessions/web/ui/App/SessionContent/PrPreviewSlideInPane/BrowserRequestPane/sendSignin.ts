@@ -8,7 +8,7 @@ import { failedResponseError } from "../../../../failedResponseError";
 import { withNode } from "../../../../withNode";
 import { unansweredByPeer } from "./unansweredByPeer";
 
-// why: the reply comes once the site has answered, which can take most of a minute
+// why: the reply comes once the form is submitted, which first waits for other commands on the tab
 const TIMEOUT_MS = 75_000;
 
 /** Sends the details to the web server that holds the request, and returns why they were not taken, if they were not. */

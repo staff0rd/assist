@@ -7,16 +7,18 @@ import { type PanePrompt, paneRequestDetails } from "./paneRequestDetails";
 import { paneRequestTitle } from "./paneRequestTitle";
 import { postToPrompt } from "./postToPrompt";
 
-/** Asks in the session's preview pane, again if an answer was not taken, until the prompt closes. */
+/** Asks in the session's preview pane, again if an answer was not taken, until the prompt closes or a later step of it takes over. */
 export async function askUntilAnswered(
 	server: string,
 	sessionId: string,
 	prompt: PanePrompt,
 	signal: AbortSignal,
 	onSessionClosed: (reason: string) => void,
+	isLatest: () => boolean = () => true,
 ): Promise<void> {
 	const details = paneRequestDetails(prompt);
-	while (!signal.aborted) {
+	const keepsPlace = inDeferredRun() || !!prompt.ask.signin;
+	while (!signal.aborted && isLatest()) {
 		const requestId = randomUUID();
 		const outcome = await requestPreviewDecision(
 			{
@@ -27,8 +29,8 @@ export async function askUntilAnswered(
 				body: JSON.stringify(details),
 				prNumber: null,
 			},
-			// why: a deferred command is known by its request, which puts its tab back in place after a daemon restart
-			{ signal, previewKey: inDeferredRun() ? prompt.id : requestId },
+			// why: a deferred command is known by its request, which puts its tab back in place after a daemon restart, and a sign-in's next step in place of the last
+			{ signal, previewKey: keepsPlace ? prompt.id : requestId, quiet: true },
 		);
 		const answer = paneAnswer(outcome);
 		if (!answer) return;

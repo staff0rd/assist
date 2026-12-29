@@ -1,6 +1,5 @@
 import { pageRefs, type RefMap } from "./createRefMap";
-import { showMouseAt } from "./showMouseAt";
-import { typeIntoElement } from "./typeIntoElement";
+import { typeSigninFields } from "./typeSigninFields";
 import type { SigninField, SigninRequest, SigninResult } from "./types";
 import { signinInputs } from "./signinInputs";
 
@@ -37,18 +36,9 @@ export async function fillSignin(
 	const shown = FIELDS.filter(
 		(name) => signinInputs(page, refs, request)[name],
 	);
-	const filled: SigninField[] = [];
-	for (const name of shown) {
-		const value = request[name];
-		const field = signinInputs(page, refs, request)[name];
-		if (value === undefined || !field) continue;
-		await showMouseAt(field, "outline");
-		// why: the page may have replaced the field during the glide
-		const current = signinInputs(page, refs, request)[name];
-		if (!current) continue;
-		typeIntoElement(current, value);
-		filled.push(name);
-	}
+	const filled = await typeSigninFields(shown, request, () =>
+		signinInputs(page, refs, request),
+	);
 	if (filled.length === 0) throw nothingFilled(shown);
 	return { host, filled };
 }

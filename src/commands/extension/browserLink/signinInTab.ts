@@ -1,9 +1,7 @@
-import { injectBrowseScript } from "../siteGrant/injectBrowseScript";
 import type { browserApi } from "./browserApi";
-import { frameAccess } from "./frameAccess";
-import { grantedFrameAtRef } from "./grantedFrameAtRef";
 import { probeReply } from "./probeReply";
 import { probeTab } from "./probeTab";
+import { reachedFrame } from "./reachedFrame";
 import type { RequestHooks } from "./RequestHooks";
 import type {
 	BrowserReply,
@@ -21,19 +19,10 @@ async function signinInFrame(
 	ref: string,
 	hooks: RequestHooks,
 ): Promise<ProbeAnswer | undefined> {
-	const granted = await grantedFrameAtRef(api, tabId, request, ref, hooks);
-	if ("answer" in granted) return granted.answer;
-	const { frameId } = granted.frame;
-	// why: checked again, as the page may have moved to another site while the user was asked
-	const { allowed } = await frameAccess(api, tabId, frameId);
-	const unreachable =
-		!allowed || (await injectBrowseScript(api, tabId, frameId)) !== undefined;
-	if (unreachable)
-		return {
-			running: true,
-			error: `could not reach the embedded page at ${ref}`,
-		};
-	return probeTab(api, tabId, request, frameId);
+	const reached = await reachedFrame(api, tabId, request, ref, hooks);
+	return "answer" in reached
+		? reached.answer
+		: probeTab(api, tabId, request, reached.frameId);
 }
 
 /** Runs the sign-in in the tab, or in the page embedded by the iframe at `request.frame`. */

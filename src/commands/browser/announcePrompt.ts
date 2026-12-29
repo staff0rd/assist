@@ -9,13 +9,15 @@ import { askInPane } from "./askInPane";
 import { inDeferredRun } from "./inDeferredRun";
 import { raisePrompt } from "./raisePrompt";
 
-/** Tells the user's session about a prompt open in Firefox; returns a function that withdraws it. */
+type Announced = { wants: string; id: string; ask?: RelayedAsk };
+
+/** Tells the user's session about a prompt open in Firefox, until it is closed. */
 export function announcePrompt(
 	server: string,
 	request: BrowserRequest,
-	{ wants, id, ask }: { wants: string; id: string; ask?: RelayedAsk },
+	{ wants, id, ask }: Announced,
 	onSessionClosed: (reason: string) => void = () => {},
-): () => void {
+): { close: () => void; askAgain: (next: Announced) => boolean } {
 	const places = ask?.signin
 		? "the request is in the session's preview pane"
 		: "the request is in the session's preview pane and in Firefox";
@@ -25,18 +27,31 @@ export function announcePrompt(
 		console.error(`Waiting for the user to let assist ${wants}: ${where}`);
 	const promptId = randomUUID();
 	const { doing } = request;
-	const script = ask?.script;
 	const closers = [
 		signalBrowserPrompt(wants, () => raisePrompt(server, id), promptId),
-		...(ask
-			? [
-					askInPane(
-						server,
-						{ id, promptId, wants, doing, script, ask },
-						onSessionClosed,
-					),
-				]
-			: []),
 	];
-	return () => closers.forEach((close) => close());
+	let step = 0;
+	function openPane(asked: RelayedAsk): void {
+		const mine = ++step;
+		const prompt = { id, promptId, wants, doing, script: asked.script };
+		closers.push(
+			askInPane(
+				server,
+				{ ...prompt, ask: asked },
+				onSessionClosed,
+				() => mine === step,
+			),
+		);
+	}
+	if (ask) openPane(ask);
+	return {
+		close: () => closers.forEach((close) => close()),
+		/** Puts the next step of the same sign-in in the pane, in place of the last; false when it is not one. */
+		askAgain(next): boolean {
+			if (!ask?.signin || !next.ask?.signin) return false;
+			if (next.id !== id || next.wants !== wants) return false;
+			openPane(next.ask);
+			return true;
+		},
+	};
 }

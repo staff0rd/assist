@@ -22,7 +22,13 @@ export function holdBlockingPreview(
 	const open = session.openPreviewEntries ?? [];
 	const replaced = findReplaceablePreview(session, key);
 	const supersedes =
-		replaced && supersedePendingPreview(session, replaced, preview.requestId);
+		replaced &&
+		supersedePendingPreview(
+			session,
+			replaced,
+			preview.requestId,
+			optionalString(taskId),
+		);
 	if (replaced && supersedes)
 		sendTo(client, {
 			type: "pr-preview-replaced",

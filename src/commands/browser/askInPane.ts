@@ -9,6 +9,7 @@ export function askInPane(
 	server: string,
 	prompt: PanePrompt,
 	onSessionClosed: (reason: string) => void = () => {},
+	isLatest?: () => boolean,
 ): () => void {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (!sessionId) return () => {};
@@ -19,6 +20,7 @@ export function askInPane(
 		prompt,
 		answered.signal,
 		onSessionClosed,
+		isLatest,
 	).catch((error: Error) => {
 		if (answered.signal.aborted) return;
 		// why: without a pane the prompt can still be answered in Firefox, except a sign-in

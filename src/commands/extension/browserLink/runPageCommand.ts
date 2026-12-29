@@ -21,7 +21,7 @@ export async function runPageCommand(
 ): Promise<BrowserReply> {
 	if (request.op === "signin-form") {
 		await sendBadge(api, tab.id, "show", request.doing);
-		return askSignin(api, tab, hooks);
+		return askSignin(api, tab, request, hooks);
 	}
 	if (request.op === "run") {
 		const askTab = (approval: string) =>

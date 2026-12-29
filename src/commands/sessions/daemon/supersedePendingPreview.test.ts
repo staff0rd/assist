@@ -48,6 +48,23 @@ describe("supersedePendingPreview", () => {
 		expect(oldWaiter.sent).toEqual([]);
 	});
 
+	it("does not stop a command that replaces its own preview", () => {
+		const stopTask = vi.fn();
+		const coord = new PrPreviewCoordinator(
+			new Map([["1", sdkSession(stopTask)]]),
+			vi.fn(),
+		);
+		const waiter = makeClient();
+		coord.set(waiter, ask("r1", "bsame0001"));
+
+		coord.set(makeClient(), ask("r2", "bsame0001"));
+
+		expect(stopTask).not.toHaveBeenCalled();
+		expect(waiter.sent).toEqual([
+			{ type: "pr-superseded", requestId: "r1", supersededBy: "r2" },
+		]);
+	});
+
 	it("tells the waiter it was superseded when the stop fails", async () => {
 		const stopTask = vi.fn().mockRejectedValue(new Error("No task found"));
 		const coord = new PrPreviewCoordinator(

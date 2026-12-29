@@ -1,13 +1,4 @@
-import type {
-	SigninField,
-	SigninFormResult,
-} from "../../extension/browserLink/types";
-
-const NAMES: Record<SigninField, string> = {
-	username: "username",
-	password: "password",
-	code: "one-time code",
-};
+import type { SigninFormResult } from "../../extension/browserLink/types";
 
 /** What the agent is told about a sign-in: only how it ended. */
 export function describeSignin(result: SigninFormResult): {
@@ -23,16 +14,6 @@ export function describeSignin(result: SigninFormResult): {
 				text: `The user declined to sign in to ${host}.`,
 				signedIn: false,
 			};
-		case "refused":
-			return {
-				text: `Not signed in: ${host} still shows its sign-in form, so it may not have accepted the details.`,
-				signedIn: false,
-			};
-		case "next":
-			return {
-				text: `Not signed in yet: ${host} now asks for the ${result.fields.map((name) => NAMES[name]).join(" and ")}. Run the command again to ask the user for it.`,
-				signedIn: false,
-			};
 		case "moved":
 			return {
 				text: `The sign-in to ${host} was submitted and the tab moved to ${result.to}, which assist may not read yet, so it is not known whether it worked.`,
@@ -40,7 +21,7 @@ export function describeSignin(result: SigninFormResult): {
 			};
 		case "unclear":
 			return {
-				text: `The sign-in to ${host} was submitted, but the page asks for nothing more and does not show that it worked. Check the page.`,
+				text: `The sign-in to ${host} was submitted, but the page shows neither that it worked nor a username, password or one-time code field to fill next. Read the page to see what it asks for.`,
 				signedIn: false,
 			};
 	}

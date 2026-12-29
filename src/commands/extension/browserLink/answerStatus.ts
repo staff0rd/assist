@@ -25,6 +25,7 @@ export async function answerStatus(
 				noWindow: true,
 				allSites,
 				signinForm: true,
+				signinSteps: true,
 			},
 		};
 	const tab = await findTargetTab(api, request.url, owner);
@@ -43,6 +44,7 @@ export async function answerStatus(
 			siteAccess,
 			allSites,
 			signinForm: true,
+			signinSteps: true,
 			...(login && { login }),
 		},
 	};

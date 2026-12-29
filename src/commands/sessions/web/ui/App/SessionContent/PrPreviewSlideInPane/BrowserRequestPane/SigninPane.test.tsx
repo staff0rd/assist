@@ -205,4 +205,54 @@ describe.each([
 		expect(field("One-time code").autocomplete).toBe("one-time-code");
 		expect(screen.queryByLabelText("Password")).toBeNull();
 	});
+
+	it("sends a code without the spaces it was typed with", async () => {
+		open({
+			...details,
+			signin: { request: "relay-1", host: "github.com", fields: ["code"] },
+		});
+		type("One-time code", "492 817");
+		fireEvent.click(button("Sign in"));
+		await vi.waitFor(() => expect(signins()).toHaveLength(1));
+		expect(JSON.parse(String(signins()[0][1]?.body))).toEqual({
+			request: "relay-1",
+			code: "492817",
+		});
+	});
+
+	it("offers a password that the site may ask for next, which can be left empty", async () => {
+		open({
+			...details,
+			signin: {
+				request: "relay-1",
+				host: "github.com",
+				fields: ["username"],
+				later: ["password"],
+			},
+		});
+		expect(field("Password").autocomplete).toBe("current-password");
+		expect(screen.getByText(/may ask for this next/)).toBeTruthy();
+		type("Username or email", USERNAME);
+		fireEvent.click(button("Sign in"));
+		await vi.waitFor(() => expect(signins()).toHaveLength(1));
+		expect(JSON.parse(String(signins()[0][1]?.body))).toEqual({
+			request: "relay-1",
+			username: USERNAME,
+		});
+	});
+
+	it("says why it asks again, with empty fields", () => {
+		const problem = "github.com did not accept those details.";
+		open({
+			...details,
+			signin: {
+				request: "relay-1",
+				host: "github.com",
+				fields: ["username", "password"],
+				problem,
+			},
+		});
+		expect(screen.getByRole("alert").textContent).toContain(problem);
+		expect(field("Password").value).toBe("");
+	});
 });

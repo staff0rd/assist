@@ -1,6 +1,6 @@
 import type { browserApi } from "./browserApi";
 import { signinInPage } from "./signinInPage";
-import type { SigninField, SigninPage, SigninValues } from "./types";
+import type { SigninPage, SigninTarget, SigninValues } from "./types";
 import { withinMs } from "./withinMs";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -11,15 +11,15 @@ const SEND_TIMEOUT_MS = 5_000;
 const pause = (ms: number) =>
 	new Promise<undefined>((resolve) => setTimeout(resolve, ms));
 
-/** Fills the page's sign-in form and submits it, and returns the fields it filled. */
+/** Fills the page's sign-in form and submits it, and returns the page with the fields it filled. */
 export async function fillAndSend(
 	api: Api,
-	tabId: number,
-	{ origin }: SigninPage,
+	target: SigninTarget,
+	{ origin, fields }: SigninPage,
 	values: SigninValues,
-): Promise<SigninField[]> {
+): Promise<SigninPage> {
 	const filled = await withinMs(
-		signinInPage(api, tabId, { step: "fill", origin, ...values }),
+		signinInPage(api, target, { step: "fill", ...values, origin, fields }),
 		FILL_TIMEOUT_MS,
 	);
 	if (!filled)
@@ -28,8 +28,8 @@ export async function fillAndSend(
 		);
 	// why: the page it was sent to can leave before answering, which Firefox does not always report
 	await Promise.race([
-		signinInPage(api, tabId, { step: "send" }),
+		signinInPage(api, target, { step: "send" }),
 		pause(SEND_TIMEOUT_MS),
 	]);
-	return filled.fields;
+	return filled;
 }

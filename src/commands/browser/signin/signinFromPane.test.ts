@@ -5,7 +5,9 @@ import { createServer, type RequestListener } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerBrowserProbes } from "../../extension/browserLink/answerBrowserProbes";
+import { pageRefs } from "../../extension/browserLink/createRefMap";
 import { answerRelayRequest } from "../../extension/browserLink/answerRelayRequest";
+import { showMouseAt } from "../../extension/browserLink/showMouseAt";
 import { runBrowserRequest } from "../../extension/browserLink/runBrowserRequest";
 import type { PreviewOutcome } from "../../sessions/shared/PreviewOutcome";
 import { requestPreviewDecision } from "../../sessions/shared/requestPreviewDecision";
@@ -45,6 +47,9 @@ vi.mock("../../../shared/loadConfig", () => ({
 		browser: { agentProfile: "agent" },
 		sessions: { links },
 	}),
+}));
+vi.mock("../../extension/browserLink/signinTiming", () => ({
+	signinTiming: { pollMs: 150, decideWithinMs: 1_500 },
 }));
 vi.mock("../../extension/browserLink/showMouseAt", () => ({
 	showMouseAt: vi.fn(async () => undefined),
@@ -127,7 +132,7 @@ function openFirefox({ outdated = false } = {}) {
 			toServer.push(data);
 			server.emit(
 				"message",
-				outdated ? data.replace(',"signinForm":true', "") : data,
+				outdated ? data.replace(',"signinSteps":true', "") : data,
 			);
 		},
 	} as unknown as WebSocket;
@@ -147,6 +152,23 @@ function openFirefox({ outdated = false } = {}) {
 	);
 	return { tab, toServer, quit: () => server.emit("close") };
 }
+
+/** Shows the site's next page, at `path`. */
+function goTo(path: string, html: string): void {
+	history.replaceState(null, "", path);
+	document.body.innerHTML = html;
+}
+
+/** What the site does when the form it shows is submitted. */
+function onSubmit(respond: () => void): void {
+	document.querySelector("form")?.addEventListener("submit", (event) => {
+		event.preventDefault();
+		respond();
+	});
+}
+
+const CODE = "492817";
+const CODE_PAGE = `<form><input id="otp" autocomplete="one-time-code"><button>Verify</button></form>`;
 
 const input = (id: string) => document.getElementById(id) as HTMLInputElement;
 
@@ -189,6 +211,7 @@ describe("signing in to github.com from the preview pane", () => {
 			.mockImplementation(
 				() => new Promise((resolve) => (answerPane = resolve)),
 			);
+		history.replaceState(null, "", "/login");
 		document.body.innerHTML = `
 			<form>
 				<input id="user" name="login" autocomplete="username">
@@ -198,10 +221,11 @@ describe("signing in to github.com from the preview pane", () => {
 		document.querySelector("form")?.addEventListener("submit", (event) => {
 			event.preventDefault();
 			submitted(input("user").value, input("pass").value);
-			document.body.innerHTML = "<h1>Dashboard</h1>";
+			goTo("/", "<h1>Dashboard</h1>");
 		});
 		({ url, stop: stopServer } = await startNode(routes));
 		firefox = openFirefox();
+		refs = {};
 	});
 	afterEach(() => {
 		firefox.quit();
@@ -211,8 +235,14 @@ describe("signing in to github.com from the preview pane", () => {
 		vi.restoreAllMocks();
 	});
 
+	let refs: { usernameRef?: string; passwordRef?: string } = {};
 	const signin = () =>
-		browserSignin({ server: url, browser: "a", doing: "Checking the build" });
+		browserSignin({
+			server: url,
+			browser: "a",
+			doing: "Checking the build",
+			...refs,
+		});
 
 	/** Runs the command as the agent does, then again as the daemon does, and waits for its form. */
 	async function askToSignIn() {
@@ -260,6 +290,7 @@ describe("signing in to github.com from the preview pane", () => {
 		].join("\n");
 		expect(places).not.toContain(PASSWORD);
 		expect(places).not.toContain(USERNAME);
+		expect(places).not.toContain(CODE);
 	}
 
 	it("asks for the page's details, naming its real site, and ends the agent's command", async () => {
@@ -289,6 +320,176 @@ describe("signing in to github.com from the preview pane", () => {
 		expect(printed).toContain("Signed in to github.com.");
 		expect(createOpRunner).not.toHaveBeenCalled();
 		expectNoValues(sent.text);
+	});
+
+	const asks = () =>
+		vi.mocked(requestPreviewDecision).mock.calls.map(([asked, options]) => ({
+			title: asked.title,
+			key: options?.previewKey,
+			signin: JSON.parse(asked.body).signin,
+		}));
+
+	/** Waits for the form that the user is shown next, in place of the last. */
+	async function nextAsk() {
+		const before = asks().length;
+		await vi.waitFor(() => expect(asks().length).toBe(before + 1), 25_000);
+		const [last, now] = asks().slice(-2);
+		expect(now.key).toBe(last.key);
+		expect(now.signin.request).toBe(last.signin.request);
+		return now;
+	}
+
+	it("carries one submission over separate username and password pages", async () => {
+		const sentUser = vi.fn();
+		goTo(
+			"/login",
+			`<form><input id="user" autocomplete="username"><button>Next</button></form>`,
+		);
+		onSubmit(() => {
+			sentUser(input("user").value);
+			goTo(
+				"/login/password",
+				`<form><input id="pass" type="password"><button>Sign in</button></form>`,
+			);
+			onSubmit(() => {
+				submitted(input("pass").value);
+				goTo("/", "<h1>Dashboard</h1>");
+			});
+		});
+		const { result, body } = await askToSignIn();
+		expect(body.signin).toMatchObject({
+			fields: ["username"],
+			later: ["password"],
+		});
+		await send(body.signin.request, details);
+		await result;
+		expect(sentUser).toHaveBeenCalledExactlyOnceWith(USERNAME);
+		expect(submitted).toHaveBeenCalledExactlyOnceWith(PASSWORD);
+		expect(asks()).toHaveLength(1);
+		expect(printed).toContain("Signed in to github.com.");
+		expectNoValues();
+	}, 30_000);
+
+	it("asks for a one-time code in the same request", async () => {
+		const codes: string[] = [];
+		onSubmit(() => {
+			goTo("/sessions/two-factor", CODE_PAGE);
+			onSubmit(() => {
+				codes.push(input("otp").value);
+				goTo("/", "<h1>Dashboard</h1>");
+			});
+		});
+		const { result, body } = await askToSignIn();
+		await send(body.signin.request, details);
+		const now = await nextAsk();
+		expect(now).toMatchObject({
+			title: "Enter the code for github.com",
+			signin: { fields: ["code"] },
+		});
+		expect(now.signin.problem).toBeUndefined();
+		await send(body.signin.request, { code: CODE });
+		await result;
+		expect(codes).toEqual([CODE]);
+		expect(printed.filter((line) => /signed in/i.test(line))).toEqual([
+			"Signed in to github.com.",
+		]);
+		expectNoValues();
+	}, 30_000);
+
+	it("clears a refused login and lets the user try again in the same request", async () => {
+		const form = document.body.innerHTML;
+		let refused = false;
+		const answer = () => {
+			const given = input("pass").value;
+			submitted(given);
+			if (given === PASSWORD) return goTo("/", "<h1>Dashboard</h1>");
+			refused = true;
+			goTo("/login", form);
+			input("user").value = USERNAME;
+			onSubmit(answer);
+		};
+		goTo("/login", form);
+		onSubmit(answer);
+		const { result, body } = await askToSignIn();
+		await send(body.signin.request, { ...details, password: "wrong-one" });
+		const now = await nextAsk();
+		expect(refused).toBe(true);
+		expect(now).toMatchObject({
+			title: "Sign in to github.com?",
+			signin: {
+				fields: ["username", "password"],
+				problem:
+					"github.com did not accept those details. Check them and try again.",
+			},
+		});
+		expect([input("user").value, input("pass").value]).toEqual(["", ""]);
+		await send(body.signin.request, details);
+		await result;
+		expect(submitted.mock.calls).toEqual([["wrong-one"], [PASSWORD]]);
+		expectNoValues();
+	}, 40_000);
+
+	it("ends, saying why, when the page shows neither success nor a known field", async () => {
+		onSubmit(() => goTo("/login/approve", "<p>Approve it on your phone</p>"));
+		const { result, body } = await askToSignIn();
+		await send(body.signin.request, details);
+		await expect(result).rejects.toThrow("exit 1");
+		expect(printed.join("\n")).toContain(
+			"the page shows neither that it worked nor a username, password or one-time code field",
+		);
+		expectNoValues();
+	}, 30_000);
+
+	it("declining a later step ends the request", async () => {
+		onSubmit(() => goTo("/sessions/two-factor", CODE_PAGE));
+		const { result, body } = await askToSignIn();
+		await send(body.signin.request, details);
+		await nextAsk();
+		answerPane({ decision: "reject", answers: { browserAnswer: "deny" } });
+		await expect(result).rejects.toThrow("exit 1");
+		expect(printed.join("\n")).toContain("declined to sign in to github.com");
+	}, 30_000);
+
+	it("asks for what the page now shows when it changed while the user was typing", async () => {
+		const { body } = await askToSignIn();
+		goTo("/sessions/two-factor", CODE_PAGE);
+		const sending = send(body.signin.request, details);
+		const now = await nextAsk();
+		expect((await sending).status).toBe(200);
+		expect(now.signin).toMatchObject({
+			fields: ["code"],
+			problem: expect.stringContaining("nothing was filled"),
+		});
+		expectNoValues();
+	}, 30_000);
+
+	it("fills the fields named by ref, without reading 1Password", async () => {
+		goTo(
+			"/login",
+			`<form><input id="member" name="membership"><input id="pin" name="pin"><button>Sign in</button></form>`,
+		);
+		onSubmit(() => {
+			submitted(input("member").value, input("pin").value);
+			goTo("/", "<h1>Dashboard</h1>");
+		});
+		refs = {
+			usernameRef: pageRefs.refFor(input("member")),
+			passwordRef: pageRefs.refFor(input("pin")),
+		};
+		const { result, body } = await askToSignIn();
+		expect(body.signin.fields).toEqual(["username", "password"]);
+		await send(body.signin.request, details);
+		await result;
+		expect(submitted).toHaveBeenCalledExactlyOnceWith(USERNAME, PASSWORD);
+		expect(createOpRunner).not.toHaveBeenCalled();
+		expectNoValues();
+	}, 30_000);
+
+	it("does not ask when a named ref is not on the page", async () => {
+		refs = { passwordRef: "ref_999" };
+		await expect(signin()).rejects.toThrow("exit 1");
+		expect(printed.join("\n")).toContain("ref_999 is not on the page any more");
+		expect(requestPreviewDecision).not.toHaveBeenCalled();
 	});
 
 	it("holds back a command that would read the page meanwhile", async () => {
@@ -373,13 +574,25 @@ describe("signing in to github.com from the preview pane", () => {
 		expectNoValues(sent.text);
 	});
 
+	const quitWhileFilling = () =>
+		vi.mocked(showMouseAt).mockImplementationOnce(async () => {
+			firefox.quit();
+		});
+
 	it("echoes and logs nothing when Firefox goes away while sending", async () => {
 		const { result, body } = await askToSignIn();
-		const sending = send(body.signin.request, details);
-		await vi.waitFor(() => expect(submitted).toHaveBeenCalled());
-		firefox.quit();
-		const sent = await sending;
+		quitWhileFilling();
+		const sent = await send(body.signin.request, details);
 		expect(sent.status).toBe(502);
+		await expect(result).rejects.toThrow("exit 1");
+		expectNoValues(sent.text);
+	});
+
+	it("tells the agent it could not finish when Firefox goes away once the site was sent the details", async () => {
+		const { result, body } = await askToSignIn();
+		const sent = await send(body.signin.request, details);
+		expect(sent.status).toBe(200);
+		firefox.quit();
 		await expect(result).rejects.toThrow("exit 1");
 		expectNoValues(sent.text);
 	});
@@ -455,10 +668,8 @@ describe("signing in to github.com from the preview pane", () => {
 
 		it("logs no value on either node when Firefox goes away while sending", async () => {
 			const { result, body } = await askToSignIn();
-			const sending = sendFromViewer(body.signin.request);
-			await vi.waitFor(() => expect(submitted).toHaveBeenCalled());
-			firefox.quit();
-			const sent = await sending;
+			quitWhileFilling();
+			const sent = await sendFromViewer(body.signin.request);
 			expect(sent.status).toBe(502);
 			await expect(result).rejects.toThrow("exit 1");
 			expectNoValues(sent.text);

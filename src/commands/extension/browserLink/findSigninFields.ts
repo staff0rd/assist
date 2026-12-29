@@ -12,15 +12,18 @@ function inputsIn(root: ParentNode): HTMLInputElement[] {
 	});
 }
 
-function isShown(input: HTMLInputElement): boolean {
+/** Whether the user can see the field. */
+export function isShown(input: HTMLElement): boolean {
 	if (input.checkVisibility && !input.checkVisibility()) return false;
 	for (let node: Element | null = input; node; node = node.parentElement)
 		if (isHiddenElement(node)) return false;
 	return true;
 }
 
-function isUsable(input: HTMLInputElement): boolean {
-	return !input.disabled && !input.readOnly && isShown(input);
+/** Whether the user could type in the field. */
+export function isUsable(field: HTMLElement): boolean {
+	const { disabled, readOnly } = field as HTMLInputElement;
+	return !disabled && !readOnly && isShown(field);
 }
 
 /** The visible, editable username/email, password and one-time code inputs of the page's sign-in form. */

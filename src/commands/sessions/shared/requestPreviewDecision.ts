@@ -13,7 +13,8 @@ export function requestPreviewDecision(
 	{
 		signal,
 		previewKey = previewCommandKey.value,
-	}: { signal?: AbortSignal; previewKey?: string } = {},
+		quiet,
+	}: { signal?: AbortSignal; previewKey?: string; quiet?: boolean } = {},
 ): Promise<PreviewOutcome> {
 	return new Promise((resolve, reject) => {
 		connectToDaemon().then((socket) => {
@@ -29,7 +30,7 @@ export function requestPreviewDecision(
 			if (signal?.aborted) return abandon();
 			signal?.addEventListener("abort", abandon, { once: true });
 			readSocketLines(socket, (line) =>
-				settlePreviewLine(line, request.requestId, finish),
+				settlePreviewLine(line, request.requestId, finish, quiet),
 			);
 			socket.on("error", (error) => finish(error));
 			socket.on("close", () =>

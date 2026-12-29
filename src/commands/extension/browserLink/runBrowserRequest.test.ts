@@ -30,6 +30,7 @@ describe("runBrowserRequest", () => {
 				contentScript: true,
 				siteAccess: "granted",
 				signinForm: true,
+				signinSteps: true,
 			},
 		});
 	});
@@ -45,6 +46,7 @@ describe("runBrowserRequest", () => {
 				contentScript: false,
 				siteAccess: "not granted",
 				signinForm: true,
+				signinSteps: true,
 			},
 		});
 		expect(sendMessage).not.toHaveBeenCalled();

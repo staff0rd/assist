@@ -59,6 +59,15 @@ describe("requestPreviewDecision", () => {
 		]);
 	});
 
+	it("prints nothing about a replaced preview when asked to be quiet", async () => {
+		daemon.replies = [
+			{ type: "pr-preview-replaced", requestId: "r2", title: "Plan A" },
+			approval,
+		];
+		await requestPreviewDecision(request, { quiet: true });
+		expect(logged).toEqual([]);
+	});
+
 	it("prints nothing when no preview was replaced", async () => {
 		daemon.replies = [approval];
 

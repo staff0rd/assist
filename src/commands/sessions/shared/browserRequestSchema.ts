@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const signinField = z.enum(["username", "password", "code"]);
+
 export const browserRequestSchema = z.object({
 	/** Names the open prompt when asking for it to be shown in Firefox. */
 	prompt: z.string(),
@@ -18,7 +20,11 @@ export const browserRequestSchema = z.object({
 		.object({
 			request: z.string(),
 			host: z.string(),
-			fields: z.array(z.enum(["username", "password", "code"])).min(1),
+			fields: z.array(signinField).min(1),
+			/** Not on the page yet, so they may be left empty. */
+			later: z.array(signinField).optional(),
+			/** Why the user is asked again. */
+			problem: z.string().optional(),
 		})
 		.optional(),
 });

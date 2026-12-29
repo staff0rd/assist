@@ -7,7 +7,7 @@ export type OpenPrompt = {
 	locate: () => PromptTarget | undefined;
 	/** Answers the prompt from outside Firefox, or throws saying why it cannot. */
 	answer?: (answer: PromptAnswer) => Promise<void>;
-	/** Fills and submits the sign-in form it asks about, or throws saying why it cannot. */
+	/** Fills and submits the sign-in form it asks about, or throws saying why it cannot. What follows is reported as the prompt's progress. */
 	submit?: (values: SigninValues) => Promise<void>;
 };
 

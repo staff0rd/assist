@@ -1,7 +1,7 @@
 import { openPrompts } from "./openPrompts";
 import type { BrowserReply, SubmitSigninMessage } from "./types";
 
-/** Hands the user's details to the open sign-in request. */
+/** Hands the user's details to the open sign-in request, and answers once the site has been sent them. */
 export async function submitPromptSignin({
 	prompt,
 	values,

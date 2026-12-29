@@ -133,6 +133,25 @@ describe("parseBrowserRequest actions", () => {
 	);
 });
 
+describe("parseBrowserRequest signin-form", () => {
+	it("passes the embedded page and named fields through, but never a value", () => {
+		const request = {
+			op: "signin-form",
+			frame: "ref_3",
+			usernameRef: "ref_4",
+			passwordRef: "ref_5",
+			codeRef: "ref_6",
+			doing,
+		};
+		expect(parseBrowserRequest({ ...request, password: "x" })).toEqual(request);
+	});
+
+	it("rejects a ref that is not text", () => {
+		const request = { op: "signin-form", frame: 3, doing };
+		expect(parseBrowserRequest(request)).toBeUndefined();
+	});
+});
+
 describe("parseBrowserRequest upload", () => {
 	const file = { op: "upload", name: "a.pdf", mime: "", base64: "aGk=", doing };
 

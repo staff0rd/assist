@@ -1,15 +1,15 @@
 import type { browserApi } from "./browserApi";
-import { fillAndSend } from "./fillAndSend";
 import { requireStillOn } from "./requireStillOn";
+import { sendSigninPages } from "./sendSigninPages";
 import { signinInPage } from "./signinInPage";
-import { signinOutcome } from "./signinOutcome";
 import { tabTurns } from "./tabTurns";
 import type {
 	SigninField,
 	SigninOutcome,
 	SigninPage,
-	SigninValues,
+	SigninTarget,
 } from "./types";
+import type { SigninHeld } from "./SigninHeld";
 import { withinMs } from "./withinMs";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
@@ -19,27 +19,30 @@ const CLEAR_TIMEOUT_MS = 5_000;
 const ALL_FIELDS: SigninField[] = ["username", "password", "code"];
 const SECRETS: SigninField[] = ["password", "code"];
 
-/** Fills and submits the page's sign-in form with no other command on the tab, leaving no password or code behind in it. */
+/** Signs in with no other command on the tab, leaving no password or code behind in the page. `onSent` is called once the site has been sent something. */
 export function submitSignin(
 	api: Api,
-	tabId: number,
+	target: SigninTarget,
 	page: SigninPage,
-	values: SigninValues,
+	held: SigninHeld,
+	onSent: () => void = () => undefined,
 ): Promise<SigninOutcome> {
-	return tabTurns.alone(tabId, async () => {
-		await requireStillOn(api, tabId, page);
+	return tabTurns.alone(target.tabId, async () => {
+		await requireStillOn(api, target, page);
 		let leftover = ALL_FIELDS;
 		try {
-			const filled = await fillAndSend(api, tabId, page, values);
-			const outcome = await signinOutcome(api, tabId, filled);
+			const outcome = await sendSigninPages(api, target, page, held, onSent);
 			// why: the next step of some sign-ins still reads the username from the page
 			if (["next", "signed-in"].includes(outcome.outcome)) leftover = SECRETS;
+			// why: the page that was filled is gone, and assist may not touch the one there now
+			if (outcome.outcome === "moved") leftover = [];
 			return outcome;
 		} finally {
-			await withinMs(
-				signinInPage(api, tabId, { step: "clear", fields: leftover }),
-				CLEAR_TIMEOUT_MS,
-			).catch(() => undefined);
+			if (leftover.length > 0)
+				await withinMs(
+					signinInPage(api, target, { step: "clear", fields: leftover }),
+					CLEAR_TIMEOUT_MS,
+				).catch(() => undefined);
 		}
 	});
 }

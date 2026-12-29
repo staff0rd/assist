@@ -7,6 +7,7 @@ export function supersedePendingPreview(
 	session: Session,
 	{ preview: pending, taskId, waiter }: OpenPreview,
 	newRequestId: unknown,
+	newTaskId?: string,
 ): string | undefined {
 	if (!waiter) return undefined;
 	const notifyWaiter = () =>
@@ -20,7 +21,8 @@ export function supersedePendingPreview(
 	/* why: any exit of the superseded background task wakes the SDK agent with
 	 * its completion, which it answers as if that preview were still open;
 	 * stopping the task ends it without a notification. */
-	if (taskId && stopTask) {
+	// why: a command that replaces its own preview is still running
+	if (taskId && taskId !== newTaskId && stopTask) {
 		stopTask(taskId).then(
 			() => daemonLog(`${label} task=${taskId} stopped`),
 			(error: unknown) => {

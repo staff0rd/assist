@@ -1,53 +1,64 @@
-import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import type { browserApi } from "./browserApi";
-import { findTab } from "./findTab";
 import { signinInPage } from "./signinInPage";
+import { signinTiming } from "./signinTiming";
 import { signinVerdict } from "./signinVerdict";
-import type { SigninField, SigninOutcome } from "./types";
+import { signinWhereabouts } from "./signinWhereabouts";
+import type { SigninOutcome, SigninPage, SigninTarget } from "./types";
 import { withinMs } from "./withinMs";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
-const POLL_MS = 500;
-const DECIDE_WITHIN_MS = 15_000;
+type SentForm = Parameters<typeof signinVerdict>[0];
+
+type Verdict = ReturnType<typeof signinVerdict>;
+
 const LOOK_TIMEOUT_MS = 3_000;
 // why: a page can show no form for a moment, between the login and what follows it
 const STEADY_LOOKS = 3;
 
+const UNCLEAR: Verdict = { outcome: { outcome: "unclear" }, settled: false };
+
 const pause = (ms: number) =>
 	new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** What the page around it says, once the embedded page that was sent has gone. */
+const withoutFrame = (form: SentForm, around: SigninPage): Verdict =>
+	around.fields.some((name) => name !== "username")
+		? UNCLEAR
+		: signinVerdict(form, { ...around, fields: [] });
+
 async function lookAt(
 	api: Api,
-	tabId: number,
-	sent: SigninField[],
-): Promise<SigninOutcome | undefined> {
-	const tab = await findTab(api, tabId);
-	if (!tab)
-		throw new Error("the tab closed before the site answered the sign-in");
-	const { kind } = await tabGrantDecision(api, tab.url);
-	if (kind === "ask" || kind === "unsupported")
-		return { outcome: "moved", to: new URL(tab.url ?? "about:blank").hostname };
-	const looking = signinInPage(api, tabId, { step: "look" });
+	target: SigninTarget,
+	form: SentForm,
+): Promise<Verdict> {
+	const where = await signinWhereabouts(api, target);
+	if (where.at === "moved")
+		return { outcome: { outcome: "moved", to: where.to }, settled: true };
+	const gone = where.at === "gone";
+	const looking = signinInPage(api, gone ? { tabId: target.tabId } : target, {
+		step: "look",
+	});
 	const page = await withinMs(looking, LOOK_TIMEOUT_MS).catch(() => undefined);
-	return page && signinVerdict(sent, page.fields);
+	if (!page) return UNCLEAR;
+	return gone ? withoutFrame(form, page) : signinVerdict(form, page);
 }
 
 /** Watches the page after the form was sent until it settles on what became of the sign-in. */
 export async function signinOutcome(
 	api: Api,
-	tabId: number,
-	sent: SigninField[],
+	target: SigninTarget,
+	form: SentForm,
 ): Promise<SigninOutcome> {
-	const deadline = Date.now() + DECIDE_WITHIN_MS;
-	let last: SigninOutcome | undefined;
+	const deadline = Date.now() + signinTiming.decideWithinMs;
+	let last = UNCLEAR;
 	let looks = 0;
 	while (Date.now() < deadline) {
-		await pause(POLL_MS);
-		const now = await lookAt(api, tabId, sent);
+		await pause(signinTiming.pollMs);
+		const now = await lookAt(api, target, form);
 		looks = JSON.stringify(now) === JSON.stringify(last) ? looks + 1 : 1;
 		last = now;
-		if (now && looks >= STEADY_LOOKS) return now;
+		if (now.settled && looks >= STEADY_LOOKS) break;
 	}
-	return last ?? { outcome: "refused" };
+	return last.outcome;
 }

@@ -5,7 +5,7 @@ type SigninPlace = {
 	host: string;
 	embedded: boolean;
 	loginItemId?: string;
-	/** Whether the extension can be sent sign-in details from the preview pane. */
+	/** Whether the extension can take a sign-in from the preview pane. */
 	takesForm: boolean;
 };
 
@@ -23,7 +23,7 @@ export async function signinPlace(
 			"this session has no browser window yet; open the sign-in page with `assist browser navigate <url>` first",
 		);
 	const loginItemId = reply.result.login?.itemId;
-	const takesForm = reply.result.signinForm === true;
+	const takesForm = reply.result.signinSteps === true;
 	if (options.frame)
 		return {
 			host: await frameHost(options, options.frame),

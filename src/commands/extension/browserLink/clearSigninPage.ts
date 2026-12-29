@@ -1,13 +1,16 @@
-import { filledInputs } from "./filledInputs";
-import { findSigninFields } from "./findSigninFields";
+import { fieldText } from "./fieldText";
+import { shownSigninInputs } from "./shownSigninInputs";
+import { signinFormState } from "./signinFormState";
 import { typeIntoElement } from "./typeIntoElement";
 import type { SigninField } from "./types";
 
 /** Empties the fields, including those filled earlier that the page has since hidden. */
 export function clearSigninPage(names: SigninField[]): void {
-	const shown = findSigninFields();
+	const shown = shownSigninInputs();
 	for (const name of names)
-		for (const input of new Set([filledInputs.get(name), shown[name]]))
-			if (input?.isConnected && input.value) typeIntoElement(input, "");
-	filledInputs.clear();
+		for (const field of new Set([
+			signinFormState.filled.get(name),
+			shown[name],
+		]))
+			if (field?.isConnected && fieldText(field)) typeIntoElement(field, "");
 }

@@ -1,14 +1,17 @@
 import { clearSigninPage } from "./clearSigninPage";
-import { filledInputs } from "./filledInputs";
 import { fillSigninPage } from "./fillSigninPage";
 import { lookAtSignin } from "./lookAtSignin";
+import { signinFormState } from "./signinFormState";
+import { startSignin } from "./startSignin";
 import { submitSigninForm } from "./submitSigninForm";
 import type { SigninPage, SigninStepRequest } from "./types";
 
 async function send(): Promise<void> {
+	const { sending, filled } = signinFormState;
 	const last = (["code", "password", "username"] as const)
-		.map((name) => filledInputs.get(name))
-		.find((input) => input?.isConnected);
+		.filter((name) => sending.includes(name))
+		.map((name) => filled.get(name))
+		.find((field) => field?.isConnected);
 	if (!last)
 		throw new Error("the page replaced its sign-in form, so it was not sent");
 	await submitSigninForm(last);
@@ -19,6 +22,7 @@ export async function takeSigninStep(
 	request: SigninStepRequest,
 ): Promise<SigninPage> {
 	if (request.step === "fill") return fillSigninPage(request);
+	if (request.step === "start") startSignin(request);
 	if (request.step === "send") await send();
 	if (request.step === "clear") clearSigninPage(request.fields);
 	return lookAtSignin();

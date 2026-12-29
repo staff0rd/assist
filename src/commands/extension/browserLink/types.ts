@@ -42,44 +42,84 @@ export type UploadRequest = {
 
 export type SigninField = "username" | "password" | "code";
 
+/** Fields named by ref, to use instead of the ones detected. */
+export type SigninRefs = {
+	usernameRef?: string;
+	passwordRef?: string;
+	codeRef?: string;
+};
+
 /** Credentials for the sign-in form of the tab, or of the iframe at `frame`, filled only while that page is on `host`. Without `host` nothing is filled and the reply names the page's host. Never log or echo the values. */
 export type SigninRequest = {
 	op: "signin";
 	url?: string;
 	host?: string;
 	frame?: string;
-	usernameRef?: string;
-	passwordRef?: string;
-	codeRef?: string;
-} & Partial<Record<SigninField, string>>;
+} & SigninRefs &
+	Partial<Record<SigninField, string>>;
 
 export type SigninResult = { host: string; filled: SigninField[] };
 
 /** What the user typed for a sign-in. Never log, echo or store the values. */
 export type SigninValues = Partial<Record<SigninField, string>>;
 
-/** Asks the user, in the session's preview pane, for the sign-in details of the page the tab is on. */
-type SigninFormRequest = { op: "signin-form"; url?: string };
+/** Asks the user, in the session's preview pane, for the sign-in details of the page the tab is on, or of the page embedded by the iframe at `frame`. */
+export type SigninFormRequest = {
+	op: "signin-form";
+	url?: string;
+	frame?: string;
+} & SigninRefs;
 
-/** `next`: the site took the details and now asks for `fields`. `moved`: the tab went to a site assist cannot check. `unclear`: the page shows no field, but nothing that proves a sign-in was sent. */
-export type SigninOutcome =
-	| { outcome: "signed-in" | "refused" | "unclear" | "declined" }
-	| { outcome: "next"; fields: SigninField[] }
+/** `moved`: the tab went to a site assist cannot check. `unclear`: the page shows neither a field to fill nor anything that proves the sign-in worked. */
+type SigninEnd =
+	| { outcome: "signed-in" | "unclear" }
 	| { outcome: "moved"; to: string };
 
-export type SigninFormResult = { host: string } & SigninOutcome;
+export type SigninFormResult = { host: string } & (
+	| SigninEnd
+	| { outcome: "declined" }
+);
 
-/** One step of a sign-in form, taken in the page itself. `fill` types only while the page is still on `origin`. */
+/** What became of a submitted form. `next`: the site took it and now asks for `fields`. `refused`: it still asks for `fields`, having been sent `sent`. */
+export type SigninOutcome =
+	| SigninEnd
+	| { outcome: "next"; fields: SigninField[]; page: SigninPage }
+	| {
+			outcome: "refused";
+			fields: SigninField[];
+			page: SigninPage;
+			sent: SigninField[];
+	  };
+
+/** One step of a sign-in form, taken in the page itself. `start` looks at the page with the fields that the refs name. `fill` types only while the page is on `origin` and shows all of `fields`. */
 export type SigninStepRequest = { op: "signin-step" } & (
+	| ({ step: "start" } & SigninRefs)
 	| { step: "look" | "send" }
 	| { step: "clear"; fields: SigninField[] }
-	| ({ step: "fill"; origin: string } & SigninValues)
+	| ({ step: "fill"; origin: string; fields: SigninField[] } & SigninValues)
 );
 
 export type SigninPage = {
 	origin: string;
 	host: string;
 	fields: SigninField[];
+	/** Tells the page's username field from one on another page. */
+	usernameBox?: string;
+	/** Whether it reads like a step of a sign-in even with no field to fill. */
+	midway: boolean;
+};
+
+/** The page to sign in to: the tab's, or the one embedded in it as `frameId`. */
+export type SigninTarget = { tabId: number; frameId?: number };
+
+/** What the preview pane asks the user for. */
+export type SigninAsk = {
+	host: string;
+	fields: SigninField[];
+	/** Not on the page yet, so the user may leave them empty. */
+	later?: SigninField[];
+	/** Why the user is asked again. */
+	problem?: string;
 };
 
 export type ReadRequest = {
@@ -150,8 +190,10 @@ export type ProbeResults = {
 		/** Whether Firefox has granted every site, which allowing a site from outside Firefox needs. Older extensions leave it out. */
 		allSites?: boolean;
 		login?: TabLogin;
-		/** Whether it takes sign-in details from the preview pane. Older extensions leave it out. */
+		/** Read only by an older assist. */
 		signinForm?: boolean;
+		/** Whether it takes a whole sign-in from the preview pane, over several pages. Older extensions leave it out. */
+		signinSteps?: boolean;
 	};
 	snapshot: { html: string };
 	inspect: InspectResult;
@@ -311,7 +353,7 @@ export type PromptAsk = {
 	/** Whether allowing it needs no click in Firefox. */
 	remote: boolean;
 	/** The site and fields of a sign-in, whose details only the preview pane can send. */
-	signin?: { host: string; fields: SigninField[] };
+	signin?: SigninAsk;
 };
 
 export type RelayedAsk = PromptAsk & {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as answerBrowserProbesModule from "./answerBrowserProbes";
 import { MAX_FIND_MATCHES } from "./findElements";
 import { listenForSiteGrants } from "../siteGrant/listenForSiteGrants";
+import type { OpenPrompt } from "./openPrompts";
 import { MAX_TREE_LINES } from "./pushTreeLine";
 import { runBrowserRequest } from "./runBrowserRequest";
 import { SCAN_BADGE_TAG } from "./scanBadge/buildScanBadge";
@@ -473,6 +474,101 @@ describe("runBrowserRequest in embedded pages", () => {
 		expect(valueIn(pay.document, "password")).toBe("hunter2");
 		expect(valueIn(document, "outer")).toBe("");
 		expect(valueIn(document, "outer-password")).toBe("");
+	});
+
+	describe("signing in to an embedded page from the preview pane", () => {
+		const details = { username: "me@example.com", password: "hunter2" };
+		let prompt: OpenPrompt | undefined;
+		let hosts: (string | undefined)[];
+
+		/** Opens the form for the page embedded at pay.test, beside a login form on the main page. */
+		async function askToSignIn() {
+			pay.document.body.innerHTML =
+				"<form><input type='email' id='email'><input type='password' id='password'><button>Go</button></form>";
+			document.body.insertAdjacentHTML(
+				"afterbegin",
+				"<input type='email' id='outer'><input type='password' id='outer-password'>",
+			);
+			const frame = refIn(await readLines(), "https://pay.test/");
+			hosts = [];
+			vi.useFakeTimers();
+			const reply = runBrowserRequest(
+				{ op: "signin-form", frame, untilAnswered: true },
+				{
+					trackPrompt: (opened) => {
+						prompt = opened;
+						return () => (prompt = undefined);
+					},
+					onGrant: ({ ask }) => ask?.signin && hosts.push(ask.signin.host),
+				},
+			);
+			await vi.advanceTimersByTimeAsync(1_000);
+			return { reply };
+		}
+
+		const valueIn = (page: Document, id: string) =>
+			(page.getElementById(id) as HTMLInputElement | null)?.value;
+
+		it("fills and submits only the embedded page's form", async () => {
+			const submitted = vi.fn();
+			const { reply } = await askToSignIn();
+			pay.document
+				.querySelector("form")
+				?.addEventListener("submit", (event) => {
+					event.preventDefault();
+					submitted(
+						valueIn(pay.document, "email"),
+						valueIn(pay.document, "password"),
+					);
+					pay.document.body.innerHTML = "<p>Welcome</p>";
+				});
+			const sending = prompt?.submit?.(details);
+			await vi.advanceTimersByTimeAsync(20_000);
+			await sending;
+			await expect(reply).resolves.toMatchObject({
+				ok: true,
+				result: { outcome: "signed-in" },
+			});
+			expect(submitted).toHaveBeenCalledExactlyOnceWith(
+				details.username,
+				details.password,
+			);
+			expect(valueIn(document, "outer")).toBe("");
+			expect(valueIn(document, "outer-password")).toBe("");
+		});
+
+		it("fills nothing once the embedded page is on another site", async () => {
+			const { reply } = await askToSignIn();
+			(frames.get(PAY) as Frame).url = "https://other.test/";
+			firefoxAllows = () => true;
+			const sending = expect(prompt?.submit?.(details)).rejects.toThrow(
+				/embedded page is no longer on .* \(it is on other\.test\), so nothing was filled/,
+			);
+			await vi.advanceTimersByTimeAsync(20_000);
+			await sending;
+			expect(valueIn(pay.document, "password")).toBe("");
+			await prompt?.answer?.("deny");
+			await expect(reply).resolves.toMatchObject({
+				result: { outcome: "declined" },
+			});
+		});
+
+		it("takes the embedded page closing for a sign-in", async () => {
+			const { reply } = await askToSignIn();
+			document.body.querySelector("#outer-password")?.remove();
+			pay.document
+				.querySelector("form")
+				?.addEventListener("submit", (event) => {
+					event.preventDefault();
+					frames.delete(PAY);
+				});
+			const sending = prompt?.submit?.(details);
+			await vi.advanceTimersByTimeAsync(20_000);
+			await sending;
+			await expect(reply).resolves.toMatchObject({
+				result: { outcome: "signed-in" },
+			});
+		});
 	});
 
 	it("asks for the embedded site before signing in to it", async () => {
