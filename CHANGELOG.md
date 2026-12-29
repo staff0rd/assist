@@ -1,3 +1,10 @@
+## [0.1458.2](https://github.com/staff0rd/assist/compare/v0.1458.1...v0.1458.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* record a node outage once ([63f7b80](https://github.com/staff0rd/assist/commit/63f7b8019a2b60bd6a9baa462d46fdf8da524e47))
+
 ## [0.1458.1](https://github.com/staff0rd/assist/compare/v0.1458.0...v0.1458.1) (2026-12-29)
 
 
