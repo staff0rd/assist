@@ -1,3 +1,10 @@
+## [0.1446.1](https://github.com/staff0rd/assist/compare/v0.1446.0...v0.1446.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep the cause of Reddit failures ([ed6a412](https://github.com/staff0rd/assist/commit/ed6a412974d623f47502994b624e189d04887b42))
+
 # [0.1446.0](https://github.com/staff0rd/assist/compare/v0.1445.0...v0.1446.0) (2026-12-29)
 
 
