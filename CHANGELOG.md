@@ -1,3 +1,10 @@
+## [0.1452.1](https://github.com/staff0rd/assist/compare/v0.1452.0...v0.1452.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* let site approval cover screenshots ([512d75b](https://github.com/staff0rd/assist/commit/512d75b29258df9f59a30c1281464282b85d025f))
+
 # [0.1452.0](https://github.com/staff0rd/assist/compare/v0.1451.1...v0.1452.0) (2026-12-29)
 
 
