@@ -377,6 +377,7 @@ describe("readImages", () => {
 		);
 		expect((await readImages(1)).images).toHaveLength(0);
 		expect(imageIndex.load().block).toEqual({
+			code: "blocked",
 			reason: "HTTP 403",
 			url: source("a"),
 			at: expect.any(Number),
@@ -400,7 +401,7 @@ describe("readImages", () => {
 
 	it("does not hold later reads after a stop that is not a block", async () => {
 		vi.mocked(loadFeedPage).mockRejectedValueOnce(
-			new CollectionStopError("unavailable", "not connected"),
+			new CollectionStopError("browser-unavailable", "not connected"),
 		);
 		expect((await readImages(1)).shortfall?.reason).toBe("not connected");
 		feedOf(["a"]);
@@ -511,7 +512,7 @@ it("shows a transient failure separately from a pause in stderr and status", asy
 it("keeps why no snapshot was taken", async () => {
 	vi.mocked(loadFeedPage).mockRejectedValueOnce(
 		new CollectionStopError(
-			"unavailable",
+			"site-access-missing",
 			"assist is not allowed on reddit.com in the agent browser; to ask the user",
 		),
 	);

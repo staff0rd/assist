@@ -6,16 +6,16 @@ import { type ImageIndex, imageIndex } from "./imageIndex";
 export const collectionBlock = {
 	record(
 		index: ImageIndex,
-		{ reason, url, failure }: CollectionStopError,
+		{ code, reason, url, failure }: CollectionStopError,
 	): void {
-		index.block = { reason, url, at: failure?.at ?? Date.now() };
+		index.block = { code, reason, url, at: failure?.at ?? Date.now() };
 		imageIndex.save(index);
 	},
 	/** Why nothing may be collected, or undefined when no block is recorded. */
 	stop({ block, lastFailure }: ImageIndex): CollectionStopError | undefined {
 		if (!block) return undefined;
 		return new CollectionStopError(
-			"blocked",
+			block.code,
 			`${block.reason} at ${formatLocalTime(block.at)}, so collection is paused until \`assist reddit-images resume\` is run`,
 			block.url,
 			lastFailure?.at === block.at ? lastFailure : undefined,

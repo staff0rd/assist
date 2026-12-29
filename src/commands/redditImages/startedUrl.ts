@@ -20,7 +20,7 @@ export async function startedUrl(
 		if (url?.startsWith("https://")) return url;
 		if (Date.now() >= deadline)
 			throw new CollectionStopError(
-				"unavailable",
+				"page-not-started",
 				"the Reddit page did not start loading in the agent browser",
 			);
 		await sleep(POLL_MS);

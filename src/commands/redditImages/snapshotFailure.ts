@@ -5,7 +5,10 @@ export function snapshotFailure(error: unknown): never {
 	const stop =
 		error instanceof CollectionStopError
 			? error
-			: new CollectionStopError("unavailable", "Reddit snapshot unavailable");
+			: new CollectionStopError(
+					"snapshot-missing",
+					"Reddit snapshot unavailable",
+				);
 	stop.failure = {
 		at: Date.now(),
 		url: stop.url,

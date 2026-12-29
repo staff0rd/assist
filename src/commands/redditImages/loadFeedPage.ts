@@ -12,7 +12,7 @@ async function snapshotTab(server: string, tabId: number): Promise<Page> {
 	const { siteAccess } = await askAgentBrowser(server, { op: "status", url });
 	if (siteAccess !== "granted")
 		throw new CollectionStopError(
-			"unavailable",
+			"site-access-missing",
 			`assist is not allowed on reddit.com in the agent browser; to ask the user to allow it, run \`assist browser tabs --open ${FEED_URL} --doing "Opening Reddit"\`, then \`assist browser read --url reddit.com --doing "Asking for access to Reddit"\``,
 			url,
 		);
@@ -36,7 +36,7 @@ export async function loadFeedPage(url: string): Promise<Page> {
 	const [tab] = tabs;
 	if (!tab)
 		throw new CollectionStopError(
-			"unavailable",
+			"browser-unavailable",
 			"the agent browser did not say which tab it opened",
 		);
 	try {

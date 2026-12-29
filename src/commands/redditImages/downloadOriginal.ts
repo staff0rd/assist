@@ -36,7 +36,7 @@ export async function downloadOriginal(
 		{ windowsHide: true },
 	).catch(() => {
 		throw new CollectionStopError(
-			"unavailable",
+			"download-failed",
 			"curl could not download an image",
 			url,
 		);
@@ -44,13 +44,13 @@ export async function downloadOriginal(
 	const [status, type = ""] = stdout.trim().split(" ");
 	if (status !== "200")
 		throw new CollectionStopError(
-			"blocked",
+			"http-error",
 			`i.redd.it answered with HTTP ${/^\d{3}$/.test(status) ? status : "unknown"}`,
 			url,
 		);
 	if (!type.startsWith("image/"))
 		throw new CollectionStopError(
-			"blocked",
+			"not-an-image",
 			"i.redd.it returned a non-image response",
 			url,
 		);

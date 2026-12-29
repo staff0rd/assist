@@ -6,6 +6,8 @@ import { imagesDir } from "./imagesDir";
 
 import { pageFailure } from "./pageFailure";
 import { safeRedditUrl } from "./safeRedditUrl";
+import { stopCodes } from "./stopPolicy";
+
 const FILE = "index.json";
 
 const storedImageSchema = z.object({
@@ -30,6 +32,8 @@ const indexSchema = z.object({
 	/** Set at a block and kept until the user clears it; `at` is in milliseconds. */
 	block: z
 		.object({
+			// why: blocks saved before codes were kept have none
+			code: z.enum(stopCodes).catch("blocked"),
 			reason: z
 				.string()
 				.transform((reason) =>
@@ -38,6 +42,7 @@ const indexSchema = z.object({
 						"Reddit requested an interactive check",
 						"Reddit blocked the request",
 						"Reddit redirected away from the feed",
+						"Reddit is signed in",
 						"i.redd.it returned a non-image response",
 					].includes(reason)
 						? reason

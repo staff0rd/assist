@@ -23,33 +23,36 @@ describe("readFeedPage", () => {
 
 	it("stops on a page without a log-in button", () => {
 		const html = feed.replace('id="login-button"', "");
-		expect(stopOf(html)).toMatchObject({ kind: "unavailable", url: FEED_URL });
+		expect(stopOf(html)).toMatchObject({
+			code: "unconfirmed-feed",
+			url: FEED_URL,
+		});
 	});
 
 	it("stops on a page served from a signed-in pool", () => {
 		const html = feed.replace('"logged-out"', '"logged-in"');
-		expect(stopOf(html)).toMatchObject({ kind: "signed-in" });
+		expect(stopOf(html)).toMatchObject({ code: "signed-in" });
 	});
 
 	it("stops on a page without the Reddit app", () => {
 		const html = "<body>whoa there, pardner!</body>";
-		expect(stopOf(html)).toMatchObject({ kind: "blocked", url: FEED_URL });
+		expect(stopOf(html)).toMatchObject({ code: "blocked", url: FEED_URL });
 	});
 
 	it("tells a block shown in the app from a page without posts", () => {
-		expect(stopOf(withoutPosts)).toMatchObject({ kind: "no-posts" });
+		expect(stopOf(withoutPosts)).toMatchObject({ code: "no-posts" });
 		const blocked = withoutPosts.replace(
 			"</shreddit-app>",
 			"<p>You've been blocked by network security.</p></shreddit-app>",
 		);
-		expect(stopOf(blocked)).toMatchObject({ kind: "blocked" });
+		expect(stopOf(blocked)).toMatchObject({ code: "blocked" });
 		const withoutLogin = blocked.replace('id="login-button"', "");
-		expect(stopOf(withoutLogin)).toMatchObject({ kind: "blocked" });
+		expect(stopOf(withoutLogin)).toMatchObject({ code: "blocked" });
 	});
 
 	it("stops when the browser was sent elsewhere", () => {
 		const url = "https://www.reddit.com/login/";
-		expect(stopOf(feed, url)).toMatchObject({ kind: "blocked", url });
+		expect(stopOf(feed, url)).toMatchObject({ code: "redirected", url });
 	});
 });
 
@@ -58,7 +61,7 @@ it("does not let a challenge marker alone decide anything", () => {
 	expect(readFeedPage({ url, html: feed }, 1080)).toHaveLength(3);
 	const withoutLogin = feed.replace('id="login-button"', "");
 	expect(stopOf(withoutLogin, url)).toMatchObject({
-		kind: "unavailable",
+		code: "unconfirmed-feed",
 		url: FEED_URL,
 		failure: {
 			challengeMarker: true,
@@ -84,7 +87,7 @@ it("distinguishes an automatic check from hidden prompts", () => {
 			"<title>Just a moment</title><p>Checking your browser</p><button hidden>Verify you are human</button>",
 		),
 	).toMatchObject({
-		kind: "unavailable",
+		code: "automatic-check",
 		failure: {
 			interaction: "automatic",
 			controls: [],
@@ -94,7 +97,7 @@ it("distinguishes an automatic check from hidden prompts", () => {
 });
 it("does not infer sign-in from an unfamiliar pool", () => {
 	expect(stopOf(feed.replace('"logged-out"', '"experimental"'))).toMatchObject({
-		kind: "unavailable",
+		code: "unconfirmed-feed",
 		failure: { pool: "other" },
 	});
 });

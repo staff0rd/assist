@@ -1,7 +1,9 @@
 import { CollectionStopError } from "./CollectionStopError";
 import { collectionBlock } from "./collectionBlock";
 import { collectImages } from "./collectImages";
+import type { CollectionEnd } from "./describeCollection";
 import type { ImageIndex } from "./imageIndex";
+import { stopPolicy } from "./stopPolicy";
 import { storedImages } from "./storedImages";
 
 /** The system error code alone, since the message names local paths. */
@@ -10,33 +12,41 @@ function errorCode(error: unknown): string {
 	return typeof code === "string" && /^E[A-Z]+$/.test(code) ? ` (${code})` : "";
 }
 
-/** Collects what the unserved images of at least `minSize` leave missing of `count`; returns why it stopped short, if it did. */
+function endOf(index: ImageIndex, error: unknown): CollectionEnd {
+	// why: a local fault, such as a file that cannot be moved, must not cost the caller the stored images
+	if (!(error instanceof CollectionStopError))
+		return {
+			outcome: "failed",
+			stop: new CollectionStopError(
+				"local-error",
+				`collection failed locally${errorCode(error)}`,
+			),
+		};
+	if (error.failure) index.lastFailure = error.failure;
+	const { outcome = "failed", pauses } = stopPolicy(error.code);
+	if (!pauses) return { outcome, stop: error };
+	collectionBlock.record(index, error);
+	return { outcome, stop: collectionBlock.stop(index) };
+}
+
+/** Collects what the unserved images of at least `minSize` leave missing of `count`; returns how that ended, and why when it stopped short. */
 export async function collectShortfall(
 	index: ImageIndex,
 	count: number,
 	minSize: number,
-): Promise<CollectionStopError | undefined> {
+): Promise<CollectionEnd> {
 	const unserved = storedImages
 		.list(index)
 		.filter(storedImages.isAtLeast(minSize))
 		.filter(storedImages.isUnserved);
 	const wanted = count - unserved.length;
-	if (wanted <= 0) return undefined;
+	if (wanted <= 0) return { outcome: "cached" };
 	const held = collectionBlock.stop(index);
-	if (held) return held;
+	if (held) return { outcome: "paused", stop: held };
 	try {
 		await collectImages(index, wanted, minSize);
-		return undefined;
+		return { outcome: "completed" };
 	} catch (error) {
-		// why: a local fault, such as a file that cannot be moved, must not cost the caller the stored images
-		if (!(error instanceof CollectionStopError))
-			return new CollectionStopError(
-				"unavailable",
-				`collection failed locally${errorCode(error)}`,
-			);
-		if (error.failure) index.lastFailure = error.failure;
-		if (error.kind !== "blocked") return error;
-		collectionBlock.record(index, error);
-		return collectionBlock.stop(index);
+		return endOf(index, error);
 	}
 }

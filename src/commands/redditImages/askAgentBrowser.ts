@@ -29,7 +29,7 @@ export async function askAgentBrowser<O extends BrowserOp>(
 	const reply = await requestBrowser<O>({ server }, request).catch(
 		(error: Error) => {
 			throw new CollectionStopError(
-				"unavailable",
+				"browser-unavailable",
 				browserReason(error.message),
 				"url" in request ? request.url : undefined,
 			);
@@ -37,7 +37,7 @@ export async function askAgentBrowser<O extends BrowserOp>(
 	);
 	if (!reply.ok)
 		throw new CollectionStopError(
-			"unavailable",
+			"browser-unavailable",
 			browserReason(reply.error),
 			reply.tabUrl ?? ("url" in request ? request.url : undefined),
 		);

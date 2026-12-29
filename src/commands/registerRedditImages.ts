@@ -14,7 +14,7 @@ export function registerRedditImages(program: Command): void {
 	command
 		.command("read")
 		.description(
-			"Print the absolute paths of stored images, those no read has returned yet first. When fewer than --count of those are stored at --min-size or larger, first collects the missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading at most 50 a day. If there are still too few, adds the images returned longest ago. Says on stderr how many are repeated or missing and why, and exits non-zero only when there are none to return. When Reddit or i.redd.it blocks a request, collection stays paused until `assist reddit-images resume`",
+			"Print the absolute paths of stored images, those no read has returned yet first. When fewer than --count of those are stored at --min-size or larger, first collects the missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading at most 50 a day. If there are still too few, adds the images returned longest ago. Says on stderr how many are repeated or missing and why. Exits 0 when no collection was needed, the feed was checked or a configured limit was reached, even with no image that is new or none at all; exits 1 when collection failed or is paused, even though stored images are still returned. When a person must act, such as at an interactive check, a block or a signed-in session, collection stays paused until `assist reddit-images resume`; other failures are retried by the next read that needs images",
 		)
 		.option("--count <n>", "How many images to return", parseTopCount, 1)
 		.option(
@@ -25,7 +25,7 @@ export function registerRedditImages(program: Command): void {
 		)
 		.option(
 			"--json",
-			"Print each image's path, size, source URL, post link and post title, and any shortfall of new images with its reason",
+			"Print each image's path, size, source URL, post link and post title, any shortfall of new images with its reason, and `collection`: its `outcome` (cached: enough were stored, nothing requested; completed: signed-out feed checked; limited: daily or page limit reached; failed; or paused: nothing requested), `reasonCode`, `interventionRequired` and `nextAction` (null when there is none)",
 		)
 		.action(
 			lazyAction(
@@ -41,7 +41,7 @@ export function registerRedditImages(program: Command): void {
 		)
 		.option(
 			"--json",
-			"Print the same as JSON, with a block's reason, URL and time in milliseconds",
+			"Print the same as JSON, with a block's reason code, reason, URL and time in milliseconds",
 		)
 		.action(
 			lazyAction(

@@ -14,7 +14,7 @@ export const dailyDownloads = {
 	requireRoom(index: ImageIndex): void {
 		if (dailyDownloads.today(index) >= DAILY_CAP)
 			throw new CollectionStopError(
-				"cap",
+				"daily-limit",
 				`today's limit of ${DAILY_CAP} image downloads on this computer is used up`,
 			);
 	},

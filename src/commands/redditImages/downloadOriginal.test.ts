@@ -39,15 +39,15 @@ describe("downloadOriginal", () => {
 	});
 
 	it.each([
-		"403 text/html",
-		"429 image/jpeg",
-		"302 image/jpeg",
-		"200 text/html; charset=utf-8",
-		"200 ",
-	])("stops as blocked on %j", async (answer) => {
+		["http-error", "403 text/html"],
+		["http-error", "429 image/jpeg"],
+		["http-error", "302 image/jpeg"],
+		["not-an-image", "200 text/html; charset=utf-8"],
+		["not-an-image", "200 "],
+	])("stops with %s on %j", async (code, answer) => {
 		curlAnswers(answer);
 		await expect(downloadOriginal(URL_, "/tmp/out")).rejects.toMatchObject({
-			kind: "blocked",
+			code,
 			url: URL_,
 		});
 	});
@@ -55,7 +55,7 @@ describe("downloadOriginal", () => {
 	it("stops without calling it a block when curl fails", async () => {
 		curlAnswers("", new Error("curl: (6) could not resolve host"));
 		await expect(downloadOriginal(URL_, "/tmp/out")).rejects.toMatchObject({
-			kind: "unavailable",
+			code: "download-failed",
 		});
 	});
 });

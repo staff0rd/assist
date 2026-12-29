@@ -33,7 +33,7 @@ export function nextFeedUrl({
 		throw pageStop(
 			pageEvidence(html, url),
 			url,
-			"unavailable",
+			"unknown-next-page",
 			"could not tell which Reddit page comes next",
 		);
 	// why: the cursor's own address is Reddit's internal endpoint, not a page

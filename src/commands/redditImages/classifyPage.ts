@@ -1,5 +1,4 @@
 import { signedOutFeed } from "./signedOutFeed";
-import type { CollectionStopError } from "./CollectionStopError";
 import type { pageEvidence } from "./pageEvidence";
 import {
 	automatic,
@@ -8,9 +7,10 @@ import {
 	inspect,
 	type PageFailure,
 } from "./pageFailure";
+import type { StopCode } from "./stopPolicy";
 
 type Decision = [
-	CollectionStopError["kind"],
+	StopCode,
 	PageFailure["reason"],
 	PageFailure["nextAction"]?,
 	PageFailure["interaction"]?,
@@ -28,7 +28,7 @@ function feedUrl(url: string) {
 function checkPrompt(labels: string[]): Decision | undefined {
 	if (labels.some((label) => interactive.includes(label)))
 		return [
-			"blocked",
+			"interactive-check",
 			"Reddit requested an interactive check",
 			inspect,
 			"required",
@@ -37,7 +37,7 @@ function checkPrompt(labels: string[]): Decision | undefined {
 		return ["blocked", "Reddit blocked the request"];
 	if (labels.some((label) => automatic.includes(label)))
 		return [
-			"unavailable",
+			"automatic-check",
 			"Reddit is verifying the browser automatically",
 			"Retry later.",
 			"automatic",
@@ -52,14 +52,15 @@ export function classifyPage(
 ): Decision | undefined {
 	if (!e.snapshot)
 		return [
-			"unavailable",
+			"snapshot-missing",
 			"Reddit snapshot unavailable",
 			"Check agent browser access to Reddit and retry.",
 		];
 	const labels = [...e.title, ...e.wording, ...e.controls];
 	const check = checkPrompt(labels);
 	if (check) return check;
-	if (!feedUrl(url)) return ["blocked", "Reddit redirected away from the feed"];
+	if (!feedUrl(url))
+		return ["redirected", "Reddit redirected away from the feed"];
 	if (e.pool === "logged-in")
 		return [
 			"signed-in",
@@ -67,6 +68,6 @@ export function classifyPage(
 			"Sign out of Reddit in the agent browser.",
 		];
 	if (!signedOutFeed(e, labels))
-		return ["unavailable", "could not confirm a signed-out Reddit feed"];
+		return ["unconfirmed-feed", "could not confirm a signed-out Reddit feed"];
 	return undefined;
 }

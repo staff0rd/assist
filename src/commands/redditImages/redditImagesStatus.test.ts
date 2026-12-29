@@ -51,7 +51,12 @@ it("reports an empty store", () => {
 it("reports stored and unserved images, and a block with how to clear it", () => {
 	mkdirSync(join(dir, "reddit-images"));
 	const url = "https://i.redd.it/c.png";
-	const block = { reason: "HTTP 429", url, at: 1_000 };
+	const block = {
+		code: "http-error" as const,
+		reason: "HTTP 429",
+		url,
+		at: 1_000,
+	};
 	imageIndex.save({
 		images: [image("a.png", 1), image("b.png"), image("d.png", undefined, 799)],
 		rejected: {},
@@ -90,5 +95,8 @@ it("redacts legacy block reasons and account URLs on reopening", () => {
 	redditImagesStatus({});
 	redditImagesStatus({ json: true });
 	expect(printed.join(" ")).not.toContain("private");
-	expect(imageIndex.load().block?.url).toBe("https://www.reddit.com/");
+	expect(imageIndex.load().block).toMatchObject({
+		code: "blocked",
+		url: "https://www.reddit.com/",
+	});
 });

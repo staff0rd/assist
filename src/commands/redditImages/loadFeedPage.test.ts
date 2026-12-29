@@ -51,7 +51,7 @@ describe("loadFeedPage", () => {
 	it("does not raise a permission prompt when reddit.com is not allowed", async () => {
 		browser({ siteAccess: "not granted" });
 		await expect(loadFeedPage(FEED_URL)).rejects.toMatchObject({
-			kind: "unavailable",
+			code: "site-access-missing",
 			reason: expect.stringContaining("`assist browser read --url reddit.com"),
 		});
 		expect(sent).toEqual(["open", "list", "status", "close"]);
@@ -68,7 +68,7 @@ describe("loadFeedPage", () => {
 			new Error("the agent profile is not connected (http://private:1)"),
 		);
 		await expect(loadFeedPage(FEED_URL)).rejects.toMatchObject({
-			kind: "unavailable",
+			code: "browser-unavailable",
 			reason: "the agent browser is not connected",
 		});
 	});
