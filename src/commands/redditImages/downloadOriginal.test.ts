@@ -42,6 +42,7 @@ describe("downloadOriginal", () => {
 		["http-error", "403 text/html"],
 		["http-error", "429 image/jpeg"],
 		["http-error", "302 image/jpeg"],
+		["http-unavailable", "503 text/html"],
 		["not-an-image", "200 text/html; charset=utf-8"],
 		["not-an-image", "200 "],
 	])("stops with %s on %j", async (code, answer) => {

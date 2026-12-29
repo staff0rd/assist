@@ -1793,8 +1793,9 @@ Commands:
                     resume`; other failures are retried by the next read that needs images
   status [options]  Show how many images of at least 800 pixels on the short side are stored, how
                     many of those no read has returned yet, how many smaller ones are stored,
-                    today's downloads against the daily limit, and any block that has paused
-                    collection. Makes no request and never collects
+                    today's downloads against the daily limit, the latest page failure with its
+                    evidence and next action, and any block that has paused collection. Makes no
+                    request and never collects
   view [options]    Serve a gallery of the stored images, grouped by post, until Ctrl-C, and print a
                     link to it. With Tailscale running, only devices your tailnet allows to reach
                     this computer can open the page; otherwise only this computer can, and the
@@ -1833,12 +1834,14 @@ Options:
 Usage: assist reddit-images status [options]
 
 Show how many images of at least 800 pixels on the short side are stored, how many of those no read
-has returned yet, how many smaller ones are stored, today's downloads against the daily limit, and
-any block that has paused collection. Makes no request and never collects
+has returned yet, how many smaller ones are stored, today's downloads against the daily limit, the
+latest page failure with its evidence and next action, and any block that has paused collection.
+Makes no request and never collects
 
 Options:
   --json      Print the same as JSON, with a block's reason code, reason, URL and time in
-              milliseconds
+              milliseconds, and the latest page failure as `lastFailure`, whose `at` equals the
+              block's when it caused the pause
   -h, --help  display help for command
 
 === assist reddit-images view --help

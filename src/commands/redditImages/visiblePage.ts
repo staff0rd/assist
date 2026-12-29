@@ -1,4 +1,4 @@
-import { parse, type DefaultTreeAdapterMap } from "parse5";
+import { html as spec, parse, type DefaultTreeAdapterMap } from "parse5";
 import { controlLabels } from "./controlLabels";
 import { attr, hidden } from "./hidden";
 
@@ -19,7 +19,8 @@ export function visiblePage(html: string) {
 		if (node.tagName === "a" && attr(node, "id") === "login-button")
 			loginButton = true;
 		const text = node.childNodes.map(visit).join(" ");
-		if (node.tagName === "title") {
+		// why: an icon's SVG title is not the page's
+		if (node.tagName === "title" && node.namespaceURI === spec.NS.HTML) {
 			title = text.trim();
 			return "";
 		}

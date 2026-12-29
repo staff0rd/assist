@@ -81,6 +81,18 @@ it("tells a missing title from one it does not recognise", () => {
 	});
 });
 
+it("keeps the page title when an icon has a title of its own", () => {
+	expect(
+		stopOf("<title>Prove your humanity</title><svg><title>Logo</title></svg>"),
+	).toMatchObject({
+		code: "interactive-check",
+		failure: { title: ["prove your humanity"], interaction: "required" },
+	});
+	expect(stopOf("<svg><title>Logo</title></svg>")).toMatchObject({
+		failure: { hasTitle: false },
+	});
+});
+
 it("distinguishes an automatic check from hidden prompts", () => {
 	expect(
 		stopOf(

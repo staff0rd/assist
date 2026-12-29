@@ -28,6 +28,7 @@ const stopPolicies = {
 	"browser-unavailable": {},
 	"site-access-missing": {},
 	"page-not-started": {},
+	"http-unavailable": { nextAction: "Retry later." },
 	"download-failed": { nextAction: "Retry later." },
 	"local-error": {
 		nextAction: "Check the store in ~/.assist/reddit-images and retry.",

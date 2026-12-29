@@ -242,6 +242,30 @@ it("pauses with the image host's own reason when it refuses a download", async (
 	});
 });
 
+it("retries after the image host is unavailable", async () => {
+	store(0);
+	imageIndex.save({ ...imageIndex.load(), rejected: {} });
+	reachFeed();
+	vi.mocked(downloadOriginal).mockRejectedValueOnce(
+		new CollectionStopError(
+			"http-unavailable",
+			"i.redd.it answered with HTTP 503",
+		),
+	);
+	expect(await read(1)).toMatchObject({
+		exitCode: 1,
+		collection: {
+			outcome: "failed",
+			reasonCode: "http-unavailable",
+			interventionRequired: false,
+			nextAction: "Retry later.",
+		},
+	});
+	vi.mocked(loadFeedPage).mockClear();
+	await read(1);
+	expect(loadFeedPage).toHaveBeenCalled();
+});
+
 it("tells a cache-only read and a daily limit from a feed check", async () => {
 	store(2, undefined, DAILY_CAP);
 	const cached = await read(2);

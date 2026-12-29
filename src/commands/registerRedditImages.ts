@@ -37,11 +37,11 @@ export function registerRedditImages(program: Command): void {
 	command
 		.command("status")
 		.description(
-			`Show how many images of at least ${DEFAULT_MIN_SIZE} pixels on the short side are stored, how many of those no read has returned yet, how many smaller ones are stored, today's downloads against the daily limit, and any block that has paused collection. Makes no request and never collects`,
+			`Show how many images of at least ${DEFAULT_MIN_SIZE} pixels on the short side are stored, how many of those no read has returned yet, how many smaller ones are stored, today's downloads against the daily limit, the latest page failure with its evidence and next action, and any block that has paused collection. Makes no request and never collects`,
 		)
 		.option(
 			"--json",
-			"Print the same as JSON, with a block's reason code, reason, URL and time in milliseconds",
+			"Print the same as JSON, with a block's reason code, reason, URL and time in milliseconds, and the latest page failure as `lastFailure`, whose `at` equals the block's when it caused the pause",
 		)
 		.action(
 			lazyAction(

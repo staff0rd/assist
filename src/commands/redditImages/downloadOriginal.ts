@@ -44,7 +44,7 @@ export async function downloadOriginal(
 	const [status, type = ""] = stdout.trim().split(" ");
 	if (status !== "200")
 		throw new CollectionStopError(
-			"http-error",
+			/^5\d\d$/.test(status) ? "http-unavailable" : "http-error",
 			`i.redd.it answered with HTTP ${/^\d{3}$/.test(status) ? status : "unknown"}`,
 			url,
 		);
