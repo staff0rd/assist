@@ -1,3 +1,10 @@
+## [0.1452.3](https://github.com/staff0rd/assist/compare/v0.1452.2...v0.1452.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* drop screenshot approval from help ([34a1880](https://github.com/staff0rd/assist/commit/34a18800397924264b8c97f76e9a09f54b873856))
+
 ## [0.1452.2](https://github.com/staff0rd/assist/compare/v0.1452.1...v0.1452.2) (2026-12-29)
 
 
