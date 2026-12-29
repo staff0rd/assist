@@ -37,7 +37,7 @@ export function registerRedditImages(program: Command): void {
 	command
 		.command("status")
 		.description(
-			`Show how many images of at least ${DEFAULT_MIN_SIZE} pixels on the short side are stored, how many of those no read has returned yet, how many smaller ones are stored, today's downloads against the daily limit, the latest page failure with its evidence, next action and the path of its screenshot, and any block that has paused collection, with the screenshot of the page that caused it. When there is no screenshot, says why, and how to allow them once if they were not allowed. Screenshots are kept in ~/.assist/reddit-images, readable only by you, for the latest failure and an active pause, and can show an account name. Makes no request and never collects`,
+			`Show how many images of at least ${DEFAULT_MIN_SIZE} pixels on the short side are stored, how many of those no read has returned yet, how many smaller ones are stored, today's downloads against the daily limit, the latest page failure with its evidence, next action and the path of its screenshot, and any block that has paused collection, with the screenshot of the page that caused it. When there is no screenshot, says why. Screenshots are kept in ~/.assist/reddit-images, readable only by you, for the latest failure and an active pause, and can show an account name. Makes no request and never collects`,
 		)
 		.option(
 			"--json",
