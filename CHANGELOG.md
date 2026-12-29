@@ -1,3 +1,10 @@
+# [0.1452.0](https://github.com/staff0rd/assist/compare/v0.1451.1...v0.1452.0) (2026-12-29)
+
+
+### Features
+
+* screenshot failed Reddit pages ([6787f20](https://github.com/staff0rd/assist/commit/6787f2031ca88cc7cd577005e5e58eb56dab4728))
+
 ## [0.1451.1](https://github.com/staff0rd/assist/compare/v0.1451.0...v0.1451.1) (2026-12-29)
 
 
