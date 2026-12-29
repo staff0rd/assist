@@ -15,7 +15,8 @@ export function flushDeferredResults(
 		);
 		return;
 	}
-	if (session.status !== "waiting" || !session.pty) return;
+	if (session.status !== "waiting" || !session.pty || session.permissionActive)
+		return;
 	session.pendingDeferredResults = undefined;
 	host.io.typePrompt(session.id, pending.join("\n\n"));
 	daemonLog(

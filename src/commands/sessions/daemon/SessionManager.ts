@@ -12,6 +12,7 @@ import { startAutoUpdate } from "./autoUpdate/startAutoUpdate";
 import { ConnectionTrackers } from "./ConnectionTrackers";
 import { closeSession } from "./closeSession";
 import { drainSessions } from "./drainSessions";
+import { flushAfterStatusReport } from "./flushAfterStatusReport";
 import { flushAllPhaseActiveMs } from "./flushAllPhaseActiveMs";
 import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
 import { makeSessionSpawner } from "./makeSessionSpawner";
@@ -224,7 +225,7 @@ export class SessionManager {
 
 	setStatus(report: HookStatusReport): void {
 		setStatusFromHook(this.sessions, report, this.notify, this.onStatusChange);
-		this.io.flushPendingPrompts(report.id);
+		flushAfterStatusReport(this, report.id);
 	}
 
 	/* why: the status line relays token totals keyed by Claude's session id; join

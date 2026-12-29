@@ -3,6 +3,7 @@ import { routed } from "./routed";
 import { setAutoAdvance } from "./setAutoAdvance";
 import { setLeftovers } from "./setLeftovers";
 import { setSessionCwd } from "./setSessionCwd";
+import { sessionYolo } from "./sessionYolo";
 import { setYolo } from "./setYolo";
 import * as sessionIo from "./writeToSession";
 
@@ -21,7 +22,8 @@ export const sessionSettingHandlers = {
 	"set-yolo": routed((_client, m, d) => {
 		const id = d.sessionId as string;
 		const enabled = d.enabled === true;
-		const wasEnabled = m.session(id)?.yolo === true;
+		const before = m.session(id);
+		const wasEnabled = before ? sessionYolo(before) : false;
 		m.update((sessions) => setYolo(sessions, id, enabled));
 		if (enabled) m.prPreview.answerYolo(id);
 		announceReviewYolo(m, id, wasEnabled, enabled);

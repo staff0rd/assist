@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
+import { buildReviewYoloOffMessage } from "../../backlog/buildReviewYoloOffMessage";
 import { buildReviewYoloOnMessage } from "../../backlog/buildReviewYoloOnMessage";
 import type { SessionManager } from "./SessionManager";
 import type { Session } from "./types";
@@ -8,6 +9,8 @@ const daemonLog = vi.fn();
 vi.mock("./daemonLog", () => ({
 	daemonLog: (line: string) => daemonLog(line),
 }));
+
+vi.mock("./yoloEnabled", () => ({ yoloEnabled: () => false }));
 
 import { sessionSettingHandlers } from "./sessionSettingHandlers";
 import { toPersistedSession } from "./toPersistedSession";
@@ -107,8 +110,25 @@ describe("set-yolo handler", () => {
 		expect(typePrompt).not.toHaveBeenCalled();
 	});
 
-	it("sends no switch-on message when switched off in Review", () => {
-		const { typePrompt } = run(false, { reviewStarted: true, yolo: true });
+	it("tells the agent in Review to wait for the user when switched off", () => {
+		const { answerYolo, typePrompt } = run(false, {
+			reviewStarted: true,
+			yolo: true,
+		});
+		expect(answerYolo).not.toHaveBeenCalled();
+		expect(typePrompt).toHaveBeenCalledExactlyOnceWith(
+			"1",
+			buildReviewYoloOffMessage(),
+		);
+	});
+
+	it("sends nothing when switched off outside Review", () => {
+		const { typePrompt } = run(false, { reviewStarted: false, yolo: true });
+		expect(typePrompt).not.toHaveBeenCalled();
+	});
+
+	it("sends nothing when yolo is already off", () => {
+		const { typePrompt } = run(false, { reviewStarted: true, yolo: false });
 		expect(typePrompt).not.toHaveBeenCalled();
 	});
 });

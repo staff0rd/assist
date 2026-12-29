@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
 import type { SessionClient } from "./broadcast";
 import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
+import { setYolo } from "./setYolo";
 
 const yolo = vi.hoisted(() => ({ on: true }));
 vi.mock("./yoloEnabled", () => ({ yoloEnabled: () => yolo.on }));
@@ -217,6 +218,24 @@ describe("yoloAnswerPreview", () => {
 					answers: { result: "works" },
 				}),
 			]);
+		});
+
+		it("leaves a later Review-phase check for the user once the session is switched off yolo", () => {
+			const session = makeSession({
+				id: "1",
+				cwd: "/repo",
+				yolo: true,
+				reviewStarted: true,
+			});
+			const coord = new PrPreviewCoordinator(
+				new Map([["1", session]]),
+				vi.fn(),
+			);
+			setYolo(new Map([["1", session]]), "1", false);
+			const waiter = makeClient();
+			coord.set(waiter, check());
+			expect(session.openPreviewEntries?.[0]?.preview?.requestId).toBe("r1");
+			expect(waiter.sent).toEqual([]);
 		});
 
 		it("leaves a Review-phase check for the user when yolo is off", () => {

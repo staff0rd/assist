@@ -3,13 +3,18 @@ import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
 import type { Session } from "./types";
 
 /* why: typing into a Codex turn that is still running would interleave with
- * it, so a decision that lands mid-turn waits until the session goes idle. */
+ * it, and typing over an open permission prompt would answer the prompt, so a
+ * decision that lands then waits until the session goes idle without one. */
 export function typeDeferredResult(
 	session: Session,
 	text: string,
 	host: DeferredDeliveryHost,
 ): "typed" | "queued" {
-	if (session.status === "waiting" && !session.pendingDeferredResults?.length) {
+	if (
+		session.status === "waiting" &&
+		!session.permissionActive &&
+		!session.pendingDeferredResults?.length
+	) {
 		host.io.typePrompt(session.id, text);
 		return "typed";
 	}
