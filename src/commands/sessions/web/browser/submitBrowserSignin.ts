@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../../shared/web";
-import { isAllowedSocketOrigin } from "../isAllowedSocketOrigin";
 import { readJsonBody } from "../readJsonBody";
 import { browserLink } from "./browserLink";
 import { parseSigninSubmission } from "./parseSigninSubmission";
+import { refusesSigninOrigin } from "./refusesSigninOrigin";
 
 const SUBMIT_TIMEOUT_MS = 60_000;
 
@@ -12,10 +12,7 @@ export async function submitBrowserSignin(
 	req: IncomingMessage,
 	res: ServerResponse,
 ): Promise<void> {
-	if (!req.headers.origin || !isAllowedSocketOrigin(req))
-		return respondJson(res, 403, {
-			error: "sign-in details are only taken from the preview pane",
-		});
+	if (refusesSigninOrigin(req, res)) return;
 	// why: the parser's own error quotes the body
 	const submission = parseSigninSubmission(
 		await readJsonBody(req).catch(() => undefined),

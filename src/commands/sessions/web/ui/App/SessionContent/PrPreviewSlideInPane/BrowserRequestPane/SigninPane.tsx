@@ -10,6 +10,7 @@ export function SigninPane({
 	preview,
 	request,
 	signin,
+	node,
 	onShow,
 	onDecline,
 	onClose,
@@ -17,11 +18,12 @@ export function SigninPane({
 	preview: PrPreview;
 	request: BrowserRequestDetails;
 	signin: SigninAsk;
+	node: string | undefined;
 	onShow: (() => void) | undefined;
 	onDecline: () => void;
 	onClose: () => void;
 }) {
-	const form = useSigninForm(signin);
+	const form = useSigninForm(signin, node);
 	return (
 		<RequestPaneLayout
 			preview={preview}

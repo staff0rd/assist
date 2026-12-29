@@ -16,6 +16,7 @@ import { browserRelay } from "../../sessions/web/browser/browserRelay";
 import type * as Links from "../../sessions/web/browser/createBrowserLink";
 import { resumeBrowserRequest } from "../../sessions/web/browser/resumeBrowserRequest";
 import { submitBrowserSignin } from "../../sessions/web/browser/submitBrowserSignin";
+import { proxyToNode } from "../../sessions/web/proxyToNode";
 import { resumedRequest } from "../resumedRequest";
 import { browserSignin } from "./browserSignin";
 import { createOpRunner } from "./createOpRunner";
@@ -38,8 +39,12 @@ vi.mock("../../sessions/signalBrowserPrompt", () => ({
 vi.mock("../../sessions/daemon/readDaemonPidFile", () => ({
 	readDaemonPidFile: () => 88,
 }));
+const links = vi.hoisted(() => [] as { name: string; url: string }[]);
 vi.mock("../../../shared/loadConfig", () => ({
-	loadConfig: () => ({ browser: { agentProfile: "agent" } }),
+	loadConfig: () => ({
+		browser: { agentProfile: "agent" },
+		sessions: { links },
+	}),
 }));
 vi.mock("../../extension/browserLink/showMouseAt", () => ({
 	showMouseAt: vi.fn(async () => undefined),
@@ -56,12 +61,33 @@ const routes: Record<string, RequestListener> = {
 	"/api/browser/signin": submitBrowserSignin,
 };
 
+/** One node's web server, which passes a `?node=` request on to that node. */
+async function startNode(handlers: Record<string, RequestListener>) {
+	const server = createServer(async (req, res) => {
+		if (await proxyToNode(req, res)) return;
+		const handler = handlers[req.url ?? ""];
+		if (handler) return handler(req, res);
+		res.writeHead(404).end();
+	});
+	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+	return {
+		url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+		stop: () => {
+			server.closeAllConnections();
+			server.close();
+		},
+	};
+}
+
 type Listener = (message: unknown) => unknown;
+
+// why: a sign-in cut short by one test still holds its tab during the next
+let nextTabId = 7;
 
 /** Firefox with the extension's real background and page code, linked to the web server. */
 function openFirefox({ outdated = false } = {}) {
 	const tab = {
-		id: 7,
+		id: nextTabId++,
 		windowId: 1,
 		active: true,
 		url: "https://github.com/login",
@@ -165,17 +191,7 @@ describe("signing in to github.com from the preview pane", () => {
 			submitted(input("user").value, input("pass").value);
 			document.body.innerHTML = "<h1>Dashboard</h1>";
 		});
-		const server = createServer((req, res) =>
-			routes[req.url ?? ""]?.(req, res),
-		);
-		await new Promise<void>((resolve) =>
-			server.listen(0, "127.0.0.1", resolve),
-		);
-		url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-		stopServer = () => {
-			server.closeAllConnections();
-			server.close();
-		};
+		({ url, stop: stopServer } = await startNode(routes));
 		firefox = openFirefox();
 	});
 	afterEach(() => {
@@ -208,8 +224,13 @@ describe("signing in to github.com from the preview pane", () => {
 		return { result: daemonRun, asked, body: JSON.parse(asked.body) };
 	}
 
-	async function send(request: string, fields: object, origin = url) {
-		const response = await fetch(`${url}/api/browser/signin`, {
+	async function send(
+		request: string,
+		fields: object,
+		origin = url,
+		to = `${url}/api/browser/signin`,
+	) {
+		const response = await fetch(to, {
 			method: "POST",
 			headers: { "Content-Type": "application/json", Origin: origin },
 			body: JSON.stringify({ request, ...fields }),
@@ -352,5 +373,86 @@ describe("signing in to github.com from the preview pane", () => {
 		expect(sent.status).toBe(502);
 		await expect(result).rejects.toThrow("exit 1");
 		expectNoValues(sent.text);
+	});
+
+	describe("on a linked node", () => {
+		let viewer: Awaited<ReturnType<typeof startNode>>;
+		const sendFromViewer = (request: string, origin = viewer.url) =>
+			send(
+				request,
+				details,
+				origin,
+				`${viewer.url}/api/browser/signin?node=peer`,
+			);
+		const logged = (prefix: string) =>
+			printed.filter((line) => line.startsWith(prefix));
+
+		beforeEach(async () => {
+			viewer = await startNode({});
+			links.push({ name: "peer", url });
+		});
+		afterEach(() => {
+			links.length = 0;
+			viewer.stop();
+		});
+
+		it.each([
+			["a browser", () => viewer.url],
+			["the iOS app", () => "capacitor://localhost"],
+		])(
+			"signs in from %s, logging no value on either node",
+			async (_from, origin) => {
+				const { result, body } = await askToSignIn();
+				const sent = await sendFromViewer(body.signin.request, origin());
+				expect(sent).toEqual({ status: 200, text: '{"ok":true}' });
+				await result;
+				expect(submitted).toHaveBeenCalledExactlyOnceWith(USERNAME, PASSWORD);
+				await vi.waitFor(() => expect(logged("link-from ")).toHaveLength(1));
+				expect(logged("link peer http: POST /api/browser/signin")).toHaveLength(
+					1,
+				);
+				expectNoValues(sent.text);
+			},
+		);
+
+		it("forwards nothing from a page that is not assist's own", async () => {
+			const { body } = await askToSignIn();
+			const sent = await sendFromViewer(
+				body.signin.request,
+				"https://evil.example",
+			);
+			expect(sent.status).toBe(403);
+			expect(logged("link peer ")).toHaveLength(0);
+			expect(submitted).not.toHaveBeenCalled();
+			expectNoValues(sent.text);
+		});
+
+		it("says the node is unreachable and leaves the request open", async () => {
+			const { result, body } = await askToSignIn();
+			links[0].url = "http://127.0.0.1:1";
+			const failed = await sendFromViewer(body.signin.request);
+			expect(failed.status).toBe(502);
+			expect(failed.text).toMatch(
+				/peer unreachable: .*, so check the page in Firefox/,
+			);
+			expect(submitted).not.toHaveBeenCalled();
+
+			links[0].url = url;
+			const sent = await sendFromViewer(body.signin.request);
+			expect(sent.status).toBe(200);
+			await result;
+			expectNoValues(failed.text, sent.text);
+		});
+
+		it("logs no value on either node when Firefox goes away while sending", async () => {
+			const { result, body } = await askToSignIn();
+			const sending = sendFromViewer(body.signin.request);
+			await vi.waitFor(() => expect(submitted).toHaveBeenCalled());
+			firefox.quit();
+			const sent = await sending;
+			expect(sent.status).toBe(502);
+			await expect(result).rejects.toThrow("exit 1");
+			expectNoValues(sent.text);
+		});
 	});
 });

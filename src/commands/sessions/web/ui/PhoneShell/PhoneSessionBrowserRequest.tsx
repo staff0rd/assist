@@ -17,6 +17,7 @@ export function PhoneSessionBrowserRequest({
 	return (
 		<PhoneBrowserRequestCard
 			preview={request}
+			node={session.node}
 			keyboardOpen={keyboardOpen}
 			onDecision={(decision, details) =>
 				socket.sendPrDecision(session.id, request.requestId, decision, details)

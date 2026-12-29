@@ -37,23 +37,24 @@ const previewOf = (body: BrowserRequestDetails): PrPreview => ({
 	kind: "browser-request",
 });
 
-function desktop(body = details) {
+function desktop(body = details, node?: string) {
 	const onDecision = vi.fn();
 	render(
 		<BrowserRequestPane
 			preview={previewOf(body)}
-			session={makeSessionInfo({ id: "7" })}
+			session={makeSessionInfo({ id: "7", node })}
 			onDecision={onDecision}
 		/>,
 	);
 	return onDecision;
 }
 
-function phone(body = details) {
+function phone(body = details, node?: string) {
 	const onDecision = vi.fn();
 	render(
 		<PhoneBrowserRequestCard
 			preview={previewOf(body)}
+			node={node}
 			keyboardOpen={false}
 			onDecision={onDecision}
 		/>,
@@ -69,7 +70,9 @@ const type = (label: string, value: string) =>
 
 const request = vi.fn<typeof fetch>();
 const signins = () =>
-	request.mock.calls.filter(([url]) => String(url) === "/api/browser/signin");
+	request.mock.calls.filter(([url]) =>
+		String(url).startsWith("/api/browser/signin"),
+	);
 
 beforeEach(() => {
 	request.mockReset().mockImplementation(async () => new Response("{}"));
@@ -153,6 +156,32 @@ describe.each([
 			const reported = JSON.stringify([getClientFailures(), elsewhere]);
 			expect(reported).not.toContain(PASSWORD);
 			expect(reported).not.toContain(USERNAME);
+		},
+	);
+
+	it("sends a linked session's details to its own node", async () => {
+		open(details, "pc-windows");
+		type("Username or email", USERNAME);
+		type("Password", PASSWORD);
+		fireEvent.click(button("Sign in"));
+		await vi.waitFor(() => expect(signins()).toHaveLength(1));
+		expect(signins()[0][0]).toBe("/api/browser/signin?node=pc-windows");
+	});
+
+	it.each([
+		["is too old", 404, /web server on pc-windows is too old .* Update assist/],
+		["is down", 502, /web server on pc-windows could not be reached/],
+	])(
+		"says so and lets the user try again when the linked node %s",
+		async (_why, status, says) => {
+			request.mockImplementation(async () => new Response(null, { status }));
+			const onDecision = open(details, "pc-windows");
+			type("Username or email", USERNAME);
+			type("Password", PASSWORD);
+			fireEvent.click(button("Sign in"));
+			expect(await screen.findByText(says)).toBeTruthy();
+			expect(button("Sign in").disabled).toBe(false);
+			expect(onDecision).not.toHaveBeenCalled();
 		},
 	);
 

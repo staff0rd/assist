@@ -5,6 +5,8 @@ import {
 import { apiFetch } from "../../../../apiFetch";
 import { reportCaughtError } from "../../../../clientFailures/reportCaughtError";
 import { failedResponseError } from "../../../../failedResponseError";
+import { withNode } from "../../../../withNode";
+import { unansweredByPeer } from "./unansweredByPeer";
 
 // why: the reply comes once the site has answered, which can take most of a minute
 const TIMEOUT_MS = 75_000;
@@ -13,16 +15,21 @@ const TIMEOUT_MS = 75_000;
 export async function sendSignin(
 	request: string,
 	values: SigninValues,
+	node?: string,
 ): Promise<string | undefined> {
 	try {
-		const response = await apiFetch(SUBMIT_SIGNIN_PATH, {
+		const response = await apiFetch(withNode(SUBMIT_SIGNIN_PATH, node), {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ ...values, request }),
 			timeoutMs: TIMEOUT_MS,
 		});
 		if (response.ok) return undefined;
-		return (await failedResponseError(response)) ?? "assist did not take it";
+		return (
+			unansweredByPeer(response, node) ??
+			(await failedResponseError(response)) ??
+			"assist did not take it"
+		);
 	} catch (error) {
 		reportCaughtError(error, "sending a sign-in");
 		return "assist could not be reached, so check the page in Firefox before trying again";

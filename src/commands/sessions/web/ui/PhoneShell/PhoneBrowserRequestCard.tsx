@@ -12,10 +12,12 @@ import { phoneCardSx } from "./phoneCardSx";
 
 export function PhoneBrowserRequestCard({
 	preview,
+	node,
 	keyboardOpen,
 	onDecision,
 }: {
 	preview: PrPreview;
+	node?: string;
 	keyboardOpen: boolean;
 	onDecision: QuestionDecision;
 }) {
@@ -29,6 +31,7 @@ export function PhoneBrowserRequestCard({
 				heading={model.heading}
 				request={request}
 				signin={request.signin}
+				node={node}
 				unsent={model.unsent}
 				pb={pb}
 				onDecline={() => model.actions.onAnswer("deny")}

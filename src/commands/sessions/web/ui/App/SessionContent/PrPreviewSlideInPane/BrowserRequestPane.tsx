@@ -28,6 +28,7 @@ export function BrowserRequestPane({ preview, session, onDecision }: Props) {
 				preview={preview}
 				request={request}
 				signin={request.signin}
+				node={session?.node}
 				onShow={onShow}
 				onDecline={() => onAnswer("deny")}
 				onClose={onClose}
