@@ -1,3 +1,10 @@
+# [0.1447.0](https://github.com/staff0rd/assist/compare/v0.1446.1...v0.1447.0) (2026-12-29)
+
+
+### Features
+
+* sign in on linked nodes ([cbbee62](https://github.com/staff0rd/assist/commit/cbbee628301495c6ee48ad46d87a0995f3c40a2a))
+
 ## [0.1446.1](https://github.com/staff0rd/assist/compare/v0.1446.0...v0.1446.1) (2026-12-29)
 
 
