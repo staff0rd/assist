@@ -1,4 +1,5 @@
 import type { HarnessKind } from "../../../shared/harnesses";
+import { launchOrigin } from "./launchOrigin";
 import { requestSession } from "./requestSession";
 
 export function requestPromptSession(
@@ -15,6 +16,8 @@ export function requestPromptSession(
 		inheritAutopilot?: boolean;
 		/** Set either way, it overrides the repo's `sessions.yolo` config. */
 		yolo?: boolean;
+		/** The linked node to start on; `cwd` is then a path on that node. */
+		node?: string;
 	},
 ): Promise<string> {
 	const parentId = process.env.ASSIST_SESSION_ID;
@@ -29,6 +32,6 @@ export function requestPromptSession(
 		...(options.yolo !== undefined && { yolo: options.yolo }),
 		...(options.inheritAutopilot && parentId && { autopilotFrom: parentId }),
 		inPlace: options.inPlace === true,
-		launchedFrom: options.launchedFrom ?? parentId,
+		...launchOrigin(options.node, options.launchedFrom ?? parentId),
 	});
 }

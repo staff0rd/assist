@@ -45,11 +45,7 @@ async function startInRepo(
 		confirmed,
 	});
 	if (!approved) return;
-	reportHandoffStarted(
-		{ mode, cwd, branch },
-		await launch(approved),
-		approved.prompt,
-	);
+	reportHandoffStarted({ mode, cwd, branch }, await launch(approved), approved);
 }
 
 export async function launchInRepo(

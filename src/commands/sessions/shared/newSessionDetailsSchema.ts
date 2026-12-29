@@ -6,6 +6,10 @@ export const newSessionDetailsSchema = z.object({
 	type: z.enum(["draft", "bug", "prompt"]),
 	/** The target repo's folder name. */
 	repo: z.string(),
+	/** The target repo's origin, which finds its clones on other nodes. */
+	origin: z.string().optional(),
+	/** The one node the target repo's `sessions.node` config lets its sessions run on. */
+	pin: z.string().optional(),
 	/** Whether the target repo's config has `sessions.yolo` on, which is where the Yolo switch opens. */
 	yolo: z.boolean().optional(),
 	/** Set by the daemon: the settings last chosen for this type and repo, which the switches open with instead. */

@@ -1,3 +1,4 @@
+import { pinnedNodeError } from "./pinnedNodeError";
 import type { NodesState } from "./types";
 
 export type PinnedNode = { node: string; error?: string };
@@ -23,6 +24,6 @@ export function pinnedNodeState(
 	if (!reason) return { node };
 	return {
 		node,
-		error: `${node} unavailable: ${reason}. This repo only runs on ${node}.`,
+		error: pinnedNodeError(node, reason),
 	};
 }

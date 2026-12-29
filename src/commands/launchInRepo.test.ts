@@ -8,13 +8,19 @@ const state = vi.hoisted(() => ({
 	stdin: "",
 	store: {},
 	targetYolo: false,
+	targetNode: undefined as string | undefined,
 }));
 
 vi.mock("../shared/loadConfig", () => ({
 	loadConfig: () => ({ clone: { baseDir: state.baseDir } }),
 }));
 vi.mock("../shared/loadConfigFrom", () => ({
-	loadConfigFrom: () => ({ sessions: { yolo: state.targetYolo } }),
+	loadConfigFrom: () => ({
+		sessions: { yolo: state.targetYolo, node: state.targetNode },
+	}),
+}));
+vi.mock("./backlog/getCurrentOrigin", () => ({
+	getCurrentOrigin: (cwd: string) => `origin of ${cwd}`,
 }));
 vi.mock("./backlog/import/readStdinBuffer", () => ({
 	readStdinBuffer: async () => Buffer.from(state.stdin),
@@ -52,6 +58,7 @@ beforeEach(() => {
 	state.stdin = "";
 	state.store = {};
 	state.targetYolo = false;
+	state.targetNode = undefined;
 	clone = join(state.baseDir, "target");
 	mkdirSync(join(clone, ".git"), { recursive: true });
 	mkdirSync(join(state.baseDir, "not-a-clone"));
@@ -226,7 +233,12 @@ describe("launchInRepo", () => {
 						kind: "new-session",
 						title: "New session",
 						body: "a thing",
-						newSession: { type: mode, repo: "target", yolo: false },
+						newSession: {
+							type: mode,
+							repo: "target",
+							origin: `origin of ${clone}`,
+							yolo: false,
+						},
 					}),
 					expect.anything(),
 				);
@@ -258,6 +270,37 @@ describe("launchInRepo", () => {
 				});
 			},
 		);
+
+		it.each(["draft", "bug"] as const)(
+			"starts the %s session on the picked node, in its clone",
+			async (mode) => {
+				const startOn = { node: "win", cwd: String.raw`C:\git\target` };
+				preview.mockResolvedValue({
+					decision: "approve",
+					newSession: { yolo: true, autoStart: true, startOn },
+				});
+
+				await launchInRepo(mode, handoff);
+
+				expect(request).toHaveBeenCalledWith(
+					[mode, "--once", "a thing"],
+					startOn.cwd,
+					{ yolo: true, autoApprove: true, node: "win" },
+				);
+				expect(printed.join("\n")).toContain(
+					`session 42 in ${startOn.cwd} on win`,
+				);
+			},
+		);
+
+		it("previews the node the repo is pinned to", async () => {
+			state.targetNode = "mac";
+			preview.mockResolvedValue({ decision: "approve" });
+
+			await launchInRepo("draft", handoff);
+
+			expect(preview.mock.calls[0]?.[1].newSession?.pin).toBe("mac");
+		});
 
 		it("leaves the settings to the repo config when the approval names none", async () => {
 			preview.mockResolvedValue({ decision: "approve" });

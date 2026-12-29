@@ -26,6 +26,8 @@ describe("buildPrPreview", () => {
 		const newSession = {
 			type: "prompt",
 			repo: "target",
+			origin: "github.com/me/target",
+			pin: "mac",
 			branch: { name: "feat/x", start: "held" },
 		};
 		const build = (value: unknown) =>

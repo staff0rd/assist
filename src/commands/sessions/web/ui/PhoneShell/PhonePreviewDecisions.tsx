@@ -1,17 +1,17 @@
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import type { PreviewStartTarget } from "../../../shared/PreviewDecision";
+import type { NewSessionNode } from "../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/usePrPane/useNewSessionSettings/useNewSessionNode";
 import { useStartNodeChoice } from "../App/SessionContent/PrPreviewSlideInPane/PrPreviewPane/PrPreviewFooter/PrPreviewActions/PrPreviewApproveButtons/useStartNodeChoice";
+import { PhoneDecisionButton } from "./PhoneDecisionButton";
+import { PhoneNewSessionNodeRow } from "./PhoneNewSessionNodeRow";
 import { PhoneStartNodeRow } from "./PhoneStartNodeRow";
-
-const buttonSx = { borderRadius: "12px", flex: 1, fontWeight: 600 } as const;
-const startSx = { ...buttonSx, flex: 1.3 } as const;
 
 export function PhonePreviewDecisions({
 	approveText,
 	canStart,
 	startOrigin,
 	cwd,
+	newSessionNode,
 	sending,
 	onReject,
 	onApprove,
@@ -21,6 +21,7 @@ export function PhonePreviewDecisions({
 	canStart: boolean;
 	startOrigin?: string | undefined;
 	cwd?: string | undefined;
+	newSessionNode?: NewSessionNode | undefined;
 	sending: boolean;
 	onReject: () => void;
 	onApprove: () => void;
@@ -30,35 +31,32 @@ export function PhonePreviewDecisions({
 	return (
 		<Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
 			{canStart && <PhoneStartNodeRow startNode={startNode} />}
+			<PhoneNewSessionNodeRow node={newSessionNode} />
 			<Box sx={{ display: "flex", gap: 1 }}>
-				<Button
+				<PhoneDecisionButton
 					variant="outlined"
 					color="error"
-					sx={buttonSx}
 					disabled={sending}
 					onClick={onReject}
 				>
 					Reject
-				</Button>
-				<Button
+				</PhoneDecisionButton>
+				<PhoneDecisionButton
 					variant={canStart ? "tonal" : "contained"}
-					disableElevation
-					sx={buttonSx}
-					disabled={sending}
+					disabled={sending || !!newSessionNode?.pin?.error}
 					onClick={onApprove}
 				>
 					{approveText}
-				</Button>
+				</PhoneDecisionButton>
 				{canStart && (
-					<Button
+					<PhoneDecisionButton
+						wide
 						variant="contained"
-						disableElevation
-						sx={startSx}
 						disabled={sending}
 						onClick={() => onApproveAndStart(startNode.target)}
 					>
 						Approve + start
-					</Button>
+					</PhoneDecisionButton>
 				)}
 			</Box>
 		</Box>

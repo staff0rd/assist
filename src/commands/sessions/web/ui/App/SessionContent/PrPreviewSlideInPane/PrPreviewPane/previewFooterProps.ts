@@ -43,6 +43,7 @@ export function previewFooterProps({
 		onAlsoToChannelChange: pane.setAlsoToChannel,
 		newSessionSettings: pane.newSessionSettings,
 		onNewSessionSettingsChange: pane.setNewSessionSettings,
+		newSessionNode: pane.newSessionNode,
 		editable,
 		newPr: isPr && preview.prNumber === null,
 		approveText: previewApproveText(preview),

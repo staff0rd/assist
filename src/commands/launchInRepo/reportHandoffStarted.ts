@@ -1,13 +1,15 @@
-import type { HandoffMode } from "./planHandoffLaunch";
+import type { ApprovedHandoff, HandoffMode } from "./planHandoffLaunch";
 
 export function reportHandoffStarted(
 	{ mode, cwd, branch }: { mode: HandoffMode; cwd: string; branch?: string },
 	sessionId: string,
-	prompt: string,
+	{ prompt, settings }: ApprovedHandoff,
 ): void {
+	const { startOn } = settings ?? {};
+	const where = startOn ? `${startOn.cwd} on ${startOn.node}` : cwd;
 	const on = branch ? ` on branch ${branch}` : "";
 	console.log(
-		`Started ${mode} session ${sessionId} in ${cwd}${on} with prompt:\n`,
+		`Started ${mode} session ${sessionId} in ${where}${on} with prompt:\n`,
 	);
 	console.log(prompt);
 }

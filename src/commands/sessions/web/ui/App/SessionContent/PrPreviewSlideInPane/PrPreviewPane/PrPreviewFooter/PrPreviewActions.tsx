@@ -1,6 +1,9 @@
-import { Button, Stack } from "@mui/material";
+import { Stack } from "@mui/material";
 import type { PreviewStartTarget } from "../../../../../../../shared/PreviewDecision";
+import type { NewSessionNode } from "../usePrPane/useNewSessionSettings/useNewSessionNode";
+import { NewSessionNodeError } from "./PrPreviewActions/NewSessionNodeError";
 import { PrPreviewApproveButtons } from "./PrPreviewActions/PrPreviewApproveButtons";
+import { PrPreviewRejectButtons } from "./PrPreviewActions/PrPreviewRejectButtons";
 import {
 	PreviewToggles,
 	type PreviewTogglesProps,
@@ -13,6 +16,7 @@ export function PrPreviewActions({
 	startOrigin,
 	onApprove,
 	cwd,
+	newSessionNode,
 	onApproveAndStart,
 	onReject,
 	onRequestChanges,
@@ -24,6 +28,7 @@ export function PrPreviewActions({
 	startOrigin?: string | undefined;
 	onApprove: () => void;
 	cwd?: string | undefined;
+	newSessionNode?: NewSessionNode | undefined;
 	onApproveAndStart: (startOn?: PreviewStartTarget, yolo?: boolean) => void;
 	onReject: () => void;
 	onRequestChanges: () => void;
@@ -32,27 +37,28 @@ export function PrPreviewActions({
 		<Stack
 			direction="row"
 			spacing={1}
+			useFlexGap
 			sx={{
 				px: 2,
 				py: 1.5,
 				alignItems: "center",
+				flexWrap: "wrap",
 				justifyContent: "flex-end",
 			}}
 		>
+			<NewSessionNodeError node={newSessionNode} />
 			<PreviewToggles {...toggles} />
-			<Button color="error" variant="outlined" onClick={onReject}>
-				Reject
-			</Button>
-			{commentCount > 0 && (
-				<Button color="warning" variant="tonal" onClick={onRequestChanges}>
-					Request changes ({commentCount})
-				</Button>
-			)}
+			<PrPreviewRejectButtons
+				commentCount={commentCount}
+				onReject={onReject}
+				onRequestChanges={onRequestChanges}
+			/>
 			<PrPreviewApproveButtons
 				approveText={approveText}
 				canStart={canStart}
 				startOrigin={startOrigin}
 				cwd={cwd}
+				newSessionNode={newSessionNode}
 				onApprove={onApprove}
 				onApproveAndStart={onApproveAndStart}
 			/>

@@ -71,7 +71,11 @@ describe("parsePreviewDecision", () => {
 	});
 
 	it("reads a new session's settings, dropping malformed ones", () => {
-		const newSession = { yolo: false, autoStart: true };
+		const newSession = {
+			yolo: false,
+			autoStart: true,
+			startOn: { node: "win", cwd: "/win/target" },
+		};
 		expect(parsed({ newSession }).newSession).toEqual(newSession);
 		expect(parsed({ newSession: { yolo: "no" } }).newSession).toBeUndefined();
 		expect(parsed().newSession).toBeUndefined();

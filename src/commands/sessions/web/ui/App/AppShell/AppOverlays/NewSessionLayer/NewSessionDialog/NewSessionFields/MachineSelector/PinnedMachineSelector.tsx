@@ -6,11 +6,9 @@ import { useRef } from "react";
 import type { PinnedNode } from "../../../../../../../pinnedNodeState";
 import type { NodesState } from "../../../../../../../types";
 import type { NodeClone } from "../../../../../../../useNodeClones";
+import { PinnedNodeCaption } from "../../../../../../PinnedNodeCaption";
 import { SegmentedRadioGroup } from "../SegmentedRadioGroup";
 import { MachineOptionLabel } from "./MachineOptionLabel";
-
-const captionSx = { fontSize: 12, color: "text.secondary" } as const;
-const codeSx = { fontFamily: "fontFamilyMono" } as const;
 
 export function PinnedMachineSelector({
 	nodes,
@@ -44,12 +42,7 @@ export function PinnedMachineSelector({
 					onTrack={() => {}}
 					disabled
 				/>
-				<Box component="span" sx={captionSx}>
-					Pinned by{" "}
-					<Box component="code" sx={codeSx}>
-						sessions.node
-					</Box>
-				</Box>
+				<PinnedNodeCaption />
 			</Stack>
 			{pin.error && (
 				<Alert severity="error" sx={{ py: 0, fontSize: 12 }}>

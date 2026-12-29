@@ -40,12 +40,13 @@ export function planHandoffLaunch({
 	if (mode === "prompt") {
 		const launch = resolvePromptLaunch(cwd, harness, model);
 		return ({ prompt, settings }) =>
-			requestPromptSession(prompt, cwd, {
+			requestPromptSession(prompt, settings?.startOn?.cwd ?? cwd, {
 				...launch,
 				branch,
 				auto: true,
 				inheritAutopilot: true,
 				yolo: settings?.yolo,
+				node: settings?.startOn?.node,
 			});
 	}
 	return ({ prompt, settings }) =>
@@ -56,7 +57,11 @@ export function planHandoffLaunch({
 				...modelArgs(model),
 				...promptArgs(prompt),
 			],
-			cwd,
-			{ yolo: settings?.yolo, autoApprove: settings?.autoStart },
+			settings?.startOn?.cwd ?? cwd,
+			{
+				yolo: settings?.yolo,
+				autoApprove: settings?.autoStart,
+				node: settings?.startOn?.node,
+			},
 		);
 }

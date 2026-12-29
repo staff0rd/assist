@@ -1,7 +1,7 @@
 import type { NewSessionSettings } from "../../../../shared/newSessionSettingsSchema";
 
 type NewSessionSwitch = {
-	key: keyof NewSessionSettings;
+	key: "autoStart" | "yolo";
 	label: string;
 	hint: string;
 	checked: boolean;

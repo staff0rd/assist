@@ -4,9 +4,11 @@ import { usePreviewPrimaryAction } from "../../../../../../usePreviewPrimaryActi
 export function PlainApproveButton({
 	text,
 	onApprove,
+	disabled = false,
 }: {
 	text: string;
 	onApprove: () => void;
+	disabled?: boolean;
 }) {
 	const primary = usePreviewPrimaryAction();
 	return (
@@ -14,6 +16,7 @@ export function PlainApproveButton({
 			color="primary"
 			variant="contained"
 			onClick={onApprove}
+			disabled={disabled}
 			{...primary}
 		>
 			{text}

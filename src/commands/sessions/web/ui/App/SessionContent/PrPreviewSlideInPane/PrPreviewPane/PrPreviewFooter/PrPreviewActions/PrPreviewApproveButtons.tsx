@@ -1,57 +1,33 @@
-import { Button, Tooltip } from "@mui/material";
-import type { MouseEvent } from "react";
 import type { PreviewStartTarget } from "../../../../../../../../shared/PreviewDecision";
-import { usePreviewPrimaryAction } from "../../../../../usePreviewPrimaryAction";
-import { withMacCtrlClick } from "../../../../../withMacCtrlClick";
+import type { NewSessionNode } from "../../usePrPane/useNewSessionSettings/useNewSessionNode";
+import { ApproveOrStartButtons } from "./PrPreviewApproveButtons/ApproveOrStartButtons";
 import { PlainApproveButton } from "./PrPreviewApproveButtons/PlainApproveButton";
-import { StartNodePicker } from "./PrPreviewApproveButtons/StartNodePicker";
-import { useStartNodeChoice } from "./PrPreviewApproveButtons/useStartNodeChoice";
-import { ApproveShortcuts } from "./PrPreviewApproveButtons/ApproveShortcuts";
-import { useApproveLabel } from "./PrPreviewApproveButtons/useApproveLabel";
+import { StartSessionButton } from "./PrPreviewApproveButtons/StartSessionButton";
 
 export function PrPreviewApproveButtons({
 	approveText,
 	canStart,
-	startOrigin,
-	cwd,
+	newSessionNode,
 	onApprove,
-	onApproveAndStart,
+	...start
 }: {
 	approveText: string;
 	canStart: boolean;
 	startOrigin?: string | undefined;
 	cwd?: string | undefined;
+	newSessionNode?: NewSessionNode | undefined;
 	onApprove: () => void;
 	onApproveAndStart: (startOn?: PreviewStartTarget, yolo?: boolean) => void;
 }) {
-	const primary = usePreviewPrimaryAction();
-	const startNode = useStartNodeChoice(cwd, startOrigin);
-	const label = useApproveLabel();
+	if (newSessionNode)
+		return (
+			<StartSessionButton
+				text={approveText}
+				node={newSessionNode}
+				onApprove={onApprove}
+			/>
+		);
 	if (!canStart)
 		return <PlainApproveButton text={approveText} onApprove={onApprove} />;
-	const clickHandlers = withMacCtrlClick((e: MouseEvent) =>
-		e.shiftKey ? onApproveAndStart(startNode.target, e.ctrlKey) : onApprove(),
-	);
-	return (
-		<>
-			{startNode.nodes && startNode.target && (
-				<StartNodePicker
-					nodes={startNode.nodes}
-					options={startNode.options}
-					target={startNode.target}
-					onPick={startNode.pick}
-				/>
-			)}
-			<Tooltip describeChild title={<ApproveShortcuts />}>
-				<Button
-					color="primary"
-					variant="contained"
-					{...clickHandlers}
-					{...primary}
-				>
-					{label}
-				</Button>
-			</Tooltip>
-		</>
-	);
+	return <ApproveOrStartButtons onApprove={onApprove} {...start} />;
 }

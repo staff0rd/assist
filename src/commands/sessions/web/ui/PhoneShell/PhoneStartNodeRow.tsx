@@ -13,7 +13,7 @@ export function PhoneStartNodeRow({
 			<StartNodePicker
 				nodes={startNode.nodes}
 				options={startNode.options}
-				target={startNode.target}
+				selected={startNode.target.node}
 				onPick={startNode.pick}
 			/>
 		</Box>

@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useKeepNewSessionSettings } from "../../../../../useKeepNewSessionSettings";
 import type { NewSessionDetails } from "../../../../../../../shared/newSessionDetailsSchema";
 import type { NewSessionSettings } from "../../../../../../../shared/newSessionSettingsSchema";
+import type { PreviewStartTarget } from "../../../../../../../shared/PreviewDecision";
 import type { PrPaneOptions } from "../PrPaneOptions";
+import { useNewSessionNode } from "./useNewSessionSettings/useNewSessionNode";
 
 function initialSettings(
 	newSession: NewSessionDetails | undefined,
@@ -14,6 +16,13 @@ function initialSettings(
 		...(newSession.type !== "prompt" && { autoStart: false }),
 		...newSession.settings,
 	};
+}
+
+function withStartOn(
+	{ startOn: _, ...settings }: NewSessionSettings,
+	startOn: PreviewStartTarget | undefined,
+): NewSessionSettings {
+	return startOn ? { ...settings, startOn } : settings;
 }
 
 export function useNewSessionSettings(
@@ -32,15 +41,29 @@ export function useNewSessionSettings(
 		if (sessionId) keep(sessionId, requestId, chosen);
 	};
 
+	const newSessionNode = useNewSessionNode(
+		settings && newSession,
+		sessionId,
+		settings?.startOn,
+		(startOn) =>
+			settings && setNewSessionSettings(withStartOn(settings, startOn)),
+	);
+
 	const decideWithSettings: PrPaneOptions["onDecision"] = (decision, details) =>
 		onDecision(
 			decision,
-			settings ? { ...details, newSession: settings } : details,
+			settings
+				? {
+						...details,
+						newSession: withStartOn(settings, newSessionNode?.startOn),
+					}
+				: details,
 		);
 
 	return {
 		newSessionSettings: settings,
 		setNewSessionSettings,
+		newSessionNode,
 		decideWithSettings,
 	};
 }

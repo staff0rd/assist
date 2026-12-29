@@ -21,6 +21,9 @@ vi.mock("../shared/loadConfigFrom", () => ({
 	loadMergedRawConfig: vi.fn(() => state.targetConfig),
 	loadConfigFrom: () => state.targetConfig,
 }));
+vi.mock("./backlog/getCurrentOrigin", () => ({
+	getCurrentOrigin: () => "github.com/me/target",
+}));
 vi.mock("./backlog/import/readStdinBuffer", () => ({
 	readStdinBuffer: async () => Buffer.from(state.stdin),
 }));
@@ -114,7 +117,12 @@ describe("assist prompt --repo", () => {
 				kind: "new-session",
 				title: "New session",
 				body: state.stdin,
-				newSession: { type: "prompt", repo: "target", yolo: false },
+				newSession: {
+					type: "prompt",
+					repo: "target",
+					origin: "github.com/me/target",
+					yolo: false,
+				},
 			}),
 			expect.anything(),
 		);
@@ -143,6 +151,31 @@ describe("assist prompt --repo", () => {
 			expect(request).toHaveBeenCalledWith(expect.objectContaining({ yolo }));
 		},
 	);
+
+	it("starts on the picked node, in its clone, with no launcher to keep it local", async () => {
+		const startOn = { node: "win", cwd: String.raw`C:\git\target` };
+		preview.mockResolvedValue({
+			decision: "approve",
+			newSession: { yolo: true, startOn },
+		});
+
+		await handOff();
+
+		expect(request).toHaveBeenCalledExactlyOnceWith({
+			type: "create",
+			prompt: state.stdin,
+			cwd: startOn.cwd,
+			harness: "claude",
+			auto: true,
+			yolo: true,
+			autopilotFrom: "s1",
+			inPlace: false,
+			node: "win",
+		});
+		expect(printed.join("\n")).toContain(
+			`Started prompt session 42 in ${startOn.cwd} on win`,
+		);
+	});
 
 	it("names no yolo setting when the approval names none", async () => {
 		state.targetConfig = { sessions: { yolo: true } };

@@ -16,6 +16,7 @@ export function phoneReviewDecisions(
 		canStart: preview.kind === "backlog-item" && preview.canStart === true,
 		startOrigin: preview.startOrigin,
 		cwd,
+		newSessionNode: pane.newSessionNode,
 		sending,
 		onReject: () => pane.onDecide("reject", sent()),
 		onApprove: () => pane.onDecide("approve", sent()),

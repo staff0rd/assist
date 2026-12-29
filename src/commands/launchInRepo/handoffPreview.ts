@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
+import { getCurrentOrigin } from "../backlog/getCurrentOrigin";
 import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
 import type { NewSessionDetails } from "../sessions/shared/newSessionDetailsSchema";
 import type { PreviewRequest } from "../sessions/shared/requestPreviewDecision";
 import type { HandoffMode } from "./planHandoffLaunch";
-import { targetRepoYolo } from "./targetRepoYolo";
+import { targetRepoSessions } from "./targetRepoSessions";
 
 function branchDetails(
 	name: string | undefined,
@@ -45,7 +46,8 @@ export function handoffPreview(
 		newSession: {
 			type: mode,
 			repo: basename(cwd),
-			yolo: targetRepoYolo(cwd),
+			origin: getCurrentOrigin(cwd),
+			...targetRepoSessions(cwd),
 			branch: branchDetails(branch, start),
 		},
 	};
