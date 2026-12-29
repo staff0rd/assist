@@ -1,3 +1,10 @@
+## [0.1451.1](https://github.com/staff0rd/assist/compare/v0.1451.0...v0.1451.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* tie pane sign-ins to the site shown ([64aecea](https://github.com/staff0rd/assist/commit/64aecea10d87f05e77e6f31c95f92c82af05feaa))
+
 # [0.1451.0](https://github.com/staff0rd/assist/compare/v0.1450.0...v0.1451.0) (2026-12-29)
 
 
