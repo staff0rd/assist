@@ -1,5 +1,6 @@
 import { formatAllSites } from "./formatAllSites";
 import { formatPendingExtension } from "./formatPendingExtension";
+import { formatScreenshots } from "./formatScreenshots";
 import { formatSiteStatus } from "./formatSiteStatus";
 import { newerPackedVersion } from "./newerPackedVersion";
 import { requestTab } from "./requestTab";
@@ -24,4 +25,5 @@ export async function browserStatus(options: {
 	console.log(formatSiteStatus(result));
 	const allSites = formatAllSites(result.browser, result);
 	if (allSites) console.log(allSites);
+	console.log(formatScreenshots(result));
 }

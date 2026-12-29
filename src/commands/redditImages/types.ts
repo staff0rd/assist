@@ -1,6 +1,6 @@
 import type { Collection } from "./describeCollection";
 import type { StoredImage } from "./imageIndex";
-import type { PageFailure } from "./pageFailure";
+import type { ShownFailure } from "./showFailure";
 
 export type ImageSize = {
 	extension: "jpg" | "png" | "webp";
@@ -22,6 +22,6 @@ export type ReadResult = {
 		missing: number;
 		reason: string;
 		url?: string;
-		failure?: PageFailure;
+		failure?: ShownFailure;
 	};
 };

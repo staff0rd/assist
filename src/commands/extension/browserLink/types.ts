@@ -191,6 +191,8 @@ export type ProbeResults = {
 		noWindow?: boolean;
 		/** Whether Firefox has granted every site, which allowing a site from outside Firefox needs. Older extensions leave it out. */
 		allSites?: boolean;
+		/** Whether a screenshot can be taken without asking the user. Older extensions leave it out. */
+		screenshots?: boolean;
 		login?: TabLogin;
 		/** Read only by an older assist. */
 		signinForm?: boolean;

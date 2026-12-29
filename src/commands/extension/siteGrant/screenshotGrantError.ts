@@ -1,10 +1,9 @@
 import type { browserApi } from "../browserLink/browserApi";
 import type { RequestHooks } from "../browserLink/RequestHooks";
+import { canScreenshot } from "./canScreenshot";
 import { grantRefusal } from "./grantRefusal";
 import { grantWants } from "./grantWants";
-import { holdsAllSites } from "./holdsAllSites";
 import { requestSiteGrant } from "./requestSiteGrant";
-import { screenshotsAllowedAt } from "./screenshotsAllowedAt";
 import { siteDomain } from "./siteDomain";
 import { tabStillOn } from "./tabStillOn";
 import type { GrantRequest } from "./types";
@@ -16,8 +15,7 @@ export async function screenshotGrantError(
 	tab: { id: number; url: string },
 	hooks: RequestHooks,
 ): Promise<string | undefined> {
-	const allowed = (await screenshotsAllowedAt()) !== undefined;
-	if (allowed && (await holdsAllSites(api))) return undefined;
+	if (await canScreenshot(api)) return undefined;
 	const request: GrantRequest = {
 		domain: siteDomain(new URL(tab.url).hostname),
 		subject: "screenshots",

@@ -107,6 +107,24 @@ describe("runBrowserRequest screenshot", () => {
 	});
 });
 
+describe("runBrowserRequest status", () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it.each([
+		[true, {}],
+		[false, { screenshotsAllowed: false }],
+		[false, { allSites: false }],
+	])("says screenshots are allowed: %s, given %o", async (allowed, state) => {
+		const create = vi.fn();
+		stub({ sendMessage: async () => ({ running: true }) }, { create }, state);
+		await expect(runBrowserRequest({ op: "status" })).resolves.toMatchObject({
+			ok: true,
+			result: { screenshots: allowed },
+		});
+		expect(create).not.toHaveBeenCalled();
+	});
+});
+
 describe("runBrowserRequest tabs", () => {
 	afterEach(() => vi.unstubAllGlobals());
 

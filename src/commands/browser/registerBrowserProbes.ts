@@ -10,7 +10,7 @@ export function registerBrowserProbes(command: Command): void {
 		command
 			.command("status")
 			.description(
-				"Print the connected extension's version, the target tab's URL and whether the assist content script runs there. Also says when a newer packed extension is waiting to be installed in the agent profile and what it waits for, or that installing it failed, and whether the agent profile has the Firefox permission for all sites, which allowing a site from the preview pane needs",
+				"Print the connected extension's version, the target tab's URL and whether the assist content script runs there. Also says when a newer packed extension is waiting to be installed in the agent profile and what it waits for, or that installing it failed, and whether the agent profile has the Firefox permission for all sites, which allowing a site from the preview pane needs, and whether screenshots are allowed, which is one permission for every site",
 			),
 	).action(lazyAction(() => import("./browserStatus"), "browserStatus"));
 

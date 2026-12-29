@@ -9,6 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { checkFeedPage } from "./checkFeedPage";
 import { CollectionStopError } from "./CollectionStopError";
 import { MAX_PAGES } from "./constants";
 import { downloadOriginal } from "./downloadOriginal";
@@ -44,12 +45,10 @@ function pageOf(names: string[], next?: number): string {
 }
 
 function feedOf(...pages: string[][]): void {
-	vi.mocked(loadFeedPage).mockImplementation(async (from) => {
+	vi.mocked(loadFeedPage).mockImplementation(async (from, minSize) => {
 		const at = pages.findIndex((_, page) => pageUrl(page) === from);
-		return {
-			url: from,
-			html: pageOf(pages[at], at + 1 < pages.length ? at + 1 : undefined),
-		};
+		const html = pageOf(pages[at], at + 1 < pages.length ? at + 1 : undefined);
+		return checkFeedPage({ url: from, html }, minSize);
 	});
 }
 
@@ -278,10 +277,15 @@ describe("readImages", () => {
 
 	it("does not download an image the page shows is too small until a lower minimum allows it", async () => {
 		const preview = `<img width="799" height="1200" src="https://preview.redd.it/x-v0-small.png?width=640">`;
-		vi.mocked(loadFeedPage).mockResolvedValue({
-			url,
-			html: pageOf(["small"]).replace("<img", `${preview}<img`),
-		});
+		vi.mocked(loadFeedPage).mockImplementation(async (_, minSize) =>
+			checkFeedPage(
+				{
+					url,
+					html: pageOf(["small"]).replace("<img", `${preview}<img`),
+				},
+				minSize,
+			),
+		);
 		originals({ small: png(799, 1200) });
 		expect((await readImages(1)).images).toEqual([]);
 		expect(downloadOriginal).not.toHaveBeenCalled();
@@ -443,10 +447,15 @@ describe("readImages", () => {
 });
 
 it("retains only safe challenge evidence after the tab closes and after resume", async () => {
-	vi.mocked(loadFeedPage).mockResolvedValueOnce({
-		url: `${url}?js_challenge=1&token=private#private`,
-		html: '<title>Reddit security check u/private</title><p>Prove your humanity private@example.com</p><button aria-label="Continue private">Verify</button>',
-	});
+	vi.mocked(loadFeedPage).mockResolvedValueOnce(
+		checkFeedPage(
+			{
+				url: `${url}?js_challenge=1&token=private#private`,
+				html: '<title>Reddit security check u/private</title><p>Prove your humanity private@example.com</p><button aria-label="Continue private">Verify</button>',
+			},
+			800,
+		),
+	);
 	const result = await readImages(1);
 	const evidence = imageIndex.load().lastFailure;
 	expect(evidence).toMatchObject({
@@ -457,12 +466,21 @@ it("retains only safe challenge evidence after the tab closes and after resume",
 		wording: expect.arrayContaining(["prove your humanity"]),
 		title: expect.arrayContaining(["security check"]),
 	});
-	expect(result.shortfall?.failure).toEqual(evidence);
+	expect(evidence?.screenshot).toEqual({ missing: "no page was loaded" });
+	const shown = {
+		...evidence,
+		screenshot: {
+			path: null,
+			missing: "no page was loaded",
+			allowCommand: null,
+		},
+	};
+	expect(result.shortfall?.failure).toEqual(shown);
 	expect(
 		JSON.stringify(result) +
 			readFileSync(join(dir, "reddit-images", "index.json"), "utf8"),
 	).not.toMatch(/private|token|<button/);
-	expect((await readImages(1)).shortfall?.failure).toEqual(evidence);
+	expect((await readImages(1)).shortfall?.failure).toEqual(shown);
 	const out = vi.spyOn(console, "log").mockImplementation(() => {});
 	redditImagesStatus({});
 	expect(out.mock.calls.flat().join("\n")).toContain(
@@ -486,10 +504,15 @@ it("records a missing snapshot without retaining raw errors", async () => {
 
 it("shows a transient failure separately from a pause in stderr and status", async () => {
 	storeUnserved(["a"]);
-	vi.mocked(loadFeedPage).mockResolvedValueOnce({
-		url: `${url}?js_challenge=1&secret=private`,
-		html: "<title>Just a moment u/private</title>Checking your browser",
-	});
+	vi.mocked(loadFeedPage).mockResolvedValueOnce(
+		checkFeedPage(
+			{
+				url: `${url}?js_challenge=1&secret=private`,
+				html: "<title>Just a moment u/private</title>Checking your browser",
+			},
+			800,
+		),
+	);
 	const out = vi.spyOn(console, "log").mockImplementation(() => {});
 	const err = vi.spyOn(console, "error").mockImplementation(() => {});
 	await redditImagesRead({ json: true, count: 2, minSize: 800 });
@@ -523,10 +546,15 @@ it("keeps why no snapshot was taken", async () => {
 });
 
 it("records the page whose next page cannot be told", async () => {
-	vi.mocked(loadFeedPage).mockResolvedValueOnce({
-		url,
-		html: pageOf(["a"], 1).replace(btoa("t3_1"), "bogus"),
-	});
+	vi.mocked(loadFeedPage).mockResolvedValueOnce(
+		checkFeedPage(
+			{
+				url,
+				html: pageOf(["a"], 1).replace(btoa("t3_1"), "bogus"),
+			},
+			800,
+		),
+	);
 	expect((await readImages(2)).images).toHaveLength(1);
 	expect(imageIndex.load().lastFailure).toMatchObject({
 		snapshot: true,

@@ -8,6 +8,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { checkFeedPage } from "./checkFeedPage";
 import { CollectionStopError } from "./CollectionStopError";
 import { DAILY_CAP, FEED_URL } from "./constants";
 import { downloadOriginal } from "./downloadOriginal";
@@ -69,7 +70,9 @@ function store(count: number, servedAt?: number, downloadsToday = 0): void {
 }
 
 const reachFeed = () =>
-	vi.mocked(loadFeedPage).mockResolvedValue({ url: FEED_URL, html: feed });
+	vi
+		.mocked(loadFeedPage)
+		.mockResolvedValue(checkFeedPage({ url: FEED_URL, html: feed }, 800));
 
 async function read(count: number) {
 	const out = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -102,7 +105,9 @@ afterEach(() => {
 describe("100 repeated images", () => {
 	it("fails when the page is ambiguous, then retries and succeeds with the same counts", async () => {
 		store(100, 1);
-		vi.mocked(loadFeedPage).mockResolvedValueOnce(ambiguous);
+		vi.mocked(loadFeedPage).mockResolvedValueOnce(
+			checkFeedPage(ambiguous, 800),
+		);
 		const failed = await read(100);
 		expect(failed).toMatchObject({
 			exitCode: 1,
@@ -146,7 +151,7 @@ describe("100 repeated images", () => {
 		"pauses on %s without using the browser until resume",
 		async (reasonCode, page, action) => {
 			store(100, 1);
-			vi.mocked(loadFeedPage).mockResolvedValueOnce(page);
+			vi.mocked(loadFeedPage).mockResolvedValueOnce(checkFeedPage(page, 800));
 			const first = await read(100);
 			const stop = {
 				reasonCode,
@@ -191,7 +196,7 @@ it("exits by the outcome when there are no images at all", async () => {
 		collection: { outcome: "completed" },
 		shortfall: { repeated: 0, missing: 2 },
 	});
-	vi.mocked(loadFeedPage).mockResolvedValue(ambiguous);
+	vi.mocked(loadFeedPage).mockResolvedValue(checkFeedPage(ambiguous, 800));
 	expect(await read(2)).toMatchObject({
 		exitCode: 1,
 		images: [],

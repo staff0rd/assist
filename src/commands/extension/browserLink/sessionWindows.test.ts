@@ -252,6 +252,7 @@ describe("session windows", () => {
 				contentScript: false,
 				noWindow: true,
 				allSites: false,
+				screenshots: false,
 				signinForm: true,
 				signinSteps: true,
 			},

@@ -1,3 +1,4 @@
+import { canScreenshot } from "../siteGrant/canScreenshot";
 import { holdsAllSites } from "../siteGrant/holdsAllSites";
 import { siteAccessError } from "../siteGrant/siteAccessError";
 import type { browserApi } from "./browserApi";
@@ -16,6 +17,7 @@ export async function answerStatus(
 	owner?: WindowOwner,
 ): Promise<BrowserReply> {
 	const allSites = await holdsAllSites(api);
+	const screenshots = await canScreenshot(api);
 	if (owner && (await openTabs(api, owner)).length === 0)
 		return {
 			ok: true,
@@ -24,6 +26,7 @@ export async function answerStatus(
 				contentScript: false,
 				noWindow: true,
 				allSites,
+				screenshots,
 				signinForm: true,
 				signinSteps: true,
 			},
@@ -43,6 +46,7 @@ export async function answerStatus(
 			contentScript: answer?.running === true,
 			siteAccess,
 			allSites,
+			screenshots,
 			signinForm: true,
 			signinSteps: true,
 			...(login && { login }),

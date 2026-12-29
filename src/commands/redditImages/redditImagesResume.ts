@@ -1,4 +1,5 @@
 import chalk from "chalk";
+import { failureScreenshots } from "./failureScreenshots";
 import { imageIndex } from "./imageIndex";
 import { withReadLock } from "./withReadLock";
 
@@ -9,6 +10,7 @@ async function clearBlock(): Promise<boolean> {
 		if (!index.block) return false;
 		delete index.block;
 		imageIndex.save(index);
+		failureScreenshots.prune(index);
 		return true;
 	});
 }

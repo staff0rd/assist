@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { failureScreenshot } from "./failureScreenshot";
 import { safeRedditUrl } from "./safeRedditUrl";
 
 export const interactive = [
@@ -103,5 +104,7 @@ export const pageFailure = z.object({
 		"Retry later.",
 		"Check agent browser access to Reddit and retry.",
 	]),
+	/** Absent from failures saved before screenshots were kept. */
+	screenshot: failureScreenshot.optional().catch(undefined),
 });
 export type PageFailure = z.infer<typeof pageFailure>;

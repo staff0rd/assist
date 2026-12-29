@@ -70,7 +70,14 @@ it("reports stored and unserved images, and a block with how to clear it", () =>
 		smaller: 1,
 		downloadsToday: 0,
 		dailyCap: 50,
-		block,
+		block: {
+			...block,
+			screenshot: {
+				path: null,
+				missing: "an image download caused the pause, not a page",
+				allowCommand: null,
+			},
+		},
 	});
 	redditImagesStatus({});
 	expect(printed).toContain("stored but under 800 pixels: 1");

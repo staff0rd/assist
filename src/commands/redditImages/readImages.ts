@@ -1,6 +1,7 @@
 import { collectShortfall } from "./collectShortfall";
 import { DEFAULT_MIN_SIZE } from "./constants";
 import { describeResult } from "./describeResult";
+import { failureScreenshots } from "./failureScreenshots";
 import { imageIndex } from "./imageIndex";
 import { storedImages } from "./storedImages";
 import type { ReadResult } from "./types";
@@ -23,6 +24,7 @@ export function readImages(
 		const servedAt = Date.now();
 		for (const image of chosen) image.servedAt = servedAt;
 		imageIndex.save(index);
+		failureScreenshots.prune(index);
 		return result;
 	});
 }

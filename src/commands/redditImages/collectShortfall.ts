@@ -2,6 +2,7 @@ import { CollectionStopError } from "./CollectionStopError";
 import { collectionBlock } from "./collectionBlock";
 import { collectImages } from "./collectImages";
 import type { CollectionEnd } from "./describeCollection";
+import { failureScreenshots } from "./failureScreenshots";
 import type { ImageIndex } from "./imageIndex";
 import { stopPolicy } from "./stopPolicy";
 import { storedImages } from "./storedImages";
@@ -22,7 +23,11 @@ function endOf(index: ImageIndex, error: unknown): CollectionEnd {
 				`collection failed locally${errorCode(error)}`,
 			),
 		};
-	if (error.failure) index.lastFailure = error.failure;
+	if (error.failure) {
+		const { failure, capture } = error;
+		failure.screenshot = failureScreenshots.save(failure.at, capture);
+		index.lastFailure = failure;
+	}
 	const { outcome = "failed", pauses } = stopPolicy(error.code);
 	if (!pauses) return { outcome, stop: error };
 	collectionBlock.record(index, error);

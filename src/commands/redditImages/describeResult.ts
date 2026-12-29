@@ -1,5 +1,6 @@
 import { type CollectionEnd, describeCollection } from "./describeCollection";
 import type { StoredImage } from "./imageIndex";
+import { showFailure } from "./showFailure";
 import { storedImages } from "./storedImages";
 import type { ReadImage, ReadResult } from "./types";
 
@@ -24,7 +25,7 @@ export function describeResult(
 			repeated: chosen.filter(({ servedAt }) => servedAt !== undefined).length,
 			missing: count - chosen.length,
 			reason: stop.reason,
-			...(stop.failure && { failure: stop.failure }),
+			...(stop.failure && { failure: showFailure(stop.failure) }),
 			...(stop.url && { url: stop.url }),
 		};
 	return result;

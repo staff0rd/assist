@@ -1,12 +1,11 @@
 import { snapshotFailure } from "./snapshotFailure";
+import type { FeedPage } from "./checkFeedPage";
 import { CollectionStopError } from "./CollectionStopError";
 import { collectImage } from "./collectImage";
 import { FEED_URL, MAX_PAGES, SMALL_RECORD_LIMIT } from "./constants";
 import { dailyDownloads } from "./dailyDownloads";
 import type { ImageIndex } from "./imageIndex";
 import { loadFeedPage } from "./loadFeedPage";
-import { nextFeedUrl } from "./nextFeedUrl";
-import { readFeedPage } from "./readFeedPage";
 
 /** Adds `wanted` new images of at least `minSize` to the index, following the feed from its first page; throws when it stops short. */
 export async function collectImages(
@@ -25,14 +24,18 @@ export async function collectImages(
 	let url: string | undefined = FEED_URL;
 	for (let page = 0; page < MAX_PAGES; page += 1) {
 		dailyDownloads.requireRoom(index);
-		const loaded = await loadFeedPage(url).catch(snapshotFailure);
-		for (const image of readFeedPage(loaded, minSize)) {
+		const { images, nextUrl, stop }: FeedPage = await loadFeedPage(
+			url,
+			minSize,
+		).catch(snapshotFailure);
+		for (const image of images) {
 			if (seen.has(image.sourceUrl)) continue;
 			seen.add(image.sourceUrl);
 			if (await collectImage(index, image, minSize)) missing -= 1;
 			if (missing === 0) return;
 		}
-		url = nextFeedUrl(loaded);
+		if (stop) throw stop;
+		url = nextUrl;
 		if (!url)
 			throw new CollectionStopError(
 				"feed-end",

@@ -50,6 +50,7 @@ const indexSchema = z.object({
 				),
 			url: z.string().optional().transform(safeRedditUrl),
 			at: z.number(),
+			failure: pageFailure.optional().catch(undefined),
 		})
 		.optional(),
 });
