@@ -1,3 +1,10 @@
+# [0.1448.0](https://github.com/staff0rd/assist/compare/v0.1447.1...v0.1448.0) (2026-12-29)
+
+
+### Features
+
+* report Reddit collection outcomes ([ad34792](https://github.com/staff0rd/assist/commit/ad34792d029389af3f10f1cc4afa54ab5a4178af))
+
 ## [0.1447.1](https://github.com/staff0rd/assist/compare/v0.1447.0...v0.1447.1) (2026-12-29)
 
 
