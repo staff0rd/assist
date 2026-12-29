@@ -114,6 +114,46 @@ describe("apiFetch", () => {
 		);
 	});
 
+	it("records a persisting 502 once per outage behind a blip gate", async () => {
+		const outage = [502, 504, 502, 502];
+		const statuses = [...outage, 200, ...outage, 500, ...outage];
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response("{}", { status: statuses.shift() })),
+		);
+		const blipGate = createProxyBlipGate();
+		const poll = async (times: number) => {
+			for (let i = 0; i < times; i++)
+				await apiFetch("/api/git-status?node=mac", { blipGate });
+			return recordMock.mock.calls.map(([failure]) => failure.status);
+		};
+		expect(await poll(4)).toEqual([504]);
+		expect(await poll(5)).toEqual([504, 504]);
+		expect(await poll(5)).toEqual([504, 504, 500, 504]);
+	});
+
+	it("records every other failure behind a blip gate", async () => {
+		const blipGate = createProxyBlipGate();
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response("{}", { status: 500 })),
+		);
+		await apiFetch("/api/git-status?node=mac", { blipGate });
+		await apiFetch("/api/git-status?node=mac", { blipGate });
+		expect(recordMock).toHaveBeenCalledTimes(2);
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => {
+				throw new TypeError("Failed to fetch");
+			}),
+		);
+		for (let i = 0; i < 2; i++)
+			await expect(
+				apiFetch("/api/git-status?node=mac", { blipGate }),
+			).rejects.toThrow("Failed to fetch");
+		expect(recordMock).toHaveBeenCalledTimes(4);
+	});
+
 	it("records and rethrows a network error", async () => {
 		vi.stubGlobal(
 			"fetch",

@@ -6,19 +6,18 @@ export type ProxyBlipGate = {
 };
 
 export function createProxyBlipGate(): ProxyBlipGate {
-	let held = false;
+	let consecutive = 0;
 	return {
 		shouldRecord: (status) => {
 			if (!PROXY_UNREACHABLE.has(status)) {
-				held = false;
+				consecutive = 0;
 				return true;
 			}
-			if (held) return true;
-			held = true;
-			return false;
+			consecutive++;
+			return consecutive === 2;
 		},
 		reset: () => {
-			held = false;
+			consecutive = 0;
 		},
 	};
 }

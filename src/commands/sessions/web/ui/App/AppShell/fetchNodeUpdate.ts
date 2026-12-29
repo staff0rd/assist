@@ -1,10 +1,22 @@
 import type { NodeUpdateStatus } from "../../../../shared/NodeUpdateStatus";
 import { apiFetch } from "../../apiFetch";
+import {
+	createProxyBlipGate,
+	type ProxyBlipGate,
+} from "../../createProxyBlipGate";
 import { withNode } from "../../withNode";
 import { fetchLinkStatus } from "./fetchLinkStatus";
 import type { NodeUpdateEntry } from "./NodeUpdateEntry";
 
 const UPDATE_TIMEOUT_MS = 15_000;
+
+const blipGates = new Map<string, ProxyBlipGate>();
+
+function blipGateFor(name: string): ProxyBlipGate {
+	const gate = blipGates.get(name) ?? createProxyBlipGate();
+	blipGates.set(name, gate);
+	return gate;
+}
 
 export async function fetchNodeUpdate(
 	name: string,
@@ -14,6 +26,7 @@ export async function fetchNodeUpdate(
 		const res = await apiFetch(
 			withNode("/api/updates", local ? undefined : name),
 			{
+				blipGate: blipGateFor(name),
 				signal: AbortSignal.timeout(UPDATE_TIMEOUT_MS),
 			},
 		);
