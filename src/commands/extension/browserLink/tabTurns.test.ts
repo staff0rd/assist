@@ -40,6 +40,19 @@ describe("tabTurns", () => {
 		await signing;
 	});
 
+	it("holds back a command that covers several tabs while one is signing in", async () => {
+		const [signin, read] = [work(), work()];
+		const signing = tabTurns.alone(2, signin.run);
+		const reading = tabTurns.shared([1, 2], read.run);
+		await vi.advanceTimersByTimeAsync(200);
+		expect(read.run).not.toHaveBeenCalled();
+		signin.finish();
+		await vi.advanceTimersByTimeAsync(200);
+		expect(read.run).toHaveBeenCalled();
+		read.finish();
+		await Promise.all([signing, reading]);
+	});
+
 	it("gives up without filling when a command never leaves the tab, then lets others on", async () => {
 		const [stuck, signin] = [work(), work()];
 		const staying = tabTurns.shared(1, stuck.run);

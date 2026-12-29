@@ -13,7 +13,7 @@ export type SigninAsk = NonNullable<BrowserRequestDetails["signin"]>;
 
 /** Holds what the user types only until it is sent. A sign-in's next step opens a form of its own. */
 export function useSigninForm(ask: SigninAsk, node: string | undefined) {
-	const { request, fields, later = [], problem } = ask;
+	const { fields, later = [], problem } = ask;
 	const onePassword = useOnePassword(ask, node);
 	const [values, setValues] = useState<SigninValues>({});
 	const { busy, error, attempt } = useSigninSending(problem);
@@ -25,7 +25,7 @@ export function useSigninForm(ask: SigninAsk, node: string | undefined) {
 		const taken = await attempt(
 			picking
 				? onePassword.send
-				: () => sendSignin(request, typedDetails(values), node),
+				: () => sendSignin(ask, typedDetails(values), node),
 		);
 		if (taken) setValues({});
 	}

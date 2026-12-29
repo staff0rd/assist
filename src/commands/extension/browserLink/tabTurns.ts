@@ -7,6 +7,12 @@ const reserved = new Map<number, Promise<unknown>>();
 const pause = (ms: number) =>
 	new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+function leave(tabId: number): void {
+	const left = (working.get(tabId) ?? 1) - 1;
+	if (left > 0) working.set(tabId, left);
+	else working.delete(tabId);
+}
+
 async function othersToFinish(tabId: number): Promise<void> {
 	const deadline = Date.now() + WAIT_FOR_OTHERS_MS;
 	while (working.has(tabId)) {
@@ -20,17 +26,16 @@ async function othersToFinish(tabId: number): Promise<void> {
 
 /** Keeps commands off a tab while a sign-in is filled and submitted there, as they could read the details. */
 export const tabTurns = {
-	/** Runs beside other commands on the tab, once no sign-in is using it. */
-	async shared<T>(tabId: number, work: () => Promise<T>): Promise<T> {
-		while (reserved.has(tabId))
-			await reserved.get(tabId)?.catch(() => undefined);
-		working.set(tabId, (working.get(tabId) ?? 0) + 1);
+	/** Runs beside other commands on the tab or tabs, once no sign-in is using any of them. */
+	async shared<T>(tabs: number | number[], work: () => Promise<T>): Promise<T> {
+		const tabIds = [tabs].flat();
+		while (tabIds.some((id) => reserved.has(id)))
+			await Promise.allSettled(tabIds.map((id) => reserved.get(id)));
+		for (const id of tabIds) working.set(id, (working.get(id) ?? 0) + 1);
 		try {
 			return await work();
 		} finally {
-			const left = (working.get(tabId) ?? 1) - 1;
-			if (left > 0) working.set(tabId, left);
-			else working.delete(tabId);
+			for (const id of tabIds) leave(id);
 		}
 	},
 	/** Runs with no other command on the tab: later ones wait, and it waits for those already running. */

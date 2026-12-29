@@ -9,6 +9,7 @@ import { pageRefs } from "../../extension/browserLink/createRefMap";
 import { answerRelayRequest } from "../../extension/browserLink/answerRelayRequest";
 import { showMouseAt } from "../../extension/browserLink/showMouseAt";
 import { runBrowserRequest } from "../../extension/browserLink/runBrowserRequest";
+import type { BrowserRequest } from "../../extension/browserLink/types";
 import type { PreviewOutcome } from "../../sessions/shared/PreviewOutcome";
 import { requestPreviewDecision } from "../../sessions/shared/requestPreviewDecision";
 import { sendDeferCommand } from "../../sessions/shared/sendDeferCommand";
@@ -504,18 +505,38 @@ describe("signing in to github.com from the preview pane", () => {
 		expect(requestPreviewDecision).not.toHaveBeenCalled();
 	});
 
-	it("holds back a command that would read the page meanwhile", async () => {
-		const { body } = await askToSignIn();
-		const sending = send(body.signin.request, details);
-		await vi.waitFor(() => expect(submitted).toHaveBeenCalled());
-		let read = "";
-		const reading = runBrowserRequest({ op: "snapshot" }).then((reply) => {
-			read = JSON.stringify(reply);
+	it.each([
+		["read the page", { op: "snapshot" }, "Dashboard"],
+		["read every console", { op: "console", all: true }, '"ok":true'],
+	] as [string, BrowserRequest, string][])(
+		"holds back a command that would %s meanwhile",
+		async (_what, command, reads) => {
+			const { body } = await askToSignIn();
+			const sending = send(body.signin.request, details);
+			await vi.waitFor(() => expect(submitted).toHaveBeenCalled());
+			let read = "";
+			const reading = runBrowserRequest(command).then((reply) => {
+				read = JSON.stringify(reply);
+			});
+			await new Promise((resolve) => setTimeout(resolve, 300));
+			expect(read).toBe("");
+			await Promise.all([sending, reading]);
+			expect(read).toContain(reads);
+		},
+	);
+
+	it("fills nothing from a form for another site than the request now asks about", async () => {
+		const { result, body } = await askToSignIn();
+		const sent = await send(body.signin.request, {
+			...details,
+			host: "login.example.com",
 		});
-		await new Promise((resolve) => setTimeout(resolve, 300));
-		expect(read).toBe("");
-		await Promise.all([sending, reading]);
-		expect(read).toContain("Dashboard");
+		expect(sent.status).toBe(409);
+		expect(sent.text).toContain("and not login.example.com");
+		expect(submitted).not.toHaveBeenCalled();
+		expectNoValues(sent.text);
+		answerPane({ decision: "reject", dismissed: true });
+		await expect(result).rejects.toThrow("exit 1");
 	});
 
 	it.each([

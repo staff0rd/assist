@@ -7,6 +7,7 @@ import { openTabs } from "./openTabs";
 import type { RequestHooks } from "./RequestHooks";
 import { resolveTargetTab } from "./resolveTargetTab";
 import { runPageCommand } from "./runPageCommand";
+import { tabTurns } from "./tabTurns";
 import type { BrowserReply, BrowserRequest } from "./types";
 
 export async function runBrowserRequest(
@@ -16,11 +17,13 @@ export async function runBrowserRequest(
 	const api = browserApi();
 	if (!api) return { ok: false, error: "browser tabs API unavailable" };
 	const { owner } = hooks;
-	if (request.op === "console" && request.all)
-		return answerConsoleRequest(
-			request,
-			owner && { tabs: await openTabs(api, owner) },
+	if (request.op === "console" && request.all) {
+		const tabs = await openTabs(api, owner);
+		const tabIds = tabs.flatMap(({ id }) => (id === undefined ? [] : [id]));
+		return tabTurns.shared(tabIds, () =>
+			answerConsoleRequest(request, owner && { tabs }),
 		);
+	}
 	if (request.op === "tabs") return manageTabs(api, request, hooks);
 	if (request.op === "status") return answerStatus(api, request, owner);
 	if (

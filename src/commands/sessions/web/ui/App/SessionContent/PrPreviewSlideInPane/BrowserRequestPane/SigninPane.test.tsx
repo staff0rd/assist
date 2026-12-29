@@ -122,6 +122,7 @@ describe.each([
 		await vi.waitFor(() => expect(signins()).toHaveLength(1));
 		expect(JSON.parse(String(signins()[0][1]?.body))).toEqual({
 			request: "relay-1",
+			host: "github.com",
 			username: USERNAME,
 			password: PASSWORD,
 		});
@@ -222,6 +223,7 @@ describe.each([
 		await vi.waitFor(() => expect(signins()).toHaveLength(1));
 		expect(JSON.parse(String(signins()[0][1]?.body))).toEqual({
 			request: "relay-1",
+			host: "github.com",
 			code: "492817",
 		});
 	});
@@ -243,6 +245,7 @@ describe.each([
 		await vi.waitFor(() => expect(signins()).toHaveLength(1));
 		expect(JSON.parse(String(signins()[0][1]?.body))).toEqual({
 			request: "relay-1",
+			host: "github.com",
 			username: USERNAME,
 		});
 	});
