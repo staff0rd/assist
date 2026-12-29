@@ -23,7 +23,7 @@ describe("readFeedPage", () => {
 
 	it("stops on a page without a log-in button", () => {
 		const html = feed.replace('id="login-button"', "");
-		expect(stopOf(html)).toMatchObject({ kind: "signed-in", url: FEED_URL });
+		expect(stopOf(html)).toMatchObject({ kind: "unavailable", url: FEED_URL });
 	});
 
 	it("stops on a page served from a signed-in pool", () => {
@@ -50,5 +50,35 @@ describe("readFeedPage", () => {
 	it("stops when the browser was sent elsewhere", () => {
 		const url = "https://www.reddit.com/login/";
 		expect(stopOf(feed, url)).toMatchObject({ kind: "blocked", url });
+	});
+});
+
+it("treats a challenge marker alone as inconclusive", () => {
+	expect(
+		stopOf(feed, `${FEED_URL}?js_challenge=1&token=private`),
+	).toMatchObject({
+		kind: "unavailable",
+		url: FEED_URL,
+		failure: { challengeMarker: true, interaction: "unknown" },
+	});
+});
+it("distinguishes an automatic check from hidden prompts", () => {
+	expect(
+		stopOf(
+			"<title>Just a moment</title><p>Checking your browser</p><button hidden>Verify you are human</button>",
+		),
+	).toMatchObject({
+		kind: "unavailable",
+		failure: {
+			interaction: "automatic",
+			controls: [],
+			title: ["just a moment"],
+		},
+	});
+});
+it("does not infer sign-in from an unfamiliar pool", () => {
+	expect(stopOf(feed.replace('"logged-out"', '"experimental"'))).toMatchObject({
+		kind: "unavailable",
+		failure: { pool: "other" },
 	});
 });

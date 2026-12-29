@@ -1,3 +1,4 @@
+import { snapshotFailure } from "./snapshotFailure";
 import { CollectionStopError } from "./CollectionStopError";
 import { collectImage } from "./collectImage";
 import { FEED_URL, MAX_PAGES, SMALL_RECORD_LIMIT } from "./constants";
@@ -24,7 +25,7 @@ export async function collectImages(
 	let url: string | undefined = FEED_URL;
 	for (let page = 0; page < MAX_PAGES; page += 1) {
 		dailyDownloads.requireRoom(index);
-		const loaded = await loadFeedPage(url);
+		const loaded = await loadFeedPage(url).catch(snapshotFailure);
 		for (const image of readFeedPage(loaded, minSize)) {
 			if (seen.has(image.sourceUrl)) continue;
 			seen.add(image.sourceUrl);

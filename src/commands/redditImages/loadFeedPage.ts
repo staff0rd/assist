@@ -46,8 +46,6 @@ export async function loadFeedPage(url: string): Promise<Page> {
 			op: "tabs",
 			action: "close",
 			tabId: tab.id,
-		}).catch((error: Error) =>
-			console.error(`could not close the Reddit tab: ${error.message}`),
-		);
+		}).catch(() => console.error("could not close the Reddit tab"));
 	}
 }

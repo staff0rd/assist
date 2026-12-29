@@ -4,6 +4,7 @@ import { DAILY_CAP, DEFAULT_MIN_SIZE } from "./constants";
 import { dailyDownloads } from "./dailyDownloads";
 import { type ImageIndex, imageIndex } from "./imageIndex";
 import { storedImages } from "./storedImages";
+import { describeFailure } from "./describeFailure";
 
 export function redditImagesStatus(options: { json?: boolean }): void {
 	let index: ImageIndex;
@@ -23,6 +24,7 @@ export function redditImagesStatus(options: { json?: boolean }): void {
 		downloadsToday: dailyDownloads.today(index),
 		dailyCap: DAILY_CAP,
 		block: index.block,
+		lastFailure: index.lastFailure,
 	};
 	if (options.json) {
 		console.log(JSON.stringify(status, null, 2));
@@ -32,5 +34,6 @@ export function redditImagesStatus(options: { json?: boolean }): void {
 	console.log(`not yet returned: ${status.unserved}`);
 	console.log(`stored but under ${DEFAULT_MIN_SIZE} pixels: ${status.smaller}`);
 	console.log(`downloads today: ${status.downloadsToday} of ${DAILY_CAP}`);
+	if (index.lastFailure) console.log(describeFailure(index.lastFailure));
 	console.log(`block: ${collectionBlock.stop(index)?.message ?? "none"}`);
 }

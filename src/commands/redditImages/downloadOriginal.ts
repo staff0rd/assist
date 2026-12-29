@@ -11,7 +11,7 @@ export async function downloadOriginal(
 ): Promise<void> {
 	const { protocol, host } = new URL(url);
 	if (protocol !== "https:" || host !== "i.redd.it")
-		throw new Error(`refusing to download from outside i.redd.it: ${url}`);
+		throw new Error(`refusing to download from outside i.redd.it`);
 	const { stdout } = await run(
 		"curl",
 		[
@@ -34,10 +34,10 @@ export async function downloadOriginal(
 			url,
 		],
 		{ windowsHide: true },
-	).catch((error: Error & { stderr?: string }) => {
+	).catch(() => {
 		throw new CollectionStopError(
 			"unavailable",
-			`curl could not download an image: ${error.stderr?.trim() || error.message}`,
+			"curl could not download an image",
 			url,
 		);
 	});
@@ -45,13 +45,13 @@ export async function downloadOriginal(
 	if (status !== "200")
 		throw new CollectionStopError(
 			"blocked",
-			`i.redd.it answered with HTTP ${status}`,
+			`i.redd.it answered with HTTP ${/^\d{3}$/.test(status) ? status : "unknown"}`,
 			url,
 		);
 	if (!type.startsWith("image/"))
 		throw new CollectionStopError(
 			"blocked",
-			`i.redd.it returned ${type || "an unnamed type"} instead of an image`,
+			"i.redd.it returned a non-image response",
 			url,
 		);
 }

@@ -71,3 +71,17 @@ describe("loadFeedPage", () => {
 		});
 	});
 });
+
+it("strips credentials and raw messages from browser failures", async () => {
+	browser({
+		snapshot: {
+			ok: false,
+			error: "u/private token=private",
+			tabUrl: "https://private@www.reddit.com/login/?secret=private",
+		},
+	});
+	await expect(loadFeedPage(FEED_URL)).rejects.toMatchObject({
+		reason: "agent browser request failed",
+		url: "https://www.reddit.com/login/",
+	});
+});

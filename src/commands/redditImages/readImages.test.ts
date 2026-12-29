@@ -16,6 +16,8 @@ import { imageIndex } from "./imageIndex";
 import { loadFeedPage } from "./loadFeedPage";
 import { readImages } from "./readImages";
 import { redditImagesResume } from "./redditImagesResume";
+import { redditImagesRead } from "./redditImagesRead";
+import { redditImagesStatus } from "./redditImagesStatus";
 
 vi.mock("./loadFeedPage", () => ({ loadFeedPage: vi.fn() }));
 vi.mock("./downloadOriginal", () => ({ downloadOriginal: vi.fn() }));
@@ -433,4 +435,64 @@ describe("readImages", () => {
 		writeFileSync(join(dir, "reddit-images", "index.json"), "{");
 		await expect(readImages(2)).rejects.toThrow("could not read");
 	});
+});
+
+it("retains only safe challenge evidence after the tab closes and after resume", async () => {
+	vi.mocked(loadFeedPage).mockResolvedValueOnce({
+		url: `${url}?js_challenge=1&token=private#private`,
+		html: '<title>Reddit security check u/private</title><p>Prove your humanity private@example.com</p><button aria-label="Continue private">Verify</button>',
+	});
+	const result = await readImages(1);
+	const evidence = imageIndex.load().lastFailure;
+	expect(evidence).toMatchObject({
+		url,
+		challengeMarker: true,
+		interaction: "required",
+		controls: expect.arrayContaining(["continue", "verify"]),
+		wording: expect.arrayContaining(["prove your humanity"]),
+		title: expect.arrayContaining(["security check"]),
+	});
+	expect(result.shortfall?.failure).toEqual(evidence);
+	expect(
+		JSON.stringify(result) +
+			readFileSync(join(dir, "reddit-images", "index.json"), "utf8"),
+	).not.toMatch(/private|token|<button/);
+	expect((await readImages(1)).shortfall?.failure).toEqual(evidence);
+	vi.spyOn(console, "log").mockImplementation(() => {});
+	await redditImagesResume();
+	expect(imageIndex.load().block).toBeUndefined();
+	expect(imageIndex.load().lastFailure).toEqual(evidence);
+});
+
+it("records a missing snapshot without retaining raw errors", async () => {
+	vi.mocked(loadFeedPage).mockRejectedValueOnce(new Error("token=private"));
+	expect(JSON.stringify(await readImages(1))).not.toContain("private");
+	expect(imageIndex.load().lastFailure).toMatchObject({
+		snapshot: false,
+		loginButton: null,
+		interaction: "unknown",
+		title: [],
+	});
+});
+
+it("shows a transient failure separately from a pause in stderr and status", async () => {
+	storeUnserved(["a"]);
+	vi.mocked(loadFeedPage).mockResolvedValueOnce({
+		url: `${url}?js_challenge=1&secret=private`,
+		html: "<title>Just a moment u/private</title>Checking your browser",
+	});
+	const out = vi.spyOn(console, "log").mockImplementation(() => {});
+	const err = vi.spyOn(console, "error").mockImplementation(() => {});
+	await redditImagesRead({ json: true, count: 2, minSize: 800 });
+	redditImagesStatus({ json: true });
+	redditImagesStatus({});
+	const read = JSON.parse(out.mock.calls[0][0]);
+	const status = JSON.parse(out.mock.calls[1][0]);
+	expect(status.lastFailure).toEqual(read.shortfall.failure);
+	expect(status.lastFailure.interaction).toBe("automatic");
+	expect(out.mock.calls.flat()).toContain("block: none");
+	expect(err.mock.calls.flat().join(" ")).toContain("Retry later.");
+	expect(JSON.stringify([out.mock.calls, err.mock.calls])).not.toContain(
+		"private",
+	);
 });

@@ -73,3 +73,22 @@ it("reports stored and unserved images, and a block with how to clear it", () =>
 		/^block: HTTP 429 at .*`assist reddit-images resume`.*c\.png/,
 	);
 });
+
+it("redacts legacy block reasons and account URLs on reopening", () => {
+	mkdirSync(join(dir, "reddit-images"));
+	writeFileSync(
+		join(dir, "reddit-images", "index.json"),
+		JSON.stringify({
+			...imageIndex.load(),
+			block: {
+				at: 1000,
+				reason: "blocked u/private token=private",
+				url: "https://private@www.reddit.com/user/private?token=private",
+			},
+		}),
+	);
+	redditImagesStatus({});
+	redditImagesStatus({ json: true });
+	expect(printed.join(" ")).not.toContain("private");
+	expect(imageIndex.load().block?.url).toBe("https://www.reddit.com/");
+});

@@ -4,6 +4,8 @@ import { z } from "zod";
 import { saveJson } from "../../shared/loadJson";
 import { imagesDir } from "./imagesDir";
 
+import { pageFailure } from "./pageFailure";
+import { safeRedditUrl } from "./safeRedditUrl";
 const FILE = "index.json";
 
 const storedImageSchema = z.object({
@@ -23,11 +25,24 @@ const indexSchema = z.object({
 	/** Source URLs downloaded once and not kept. `small` is no longer added: it marks images under 1080 pixels deleted before sizes were stored. */
 	rejected: z.record(z.string(), z.enum(["small", "duplicate", "unsupported"])),
 	downloads: z.object({ day: z.string(), count: z.number() }),
+	lastFailure: pageFailure.optional(),
 	/** Set at a block and kept until the user clears it; `at` is in milliseconds. */
 	block: z
 		.object({
-			reason: z.string(),
-			url: z.string().optional(),
+			reason: z
+				.string()
+				.transform((reason) =>
+					/^(?:i\.redd\.it answered with )?HTTP \d{3}$/.test(reason) ||
+					[
+						"Reddit requested an interactive check",
+						"Reddit blocked the request",
+						"Reddit redirected away from the feed",
+						"i.redd.it returned a non-image response",
+					].includes(reason)
+						? reason
+						: "Reddit collection blocked (details redacted)",
+				),
+			url: z.string().optional().transform(safeRedditUrl),
 			at: z.number(),
 		})
 		.optional(),
@@ -44,12 +59,12 @@ export const imageIndex = {
 			return { images: [], rejected: {}, downloads: { day: "", count: 0 } };
 		try {
 			return indexSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-		} catch (error) {
+		} catch {
 			// why: starting afresh would forget today's downloads and exceed the cap
-			throw new Error(`could not read ${path}: ${(error as Error).message}`);
+			throw new Error(`could not read ${path}`);
 		}
 	},
 	save(index: ImageIndex): void {
-		saveJson(join("reddit-images", FILE), index);
+		saveJson(join("reddit-images", FILE), indexSchema.parse(index));
 	},
 };

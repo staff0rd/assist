@@ -4,6 +4,7 @@ import { imageIndex, type StoredImage } from "./imageIndex";
 import { storedImages } from "./storedImages";
 import { withReadLock } from "./withReadLock";
 
+import type { PageFailure } from "./pageFailure";
 type ReadImage = Omit<StoredImage, "file" | "sha256" | "servedAt"> & {
 	path: string;
 };
@@ -16,6 +17,7 @@ export type ReadResult = {
 		missing: number;
 		reason: string;
 		url?: string;
+		failure?: PageFailure;
 	};
 };
 
@@ -44,6 +46,7 @@ export function readImages(
 					.length,
 				missing: count - chosen.length,
 				reason: stop.reason,
+				...(stop.failure && { failure: stop.failure }),
 				...(stop.url && { url: stop.url }),
 			};
 		const servedAt = Date.now();

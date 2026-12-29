@@ -26,8 +26,12 @@ export async function collectShortfall(
 		if (!(error instanceof CollectionStopError))
 			return new CollectionStopError(
 				"unavailable",
-				`collection failed: ${(error as Error).message}`,
+				error instanceof Error &&
+					/^(?:EPERM|ENOENT|EACCES|ENOSPC|EIO)$/.test(error.message)
+					? `collection failed: ${error.message}`
+					: "collection failed locally",
 			);
+		if (error.failure) index.lastFailure = error.failure;
 		if (error.kind !== "blocked") return error;
 		collectionBlock.record(index, error);
 		return collectionBlock.stop(index);

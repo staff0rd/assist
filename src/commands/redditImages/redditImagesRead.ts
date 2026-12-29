@@ -1,5 +1,6 @@
 import chalk from "chalk";
 import { type ReadResult, readImages } from "./readImages";
+import { describeFailure } from "./describeFailure";
 
 function describeShortfall({ images, shortfall }: ReadResult): string {
 	if (!shortfall) return "";
@@ -9,7 +10,7 @@ function describeShortfall({ images, shortfall }: ReadResult): string {
 		repeated && `${repeated} returned before`,
 		missing && `${missing} missing`,
 	].filter(Boolean);
-	return `${counts.join(", ")}: ${reason}${url ? ` (${url})` : ""}`;
+	return `${counts.join(", ")}: ${reason}${url ? ` (${url})` : ""}${shortfall.failure ? `\n${describeFailure(shortfall.failure)}` : ""}`;
 }
 
 export async function redditImagesRead(options: {
@@ -20,8 +21,8 @@ export async function redditImagesRead(options: {
 	let result: ReadResult;
 	try {
 		result = await readImages(options.count, options.minSize);
-	} catch (error) {
-		console.error(chalk.red(`Error: ${(error as Error).message}`));
+	} catch {
+		console.error(chalk.red("Error reading the local Reddit image store"));
 		process.exitCode = 1;
 		return;
 	}
