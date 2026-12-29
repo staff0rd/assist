@@ -98,10 +98,11 @@ describe.each([
 
 	const script = "const photos = [];\nreturn photos.length;";
 
-	it("says what allowing screenshots covers, not what allowing a site does", () => {
-		open({ wants: "take screenshots" });
-		expect(screen.getByText(/agents can take screenshots of/)).toBeTruthy();
-		expect(screen.queryByText(/click, type/)).toBeNull();
+	it("says that allowing a site covers screenshots", () => {
+		open();
+		expect(
+			screen.getByText(/take screenshots on unsplash\.com without asking/),
+		).toBeTruthy();
 	});
 
 	it("shows the whole script and what allowing for 1 hour covers", () => {

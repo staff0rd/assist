@@ -23,7 +23,8 @@ function browser(
 		siteAccess?: string;
 		snapshot?: object;
 		html?: string;
-		screenshots?: boolean;
+		allSites?: boolean;
+		screenshotsFollowSite?: boolean;
 		screenshot?: object;
 		urls?: string[];
 	} = {},
@@ -41,7 +42,8 @@ function browser(
 		if (name === "status")
 			return ok({
 				siteAccess: answers.siteAccess ?? "granted",
-				screenshots: "screenshots" in answers ? answers.screenshots : true,
+				allSites: answers.allSites ?? true,
+				screenshotsFollowSite: answers.screenshotsFollowSite ?? true,
 			});
 		if (name === "screenshot")
 			return (
@@ -134,17 +136,22 @@ describe("the screenshot of a failed page", () => {
 	});
 
 	it.each([
-		[false, "screenshots were not allowed in the agent browser"],
-		[undefined, expect.stringContaining("did not say")],
-	])(
-		"is skipped without asking when the permission is %s",
-		async (screenshots, missing) => {
-			browser({ html: check, screenshots });
-			expect(await captureOf()).toEqual({ missing });
-			expect(sent).not.toContain("screenshot");
-			expect(sent.at(-1)).toBe("close");
-		},
-	);
+		[
+			"Firefox access is missing",
+			{ allSites: false },
+			expect.stringContaining("access all websites"),
+		],
+		[
+			"an older extension could ask for screenshots",
+			{ screenshotsFollowSite: false },
+			expect.stringContaining("too old"),
+		],
+	])("is skipped without asking when %s", async (_when, answers, missing) => {
+		browser({ html: check, ...answers });
+		expect(await captureOf()).toEqual({ missing });
+		expect(sent).not.toContain("screenshot");
+		expect(sent.at(-1)).toBe("close");
+	});
 
 	it.each([
 		[

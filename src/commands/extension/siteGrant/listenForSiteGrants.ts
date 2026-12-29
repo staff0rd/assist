@@ -1,20 +1,13 @@
 import type { browserApi } from "../browserLink/browserApi";
 import { extensionRuntime } from "../sendToAssist/extensionRuntime";
 import { grantedDomains } from "./grantedDomains";
-import { setScreenshotsAllowedAt } from "./screenshotsAllowedAt";
 import { setSiteGrantDate } from "./siteGrantDates";
 import { settleClosedGrantWindow, settleSiteGrant } from "./settleSiteGrant";
-import {
-	SCREENSHOT_ORIGIN,
-	SITE_GRANT_TYPE,
-	type SiteGrantMessage,
-} from "./types";
+import { SITE_GRANT_TYPE, type SiteGrantMessage } from "./types";
 
 type Api = NonNullable<ReturnType<typeof browserApi>>;
 
 async function forgetRevoked(origins: string[]): Promise<void> {
-	if (origins.includes(SCREENSHOT_ORIGIN))
-		await setScreenshotsAllowedAt(undefined);
 	for (const domain of grantedDomains(origins))
 		await setSiteGrantDate(domain, undefined);
 }

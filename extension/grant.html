@@ -130,28 +130,17 @@
 	<body>
 		<header>
 			<img src="icons/assist-32.png" alt="" />
-			<h1 data-for="site">Let assist act on <span data-domain></span>?</h1>
-			<h1 data-for="screenshots" hidden>Let assist take screenshots?</h1>
+			<h1>Let assist act on <span data-domain></span>?</h1>
 		</header>
 		<p data-tab class="tab" hidden></p>
-		<p data-for="site">
+		<p>
 			An agent ran <code>assist browser</code> on your
 			<span data-domain></span> tab.
 		</p>
-		<p data-for="site" class="muted">
-			Once allowed, agents can read pages, click, type, attach files and
-			navigate on
-			<span data-domain></span> without asking again. Purchases and sign-ins
-			happen as you.
-		</p>
-		<p data-for="screenshots" hidden>
-			An agent ran <code>assist browser screenshot</code> on your
-			<span data-domain></span> tab.
-		</p>
-		<p data-for="screenshots" class="muted" hidden>
-			Once allowed, agents can take screenshots of GitHub, Azure DevOps, http://
-			pages and sites you allow one by one, without asking again. Firefox may
-			ask about all websites, because capturing a tab needs that access.
+		<p class="muted">
+			Once allowed, agents can read pages, click, type, attach files, navigate
+			and take screenshots on <span data-domain></span> without asking again.
+			Purchases and sign-ins happen as you.
 		</p>
 		<div class="grow"></div>
 		<p class="muted small">
@@ -159,10 +148,7 @@
 		</p>
 		<div class="actions">
 			<button type="button" data-deny>Deny</button>
-			<button type="button" data-allow>
-				<span data-for="site">Allow <span data-domain></span></span>
-				<span data-for="screenshots" hidden>Allow screenshots</span>
-			</button>
+			<button type="button" data-allow>Allow <span data-domain></span></button>
 		</div>
 		<script src="grant.js"></script>
 	</body>

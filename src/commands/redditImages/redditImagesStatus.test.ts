@@ -75,7 +75,6 @@ it("reports stored and unserved images, and a block with how to clear it", () =>
 			screenshot: {
 				path: null,
 				missing: "an image download caused the pause, not a page",
-				allowCommand: null,
 			},
 		},
 	});

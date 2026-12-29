@@ -1,4 +1,5 @@
 import { askAgentBrowser } from "./askAgentBrowser";
+import { captureRefusal } from "./captureRefusal";
 import { DOING } from "./constants";
 import type { PageCapture } from "./failureScreenshot";
 import { imageSize } from "./imageSize";
@@ -24,22 +25,10 @@ async function captureTab(
 	});
 	const url = tabs.find(({ id }) => id === tabId)?.url;
 	if (!url || !isSamePage(url, pageUrl)) return changed;
-	// why: a screenshot would ask the user for whichever of these is not allowed yet, and wait for the answer
-	const { siteAccess, screenshots } = await askAgentBrowser(server, {
-		op: "status",
-		url,
-	});
-	if (siteAccess !== "granted")
-		return {
-			missing: "assist was not allowed on the page's site in the agent browser",
-		};
-	if (screenshots === undefined)
-		return {
-			missing:
-				"the agent browser's assist extension did not say whether screenshots are allowed, so update it with `assist browser open`",
-		};
-	if (!screenshots)
-		return { missing: "screenshots were not allowed in the agent browser" };
+	// why: a screenshot would ask the user for a site not allowed yet, and wait for the answer
+	const status = await askAgentBrowser(server, { op: "status", url });
+	const refusal = captureRefusal(status);
+	if (refusal) return refusal;
 	const { tabUrl, png } = await askAgentBrowser(server, {
 		op: "screenshot",
 		url,

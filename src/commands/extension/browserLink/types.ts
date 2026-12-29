@@ -189,10 +189,10 @@ export type ProbeResults = {
 		contentScript: boolean;
 		siteAccess?: SiteAccess;
 		noWindow?: boolean;
-		/** Whether Firefox has granted every site, which allowing a site from outside Firefox needs. Older extensions leave it out. */
+		/** Whether Firefox has granted every site, which screenshots and allowing a site from outside Firefox need. Older extensions leave it out. */
 		allSites?: boolean;
-		/** Whether a screenshot can be taken without asking the user. Older extensions leave it out. */
-		screenshots?: boolean;
+		/** Whether a screenshot asks only for the site. Older extensions leave it out, and can ask for screenshots too. */
+		screenshotsFollowSite?: boolean;
 		login?: TabLogin;
 		/** Read only by an older assist. */
 		signinForm?: boolean;
@@ -310,7 +310,7 @@ export type ShowPromptMessage = {
 	raise?: RaiseOffer;
 };
 
-/** `allow` is for site and screenshot prompts, `run` and `allow-hour` for scripts. `close` leaves the request unanswered. */
+/** `allow` is for site prompts, `run` and `allow-hour` for scripts. `close` leaves the request unanswered. */
 export type PromptAnswer = "allow" | "run" | "allow-hour" | "deny" | "close";
 
 /** Answers the prompt that the request `prompt` waits on, without a click in Firefox. */

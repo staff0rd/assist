@@ -2,11 +2,7 @@ import { extensionRuntime } from "../sendToAssist/extensionRuntime";
 import { recordGrant } from "./recordGrant";
 import { siteOrigin } from "./siteOrigin";
 import { sitePermissions } from "./sitePermissions";
-import {
-	SCREENSHOT_ORIGIN,
-	SITE_GRANT_TYPE,
-	type SiteGrantMessage,
-} from "./types";
+import { SITE_GRANT_TYPE, type SiteGrantMessage } from "./types";
 import { keepBackgroundAwake } from "./keepBackgroundAwake";
 import { showGrantSubject } from "./showGrantSubject";
 
@@ -26,20 +22,15 @@ export function grantPage(root: Document = document): void {
 	const deny = root.querySelector<HTMLButtonElement>("[data-deny]");
 	if (!domain || !id || !allow || !deny) return;
 	keepBackgroundAwake();
-	const screenshots = params.get("for") === "screenshots";
-	showGrantSubject(root, domain, screenshots, params.get("tab"));
+	showGrantSubject(root, domain, params.get("tab"));
 	allow.addEventListener("click", () => {
 		const request = sitePermissions()?.request({
-			origins: [screenshots ? SCREENSHOT_ORIGIN : siteOrigin(domain)],
+			origins: [siteOrigin(domain)],
 		});
 		void (request ?? Promise.resolve(false))
 			.catch(() => false)
 			.then(async (allowed) => {
-				if (allowed)
-					await recordGrant({
-						domain,
-						subject: screenshots ? "screenshots" : "site",
-					});
+				if (allowed) await recordGrant(domain);
 				await answer(id, allowed);
 			});
 	});

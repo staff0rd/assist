@@ -12,7 +12,7 @@ export async function describeAsk(
 ): Promise<PromptAsk> {
 	const [tab, remote] = await Promise.all([
 		findTab(api, request.tabId).catch(() => undefined),
-		canAllowRemotely(api, request),
+		canAllowRemotely(api),
 	]);
 	return { domain: request.domain, tab: tab?.title, remote };
 }

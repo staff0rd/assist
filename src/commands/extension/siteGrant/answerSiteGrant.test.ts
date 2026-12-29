@@ -8,7 +8,7 @@ type Message = Record<string, unknown> & { type: string; id: string };
 
 function setup(origins = ["<all_urls>"], op = "read") {
 	const stored: Record<string, unknown> = {
-		siteGrants: op === "screenshot" ? { "unsplash.com": 1 } : {},
+		siteGrants: {},
 		siteGrantsImported: true,
 	};
 	const held = [...origins];
@@ -17,7 +17,6 @@ function setup(origins = ["<all_urls>"], op = "read") {
 	const replies: Message[] = [];
 	const tabClosed: ((id: number) => void)[] = [];
 	const windowClosed: ((id: number) => void)[] = [];
-	const revoked: ((change: { origins: string[] }) => void)[] = [];
 	const captureTab = vi.fn().mockResolvedValue("data:image/png;base64,iVBO");
 	const create = vi.fn().mockResolvedValue({ id: 99 });
 	const remove = vi.fn().mockResolvedValue(undefined);
@@ -61,10 +60,6 @@ function setup(origins = ["<all_urls>"], op = "read") {
 			contains: async ({ origins }: { origins?: string[] }) =>
 				origins?.every((origin) => held.includes(origin)) ?? false,
 			getAll: async () => ({ origins: held }),
-			onRemoved: {
-				addListener: (l: (change: { origins: string[] }) => void) =>
-					revoked.push(l),
-			},
 		},
 		storage: {
 			local: {
@@ -90,12 +85,9 @@ function setup(origins = ["<all_urls>"], op = "read") {
 		});
 	return {
 		page,
+		receive,
 		held,
 		captureTab,
-		revokeAll: () => {
-			held.length = 0;
-			for (const l of revoked) l({ origins: ["<all_urls>"] });
-		},
 		stored,
 		create,
 		remove,
@@ -222,15 +214,8 @@ describe("answering a site request from outside Firefox", () => {
 		expect(remove).toHaveBeenCalledWith(99);
 	});
 
-	it.each([
-		["the profile lacks all sites", [], "read"],
-		[
-			"screenshots need the permission itself",
-			["https://*.unsplash.com/*"],
-			"screenshot",
-		],
-	])("will not allow when %s", async (_why, origins, op) => {
-		const { request, replies, answer, stored } = setup(origins, op);
+	it("will not allow when the profile lacks all sites", async () => {
+		const { request, replies, answer, stored } = setup([]);
 		const before = { ...stored };
 		await request("r1");
 		expect(replies.find((r) => r.state === "waiting")).toMatchObject({
@@ -269,51 +254,30 @@ describe("answering a site request from outside Firefox", () => {
 		await answer("r3", "deny");
 	});
 
-	describe("for a screenshot, with every site held in Firefox", () => {
-		const shoot = () => setup(["<all_urls>"], "screenshot");
-
-		it("asks although the site is allowed, and captures nothing when denied", async () => {
-			const { request, replies, answer, responseTo, captureTab, stored } =
-				shoot();
-			await request("r1");
-			expect(replies[0]).toMatchObject({
-				wants: "take screenshots",
-				ask: { domain: "unsplash.com", remote: true },
-			});
-			await answer("r1", "deny");
-			expect(await responseTo("r1")).toMatchObject({
-				ok: false,
-				error: "assist was not allowed to take screenshots",
-			});
-			expect(captureTab).not.toHaveBeenCalled();
-			expect(stored).not.toHaveProperty("screenshotsAllowedAt");
-		});
-
-		it("remembers screenshots apart from sites, until all sites is taken away", async () => {
-			const firefox = shoot();
+	describe("for a screenshot of a site not allowed yet", () => {
+		it("asks only for the site, then captures it, and again without asking", async () => {
+			const firefox = setup(["<all_urls>"], "screenshot");
 			await firefox.request("r1");
 			await firefox.answer("r1", "allow");
 			expect(await firefox.responseTo("r1")).toMatchObject({ ok: true });
-			expect(firefox.stored).toEqual({
-				siteGrants: { "unsplash.com": 1 },
-				siteGrantsImported: true,
-				screenshotsAllowedAt: expect.any(Number),
-			});
-
-			firefox.page.url = "https://example.org/";
-			await firefox.request("r2");
+			firefox.receive({ type: "request", id: "r2", op: "screenshot" });
+			expect(await firefox.responseTo("r2")).toMatchObject({ ok: true });
+			expect(firefox.captureTab).toHaveBeenCalledTimes(2);
+			expect(firefox.create).toHaveBeenCalledOnce();
 			expect(
-				firefox.replies.find((r) => r.id === "r2" && r.state === "waiting"),
-			).toMatchObject({ wants: "act on example.org" });
-			await firefox.answer("r2", "deny");
-			await firefox.responseTo("r2");
-			expect(firefox.captureTab).toHaveBeenCalledOnce();
+				firefox.replies.filter((r) => r.state === "waiting"),
+			).toMatchObject([{ id: "r1", wants: "act on unsplash.com" }]);
+		});
 
-			firefox.revokeAll();
-			await vi.waitFor(() =>
-				expect(firefox.stored.screenshotsAllowedAt).toBeNull(),
-			);
-			expect(firefox.stored.siteGrants).toEqual({ "unsplash.com": 1 });
+		it("captures nothing when the site is denied", async () => {
+			const firefox = setup(["<all_urls>"], "screenshot");
+			await firefox.request("r1");
+			await firefox.answer("r1", "deny");
+			expect(await firefox.responseTo("r1")).toMatchObject({
+				ok: false,
+				error: REFUSED,
+			});
+			expect(firefox.captureTab).not.toHaveBeenCalled();
 		});
 	});
 

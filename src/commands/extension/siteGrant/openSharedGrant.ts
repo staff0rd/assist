@@ -25,7 +25,7 @@ export function openSharedGrant(
 	const onWindow = (windowId: number | undefined) => {
 		const state = windowId === undefined ? "unopened" : "opened";
 		const ms = Date.now() - startedAt;
-		onGrant?.({ state, wants: grantWants(request), ms });
+		onGrant?.({ state, wants: grantWants(request.domain), ms });
 		grant.windowId = windowId;
 		if (windowId !== undefined)
 			void raiseWindow?.({ windowId, switched: true }).catch(() => undefined);

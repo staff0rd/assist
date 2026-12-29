@@ -19,6 +19,7 @@ function allowedOn(time: number | undefined): string {
 	const date = new Date(time).toLocaleDateString(undefined, {
 		day: "numeric",
 		month: "short",
+		year: "numeric",
 	});
 	return `Allowed ${date}`;
 }

@@ -14,7 +14,7 @@ export function registerRedditImages(program: Command): void {
 	command
 		.command("read")
 		.description(
-			"Print the absolute paths of stored images, those no read has returned yet first. When fewer than --count of those are stored at --min-size or larger, first collects the missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading at most 50 a day. If there are still too few, adds the images returned longest ago. Says on stderr how many are repeated or missing and why. Exits 0 when no collection was needed, the feed was checked or a configured limit was reached, even with no image that is new or none at all; exits 1 when collection failed or is paused, even though stored images are still returned. When a person must act, such as at an interactive check, a block or a signed-in session, collection stays paused until `assist reddit-images resume`; other failures are retried by the next read that needs images. A page that fails or pauses collection is captured first when screenshots are already allowed in the agent browser; a read never asks for that",
+			"Print the absolute paths of stored images, those no read has returned yet first. When fewer than --count of those are stored at --min-size or larger, first collects the missing ones from Reddit, signed out, through the agent browser (`assist browser open`), downloading at most 50 a day. If there are still too few, adds the images returned longest ago. Says on stderr how many are repeated or missing and why. Exits 0 when no collection was needed, the feed was checked or a configured limit was reached, even with no image that is new or none at all; exits 1 when collection failed or is paused, even though stored images are still returned. When a person must act, such as at an interactive check, a block or a signed-in session, collection stays paused until `assist reddit-images resume`; other failures are retried by the next read that needs images. A page that fails or pauses collection is captured first when Reddit is an allowed site in the agent browser; a read never asks for access",
 		)
 		.option("--count <n>", "How many images to return", parseTopCount, 1)
 		.option(
@@ -41,7 +41,7 @@ export function registerRedditImages(program: Command): void {
 		)
 		.option(
 			"--json",
-			"Print the same as JSON, with a block's reason code, reason, URL, time in milliseconds, `failure` when a page caused it, and `screenshot`, and the latest page failure as `lastFailure`, whose `at` equals the block's when it caused the pause. Each `screenshot` has a `path`, or null with why as `missing` and, when they were not allowed, the command that asks for them as `allowCommand`",
+			"Print the same as JSON, with a block's reason code, reason, URL, time in milliseconds, `failure` when a page caused it, and `screenshot`, and the latest page failure as `lastFailure`, whose `at` equals the block's when it caused the pause. Each `screenshot` has a `path`, or null with why as `missing`",
 		)
 		.action(
 			lazyAction(

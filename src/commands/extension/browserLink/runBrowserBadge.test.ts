@@ -35,7 +35,7 @@ function stub(tabs: Record<string, unknown> = {}) {
 			contains: async () => true,
 			getAll: async () => ({ origins: [] }),
 		},
-		storage: { local: { get: async () => ({ screenshotsAllowedAt: 1 }) } },
+		storage: { local: { get: async () => ({}) } },
 	});
 	return calls;
 }

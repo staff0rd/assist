@@ -59,26 +59,6 @@ describe("browserStatus", () => {
 		expect(log.mock.calls.flat().join("\n")).not.toContain("all sites:");
 	});
 
-	it.each([
-		[true, "allowed on every site"],
-		[false, "not allowed"],
-		[undefined, "unknown"],
-	])(
-		"reports a screenshot permission of %s as %s",
-		async (screenshots, says) => {
-			vi.mocked(requestBrowser).mockResolvedValue({
-				ok: true,
-				version: "1.2.3",
-				browser: agent,
-				result: { tabUrl: "", contentScript: false, screenshots },
-			});
-			await browserStatus({ server: "http://localhost:3100" });
-			expect(log.mock.calls.flat().join("\n")).toContain(
-				`screenshots: ${says}`,
-			);
-		},
-	);
-
 	it("prints what the web server says the extension update waits for", async () => {
 		vi.mocked(readLocalBuild).mockResolvedValue({
 			version: "1.2.4.1",

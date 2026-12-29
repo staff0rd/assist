@@ -4,7 +4,7 @@ import { tabGrantDecision } from "../siteGrant/tabGrantDecision";
 import { activateTab } from "./activateTab";
 import { askForTabSite } from "./askForTabSite";
 import type { browserApi } from "./browserApi";
-import { findTargetTab } from "./findTargetTab";
+import { findUsableTab } from "./findUsableTab";
 import { openedTabOverlay } from "./openedTabOverlay";
 import type { RequestHooks } from "./RequestHooks";
 import { showBadgeBriefly } from "./showBadgeBriefly";
@@ -17,7 +17,7 @@ export async function resolveTargetTab(
 	request: { op: BrowserOp; url?: string; doing?: string },
 	hooks: RequestHooks,
 ): Promise<{ id: number; url: string } | (BrowserReply & { ok: false })> {
-	const tab = await findTargetTab(api, request.url, hooks.owner);
+	const tab = await findUsableTab(api, request, hooks.owner);
 	if ("ok" in tab) return tab;
 	openedTabOverlay.cancel(tab.id);
 	const decision = await tabGrantDecision(api, tab.url);

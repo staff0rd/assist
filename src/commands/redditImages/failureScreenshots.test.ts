@@ -26,7 +26,7 @@ vi.mock("./loadFeedPage", () => ({ loadFeedPage: vi.fn() }));
 
 const interactive = "<title>Prove your humanity</title>";
 const automatic = "<title>Checking your browser</title>";
-const denied = "screenshots were not allowed in the agent browser";
+const missing = "the agent browser could not capture the page";
 
 let dir: string;
 let previousExitCode: typeof process.exitCode;
@@ -85,7 +85,6 @@ it("shows the path of an owner-only file, never its bytes", async () => {
 	expect(json.lastFailure.screenshot).toEqual({
 		path,
 		missing: null,
-		allowCommand: null,
 	});
 	expect([...printed, JSON.stringify(json)].join("")).not.toMatch(
 		/PIXELS|UElYRUxT/,
@@ -104,7 +103,7 @@ it("replaces the last failure's image with the next one's", async () => {
 	await read();
 	expect(files()).toEqual(["second"]);
 	vi.setSystemTime(3_000);
-	failOn(automatic, { missing: denied });
+	failOn(automatic, { missing });
 	await read();
 	expect(files()).toEqual([]);
 });
@@ -155,20 +154,18 @@ it("keeps both images when a later failure is not the one behind the pause", asy
 	expect(files()).toEqual(["later"]);
 });
 
-it("gives the command that asks for screenshots when they were not allowed", async () => {
-	failOn(interactive, { missing: denied });
-	expect(await read()).toContain("collection failed");
-	expect(process.exitCode).toBe(1);
-	expect(await status()).toContain("assist browser screenshot --doing");
-	const { block } = await statusJson();
-	expect(block).toMatchObject({
-		code: "interactive-check",
-		screenshot: {
-			path: null,
-			missing: denied,
-			allowCommand: expect.stringContaining("assist browser screenshot"),
-		},
-	});
+it("keeps a failure saved with a reason that no longer exists", async () => {
+	failOn(interactive, { missing });
+	await read();
+	const path = join(dir, "index.json");
+	const saved = readFileSync(path, "utf8").replaceAll(
+		missing,
+		"screenshots were not allowed in the agent browser",
+	);
+	writeFileSync(path, saved);
+	const { block, lastFailure } = await statusJson();
+	expect(block.screenshot).toEqual({ path: null, missing });
+	expect(lastFailure.screenshot).toEqual({ path: null, missing });
 });
 
 it("keeps the original stop when the image cannot be saved", async () => {

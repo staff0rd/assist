@@ -1,42 +1,28 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { FEED_URL } from "./constants";
 import type { ImageIndex } from "./imageIndex";
 import { imagesDir } from "./imagesDir";
 import type { PageFailure } from "./pageFailure";
-
-const ALLOW_SCREENSHOTS = `assist browser tabs --open ${FEED_URL} --doing "Opening Reddit" && assist browser screenshot --doing "Asking to allow screenshots"`;
 
 export type ShownScreenshot = {
 	path: string | null;
 	/** Why there is no screenshot. */
 	missing: string | null;
-	/** Asks the user once to allow the screenshots of later failures. */
-	allowCommand: string | null;
 };
 
 export type ShownFailure = Omit<PageFailure, "screenshot"> & {
 	screenshot: ShownScreenshot;
 };
 
-const none = (missing: string, allowCommand: string | null = null) => ({
-	path: null,
-	missing,
-	allowCommand,
-});
+const none = (missing: string) => ({ path: null, missing });
 
 function showScreenshot({ screenshot }: PageFailure): ShownScreenshot {
 	if (!screenshot)
 		return none("the failure was saved before screenshots were kept");
-	if ("missing" in screenshot) {
-		const { missing } = screenshot;
-		const denied =
-			missing === "screenshots were not allowed in the agent browser";
-		return none(missing, denied ? ALLOW_SCREENSHOTS : null);
-	}
+	if ("missing" in screenshot) return none(screenshot.missing);
 	const path = join(imagesDir(), screenshot.file);
 	if (!existsSync(path)) return none("its file is no longer there");
-	return { path, missing: null, allowCommand: null };
+	return { path, missing: null };
 }
 
 /** A stored failure as it is printed, with where its screenshot is. */

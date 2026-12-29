@@ -17,9 +17,8 @@ export async function requestSiteGrant(
 	request: GrantRequest,
 	hooks: RequestHooks,
 ): Promise<SiteGrantOutcome> {
-	const { domain, subject } = request;
-	const key = subject === "site" ? domain : subject;
-	const wants = grantWants(request);
+	const { domain } = request;
+	const wants = grantWants(domain);
 	const ask = await describeAsk(api, request);
 
 	const end = createGrantEnd(
@@ -31,16 +30,16 @@ export async function requestSiteGrant(
 		if (given === "close") return end.close();
 		if (given !== "allow" && given !== "deny")
 			throw new Error("that answer is only for a script");
-		const open = sharedGrants.get(key);
+		const open = sharedGrants.get(domain);
 		if (!open) throw new Error("the prompt was already answered");
 		await answerSiteGrant(api, open.id, request, given === "allow");
 	};
 	const locate = () => {
-		const open = sharedGrants.get(key);
+		const open = sharedGrants.get(domain);
 		if (open?.windowId === undefined) return undefined;
 		return { windowId: open.windowId, overTabId: open.tabId };
 	};
 	return reportPrompt(hooks, { wants, ask, locate, answer }, () =>
-		sharedGrants.join(api, key, request, hooks, end.ended),
+		sharedGrants.join(api, domain, request, hooks, end.ended),
 	).finally(end.stop);
 }

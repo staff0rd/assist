@@ -31,7 +31,7 @@ export async function runOnPage(
 	if (request.op === "screenshot" || request.op === "console") {
 		await sendBadge(api, tab.id, "show", request.doing);
 		return request.op === "screenshot"
-			? captureScreenshot(api, tab, hooks)
+			? captureScreenshot(api, tab)
 			: answerConsoleRequest(request, { tabs: [tab], tabUrl: tab.url });
 	}
 	if (request.op === "navigate") return navigateWithBadge(api, tab, request);

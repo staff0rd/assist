@@ -13,10 +13,10 @@ export async function answerSiteGrant(
 	request: GrantRequest,
 	allowed: boolean,
 ): Promise<void> {
-	if (allowed && !(await canAllowRemotely(api, request)))
+	if (allowed && !(await canAllowRemotely(api)))
 		throw new Error("this has to be allowed in Firefox");
 	const settle = claimSiteGrant(grantId);
 	if (!settle) throw new Error("the prompt was already answered");
 	if (!allowed) return settle("denied");
-	await recordGrant(request).finally(() => settle("allowed"));
+	await recordGrant(request.domain).finally(() => settle("allowed"));
 }

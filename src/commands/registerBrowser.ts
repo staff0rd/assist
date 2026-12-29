@@ -14,7 +14,7 @@ export function registerBrowser(program: Command): void {
 	const browser = program
 		.command("browser")
 		.description(
-			"Drive the Firefox profile kept for agents through the assist extension, relayed by the assist web server. `assist browser open` starts it; other connected browsers are reached only with --browser. When a command needs the user's permission for a site, a screenshot or a script, it asks in Firefox. In an assist web session it also asks in the session's preview pane, with no time limit: the command exits with 75 at once, and its output and exit code arrive as the session's next message once the user answers. Elsewhere it waits up to 2 minutes for an answer in Firefox",
+			"Drive the Firefox profile kept for agents through the assist extension, relayed by the assist web server. `assist browser open` starts it; other connected browsers are reached only with --browser. When a command needs the user's permission for a site or a script, it asks in Firefox. In an assist web session it also asks in the session's preview pane, with no time limit: the command exits with 75 at once, and its output and exit code arrive as the session's next message once the user answers. Elsewhere it waits up to 2 minutes for an answer in Firefox",
 		);
 
 	configHelp(browser, browserConfigHelp);

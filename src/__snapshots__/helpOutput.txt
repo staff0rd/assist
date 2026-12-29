@@ -115,9 +115,9 @@ Commands:
                                          assist extension, relayed by the assist web server. `assist
                                          browser open` starts it; other connected browsers are
                                          reached only with --browser. When a command needs the
-                                         user's permission for a site, a screenshot or a script, it
-                                         asks in Firefox. In an assist web session it also asks in
-                                         the session's preview pane, with no time limit: the command
+                                         user's permission for a site or a script, it asks in
+                                         Firefox. In an assist web session it also asks in the
+                                         session's preview pane, with no time limit: the command
                                          exits with 75 at once, and its output and exit code arrive
                                          as the session's next message once the user answers.
                                          Elsewhere it waits up to 2 minutes for an answer in Firefox
@@ -1791,8 +1791,8 @@ Commands:
                     still returned. When a person must act, such as at an interactive check, a block
                     or a signed-in session, collection stays paused until `assist reddit-images
                     resume`; other failures are retried by the next read that needs images. A page
-                    that fails or pauses collection is captured first when screenshots are already
-                    allowed in the agent browser; a read never asks for that
+                    that fails or pauses collection is captured first when Reddit is an allowed site
+                    in the agent browser; a read never asks for access
   status [options]  Show how many images of at least 800 pixels on the short side are stored, how
                     many of those no read has returned yet, how many smaller ones are stored,
                     today's downloads against the daily limit, the latest page failure with its
@@ -1823,8 +1823,8 @@ limit was reached, even with no image that is new or none at all; exits 1 when c
 is paused, even though stored images are still returned. When a person must act, such as at an
 interactive check, a block or a signed-in session, collection stays paused until `assist
 reddit-images resume`; other failures are retried by the next read that needs images. A page that
-fails or pauses collection is captured first when screenshots are already allowed in the agent
-browser; a read never asks for that
+fails or pauses collection is captured first when Reddit is an allowed site in the agent browser; a
+read never asks for access
 
 Options:
   --count <n>          How many images to return (default: 1)
@@ -1854,8 +1854,7 @@ Options:
   --json      Print the same as JSON, with a block's reason code, reason, URL, time in milliseconds,
               `failure` when a page caused it, and `screenshot`, and the latest page failure as
               `lastFailure`, whose `at` equals the block's when it caused the pause. Each
-              `screenshot` has a `path`, or null with why as `missing` and, when they were not
-              allowed, the command that asks for them as `allowCommand`
+              `screenshot` has a `path`, or null with why as `missing`
   -h, --help  display help for command
 
 === assist reddit-images view --help
@@ -3543,10 +3542,10 @@ Usage: assist browser [options] [command]
 
 Drive the Firefox profile kept for agents through the assist extension, relayed by the assist web
 server. `assist browser open` starts it; other connected browsers are reached only with --browser.
-When a command needs the user's permission for a site, a screenshot or a script, it asks in Firefox.
-In an assist web session it also asks in the session's preview pane, with no time limit: the command
-exits with 75 at once, and its output and exit code arrive as the session's next message once the
-user answers. Elsewhere it waits up to 2 minutes for an answer in Firefox
+When a command needs the user's permission for a site or a script, it asks in Firefox. In an assist
+web session it also asks in the session's preview pane, with no time limit: the command exits with
+75 at once, and its output and exit code arrive as the session's next message once the user answers.
+Elsewhere it waits up to 2 minutes for an answer in Firefox
 
 Options:
   -h, --help                     display help for command
@@ -3557,8 +3556,7 @@ Commands:
                                  newer packed extension is waiting to be installed in the agent
                                  profile and what it waits for, or that installing it failed, and
                                  whether the agent profile has the Firefox permission for all sites,
-                                 which allowing a site from the preview pane needs, and whether
-                                 screenshots are allowed, which is one permission for every site
+                                 which screenshots and allowing a site from the preview pane need
   open [options]                 Start the Firefox profile kept for agents, creating it if it is
                                  missing, wait for its assist extension to connect, and for a newer
                                  packed one to install, and print its status. Opens nothing when
@@ -3639,8 +3637,7 @@ Usage: assist browser status [options]
 Print the connected extension's version, the target tab's URL and whether the assist content script
 runs there. Also says when a newer packed extension is waiting to be installed in the agent profile
 and what it waits for, or that installing it failed, and whether the agent profile has the Firefox
-permission for all sites, which allowing a site from the preview pane needs, and whether screenshots
-are allowed, which is one permission for every site
+permission for all sites, which screenshots and allowing a site from the preview pane need
 
 Options:
   --url <substring>  Target the most recently active tab whose URL contains this, instead of the

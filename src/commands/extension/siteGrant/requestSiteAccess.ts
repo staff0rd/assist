@@ -12,7 +12,7 @@ export async function requestSiteAccess(
 	{ domain, tabId }: { domain: string; tabId: number },
 	hooks: RequestHooks,
 ): Promise<string | undefined> {
-	const request: GrantRequest = { domain, subject: "site", tabId };
+	const request: GrantRequest = { domain, tabId };
 	const outcome = await requestSiteGrant(api, request, hooks);
-	return grantRefusal(outcome, grantWants(request));
+	return grantRefusal(outcome, grantWants(domain));
 }

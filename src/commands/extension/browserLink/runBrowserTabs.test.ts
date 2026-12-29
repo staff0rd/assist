@@ -18,7 +18,7 @@ const shop = {
 function stub(
 	tabs: Record<string, unknown>,
 	windows: Record<string, unknown> = {},
-	{ allSites = true, screenshotsAllowed = true } = {},
+	{ allSites = true } = {},
 ) {
 	vi.stubGlobal("browser", {
 		runtime: {
@@ -34,8 +34,7 @@ function stub(
 		},
 		storage: {
 			local: {
-				get: async () =>
-					screenshotsAllowed ? { screenshotsAllowedAt: 1 } : {},
+				get: async () => ({}),
 				set: async () => undefined,
 			},
 		},
@@ -71,27 +70,19 @@ describe("runBrowserRequest screenshot", () => {
 		});
 	});
 
-	it.each([
-		[
-			"Firefox has every site but the user never allowed screenshots",
-			{ screenshotsAllowed: false },
-		],
-		["Firefox took <all_urls> away", { allSites: false }],
-	])(
-		"opens the screenshots grant window before capturing when %s",
-		async (_when, state) => {
+	it.each([github.url, shop.url])(
+		"fails on %s without asking when Firefox took <all_urls> away",
+		async (url) => {
 			const captureTab = vi.fn();
-			const create = vi.fn().mockResolvedValue({ id: undefined });
-			stub({ captureTab }, { create }, state);
+			const create = vi.fn();
+			stub({ captureTab }, { create }, { allSites: false });
 			await expect(
-				runBrowserRequest({ op: "screenshot" }),
+				runBrowserRequest({ op: "screenshot", url }),
 			).resolves.toMatchObject({
 				ok: false,
-				error: expect.stringContaining("did not open the window"),
+				error: expect.stringContaining("Permissions tab in about:addons"),
 			});
-			expect(create.mock.calls[0][0].url).toMatch(
-				/^moz-extension:\/\/x\/grant\.html\?domain=github\.com&id=.+&for=screenshots&tab=a%2Fb$/,
-			);
+			expect(create).not.toHaveBeenCalled();
 			expect(captureTab).not.toHaveBeenCalled();
 		},
 	);
@@ -104,24 +95,6 @@ describe("runBrowserRequest screenshot", () => {
 			ok: false,
 			error: expect.stringContaining("unavailable"),
 		});
-	});
-});
-
-describe("runBrowserRequest status", () => {
-	afterEach(() => vi.unstubAllGlobals());
-
-	it.each([
-		[true, {}],
-		[false, { screenshotsAllowed: false }],
-		[false, { allSites: false }],
-	])("says screenshots are allowed: %s, given %o", async (allowed, state) => {
-		const create = vi.fn();
-		stub({ sendMessage: async () => ({ running: true }) }, { create }, state);
-		await expect(runBrowserRequest({ op: "status" })).resolves.toMatchObject({
-			ok: true,
-			result: { screenshots: allowed },
-		});
-		expect(create).not.toHaveBeenCalled();
 	});
 });
 

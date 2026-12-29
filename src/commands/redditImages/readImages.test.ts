@@ -472,7 +472,6 @@ it("retains only safe challenge evidence after the tab closes and after resume",
 		screenshot: {
 			path: null,
 			missing: "no page was loaded",
-			allowCommand: null,
 		},
 	};
 	expect(result.shortfall?.failure).toEqual(shown);

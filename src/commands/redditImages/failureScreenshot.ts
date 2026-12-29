@@ -6,8 +6,8 @@ export const FAILURE_FILE = /^failure-\d+\.png$/;
 const missingScreenshot = z.enum([
 	"no page was loaded",
 	"assist was not allowed on the page's site in the agent browser",
-	"screenshots were not allowed in the agent browser",
-	"the agent browser's assist extension did not say whether screenshots are allowed, so update it with `assist browser open`",
+	"Firefox does not let the agent browser's assist extension access all websites",
+	"the agent browser's assist extension is too old to take one without asking, so update it with `assist browser open`",
 	"the page changed before it could be captured",
 	"the agent browser could not capture the page",
 	"the agent browser returned an unusable image",
@@ -16,7 +16,12 @@ const missingScreenshot = z.enum([
 
 export const failureScreenshot = z.union([
 	z.object({ file: z.string().regex(FAILURE_FILE) }),
-	z.object({ missing: missingScreenshot }),
+	z.object({
+		// why: failures saved by an earlier version can hold a reason that no longer exists
+		missing: missingScreenshot.catch(
+			"the agent browser could not capture the page",
+		),
+	}),
 ]);
 
 export type FailureScreenshot = z.infer<typeof failureScreenshot>;
