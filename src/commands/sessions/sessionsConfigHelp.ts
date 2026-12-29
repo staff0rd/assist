@@ -74,7 +74,7 @@ export const sessionsConfigHelp: ConfigHelpEntry[] = [
 	{
 		key: "worktree.trunk",
 		setter: "assist config set worktree.trunk true --repo",
-		note: "trunk-based: a worktree's branch tracks origin/<the clone's branch> so commits land on the mainline (default off: a worktree starts off the remote default with no mainline tracking, so the session raises its own branch and PR)",
+		note: "trunk-based: a worktree's branch tracks origin/<the clone's branch>, or that branch's upstream on origin when origin has no branch of that name, so commits land on the mainline (default off: a worktree starts off the remote default with no mainline tracking, so the session raises its own branch and PR)",
 	},
 	{
 		key: "worktree.root",
