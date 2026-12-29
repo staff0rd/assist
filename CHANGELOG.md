@@ -1,3 +1,10 @@
+## [0.1452.2](https://github.com/staff0rd/assist/compare/v0.1452.1...v0.1452.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* remove the All sites option ([6638c3a](https://github.com/staff0rd/assist/commit/6638c3ac581fc06d4260e852ddc97df29a436ff2))
+
 ## [0.1452.1](https://github.com/staff0rd/assist/compare/v0.1452.0...v0.1452.1) (2026-12-29)
 
 
