@@ -1,3 +1,15 @@
+# [0.1462.0](https://github.com/staff0rd/assist/compare/v0.1461.3...v0.1462.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* label dismissed sessions closing ([c697502](https://github.com/staff0rd/assist/commit/c697502ef4a9cdec1aa189726ba93f67c0058d43))
+
+
+### Features
+
+* show phase count in top bar ([5aa3c04](https://github.com/staff0rd/assist/commit/5aa3c04db111a8d5c4cc1ce33e17822b5f7df6b4))
+
 ## [0.1461.3](https://github.com/staff0rd/assist/compare/v0.1461.2...v0.1461.3) (2026-12-30)
 
 
