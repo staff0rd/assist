@@ -1,0 +1,40 @@
+Review a docs site's uncommitted changes in its dev server: added, removed and reworded text is marked, changed pages are listed, and selected text can be sent as a comment to the live session.
+
+Needs an Astro Starlight site that uses the satteri markdown processor (@astrojs/markdown-satteri), in a git repo.
+
+1. Add a run entry in the "docs" server group for the site's dev script. assist run sets ASSIST_DOCS_REVIEW only for entries with "server: docs":
+
+     assist run add docs pnpm dev --cwd packages/docs --port 4321 --server docs
+
+   which writes this to assist.yml:
+
+     run:
+       - name: docs
+         command: pnpm
+         args:
+           - dev
+         cwd: packages/docs
+         server: docs
+         port: 4321
+
+   Change the command, folder and port to the site's own.
+
+2. Add the plugin to the starlight({ ... }) options in the site's Astro config:
+
+     plugins: process.env.ASSIST_DOCS_REVIEW
+       ? [(await import(process.env.ASSIST_DOCS_REVIEW)).default({ pages: "../../docs/guide" })]
+       : [],
+
+   If the site already has plugins, spread this list after them. Keep the ASSIST_DOCS_REVIEW check: without the variable nothing loads, so Docker and CI builds need no assist install.
+
+3. Set pages to the folder that holds the site's pages, relative to the Astro root (the folder with the Astro config). Leave it out when the pages are in src/content/docs, the default.
+
+4. Add --force to the site's dev script. Astro caches rendered pages, so without it marks can stay after a commit:
+
+     "dev": "astro dev --force"
+
+5. Start the preview with "assist run docs", or from the dashboard. Starting the dev script directly shows no review.
+
+Restart the preview after updating assist: a running preview keeps the plugin it started with.
+
+Marks appear only in astro dev, never in a production build. Changed .mdx pages are listed but their text is not marked.

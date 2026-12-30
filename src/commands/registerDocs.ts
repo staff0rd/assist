@@ -7,7 +7,20 @@ export function registerDocs(parent: Command): void {
 	const docs = parent
 		.command("docs")
 		.description(
-			"Human-in-the-loop approval to unlock docs pages and screenshots for a backlog item phase",
+			"Set up docs review for a site, and approve docs changes for a backlog item phase",
+		)
+		.addHelpText(
+			"after",
+			"\nTo mark uncommitted changes in another repo's docs preview and comment on them,\nfollow the steps 'assist docs review-setup' prints.",
+		);
+
+	docs
+		.command("review-setup")
+		.description(
+			"Print how to turn on docs review in a Starlight site's dev server",
+		)
+		.action(
+			lazyAction(() => import("./docs/docsReviewSetup"), "docsReviewSetup"),
 		);
 
 	internalCommand(

@@ -42,6 +42,10 @@ export default defineConfig({
 		cpSync("src/commands/deploy", `${STAGING}/commands/deploy`, {
 			recursive: true,
 		});
+		cpSync(
+			"src/commands/docs/docsReviewSetup.txt",
+			`${STAGING}/commands/docs/docsReviewSetup.txt`,
+		);
 		cpSync("netcap-extension", `${STAGING}/commands/netcap/netcap-extension`, {
 			recursive: true,
 		});

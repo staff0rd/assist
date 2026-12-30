@@ -56,6 +56,8 @@ export const runAddHelpText = [
 	"These flags are taken from anywhere after <command>; to pass one to the command itself, quote the whole command:",
 	'  assist run add build "pnpm --filter web build"',
 	"",
+	"--server docs also turns on docs review in a Starlight site set up for it; 'assist docs review-setup' prints the steps.",
+	"",
 	"--param <spec> appends params in order; each fills the next arg given to assist run:",
 	"  <name>            optional, omitted when not given",
 	"  <name>!           required, assist run fails when it is missing",

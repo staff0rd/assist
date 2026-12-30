@@ -98,8 +98,8 @@ Commands:
                                          checkout tree
   rules                                  Read and write the CLAUDE.md rules in scope for a path
   devlog                                 Development log utilities
-  docs                                   Human-in-the-loop approval to unlock docs pages and
-                                         screenshots for a backlog item phase
+  docs                                   Set up docs review for a site, and approve docs changes for
+                                         a backlog item phase
   deploy                                 Netlify deployment utilities
   complexity [pattern]                   Analyze TypeScript code complexity metrics
   dotnet                                 .NET project utilities
@@ -501,6 +501,8 @@ Options go after <command>. --server and --repo take the next argument as their 
   assist run add dev npm run dev --env PORT=3000 --server --port 3000 --repo
 These flags are taken from anywhere after <command>; to pass one to the command itself, quote the whole command:
   assist run add build "pnpm --filter web build"
+
+--server docs also turns on docs review in a Starlight site set up for it; 'assist docs review-setup' prints the steps.
 
 --param <spec> appends params in order; each fills the next arg given to assist run:
   <name>            optional, omitted when not given
@@ -3243,17 +3245,29 @@ Options:
 === assist docs --help
 Usage: assist docs [options] [command]
 
-Human-in-the-loop approval to unlock docs pages and screenshots for a backlog item phase
+Set up docs review for a site, and approve docs changes for a backlog item phase
 
 Options:
   -h, --help      display help for command
 
 Commands:
+  review-setup    Print how to turn on docs review in a Starlight site's dev server
   unlock          Page a human with a pin to unlock docs changes for this session's backlog item
                   phase
   confirm <pin>   Confirm a pin from 'docs unlock' to approve docs changes for that backlog item
                   phase
   help [command]  display help for command
+
+To mark uncommitted changes in another repo's docs preview and comment on them,
+follow the steps 'assist docs review-setup' prints.
+
+=== assist docs review-setup --help
+Usage: assist docs review-setup [options]
+
+Print how to turn on docs review in a Starlight site's dev server
+
+Options:
+  -h, --help  display help for command
 
 === assist docs unlock --help
 Usage: assist docs unlock [options]

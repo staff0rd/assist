@@ -48,6 +48,7 @@ assist config list
 assist extension
 assist coverage
 assist daemon status
+assist docs review-setup
 assist dotnet
 assist github issue fix-structure
 assist inbox list
