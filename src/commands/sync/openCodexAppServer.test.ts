@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../shared/harnesses", () => ({
-	harnesses: { codex: { command: process.execPath } },
+	harnesses: { codex: { command: "node" } },
 }));
 
 import { CodexRpcError } from "./CodexRpcError";

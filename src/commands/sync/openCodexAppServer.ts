@@ -1,12 +1,11 @@
-import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { harnesses } from "../../shared/harnesses";
 import { CodexRpcError } from "./CodexRpcError";
 import {
 	type CodexAppServer,
 	createCodexRpcClient,
 } from "./createCodexRpcClient";
 import { type PendingCodexCall, routeCodexRpcLine } from "./routeCodexRpcLine";
+import { spawnCodexAppServer } from "./spawnCodexAppServer";
 import { watchCodexAppServer } from "./watchCodexAppServer";
 
 const TIMEOUT_MS = 20_000;
@@ -14,10 +13,7 @@ const TIMEOUT_MS = 20_000;
 export async function openCodexAppServer(
 	homeDir: string,
 ): Promise<CodexAppServer> {
-	const child = spawn(harnesses.codex.command, ["app-server"], {
-		env: { ...process.env, CODEX_HOME: homeDir },
-		stdio: ["pipe", "pipe", "pipe"],
-	});
+	const child = spawnCodexAppServer(homeDir);
 	const pending = new Map<number, PendingCodexCall>();
 	const failAll = (error: Error) => {
 		for (const entry of pending.values()) entry.reject(error);

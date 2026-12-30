@@ -1,5 +1,6 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import type { PendingCodexCall } from "./routeCodexRpcLine";
+import { stopCodexAppServer } from "./stopCodexAppServer";
 
 export type CodexAppServer = {
 	call<T>(method: string, params: unknown): Promise<T>;
@@ -28,7 +29,7 @@ export function createCodexRpcClient(
 			clearTimeout(timer);
 			child.removeAllListeners("exit");
 			child.stdin.end();
-			child.kill();
+			stopCodexAppServer(child);
 		},
 	};
 }
