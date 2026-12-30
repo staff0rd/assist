@@ -1,8 +1,7 @@
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import { useEffect, useRef } from "react";
-import { sessionPhaseCaption } from "./SessionTopBarCaptions/sessionPhaseCaption";
 import { SessionTopBarIds } from "./SessionTopBarCaptions/SessionTopBarIds";
+import { SessionTopBarPhase } from "./SessionTopBarCaptions/SessionTopBarPhase";
 import { SessionTopBarStatus } from "./SessionTopBarCaptions/SessionTopBarStatus";
 import { SessionTopBarTitle } from "./SessionTopBarCaptions/SessionTopBarTitle";
 import type { SessionInfo } from "../../../../../../types";
@@ -24,15 +23,6 @@ const rowSx = {
 	gap: 1,
 } as const;
 
-const phaseSx = {
-	color: "text.secondary",
-	fontSize: "0.875rem",
-	minWidth: 0,
-	overflow: "hidden",
-	textOverflow: "ellipsis",
-	whiteSpace: "nowrap",
-} as const;
-
 export function SessionTopBarCaptions({
 	session,
 	minWidth,
@@ -46,7 +36,6 @@ export function SessionTopBarCaptions({
 }) {
 	const rowRef = useRef<HTMLDivElement>(null);
 	const { width, collapsed } = useIdentityLayout(rowRef, budget);
-	const caption = sessionPhaseCaption(session);
 
 	useEffect(() => onIdentityWidth(width), [width, onIdentityWidth]);
 
@@ -57,7 +46,7 @@ export function SessionTopBarCaptions({
 				<SessionTopBarStatus session={session} />
 			</Box>
 			<SessionTopBarTitle session={session} />
-			{caption && <Typography sx={phaseSx}>{caption}</Typography>}
+			<SessionTopBarPhase session={session} />
 		</Box>
 	);
 }

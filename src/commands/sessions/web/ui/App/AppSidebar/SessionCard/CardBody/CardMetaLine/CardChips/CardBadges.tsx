@@ -1,23 +1,15 @@
 import Box from "@mui/material/Box";
 import { BrowserBadge } from "./CardBadges/BrowserBadge";
 import { CloneBadge } from "./CardBadges/CloneBadge";
-import { reviewPhaseBadgeSx } from "../../../../../../designSystem/reviewPhaseBadgeSx";
 import { tokenBadgeSx } from "../../../../../../designSystem/tokenBadgeSx";
 import { displayStatus } from "../../../../../../displayStatus";
 import { NodeBadge } from "../../../../NodeBadge";
+import { ReviewPhaseBadge } from "../../../../../ReviewPhaseBadge";
 import { ServingChip } from "./CardBadges/ServingChip";
 import type { SessionInfo } from "../../../../../../types";
 import { useCloneBadgeContext } from "../../../../useCloneBadgeContext";
 
 const checkBadgeSx = tokenBadgeSx("check");
-
-function ReviewPhaseBadge({ label }: { label: string }) {
-	return (
-		<Box component="span" sx={reviewPhaseBadgeSx}>
-			{label}
-		</Box>
-	);
-}
 
 export function CardBadges({ session }: { session: SessionInfo }) {
 	const badgeClone = useCloneBadgeContext().has(session.id);

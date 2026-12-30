@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ReviewPhaseBadge } from "../../../../ReviewPhaseBadge";
 import { SessionTopBar } from "./SessionTopBar";
 import type { SessionInfo } from "../../../../../types";
 import { StarredSessionsProvider } from "../../../../useStarredSessions";
@@ -276,6 +277,84 @@ describe("SessionTopBar", () => {
 		expect(titleRow).not.toBe(idRow);
 		expect(titleRow?.parentElement).toBe(idRow?.parentElement);
 		expect(phase.parentElement).toBe(idRow?.parentElement);
+	});
+});
+
+describe("SessionTopBar phase count", () => {
+	function renderPhase(
+		activity: Partial<NonNullable<SessionInfo["activity"]>>,
+		info: Partial<SessionInfo> = {},
+	) {
+		renderTopBar(
+			makeSessionInfo({
+				activity: {
+					kind: "backlog",
+					startedAt: 0,
+					phaseName: "Wire it up",
+					...activity,
+				},
+				...info,
+			}),
+		);
+	}
+
+	it("leads the phase name with a plain count while phases remain", () => {
+		renderPhase({ phase: 2, totalPhases: 4 });
+
+		expect(screen.getByTestId("top-bar-phase").textContent).toBe(
+			"2/4·Wire it up",
+		);
+		expect(getComputedStyle(screen.getByText("2/4")).borderStyle).not.toBe(
+			"solid",
+		);
+	});
+
+	it("badges the count on the final phase, without a separator", () => {
+		renderPhase({ phase: 4, totalPhases: 4, phaseName: "Review" });
+
+		expect(screen.getByTestId("top-bar-phase").textContent).toBe("4/4Review");
+		render(<ReviewPhaseBadge label="card badge" />);
+		expect(screen.getByText("4/4").className).toBe(
+			screen.getByText("card badge").className,
+		);
+	});
+
+	it("truncates the phase name and never the count", () => {
+		renderPhase({ phase: 2, totalPhases: 4 });
+
+		expect(getComputedStyle(screen.getByText("2/4")).flexShrink).toBe("0");
+		const name = getComputedStyle(screen.getByText("Wire it up"));
+		expect(name.textOverflow).toBe("ellipsis");
+		expect(name.overflow).toBe("hidden");
+	});
+
+	it("shows neither count nor phase name once finished", () => {
+		renderPhase({ phase: 4, totalPhases: 4 }, { status: "done" });
+
+		expect(screen.queryByText("4/4")).toBeNull();
+		expect(screen.queryByText("Wire it up")).toBeNull();
+	});
+
+	it.each([
+		["phase number", { totalPhases: 4 }],
+		["total", { phase: 2 }],
+		["phase number and total", {}],
+	])("shows the phase name alone without a %s", (_, activity) => {
+		renderPhase(activity);
+
+		expect(screen.getByText("Wire it up")).toBeTruthy();
+		expect(screen.queryByTestId("top-bar-phase")).toBeNull();
+		expect(screen.queryByText(/undefined|\d\/|\/\d/)).toBeNull();
+	});
+
+	it("leaves the caption of a non-backlog session alone", () => {
+		renderPhase(
+			{ kind: "command", phase: 2, totalPhases: 4 },
+			{ subtitle: "a subtitle" },
+		);
+
+		expect(screen.getByText("a subtitle")).toBeTruthy();
+		expect(screen.queryByText("2/4")).toBeNull();
 	});
 });
 
