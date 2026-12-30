@@ -1,3 +1,10 @@
+# [0.1459.0](https://github.com/staff0rd/assist/compare/v0.1458.4...v0.1459.0) (2026-12-30)
+
+
+### Features
+
+* pick harness in New session preview ([a353e7a](https://github.com/staff0rd/assist/commit/a353e7a163746f50c74889cc8b64e7f7f56c31b0))
+
 ## [0.1458.4](https://github.com/staff0rd/assist/compare/v0.1458.3...v0.1458.4) (2026-12-30)
 
 
