@@ -1,3 +1,10 @@
+# [0.1463.0](https://github.com/staff0rd/assist/compare/v0.1462.7...v0.1463.0) (2026-12-30)
+
+
+### Features
+
+* turn yolo off on user restart ([c85f89d](https://github.com/staff0rd/assist/commit/c85f89d540e2d884076e3b18eb71c02081c13249))
+
 ## [0.1462.7](https://github.com/staff0rd/assist/compare/v0.1462.6...v0.1462.7) (2026-12-30)
 
 
