@@ -1,16 +1,13 @@
 import type * as net from "node:net";
-import { connectToDaemon } from "./connectToDaemon";
+import { connectOrReport } from "./connectOrReport";
 
 const STOP_TIMEOUT_MS = 5_000;
 
 export async function stopDaemon(): Promise<void> {
-	let socket: net.Socket;
-	try {
-		socket = await connectToDaemon();
-	} catch {
-		console.log("Sessions daemon is not running");
-		return;
-	}
+	const socket = await connectOrReport(() =>
+		console.log("Sessions daemon is not running"),
+	);
+	if (!socket) return;
 
 	socket.write(`${JSON.stringify({ type: "shutdown" })}\n`);
 	if (await closedBeforeTimeout(socket)) {

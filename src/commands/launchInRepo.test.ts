@@ -36,7 +36,7 @@ vi.mock("./sessions/shared/awaitPreviewApproval", () => ({
 }));
 vi.mock("../lib/isAgentHarness", () => ({ isAgentHarness: vi.fn() }));
 vi.mock("./sessions/daemon/connectToDaemon", () => ({
-	isDaemonRunning: vi.fn(),
+	connectToDaemon: vi.fn(),
 }));
 vi.mock("./sessions/shared/requestAssistSession", () => ({
 	requestAssistSession: vi.fn(),
@@ -44,7 +44,8 @@ vi.mock("./sessions/shared/requestAssistSession", () => ({
 
 import { isAgentHarness } from "../lib/isAgentHarness";
 import { launchInRepo } from "./launchInRepo";
-import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
+import { connectToDaemon } from "./sessions/daemon/connectToDaemon";
+import { DaemonAccessDeniedError } from "./sessions/daemon/DaemonAccessDeniedError";
 import { awaitPreviewApproval } from "./sessions/shared/awaitPreviewApproval";
 import { requestAssistSession } from "./sessions/shared/requestAssistSession";
 
@@ -65,7 +66,7 @@ beforeEach(() => {
 	clone = join(state.baseDir, "target");
 	mkdirSync(join(clone, ".git"), { recursive: true });
 	mkdirSync(join(state.baseDir, "not-a-clone"));
-	vi.mocked(isDaemonRunning).mockResolvedValue(true);
+	vi.mocked(connectToDaemon).mockResolvedValue({ destroy: vi.fn() } as never);
 	vi.mocked(isAgentHarness).mockReturnValue(false);
 	vi.stubEnv("ASSIST_SESSION", "");
 	vi.stubEnv("ASSIST_SESSION_ID", "");
@@ -205,9 +206,17 @@ describe("launchInRepo", () => {
 	);
 
 	it("refuses when no daemon is running", async () => {
-		vi.mocked(isDaemonRunning).mockResolvedValue(false);
+		vi.mocked(connectToDaemon).mockRejectedValue(new Error("ENOENT"));
 		await launchInRepo("draft", { repo: "target", description: "a thing" });
 		expectRefused("No sessions daemon is running");
+	});
+
+	it("reports a denied connection instead of a missing daemon", async () => {
+		vi.mocked(connectToDaemon).mockRejectedValue(
+			new DaemonAccessDeniedError("EPERM", undefined),
+		);
+		await launchInRepo("bug", { repo: "target", description: "a thing" });
+		expectRefused("Access to the running sessions daemon was denied (EPERM)");
 	});
 
 	it("exits non-zero with the daemon's reason when it rejects the create", async () => {

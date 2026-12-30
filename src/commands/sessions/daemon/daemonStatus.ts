@@ -1,21 +1,17 @@
-import type * as net from "node:net";
 import { formatLink } from "../nodes/formatLink";
 import { queryNodes } from "../nodes/queryNodes";
-import { connectToDaemon } from "./connectToDaemon";
+import { connectOrReport } from "./connectOrReport";
 import { listDaemonPids } from "./listDaemonPids";
 import { queryDaemon } from "./queryDaemon";
 import { reportStolenSocket } from "./reportStolenSocket";
 
 export async function daemonStatus(): Promise<void> {
-	let socket: net.Socket;
-	try {
-		socket = await connectToDaemon();
-	} catch {
+	const socket = await connectOrReport(() => {
 		console.log("Sessions daemon is not running");
 		// Anything still alive cannot be reached via the socket — all strays
 		reportStrays(listDaemonPids());
-		return;
-	}
+	});
+	if (!socket) return;
 
 	const { pid, sessions } = await queryDaemon(socket);
 	socket.destroy();

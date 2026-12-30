@@ -1,3 +1,4 @@
+import { daemonDeniedMessage } from "../sessions/daemon/daemonDeniedMessage";
 import { requestDaemonReply } from "../sessions/daemon/requestDaemonReply";
 import type { AutopilotSummaryResult } from "../sessions/daemon/autopilot/recordRunSummary";
 
@@ -26,7 +27,10 @@ export async function summary(options: SummaryOptions): Promise<void> {
 		},
 		"autopilot-summary",
 	);
-	if (!reply) return fail("the sessions daemon is not running");
+	if (!reply)
+		return fail(
+			(await daemonDeniedMessage()) ?? "the sessions daemon is not running",
+		);
 	if (!reply.ok) return fail(reply.error);
 	console.log(`Recorded this run's summary for ${reply.cwd}.`);
 }

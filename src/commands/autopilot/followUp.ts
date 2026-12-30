@@ -1,5 +1,6 @@
 import { formatLocalTime } from "../../shared/formatLocalTime";
 import { parseDuration } from "../../shared/parseDuration";
+import { daemonDeniedMessage } from "../sessions/daemon/daemonDeniedMessage";
 import { requestDaemonReply } from "../sessions/daemon/requestDaemonReply";
 import type { AutopilotFollowUpResult } from "../sessions/daemon/autopilot/requestAutopilotFollowUp";
 
@@ -22,7 +23,10 @@ export async function followUp(duration: string): Promise<void> {
 		{ type: "autopilot-follow-up", sessionId, delayMs },
 		"autopilot-follow-up",
 	);
-	if (!reply) return fail("the sessions daemon is not running");
+	if (!reply)
+		return fail(
+			(await daemonDeniedMessage()) ?? "the sessions daemon is not running",
+		);
 	if (!reply.ok) return fail(reply.error);
 	console.log(
 		`Next autopilot tick for ${reply.cwd} at ${formatLocalTime(reply.at)}.`,

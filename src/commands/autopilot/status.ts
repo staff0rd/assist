@@ -1,3 +1,4 @@
+import { daemonDeniedMessage } from "../sessions/daemon/daemonDeniedMessage";
 import { requestDaemonReply } from "../sessions/daemon/requestDaemonReply";
 import type { AutopilotStatus } from "../sessions/daemon/autopilot/AutopilotStatus";
 import { formatAutopilotStatus } from "./formatAutopilotStatus";
@@ -8,7 +9,9 @@ export async function status(): Promise<void> {
 		"autopilot-status",
 	);
 	if (!reply) {
-		console.error("The sessions daemon is not running.");
+		console.error(
+			(await daemonDeniedMessage()) ?? "The sessions daemon is not running.",
+		);
 		process.exitCode = 1;
 		return;
 	}

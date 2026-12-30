@@ -6,6 +6,7 @@ import { daemonPaths } from "./daemonPaths";
 import { exitAfterFlush } from "./exitAfterFlush";
 import { handleConnection } from "./handleConnection";
 import { onListening } from "./onListening";
+import { openPipeToCodexSandbox } from "./openPipeToCodexSandbox";
 import type { SessionManager } from "./SessionManager";
 import { describeWedgedHolder } from "./describeWedgedHolder";
 
@@ -36,7 +37,10 @@ function listenWithSingleOnListening(
 	checkAutoExit: (idle: boolean) => void,
 ): void {
 	server.removeAllListeners("listening");
-	server.listen(daemonPaths.socket, () => onListening(manager, checkAutoExit));
+	server.listen(daemonPaths.socket, () => {
+		onListening(manager, checkAutoExit);
+		openPipeToCodexSandbox();
+	});
 }
 
 // The socket path is taken: either a live daemon owns it (this process lost

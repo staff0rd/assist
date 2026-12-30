@@ -7,6 +7,7 @@ import { isDaemonRunning } from "./connectToDaemon";
 import { daemonLog } from "./daemonLog";
 import { exitAfterFlush } from "./exitAfterFlush";
 import { onListening } from "./onListening";
+import { openPipeToCodexSandbox } from "./openPipeToCodexSandbox";
 import { isPidAlive, readDaemonPidFile } from "./readDaemonPidFile";
 import type { SessionManager } from "./SessionManager";
 import { startDaemonServer } from "./startDaemonServer";
@@ -21,6 +22,9 @@ vi.mock("./connectToDaemon", () => ({ isDaemonRunning: vi.fn() }));
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
 vi.mock("./exitAfterFlush", () => ({ exitAfterFlush: vi.fn() }));
 vi.mock("./onListening", () => ({ onListening: vi.fn() }));
+vi.mock("./openPipeToCodexSandbox", () => ({
+	openPipeToCodexSandbox: vi.fn(),
+}));
 vi.mock("./readDaemonPidFile", () => ({
 	isPidAlive: vi.fn(),
 	readDaemonPidFile: vi.fn(),
@@ -121,6 +125,7 @@ describe("startDaemonServer", () => {
 			await flush();
 
 			expect(onListeningMock).toHaveBeenCalledTimes(1);
+			expect(openPipeToCodexSandbox).toHaveBeenCalledTimes(1);
 		});
 
 		it("names the wedged holder instead of retrying a held pipe", async () => {

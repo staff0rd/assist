@@ -1,5 +1,6 @@
 import type * as net from "node:net";
 import { connectToDaemon } from "../daemon/connectToDaemon";
+import { daemonUnavailableMessage } from "../daemon/daemonUnavailableMessage";
 import { queryDaemon } from "../daemon/queryDaemon";
 import { formatSessionRows } from "./formatSessionRows";
 import { readAgentNames } from "./readAgentNames";
@@ -14,8 +15,8 @@ export async function listSessions(
 	let socket: net.Socket;
 	try {
 		socket = await connectToDaemon();
-	} catch {
-		console.error("No sessions daemon is running");
+	} catch (error) {
+		console.error(daemonUnavailableMessage(error));
 		process.exitCode = 1;
 		return;
 	}

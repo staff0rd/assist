@@ -36,7 +36,7 @@ vi.mock("./sessions/shared/awaitPreviewApproval", () => ({
 }));
 vi.mock("../lib/isAgentHarness", () => ({ isAgentHarness: vi.fn() }));
 vi.mock("./sessions/daemon/connectToDaemon", () => ({
-	isDaemonRunning: vi.fn(async () => true),
+	connectToDaemon: async () => ({ destroy: () => {} }),
 }));
 vi.mock("./sessions/daemon/requestBranchStart", () => ({
 	requestBranchStart: vi.fn(),

@@ -2,7 +2,7 @@ import type * as net from "node:net";
 import { createInterface, type Interface } from "node:readline";
 import { promptConfirm } from "../../../shared/promptConfirm";
 import { clearPersistedSessionsOnDrain } from "./clearPersistedSessionsOnDrain";
-import { connectToDaemon } from "./connectToDaemon";
+import { connectOrReport } from "./connectOrReport";
 import { readDaemonMessage } from "./readDaemonMessage";
 
 const DRAIN_TIMEOUT_MS = 5_000;
@@ -13,13 +13,8 @@ type LiveSession = { name: string; status: string; cwd?: string };
 export async function drainDaemon(
 	options: { yes?: boolean } = {},
 ): Promise<void> {
-	let socket: net.Socket;
-	try {
-		socket = await connectToDaemon();
-	} catch {
-		clearPersistedSessionsOnDrain();
-		return;
-	}
+	const socket = await connectOrReport(clearPersistedSessionsOnDrain);
+	if (!socket) return;
 
 	const lines = createInterface({ input: socket });
 	lines.on("error", () => {});

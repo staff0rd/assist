@@ -8,7 +8,7 @@ import { reportHandoffStarted } from "./launchInRepo/reportHandoffStarted";
 import { resolveBranchStart } from "./launchInRepo/resolveBranchStart";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
 import { reviewHandoffPrompt } from "./launchInRepo/reviewHandoffPrompt";
-import { isDaemonRunning } from "./sessions/daemon/connectToDaemon";
+import { assertDaemonReachable } from "./sessions/daemon/assertDaemonReachable";
 import { readDescription } from "./launchInRepo/readDescription";
 
 type LaunchInRepoOptions = {
@@ -31,8 +31,7 @@ async function startInRepo(
 	);
 	assertHandoffPromptLength(draft);
 	const plan = planHandoffLaunch({ mode, cwd, harness, model, branch });
-	if (!(await isDaemonRunning()))
-		throw new Error("No sessions daemon is running");
+	await assertDaemonReachable();
 	const start = await resolveBranchStart(cwd, branch);
 	const approved = await reviewHandoffPrompt({
 		mode,

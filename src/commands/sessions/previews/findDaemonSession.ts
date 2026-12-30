@@ -1,10 +1,11 @@
 import type { SessionInfo } from "../daemon/createSession";
 import { connectToDaemon } from "../daemon/connectToDaemon";
+import { daemonUnavailableMessage } from "../daemon/daemonUnavailableMessage";
 import { queryDaemon } from "../daemon/queryDaemon";
 
 export async function findDaemonSession(id: string): Promise<SessionInfo> {
-	const socket = await connectToDaemon().catch(() => {
-		throw new Error("No sessions daemon is running");
+	const socket = await connectToDaemon().catch((error) => {
+		throw new Error(daemonUnavailableMessage(error));
 	});
 	try {
 		const { sessions } = await queryDaemon(socket);
