@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { HistoricalSession } from "../types";
 import { useActiveId } from "./useWsConnection/useActiveId";
 import { useDaemonState } from "./useWsConnection/useDaemonState";
+import { useHistoryState } from "./useWsConnection/useHistoryState";
 import { useInitialized } from "./useWsConnection/useInitialized";
 import { useNotices } from "../useNotices";
 import { usePendingLaunches } from "./useWsConnection/usePendingLaunches";
@@ -13,7 +13,7 @@ import { useSessionSelection } from "./useWsConnection/useSessionSelection";
 import { useWebSocket } from "./useWsConnection/useWebSocket";
 
 export function useWsConnection() {
-	const [history, setHistory] = useState<HistoricalSession[]>([]);
+	const { setHistory, ...history } = useHistoryState();
 	const { activeId, setActiveId, getActiveId } = useActiveId();
 	const daemon = useDaemonState();
 	const transcripts = useTranscriptState();
@@ -51,7 +51,7 @@ export function useWsConnection() {
 	return {
 		sessions,
 		sessionsLoaded,
-		history,
+		...history,
 		activeId,
 		setActiveId,
 		...daemon,

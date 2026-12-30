@@ -18,6 +18,7 @@ export function useAppShell() {
 		socket.sessions,
 		socket.nodeSelection,
 		socket.cloneBaseRepos,
+		!socket.historyLoaded,
 	);
 	useAdoptRepoCard({
 		selectedCwd: selection.selectedCwd,

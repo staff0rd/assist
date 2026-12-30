@@ -21,6 +21,7 @@ export function useRepoSelection(
 	sessions: SessionInfo[],
 	nodeSelection: NodeSelection,
 	cloneBaseRepos: CloneBaseRepo[],
+	reposLoading = false,
 ): RepoSelection {
 	const localNode = nodeSelection.nodes?.local;
 	const machine = nodeKey(nodeSelection.selected, localNode);
@@ -53,5 +54,6 @@ export function useRepoSelection(
 		cloneOn,
 		originOf,
 		pinOf,
+		reposLoading,
 	});
 }

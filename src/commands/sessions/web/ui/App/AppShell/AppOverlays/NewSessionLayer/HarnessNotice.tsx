@@ -15,6 +15,12 @@ const whySx = {
 		color: "primary.main",
 	},
 	"& p": { mt: 0.25, mb: 0, color: "text.secondary" },
+	"& p code": {
+		fontSize: 12,
+		bgcolor: "transparent",
+		px: 0,
+		color: "text.primary",
+	},
 } as const;
 
 export function HarnessNotice({

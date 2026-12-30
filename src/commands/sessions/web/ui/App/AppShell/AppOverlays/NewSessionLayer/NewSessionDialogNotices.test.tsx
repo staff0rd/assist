@@ -47,6 +47,7 @@ type Setup = {
 	node?: string;
 	origin?: string;
 	pin?: string;
+	reposLoading?: boolean;
 	harness?: HarnessKind;
 	location?: () => Promise<Response>;
 	capabilities?: Record<string, () => Promise<Response>>;
@@ -77,6 +78,7 @@ function dialogOn({
 	node = "work-win",
 	origin,
 	pin,
+	reposLoading,
 	harness = "claude-sdk",
 }: Setup) {
 	return (
@@ -101,6 +103,7 @@ function dialogOn({
 					cloneOn: (cwd, on) => (on === "mac" ? cwd : undefined),
 					originOf: () => origin,
 					pinOf: () => pin,
+					reposLoading,
 				}}
 			>
 				<Dialog harness={harness} />
@@ -171,6 +174,16 @@ describe("the clone notice", () => {
 		await renderDialog({});
 
 		expect(screen.getByRole("alert").textContent).toBe(notFound);
+	});
+
+	it("says it is looking for an unknown repo until session history arrives", async () => {
+		await renderDialog({ reposLoading: true });
+
+		expect(screen.getByRole("status").textContent).toBe(
+			"Looking for home on work-win…",
+		);
+		expect(screen.queryByRole("alert")).toBeNull();
+		expect(startButton()).toHaveProperty("disabled", true);
 	});
 
 	it("does not suggest another node for a pinned repo", async () => {

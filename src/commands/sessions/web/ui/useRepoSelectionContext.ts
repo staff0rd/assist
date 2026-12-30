@@ -10,6 +10,8 @@ export type RepoSelection = {
 	cloneOn: (cwd: string, node: string | undefined) => string | undefined;
 	originOf: (cwd: string) => string | undefined;
 	pinOf: (cwd: string) => string | undefined;
+	/** True until session history arrives: an unknown repo may still turn up. */
+	reposLoading?: boolean;
 };
 
 export const RepoSelectionContext = createContext<RepoSelection>({

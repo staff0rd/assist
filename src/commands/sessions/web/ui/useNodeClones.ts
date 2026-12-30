@@ -16,7 +16,7 @@ export function useNodeClones(
 	nodes: (string | undefined)[],
 	knownOrigin?: string,
 ): (node: string | undefined) => NodeClone {
-	const { cloneOn, originOf } = useRepoSelectionContext();
+	const { cloneOn, originOf, reposLoading } = useRepoSelectionContext();
 	const origin = knownOrigin ?? (cwd ? originOf(cwd) : undefined);
 	const missingNodes = nodes.filter((node) => !cwd || !cloneOn(cwd, node));
 	const missing = missingNodes.length
@@ -36,8 +36,9 @@ export function useNodeClones(
 			if (origin && location?.cloneTarget)
 				return { kind: "clonable", origin, cloneTarget: location.cloneTarget };
 			const asked = missing?.split(NODE_SEPARATOR).includes(node ?? "");
-			return { kind: origin && asked && !location ? "looking" : "unavailable" };
+			const looking = origin ? asked && !location : reposLoading;
+			return { kind: looking ? "looking" : "unavailable" };
 		},
-		[cwd, cloneOn, origin, locations, missing],
+		[cwd, cloneOn, origin, locations, missing, reposLoading],
 	);
 }

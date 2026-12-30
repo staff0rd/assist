@@ -13,6 +13,7 @@ export function useStableSelection({
 	cloneOn,
 	originOf,
 	pinOf,
+	reposLoading,
 }: RepoSelection): RepoSelection {
 	return useMemo(
 		() => ({
@@ -25,6 +26,7 @@ export function useStableSelection({
 			cloneOn,
 			originOf,
 			pinOf,
+			reposLoading,
 		}),
 		[
 			repos,
@@ -36,6 +38,7 @@ export function useStableSelection({
 			cloneOn,
 			originOf,
 			pinOf,
+			reposLoading,
 		],
 	);
 }
