@@ -1,3 +1,10 @@
+## [0.1458.4](https://github.com/staff0rd/assist/compare/v0.1458.3...v0.1458.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* trust codex hooks on Windows ([31e24a3](https://github.com/staff0rd/assist/commit/31e24a37763bbe3a1f8aac5758b1b515ff23f290))
+
 ## [0.1458.3](https://github.com/staff0rd/assist/compare/v0.1458.2...v0.1458.3) (2026-12-30)
 
 
