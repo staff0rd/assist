@@ -1,3 +1,10 @@
+## [0.1462.1](https://github.com/staff0rd/assist/compare/v0.1462.0...v0.1462.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* yolo off stops autopilot answering ([e7e771a](https://github.com/staff0rd/assist/commit/e7e771ada312305ae47745a45b8bb5f930594ca6))
+
 # [0.1462.0](https://github.com/staff0rd/assist/compare/v0.1461.3...v0.1462.0) (2026-12-30)
 
 
