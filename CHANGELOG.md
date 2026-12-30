@@ -1,3 +1,11 @@
+## [0.1462.7](https://github.com/staff0rd/assist/compare/v0.1462.6...v0.1462.7) (2026-12-30)
+
+
+### Bug Fixes
+
+* hide codex sdk console on windows ([0e4e99a](https://github.com/staff0rd/assist/commit/0e4e99a4e4c8366023662f8c5abb324a20ed6753))
+* report daemon denial in nodes ([7f44e44](https://github.com/staff0rd/assist/commit/7f44e447bf434c3230894551a82654fc443359e3))
+
 ## [0.1462.6](https://github.com/staff0rd/assist/compare/v0.1462.5...v0.1462.6) (2026-12-30)
 
 
