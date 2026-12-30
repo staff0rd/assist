@@ -25,6 +25,8 @@ function scriptFakeClaude(home: string, step: CaptureSessionStep): void {
 		suggestion: step.suggestion,
 		hold: step.hold,
 		rateLimits: step.rateLimits,
+		compaction: step.compaction,
+		contextUsage: step.contextUsage,
 	};
 	writeFileSync(file, JSON.stringify(scripts, null, 2));
 }

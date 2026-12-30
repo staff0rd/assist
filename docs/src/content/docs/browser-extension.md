@@ -35,11 +35,13 @@ screenshots:
       - script: issue-editor
     crop: "[data-testid='capture-issue-editor']"
   - file: browser-extension-options.png
-    alt: The extension's options page, with the web server URL, approved scripts, console recording and allowed sites
+    alt: The extension's options page, with a site allowed to run scripts for 1 hour and its End now button
     extensionPage: options.html
+    scriptAllowances:
+      staging.example.com: 45
     viewport:
       width: 720
-      height: 580
+      height: 900
   - file: browser-extension-menu.png
     alt: The dashboard menu's Firefox extension item, showing the installed version and a newer local build to install
     route: /sessions
@@ -72,12 +74,21 @@ screenshots:
       width: 460
       height: 420
   - file: browser-extension-link-status.png
-    alt: A pull request comment whose issue and pull request links each show their state icon and colour
+    alt: A pull request comment whose issue and pull request links each show their state icon and colour, with project board statuses beside two open issues
     url: https://github.com/staff0rd/sandbox/pull/12
     actions:
       - script: link-status
     crop: "[data-capture-link-status]"
     cropPadding: 16
+  - file: browser-extension-gmail.png
+    alt: The assist popover on a Gmail message, with its repo picker and Prompt, Draft, Bug and Copy link buttons
+    gmailPage: message
+    viewport:
+      width: 900
+      height: 300
+    waitFor: "[data-assist-send]"
+    actions:
+      - click: "[data-assist-send]"
 ---
 
 The assist extension for Firefox starts sessions from GitHub, Azure DevOps and Gmail pages and edits acceptance criteria in GitHub issues.
@@ -134,13 +145,21 @@ On an Azure DevOps pull request it offers **Ask about this PR**, **Checkout** an
 
 ## Issue and pull request status
 
-On GitHub, links to issues and pull requests in comments and descriptions show the item's state, such as open, merged or closed as not planned, with GitHub's icon and colour. The states come through the assist web server, so it must be running and `gh` logged in to an account that can read those repos.
+On GitHub, links to issues and pull requests in comments and descriptions show the item's state, such as open, merged or closed as not planned, with GitHub's icon and colour. An open issue on a project board also shows its board status; hover it for the board's name. The states come through the assist web server, so it must be running and `gh` logged in to an account that can read those repos. Board statuses need its project scope too:
+
+```bash
+gh auth refresh -h github.com -s read:project
+```
 
 ::screenshot{file="browser-extension-link-status.png"}
 
 ## Sending from Gmail
 
 Each open message in Gmail gets an **assist** button beside its date. It opens the same popover, with a repo picker listing your clones under `clone.baseDir`; the session starts in the clone you pick, with a link to the message. The picker remembers your last pick.
+
+**Copy link**, or :kbd[Mod+C] before you type any instructions, copies a link to the message instead, without picking a repo.
+
+::screenshot{file="browser-extension-gmail.png"}
 
 If Gmail shows no button after an update, grant the extension access to `mail.google.com` on **about:addons** → **assist** → **Permissions**.
 
@@ -161,6 +180,8 @@ Agents can read and use the pages open in Firefox with [`assist browser`](../cli
 ::screenshot{file="browser-extension-grant.png"}
 
 The extension's options page lists the sites you've allowed; **Remove** takes one away, and the next request asks again.
+
+When an agent wants to run a script on a page, **Run** runs that script only. **Allow for 1 hour** also runs later scripts on that exact host without asking, until the hour is up. **End now**, beside the host on the options page, stops it sooner.
 
 ## Acceptance criteria
 

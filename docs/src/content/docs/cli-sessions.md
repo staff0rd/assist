@@ -23,11 +23,19 @@ covers:
 
 ## Commands
 
-- `assist prompt --repo <repo> [prompt]` starts a session in another repo, given by path or by the folder name of a clone under `clone.baseDir`, with `prompt` (`-` reads it from stdin; one starting with `/` runs as a slash command). `--branch <branch>` starts it on an existing branch, and `--harness` picks the harness. From a dashboard session the prompt opens in the preview pane and the session starts once you approve it; `--confirmed` starts it straight away.
+- `assist prompt --repo <repo> [prompt]` starts a session in another repo. From a dashboard session, the prompt opens in the preview pane and the session starts once you approve it.
+  - `--repo` takes a path, or the folder name of a clone under `clone.baseDir`.
+  - `prompt` can be a slash command, and `-` reads it from stdin.
+  - `--branch <branch>` starts it on an existing branch, local or on `origin`.
+  - `--harness` and `--model` pick the harness and model, and `--no-model` uses the harness's own default.
+  - `--confirmed` skips the preview.
 - `assist sessions list` :badge[internal] lists every session on this node and its linked nodes with its id, kind, status, node, repo and branch, title and the name other agents know it by. `--node <name>` lists one node's sessions (`local` for this one), and `--json` prints JSON. The other commands here take its ids, `<node>:<id>` for a session on a linked node. Called by agents driving other sessions.
 - `assist sessions send <id> <text>` :badge[internal] submits `<text>` as a prompt in that session. `--keys` types it as raw keystrokes instead, with `\r`, `\n`, `\t`, `\e` and `\xHH` decoded, such as `'1\r'` to answer a permission prompt. Text sent from inside a session is tagged with the sending session, so the receiving agent and its transcript know it didn't come from you. Called by agents driving other sessions.
-- `assist sessions previews <id>` :badge[internal] shows the session's pending preview: its kind, title, body and a question form's options (`--json` for JSON). Called by agents driving other sessions.
-- `assist sessions decide <id>` :badge[internal] answers that preview: `--approve [note]` (**Works** for a manual check) or `--reject [note]`, or for a question form `--answer <choice>`, as `<number|header>=<option or your own text>`, or just the choice when there is one question. Repeat `--answer` per question or per multi-select choice. Called by agents driving other sessions.
+- `assist sessions previews <id>` :badge[internal] shows the session's open previews, newest first: each one's kind, title, body and a question form's options (`--json` for JSON). Called by agents driving other sessions.
+- `assist sessions decide <id>` :badge[internal] answers the session's newest open preview. Called by agents driving other sessions.
+  - `--approve [note]` approves it, or marks a manual check **Works**.
+  - `--reject [note]` rejects it.
+  - `--answer <choice>` answers a question form that has one question. With several, use `--answer <number|header>=<choice>` for each. The choice is an option or your own text, and a multi-select question takes one `--answer` per choice.
 - `assist sessions interrupt` :badge[internal] stops the running turn of an SDK session, the current one or the one given by `--id <id>`. Called by agents driving other sessions.
 - `assist sessions restart <ids...>` :badge[internal] restarts sessions, resuming their conversations, or starting them over with `--fresh`. Called by agents recovering stuck sessions.
 - `assist sessions switch <id>` shows the session in the dashboard you used last.

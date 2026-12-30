@@ -9,12 +9,15 @@ export const issuePreviewSchema = z.strictObject({
 	...previewTarget,
 	title: z.string().min(1),
 	body: z.string(),
+	previousBody: z.string().optional(),
 	metadata: z
 		.array(
 			z.strictObject({
 				label: z.string().min(1),
 				value: z.string().min(1),
 				url: z.string().url().optional(),
+				icon: z.literal("blocked").optional(),
+				struck: z.boolean().optional(),
 			}),
 		)
 		.optional(),

@@ -87,6 +87,116 @@ screenshots:
     viewport:
       width: 1280
       height: 480
+  - file: sessions-browser-chip.png
+    alt: A session card with a Browser chip, waiting for a site to be allowed in Firefox
+    route: /sessions
+    setup:
+      - session:
+          repo: website
+          prompt: Check the checkout page on staging
+          title: Check staging checkout
+          hold: true
+          reply:
+            - "I'll open the staging checkout and walk through it."
+      - browserPrompt:
+          session: Check the checkout page on staging
+          wants: act on staging.example.com
+    waitFor: "[data-testid=sidebar] >> text=Browser"
+    crop: "[data-testid=sidebar]"
+    viewport:
+      width: 1280
+      height: 360
+  - file: sessions-context-usage.png
+    alt: A session's context usage, with Messages opened to show its largest types and tools
+    route: /sessions
+    setup:
+      - session:
+          repo: website
+          prompt: Why does the footer overlap the cookie banner?
+          title: Footer over cookie banner
+          reply:
+            - "Both are fixed to the bottom of the page, and the banner's `z-index` is lower than the footer's, so the footer is drawn over it."
+            - "Raising the banner to `z-index: 50` keeps it above the footer without affecting the modal, which sits at 100."
+          contextUsage:
+            categories:
+              - {
+                  id: messages,
+                  name: Messages,
+                  tokens: 48200,
+                  color: blue,
+                  kind: used,
+                }
+              - {
+                  id: system_tools,
+                  name: System tools,
+                  tokens: 14100,
+                  color: blue,
+                  kind: used,
+                }
+              - {
+                  id: memory_files,
+                  name: Memory files,
+                  tokens: 4300,
+                  color: blue,
+                  kind: used,
+                }
+              - {
+                  id: system_prompt,
+                  name: System prompt,
+                  tokens: 3600,
+                  color: blue,
+                  kind: used,
+                }
+              - {
+                  id: skills,
+                  name: Skills,
+                  tokens: 1800,
+                  color: blue,
+                  kind: used,
+                }
+              - {
+                  id: mcp_tools_deferred,
+                  name: MCP tools (deferred),
+                  tokens: 21000,
+                  color: grey,
+                  kind: deferred,
+                }
+            totalTokens: 72000
+            maxTokens: 200000
+            rawMaxTokens: 200000
+            percentage: 36
+            gridRows: []
+            model: claude-sonnet-4-5
+            memoryFiles:
+              - {
+                  path: /home/sandbox/repos/website/CLAUDE.md,
+                  type: Project,
+                  tokens: 4300,
+                }
+            mcpTools: []
+            agents: []
+            isAutoCompactEnabled: true
+            autoCompactThreshold: 167000
+            messageBreakdown:
+              toolCallTokens: 6100
+              toolResultTokens: 31500
+              attachmentTokens: 0
+              assistantMessageTokens: 8200
+              userMessageTokens: 2400
+              redirectedContextTokens: 0
+              unattributedTokens: 0
+              toolCallsByType:
+                - { name: Read, callTokens: 2100, resultTokens: 22400 }
+                - { name: Bash, callTokens: 2900, resultTokens: 7600 }
+                - { name: Edit, callTokens: 1100, resultTokens: 1500 }
+              attachmentsByType: []
+    waitFor: "[aria-label^='Context 36%']"
+    actions:
+      - click: "[aria-label^='Context 36%']"
+      - click: "[aria-label='Context usage'] >> text=Messages"
+    viewport:
+      width: 1280
+      height: 720
 ---
 
 ## Session cards
@@ -116,6 +226,20 @@ The detail line shows the repo, then the session type or, for a backlog run, the
 | :badge[node]    | The session runs on a linked node                                                              |
 
 ::screenshot{file="sessions-clone-badge.png"}
+
+## Allowing a browser request
+
+A **Browser** chip on a card means its agent needs you to [allow something in Firefox](../browser-extension/#letting-agents-use-a-site). Click it to bring that Firefox window to the front.
+
+::screenshot{file="sessions-browser-chip.png"}
+
+## What fills the context window
+
+The percentage on a card is how much of the model's context window the session has used. On a Claude (SDK) session, click it to see what is filling the window, largest first. Open a category, such as **Messages** or **MCP tools**, to see its largest items, and press **Refresh** to read it again.
+
+::screenshot{file="sessions-context-usage.png"}
+
+From the keyboard, press :kbd[ArrowRight] on a focused card to reach its **Browser** chip and context percentage.
 
 ## Grouping and order
 

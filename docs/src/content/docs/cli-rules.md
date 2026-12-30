@@ -20,10 +20,14 @@ See [Rules](../rules/) for how rules are written and used.
 
 ## Commands
 
-- `assist rules list [path]` lists the rules that apply to `path`, from every `CLAUDE.md` between it and the repo root. It defaults to the current directory. `--full` shows each rule's text as well as its title.
+- `assist rules list [path]` lists the rules that apply to `path`, from every `CLAUDE.md` between it and the repo root. It defaults to the current directory. `--full` shows each rule's text as well as its title, and `--scopes` lists the rules kept in assist's config instead, by the scope ids `propose` takes.
 - `assist rules add <text>` :badge[internal] adds a rule to the nearest `CLAUDE.md`'s `## Rules` section with the next free code, creating the section if needed. `--title` sets its title and `--scope <path>` picks the `CLAUDE.md`. `--user` appends it to `advice.rules` in user (db) instead, reaching every repo on every node, `--node` to this node's `~/.assist.yml`, and `--repo [name]` to the current or named repo's repo (db), shared by every node; each needs `--title`. Called by [`/add-rule`](../rules/#adding-a-rule) and [`/fix-rules`](../rules/#converting-existing-rules).
 - `assist rules index` :badge[internal] lists the directories with their own `## Rules` in the root `CLAUDE.md`, so agents find them. Called by `/fix-rules`.
-- `assist rules propose edit <rule>` proposes new `--text` or a new `--title` for the rule with that exact title or code, and `assist rules propose delete <rule>` proposes deleting it. The proposal waits under **Awaiting approval** on the [Rules page](../rules/#the-rules-page). `--scope <id>` names where the rule lives (`user-db`, `user-node`, `repo-db`, or `claude-md:<dir>/` for a `CLAUDE.md`).
+- `assist rules propose edit <rule>` and `assist rules propose delete <rule>` propose changing or deleting the rule with that exact title or code. The proposal waits under **Awaiting approval** on the [Rules page](../rules/#the-rules-page).
+  - `--text` and `--title` give an edit's new wording.
+  - `--scope <id>` names where the rule lives: `user-db`, `user-node`, `repo-db`, or `claude-md:<dir>/` for a `CLAUDE.md`.
+  - `--path <path>` names the repo it's for.
+  - `--server <url>` names the web server when it isn't `http://localhost:3100`.
 
 ## Shared rules
 

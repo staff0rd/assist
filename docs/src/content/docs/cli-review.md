@@ -34,11 +34,19 @@ covers:
 
 ## Config
 
-`review.instance.composeFile` names the compose file, relative to the repo root, that `review instance` brings a pull request up with. Each service in `review.instance.services` gets the pull request's checkout, and one with a `port` (the port it listens on in its container) gets a free host port. `review.instance.entry.service` and `review.instance.entry.path` pick the service and path printed as the instance's URL:
+`review instance` starts the pull request from a compose file you provide. Set these keys:
+
+- `review.instance.composeFile`: the compose file, relative to the repo root.
+- `review.instance.services`: the services to run from a checkout. The compose file reads each one's checkout folder from `ASSIST_SRC_<SERVICE>`, such as `ASSIST_SRC_WEB`. Each service can set:
+  - `port`: the port it listens on in its container. The compose file reads the host port to publish it on from `ASSIST_PORT_<SERVICE>`.
+  - `hostPort`: a fixed host port, for example when a sign-in redirect only allows one. Without it, a free port is used.
+  - `repo`: the path to your clone of another repo, for a service whose code lives there. If the pull request's description links a pull request in that repo, the service runs that one. Otherwise it runs the repo's default branch.
+- `review.instance.entry.service` and `review.instance.entry.path`: the service and path to open.
 
 ```bash
 assist config set review.instance.composeFile docker-compose.review.yml
 assist config set review.instance.services.web.port 3000
+assist config set review.instance.services.api.repo ../api
 assist config set review.instance.entry.service web
 assist config set review.instance.entry.path /app
 ```

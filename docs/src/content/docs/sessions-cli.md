@@ -8,7 +8,38 @@ covers:
   - claude:rename
   - claude:run-logs
   - claude:wrap-up
+screenshots:
+  - file: sessions-switch.png
+    alt: A session asked to switch to another one, which it has done with assist sessions switch
+    route: /sessions
+    scene: dashboard
+    setup:
+      - session:
+          repo: website
+          prompt: Switch me to the session paginating orders
+          title: Switch to orders pagination
+          reply:
+            - "Bash(assist sessions switch 4)"
+            - "⎿  Switched to session 4: Paginate orders endpoint"
+            - "You're now on **Paginate orders endpoint**."
+    waitFor: text="Switch to orders pagination"
+    actions:
+      - click: text="Switch to orders pagination"
+    viewport:
+      width: 1280
+      height: 560
 ---
+
+## Working with other sessions
+
+Ask any agent to work with another session, naming it by its number or by what it's about:
+
+- **Switch to it**: the dashboard you used last shows it, on your phone too.
+- **Message it**: the agent sends it a prompt, which its transcript labels as [coming from that session](../sessions-session-area/#sdk-sessions).
+- **Check on it**: the agent reads its recent output or its open previews.
+- **Answer for you**: the agent approves, rejects or answers a preview that is waiting there.
+
+::screenshot{file="sessions-switch.png"}
 
 ## Slash commands
 

@@ -1,4 +1,4 @@
-import { docsScreenshotsSchema } from "../docsPageSchema";
+import { docsScreenshotsSchema } from "../docsScreenshotsSchema";
 
 type PluginContext = {
 	fileURL: URL | undefined;

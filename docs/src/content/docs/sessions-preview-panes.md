@@ -337,6 +337,87 @@ screenshots:
       - click: text=Dark mode toggle
       - click: "[aria-label='Fill the window with preview']"
       - click: "[aria-label='Verdict for criterion 1'] >> text=Good"
+  - file: sessions-preview-tabs.png
+    alt: Two previews open in one session, a question and a plan, each on its own tab with an ×
+    route: /sessions
+    scene: previews
+    setup:
+      - preview:
+          session: Add a dark mode toggle to the settings page
+          kind: ask
+          title: Dark mode toggle plan
+          body: |
+            ## Plan
+
+            1. Add a `useColourScheme` hook that reads the saved scheme, falling back to the operating system's.
+            2. Add a **Dark mode** checkbox to the settings page.
+      - question:
+          session: Add a dark mode toggle to the settings page
+          title: Toggle placement
+          questions:
+            - question: Where should the Dark mode toggle go on the settings page?
+              header: Placement
+              multiSelect: false
+              options:
+                - label: Next to the theme picker
+                  description: Groups it with the other appearance settings
+                - label: In a new Appearance section
+                  description: Leaves room for more display options later
+    waitFor: text=Where should the Dark mode toggle go
+    viewport:
+      width: 1440
+      height: 640
+    actions:
+      - click: text=Dark mode toggle
+  - file: sessions-issue-changes.png
+    alt: An edit to a GitHub issue with its changed words, a removed criterion with Restore and an added one marked, under a change count, arrows and the Changes and Result switch
+    route: /sessions
+    scene: previews
+    setup:
+      - issue:
+          session: Add a dark mode toggle to the settings page
+          title: "Edit #12: Follow the system colour scheme"
+          previousBody: |
+            The settings page's dark mode toggle should follow the operating system's colour scheme until the user picks one.
+
+            ## Acceptance criteria
+
+            1. With no saved choice, the page matches the operating system's scheme
+            2. The toggle shows a tooltip
+            3. Picking a scheme overrides the operating system's
+          body: |
+            The settings page's dark mode toggle should follow the browser's colour scheme until the user picks one.
+
+            ## Acceptance criteria
+
+            1. With no saved choice, the page matches the browser's scheme
+            2. Picking a scheme overrides the operating system's
+            3. Clearing the choice follows the browser again
+    waitFor: text=Restore
+    viewport:
+      width: 1440
+      height: 760
+    actions:
+      - click: text=Dark mode toggle
+  - file: sessions-new-session-preview.png
+    alt: A draft handed to another repo, previewed as a new session starting in the api repo, with Auto start and Yolo switches and Start session
+    route: /sessions
+    scene: previews
+    setup:
+      - newSession:
+          session: Add a dark mode toggle to the settings page
+          type: draft
+          repo: api
+          prompt: |
+            Save each user's colour scheme on the server.
+
+            The website's settings page is gaining a dark mode toggle. Users who switch between devices want their choice to follow them, so the API needs somewhere to keep it.
+    waitFor: text=Start session
+    viewport:
+      width: 1440
+      height: 640
+    actions:
+      - click: text=Dark mode toggle
 ---
 
 When an agent has something for you to approve or read, it opens a preview pane on its session: a proposal or decision to approve, a pull request, a backlog item or comment to create, or links and snippets to copy.
@@ -346,6 +427,11 @@ When an agent has something for you to approve or read, it opens a preview pane 
 - The width toggle in the pane's header widens it over the session or shrinks it back. With the session's card focused, :kbd[Alt+A] does the same.
 - :kbd[Alt+D] moves focus to the pane's main button, such as **Approve**, and pressing it again returns to the session with the pane left open.
 - **Approve** accepts what is shown and the agent carries on. **Reject** turns it down, and the agent revises it and shows you the next version.
+- **×** closes the preview without deciding. Nothing is approved, posted or created, and the agent hears that you closed it along with your next message.
+
+A session can have several previews open at once, each on its own tab. Decide them in any order.
+
+::screenshot{file="sessions-preview-tabs.png"}
 
 ## Commenting
 
@@ -357,6 +443,16 @@ Drag across text in the pane to select it, type a note, then:
 ::screenshot{file="sessions-ask.png"}
 
 As in the [diff](../sessions-diff/#commenting), **Cite a broken rule** and **Add rule** turn a comment into a [rule](../rules/) fix or a new rule.
+
+## Seeing what changed
+
+When the agent edits something that is already saved, such as a shared [rule](../rules/), a GitHub issue or comment, or a pull request's description, the pane marks what changed.
+
+::screenshot{file="sessions-issue-changes.png"}
+
+- The arrows step through the changes.
+- **Result** shows the text exactly as it will be saved, and **Changes** brings the marks back.
+- Click a reworded acceptance criterion to edit it. **Restore** puts a removed one back.
 
 ## Getting your approval
 
@@ -370,7 +466,7 @@ When the agent designs a story or fix, the design opens in the pane with a summa
 
 ## Answering questions
 
-Questions the agent asks you open in the pane as a form. Pick one option, or several where the question allows it, or choose **Other** and type your own answer, then press **Answer**. In an **Other** box, :kbd[Enter] sends the answers once every question is answered and :kbd[Shift+Enter] adds a new line. **Dismiss** declines to answer.
+Questions the agent asks you open in the pane as a form. Pick one option, or several where the question allows it, or choose **Other** and type your own answer, then press **Answer**. In an **Other** box, :kbd[Enter] sends the answers once every question is answered and :kbd[Shift+Enter] adds a new line.
 
 ::screenshot{file="sessions-question.png"}
 
@@ -410,6 +506,17 @@ When [`/draft`](../backlog/) or [`/bug`](../backlog/) has written an item, the w
 
 With [linked nodes](../sessions-linked-nodes/), pick the node to run it on beside **Approve**. It starts on the node selected in the toolbar unless you pick another.
 
+## Starting a session in another repo
+
+Name another repo when you ask for a [draft or bug](../backlog-writing/#writing-for-another-repo), or ask the agent to start a session there with a prompt, and it writes the prompt and opens it in the pane. **Start session** starts a session in that repo with only that prompt.
+
+::screenshot{file="sessions-new-session-preview.png"}
+
+- **Auto start**, on a draft or bug, approves the item the new session proposes and starts its run.
+- **Yolo** runs the new session in [yolo mode](#answering-questions), whatever the repo's `sessions.yolo` says.
+
+Comments you approve with are edits to the prompt: the agent makes them before the session starts.
+
 ## Previewing a pull request
 
 When the agent raises or edits a [pull request](../pull-requests/), the title and description open in the pane for you to approve before it goes to GitHub.
@@ -422,7 +529,7 @@ When the agent raises or edits a [pull request](../pull-requests/), the title an
 - **Review PR** [reviews](../sessions-pr-review/) it once it's raised, then addresses the findings. It starts ticked unless `prs.reviewAfterRaise` is `false`.
 - **Post to Slack** announces it in Slack at the end.
 
-Issue and pull request comments and Slack posts the agent writes open in the pane the same way, for approval before they are sent.
+Issue and pull request comments and [Slack posts](../slack/) the agent writes open in the pane the same way, for approval before they are sent.
 
 ## Filing a GitHub issue
 
@@ -451,4 +558,4 @@ An agent refining an epic's stories opens them all in one pane, in the epic's or
 - **Remove story** marks a story to close, and **Keep** changes your mind. **Close** on the story closes it on GitHub as not planned and takes it off the epic.
 - The arrows beside each story reorder them, and **Save order** saves the new order to the epic.
 - **Push to GitHub** shows the change to the issue as a diff, which you can comment on, and writes it once you approve. It changes only the title, the As a / I want / so that and the acceptance criteria, written as a numbered list, and leaves the rest of the description as it is on GitHub.
-- **Done** ends the pane, telling the agent which stories changed or still need work. **Close** in the footer ends it without a summary.
+- **Done** ends the pane, telling the agent which stories changed or still need work.

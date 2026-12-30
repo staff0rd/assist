@@ -342,6 +342,8 @@ When an agent puts something in the [preview pane](../sessions-preview-panes/), 
 
 ::screenshot{file="ios-app-preview-card.png"}
 
+With several previews open, pick one from the row at the top of the session's screen. **×** closes a preview without deciding.
+
 Tap **Review full item**, or **Review** on other previews, to read the whole of it. Select text there and tap **Comment** to comment on it as in the pane: **Send to agent**, **Add to review**, **Cite a broken rule** or **Add rule**. The comments you've added to the review are listed at the bottom of the sheet, where you can remove any before you approve or reject. With linked nodes, pick the node to run on above **Approve + start**.
 
 ::screenshot{file="ios-app-review-sheet.png"}

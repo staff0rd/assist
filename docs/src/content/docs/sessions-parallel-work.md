@@ -12,6 +12,31 @@ covers:
   - config:worktree.commitBeforePhaseEnd
   - config:worktree.commitBeforeManualChecks
   - config:sessions.cleanLeftovers
+screenshots:
+  - file: sessions-installing.png
+    alt: Dependencies installing in a new worktree, with the install's output filling the session and the composer under it
+    route: /sessions
+    setup:
+      - assist: [config, set, worktree.enabled, "true", --node]
+      - assist:
+          [
+            config,
+            set,
+            worktree.install,
+            "printf 'Lockfile is up to date, resolution step is skipped\nProgress: resolved 412, reused 398, downloaded 14, added 412, done\n\ndependencies:\n+ react 19.1.0\n+ react-dom 19.1.0\n\ndevDependencies:\n+ vite 7.1.4\n+ vitest 3.2.4\n\n> sandbox@1.0.0 prepare\n> npm run build:tokens\n'; sleep 90",
+            --node,
+          ]
+      - session:
+          repo: sandbox
+          prompt: Fix the flaky date formatting test
+          title: Fix flaky date test
+    waitFor: text=/flaky date/i
+    actions:
+      - click: "[data-testid=sidebar] >> text=/flaky date/i"
+      - hover: text=/Lockfile is up to date/
+    viewport:
+      width: 1280
+      height: 600
 ---
 
 ## Several sessions on one repo
@@ -28,6 +53,10 @@ With it on:
 - That covers prompt sessions, assist-command sessions (draft, bug, backlog run, review and so on), resumes of a session whose worktree has been removed, and `assist review` run from a plain terminal.
 - A worktree starts off the freshly fetched remote default branch, so it never works against whatever branch the clone is on.
 - Two launches stay where they are: the PR Review button runs in the tree it was launched from, and adding an agent to an existing stream joins that stream's tree.
+
+While a new worktree's dependencies install, you can already type messages to a [Claude (SDK) or Codex (SDK)](../sessions-session-area/#sdk-sessions) session. They're sent once it starts.
+
+::screenshot{file="sessions-installing.png"}
 
 ## Work is never lost
 

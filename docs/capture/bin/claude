@@ -105,7 +105,7 @@ async function runSdk(args, scripts, writeEdits) {
 	let parentUuid = null;
 
 	const emit = (message) => process.stdout.write(`${JSON.stringify(message)}\n`);
-	const record = (type, message) => {
+	const record = (type, message, extra) => {
 		const uuid = randomUUID();
 		appendFileSync(
 			file,
@@ -119,6 +119,7 @@ async function runSdk(args, scripts, writeEdits) {
 				gitBranch: "main",
 				type,
 				message,
+				...extra,
 				uuid,
 				timestamp: new Date().toISOString(),
 			})}\n`,
@@ -166,16 +167,25 @@ async function runSdk(args, scripts, writeEdits) {
 		}
 		return steps;
 	};
+	const compact = (summary) =>
+		record(
+			"user",
+			{ role: "user", content: summary },
+			{ isCompactSummary: true },
+		);
+	let contextUsage;
 	let turns = Promise.resolve();
 	const answer = async (prompt) => {
 		// An unscripted prompt, such as a backlog run's phase prompt, keeps its
 		// turn open as the terminal fake keeps running.
 		const script = scripts[prompt] ?? { hold: true };
 		writeEdits(script);
+		contextUsage = script.contextUsage ?? contextUsage;
 		record("user", { role: "user", content: prompt });
 		const steps = replySteps(script.reply ?? []);
 		for (const [index, turn] of steps.entries()) {
 			await sleep(200);
+			if (script.compaction?.after === index) compact(script.compaction.summary);
 			const last = index === steps.length - 1;
 			const message = {
 				id: `msg_${randomUUID()}`,
@@ -283,7 +293,9 @@ async function runSdk(args, scripts, writeEdits) {
 					output_style: "default",
 					uuid: randomUUID(),
 				});
-			} else respond(message, {});
+			} else if (message.request.subtype === "get_context_usage")
+				respond(message, contextUsage ?? {});
+			else respond(message, {});
 			return;
 		}
 		if (message.type === "user") {

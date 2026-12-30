@@ -8,6 +8,7 @@ import { seedBacklogItem } from "./seedBacklogItem";
 import { startScriptedSession } from "./startScriptedSession";
 import { writeFakePr } from "./writeFakePr";
 import { writeTranscript } from "./writeTranscript";
+import { openHandoffStep } from "./openHandoffStep";
 import { openPreviewStep } from "./openPreviewStep";
 import { seedDataStep } from "./seedDataStep";
 
@@ -16,6 +17,7 @@ export async function runSetupStep(
 	step: CaptureSetupStep,
 ): Promise<void> {
 	if (await openPreviewStep(capture, step)) return;
+	if (await openHandoffStep(capture, step)) return;
 	if (await seedDataStep(capture, step)) return;
 	if ("assist" in step) runAssist(capture, step.assist);
 	else if ("sandboxOrigin" in step)

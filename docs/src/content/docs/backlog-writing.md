@@ -60,6 +60,10 @@ assist config set backlog.requirePrediction.registry docs/predictions.json
 
 Start a **bug** session, or run `/bug [description]` with a brief description of what's wrong. The agent works out the steps to reproduce it, what should happen and what happens instead, asking only about what it can't find in the code, and proposes a bug with those and its acceptance criteria. A bug has no plan: the agent that fixes it works out how.
 
+## Writing for another repo
+
+To write an item for a repo other than the session's own, name it as you ask, such as `/draft in ~/git/api an endpoint for saved searches` or "is this a bug in ~/git/api?". The agent hands your request to a [new session in that repo](../sessions-preview-panes/#starting-a-session-in-another-repo), which writes the item there.
+
 ## Refining an item
 
 **Refine** on an item, or `/refine <id>` in a session, starts a conversation about the item. Tell the agent what to change: its name, description, type, acceptance criteria, plan or linked issue, or feedback to keep as a comment. A change to the plan opens in the preview pane as a diff of its phases for you to approve.

@@ -25,6 +25,8 @@ Each starts an agent mode in the terminal you run it from, like the matching mod
 
 `draft` and `bug` take `--model <model>` to run on that model instead of their `harness.defaults.<type>.model`, or `--no-model` for the harness's own default.
 
+To write an item for another repo, add `--repo <repo>` to `draft` or `bug`. It takes a path, or the folder name of a clone under `clone.baseDir`, and starts the session on the dashboard. The description can be up to 1,000 characters, and `-` reads it from stdin.
+
 ## Chaining into the next item
 
 - `assist signal done [id]` :badge[internal] marks the session's task complete. `/draft` and `/bug` pass the id of the item they created, which then shows on the card. Called by `/draft`, `/bug` and `/refine`.

@@ -221,7 +221,7 @@ Comments added to the review are listed under **Queued for review** at the foot 
 ## Finishing
 
 - **Approve**, **Comment** or **Request changes** posts your verdict to the pull request as a GitHub review, with your item comments, each slice's under its title, and queued comments. Unless you approve with no comments, what will be posted opens for approval first.
-- **Close** posts nothing and keeps your ticks and comments, so reopening the review picks up where you left off.
+- **×** posts nothing and keeps your ticks and comments, so reopening the review picks up where you left off.
 - **Start fresh** discards this commit's ticks and comments and has the agent slice the pull request again.
 
 ::screenshot{file="sessions-high-level-start-fresh.png"}

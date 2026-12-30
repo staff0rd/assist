@@ -6,6 +6,7 @@ import { screenshotVariants } from "../screenshotVariants";
 import type { CaptureHome } from "./createCaptureHome";
 import { openExtensionPage } from "./openExtensionPage";
 import { openGithubPage } from "./openGithubPage";
+import { openGmailPage } from "./openGmailPage";
 import { saveScreenshot } from "./saveScreenshot";
 import { framePhoneScreenshot } from "./framePhoneScreenshot";
 import { newCaptureContext } from "./newCaptureContext";
@@ -19,7 +20,12 @@ async function openPage(
 ): Promise<Page> {
 	if (screenshot.url) return openGithubPage(context, screenshot.url);
 	if (screenshot.extensionPage)
-		return openExtensionPage(context, screenshot.extensionPage);
+		return openExtensionPage(
+			context,
+			screenshot.extensionPage,
+			screenshot.scriptAllowances,
+		);
+	if (screenshot.gmailPage) return openGmailPage(context, screenshot.gmailPage);
 	const page = await context.newPage();
 	await page.goto(`${baseUrl}${screenshot.route}`, { waitUntil: "load" });
 	return page;

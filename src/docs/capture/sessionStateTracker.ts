@@ -22,9 +22,9 @@ export function sessionStateTracker(capture: CaptureHome) {
 			closePreviews(capture);
 			// Drain keeps a session holding uncommitted work, so discard it first.
 			resetCaptureRepos(capture);
+			removeCaptureWorktrees(capture);
 			runAssist(capture, ["daemon", "drain", "--yes"]);
 			resetPeers(capture);
-			removeCaptureWorktrees(capture);
 			rmSync(join(capture.home, ".claude", "projects"), {
 				recursive: true,
 				force: true,

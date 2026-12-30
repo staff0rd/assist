@@ -2,6 +2,7 @@ import { z } from "zod";
 import { proposedItemSchema } from "../commands/backlog/propose/proposedItemSchema";
 import { askCheckInputSchema } from "../commands/sessions/shared/askCheckInputSchema";
 import { askQuestionInputSchema } from "../commands/sessions/shared/askQuestionInputSchema";
+import { handoffStepSchemas } from "./handoffStepSchemas";
 import { issuePreviewSchema, refinePreviewSchema } from "./issuePreviewSchema";
 
 export const captureRepos = ["sandbox", "api", "website"] as const;
@@ -23,6 +24,13 @@ const sessionStepSchema = z.strictObject({
 	harness: z.enum(["claude", "claude-sdk"]).optional(),
 	suggestion: z.string().min(1).optional(),
 	hold: z.boolean().optional(),
+	compaction: z
+		.strictObject({
+			after: z.number().int().positive(),
+			summary: z.string().min(1),
+		})
+		.optional(),
+	contextUsage: z.record(z.string(), z.unknown()).optional(),
 	rateLimits: z
 		.strictObject({
 			five_hour: z
@@ -246,6 +254,7 @@ export const captureSetupStepSchema = z.union([
 	z.strictObject({ connectMobile: connectMobileSchema }),
 	z.strictObject({ apiStub: apiStubSchema }),
 	z.strictObject({ testflight: testflightSchema }),
+	...handoffStepSchemas,
 ]);
 
 export type CaptureSetupStep = z.infer<typeof captureSetupStepSchema>;

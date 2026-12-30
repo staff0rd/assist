@@ -10,9 +10,14 @@ covers:
   - route:/rules/payload
 screenshots:
   - file: rules-page.png
-    alt: The Rules page with the session instructions card, and its rule scopes filtered to the rules matching component*
-    route: /rules
+    alt: Rules open beside a session, with the session instructions card above the rules reaching its repo, grouped by where they live
+    route: /sessions
+    scene: previews
     setup:
+      - sql: >-
+          INSERT INTO user_config (id, config) VALUES (1,
+          '{"sharedRules":[{"title":"Testing as different roles","text":"Sign in with the seeded admin and customer accounts, each in its own browser profile.","repos":["github.com/staff0rd/sandbox","github.com/example/api"]}]}')
+          ON CONFLICT (id) DO UPDATE SET config = excluded.config
       - assist:
           [
             rules,
@@ -33,9 +38,42 @@ screenshots:
           [
             rules,
             add,
-            Write user-facing copy in sentence case,
+            Give the URL when sending someone to a page,
             --title,
-            Sentence case,
+            Show location URLs,
+            --user,
+          ]
+    waitFor: text=Dark mode toggle
+    actions:
+      - click: text=Dark mode toggle
+      - click: "[aria-label^='Rules']"
+    viewport:
+      width: 1440
+      height: 860
+  - file: rules-payload.png
+    alt: The session instructions payload for a repo, with the characters loaded, Copy and Suggest shortening
+    route: /rules/payload
+    scene: previews
+    setup:
+      - sql: >-
+          INSERT INTO user_config (id, config) VALUES (1,
+          '{"sharedRules":[{"title":"Testing as different roles","text":"Sign in with the seeded admin and customer accounts, each in its own browser profile.","repos":["github.com/staff0rd/sandbox","github.com/example/api"]}]}')
+          ON CONFLICT (id) DO UPDATE SET config = excluded.config
+      - assist:
+          [
+            rules,
+            add,
+            Keep each component in its own file named after it,
+            --title,
+            One component per file,
+          ]
+      - assist:
+          [
+            rules,
+            add,
+            Use the design tokens for colours and spacing,
+            --title,
+            Design tokens only,
           ]
       - assist:
           [
@@ -46,47 +84,9 @@ screenshots:
             Show location URLs,
             --user,
           ]
-    waitFor: text=Session instructions
-    actions:
-      - click: "nav[aria-label='Rule scopes'] >> text=CLAUDE.md"
-      - click: "[aria-label='Filter rules']"
-      - type: component*
-    viewport:
-      width: 1280
-      height: 640
-  - file: rules-add.png
-    alt: The Add rule box open on a repo's CLAUDE.md scope, with a note to send to the selected session
-    route: /rules
-    setup:
-      - assist:
-          [
-            rules,
-            add,
-            Keep each component in its own file named after it,
-            --title,
-            One component per file,
-          ]
-    waitFor: text=Session instructions
-    actions:
-      - click: "nav[aria-label='Rule scopes'] >> text=CLAUDE.md"
-      - click: "text=+ Add rule"
-      - type: Name test files after the module they cover
-    viewport:
-      width: 1280
-      height: 640
-  - file: rules-payload.png
-    alt: The session instructions payload for a repo, with its character count, Copy and Suggest shortening
-    route: /rules/payload
-    setup:
-      - assist:
-          [
-            rules,
-            add,
-            Keep each component in its own file named after it,
-            --title,
-            One component per file,
-          ]
     waitFor: text=Session instructions payload
+    actions:
+      - click: "[aria-label='Fill the window with Rules']"
     viewport:
       width: 1280
       height: 640
@@ -135,22 +135,22 @@ When a repo's conventions are already in its `CLAUDE.md` files but as prose, num
 
 ## The Rules page
 
-The :icon[AccountBalanceOutlined] **Rules** button in the toolbar opens every rule that applies in the selected repo, grouped by where it lives: the repo's `CLAUDE.md` files, then the rules that reach every repo. Type in **Filter rules** to show only the rules matching it, using `*` and `?` as wildcards; :kbd[Esc] clears it.
+The :icon[AccountBalanceOutlined] **Rules** button in the toolbar opens every rule that reaches the selected session's repo, grouped by where it lives. Select another session to see the rules for its repo.
 
 ::screenshot{file="rules-page.png"}
 
-- **+ Add rule** on a scope opens a box for what agents should do or stop doing. **Send** asks the session you have selected to add it to that scope as a rule, which you then approve in its preview pane.
-- **Move** sends a rule to another scope, and **Delete** removes it. Each change waits under **Awaiting approval** until you **Approve** or **Reject** it.
-  ::screenshot{file="rules-add.png"}
-
-- Select text in a rule and type a note to send it to the session you have selected, for example to have the agent reword the rule.
+- Open a rule to read it. Under **Chosen repos**, a [shared rule](../cli-rules/#shared-rules) also lists each repo it applies to.
+- **Collapse all** and **Expand all** fold or open every group and rule at once.
+- Type in **Filter rules** to show only the rules matching it, using `*` and `?` as wildcards; :kbd[Esc] clears it.
+- **Move** sends a rule to another group, and **Delete** removes it. Each change waits under **Awaiting approval** until you **Approve** or **Reject** it, as do changes an agent proposes.
+- Select text in a rule and type a note to send it to the session, for example to have the agent reword the rule or add a repo to it.
 
 ## Session instructions
 
-The **Session instructions** card on the Rules page counts the characters of instructions each session in the repo starts with, split into those shipped by assist and your rules, against Claude Code's 10,000-character limit for them. Past the limit, sessions see only the start.
+The **Session instructions** card at the top of the Rules page counts the characters of instructions each session in the repo starts with, split into those shipped by assist, your rules and shared rules.
 
 - **View full payload** shows the instructions as sessions get them, with **Copy**.
-- **Suggest shortening** starts a session in the repo that proposes shorter wording for your rules.
+- **Suggest shortening** starts a session in the repo that proposes shorter wording for your rules. On Claude it first looks for rules that are out of date or contradict each other, and proposes fixing or deleting those.
 
 ::screenshot{file="rules-payload.png"}
 

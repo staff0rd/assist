@@ -67,7 +67,7 @@ From left to right:
 - **+** (:kbd[Mod+N] or :kbd[Alt+N]) opens the new-session dialog (see [Creating sessions](../sessions-creating/)).
 - A **PRs** menu appears when the repo has open [pull requests](../pull-requests/#the-prs-menu), and a run menu when the repo has [`run` entries](../run-commands/).
 - :icon[HelpOutlineOutlined] **Help** opens these docs in a new window.
-- :icon[AccountBalanceOutlined] **Rules** opens the [Rules](../rules/#the-rules-page) page.
+- :icon[AccountBalanceOutlined] **Rules** opens the [rules](../rules/#the-rules-page) for the selected session's repo.
 - The :icon[Settings] **cog** (:kbd[Alt+W]) opens the [Config](../config/) page.
 - The :icon[Menu] **menu** (:kbd[Alt+E]) holds the rest.
 

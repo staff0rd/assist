@@ -158,6 +158,59 @@ screenshots:
     viewport:
       width: 1280
       height: 640
+  - file: sessions-question-reply.png
+    alt: An answered question in a Claude (SDK) transcript, with the question in smaller text above the chosen answer
+    route: /sessions
+    scene: previews
+    setup:
+      - answeredQuestion:
+          session: Add a dark mode toggle to the settings page
+          questions:
+            - question: Where should the Dark mode toggle go on the settings page?
+              header: Placement
+              multiSelect: false
+              options:
+                - label: Next to the theme picker
+                  description: Groups it with the other appearance settings
+                - label: In a new Appearance section
+                  description: Leaves room for more display options later
+          answers: [Next to the theme picker]
+    waitFor: text=Dark mode toggle
+    actions:
+      - click: text=Dark mode toggle
+      - hover: text=Where should the Dark mode toggle go
+    viewport:
+      width: 1280
+      height: 640
+  - file: sessions-compacted.png
+    alt: A Conversation compacted line opened in a Claude (SDK) transcript to show the summary
+    route: /sessions
+    setup:
+      - session:
+          repo: website
+          prompt: Fix the footer overlapping the cookie banner
+          title: Raise the cookie banner
+          reply:
+            - "The banner's `z-index` is lower than the footer's. I've raised it to 50."
+            - "The banner now sits above the footer, and the modal still covers both."
+          compaction:
+            after: 1
+            summary: |
+              This session is being continued from a previous conversation.
+
+              1. Primary request:
+                 The cookie banner is hidden behind the footer on short pages, and should sit above it.
+              2. Files changed:
+                 - CookieBanner.module.css: z-index raised from 10 to 50
+              3. Next step:
+                 Check the modal still covers the banner.
+    waitFor: text="Raise the cookie banner"
+    actions:
+      - click: text="Raise the cookie banner"
+      - click: text=Conversation compacted
+    viewport:
+      width: 1280
+      height: 720
 ---
 
 The session area shows the selected session: the top bar, its terminal or [transcript](#sdk-sessions) and your last message to it, along with its [diff](../sessions-diff/) and [preview panes](../sessions-preview-panes/) when open.
@@ -204,6 +257,8 @@ A session on the [Claude (SDK)](../harnesses/#claude-sdk) or [Codex (SDK)](../ha
 
 ::screenshot{file="sessions-sdk.png"}
 
+The model the session is running on shows under the composer; hover it for the model's full id.
+
 In the composer:
 
 - :kbd[Enter] sends. :kbd[Shift+Enter], or :kbd[Enter] straight after a `\`, adds a line break.
@@ -224,6 +279,14 @@ Click empty space in the transcript to put the cursor in the composer.
 🙄 on any of Claude's longer replies asks it to say the same thing again, much more concisely. On an earlier reply, it quotes the start of that reply so Claude knows which one you mean.
 
 Code in a reply has a copy button that copies it whole.
+
+Once you [answer a question](../sessions-preview-panes/#answering-questions), it stays in the transcript above your answer.
+
+::screenshot{file="sessions-question-reply.png"}
+
+When Claude compacts the conversation, the transcript shows a **Conversation compacted** line in place of what Claude summarised it to. Click it to read the summary.
+
+::screenshot{file="sessions-compacted.png"}
 
 Select text in the transcript to comment on it, as in the [diff](../sessions-diff/#commenting).
 

@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Checkout totals look wrong</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+			}
+			body {
+				margin: 0;
+				padding: 24px 32px;
+				font:
+					14px/20px Roboto,
+					"Segoe UI",
+					system-ui,
+					sans-serif;
+				background: light-dark(#fff, #131314);
+				color: light-dark(#1f1f1f, #e3e3e3);
+			}
+			h2 {
+				margin: 0 0 24px;
+				font-size: 22px;
+				line-height: 28px;
+				font-weight: 400;
+			}
+			.adn {
+				max-width: 720px;
+			}
+			.head {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 16px;
+			}
+			.from {
+				flex: 1;
+			}
+			.address,
+			.g3 {
+				color: light-dark(#5e5e5e, #c4c7c5);
+				font-size: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<div role="main">
+			<div class="ha"><h2 class="hP">Checkout totals look wrong</h2></div>
+			<div class="adn" data-message-id="#msg-f:1" data-legacy-message-id="a1">
+				<div class="head">
+					<div class="from">
+						<strong>Sam Rivera</strong>
+						<span class="address">&lt;sam@example.com&gt;</span>
+					</div>
+					<span class="g3">Mon, 9:14 am</span>
+				</div>
+				<p>Hi,</p>
+				<p>
+					Three $0.10 items come to $0.31 at the checkout, but the cart shows
+					$0.30. Could someone take a look?
+				</p>
+				<p>Sam</p>
+			</div>
+		</div>
+	</body>
+</html>

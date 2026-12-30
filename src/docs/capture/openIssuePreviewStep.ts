@@ -9,7 +9,10 @@ export async function openIssuePreviewStep(
 	if ("issue" in step) {
 		const { session, ...preview } = step.issue;
 		await holdPreviewOpen(capture, session, {
-			kind: "github-issue",
+			kind:
+				preview.previousBody === undefined
+					? "github-issue"
+					: "github-issue-edit",
 			prNumber: null,
 			...preview,
 		});

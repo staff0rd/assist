@@ -31,10 +31,10 @@ Install the harness, then run `assist sync`. It installs assist's slash commands
 
 ## Claude (SDK)
 
-Claude (SDK) runs your installed, signed-in Claude Code without a terminal: the session shows its [transcript and a composer](../sessions-session-area/#sdk-sessions) instead. It always runs in auto permission mode, so it never stops to ask permission. Pick it as the harness when starting a session, or make it the default with `assist config set harness.engine claude-sdk`. Signed in with a Claude plan, it uses the same plan usage limits as Claude Code. It starts with Claude in Chrome enabled; to turn that off:
+Claude (SDK) runs your installed, signed-in Claude Code without a terminal: the session shows its [transcript and a composer](../sessions-session-area/#sdk-sessions) instead. It always runs in auto permission mode, so it never stops to ask permission. Pick it as the harness when starting a session, or make it the default with `assist config set harness.engine claude-sdk`. Signed in with a Claude plan, it uses the same plan usage limits as Claude Code. It browses with [assist's own browser](../browser-extension/#letting-agents-use-a-site); to use Claude in Chrome instead:
 
 ```bash
-assist config set harness.claudeSdkChrome false
+assist config set harness.claudeSdkChrome true
 ```
 
 A Claude (SDK) session left idle for 50 minutes with at least 100,000 tokens of context is compacted, so your next message doesn't resend the whole conversation once Claude's prompt cache has expired. Change when, or turn it off:

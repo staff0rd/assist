@@ -35,8 +35,19 @@ covers:
 
 These back [`/github`](../github-issues/). Each takes `-R <owner/repo>` for an issue outside the current repo.
 
-- `assist github issue create` :badge[internal] files an issue from `--title` and `--body`, with `--label`, `--milestone`, `--project`, `--status`, `--type`, `--parent` and `--assignee` (a login or `@me`, repeated or comma-separated), and attaches each `--screenshot '[Group/]Caption=path'` under the issue's `## Screenshots` section. `--body` may be empty, and `--body -` reads it from stdin. `--json <file|->` instead creates several issues under one approval, from an array of `{title, body, repo, type, parent, project, status, labels, milestone, assignees}`, in the order they're previewed. Called by `/github create`.
-- `assist github issue edit <number>` :badge[internal] reworks an issue's description in the preview pane, renames it with `--title`, attaches images with `--screenshot`, changes its type with `--type <name>`, or with `--parent <issue>` makes it a sub-issue. `--title`, `--body`, `--type` and `--parent` combine into one preview, applied together when you approve it. Called by `/github`.
+- `assist github issue create` :badge[internal] files an issue. Called by `/github create`.
+  - `--title` and `--body` set its text. `--body` may be empty, and `--body -` reads it from stdin.
+  - `--label`, `--milestone`, `--project`, `--status`, `--type` and `--parent` set those fields.
+  - `--assignee` takes a login or `@me`, repeated or comma-separated.
+  - `--blocked-by <issue>` adds a Blocked by link. Repeat it for more.
+  - `--screenshot '[Group/]Caption=path'` attaches an image under the issue's `## Screenshots` section.
+  - `--json <file|->` creates several issues under one approval, in the order they're previewed. It takes an array of `{title, body, repo, type, parent, blockedBy, project, status, labels, milestone, assignees}`.
+- `assist github issue edit <number>` :badge[internal] reworks an issue's description in the preview pane. Called by `/github`. These options change more, and all but `--screenshot` combine into one preview:
+  - `--title` renames it.
+  - `--type <name>` changes its type.
+  - `--parent <issue>` makes it a sub-issue.
+  - `--blocked-by <issue>` and `--remove-blocked-by <issue>` add and remove Blocked by links. Repeat them for more.
+  - `--screenshot` attaches an image.
 - `assist github issue comment <number>` :badge[internal] comments on an issue with `--body`, attaching images with `--screenshot`. Called by `/github update`.
 - `assist github issue edit-comment <comment-id>` :badge[internal] replaces a posted comment with `--body`. Called by agents revising an issue comment.
 - `assist github issue refine --json <file|->` :badge[internal] opens a set of stories, usually an epic's, in the [refine pane](../sessions-preview-panes/#refining-stories) from `{epic, stories: [{repo, number, title, narrative, criteria, flags}]}`, where a flag gives a criterion a reason and suggested fixes. Called by agents refining an epic's stories.
