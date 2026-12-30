@@ -1,10 +1,10 @@
 import { statSync } from "node:fs";
-import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { daemonLog } from "../daemonLog";
 import { deleteViaDocker } from "./deleteViaDocker";
 import type { TreeRemoval } from "./TreeRemoval";
 import { pruneBookkeeping } from "./pruneBookkeeping";
+import { rmTreeWithRetries } from "./rmTreeWithRetries";
 
 export async function deleteTreeDirectly(
 	clone: string,
@@ -20,12 +20,7 @@ export async function deleteTreeDirectly(
 	}
 	daemonLog(`worktree ${worktreePath} deleting its directory directly: ${why}`);
 	try {
-		await rm(worktreePath, {
-			recursive: true,
-			force: true,
-			maxRetries: 3,
-			retryDelay: 200,
-		});
+		await rmTreeWithRetries(worktreePath);
 	} catch (error) {
 		if (!ownedByAnotherUser(error)) {
 			daemonLog(
