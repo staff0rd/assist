@@ -1,3 +1,10 @@
+## [0.1458.3](https://github.com/staff0rd/assist/compare/v0.1458.2...v0.1458.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* accept single-quoted codex trust ([eac7154](https://github.com/staff0rd/assist/commit/eac715479f830ed8456d8a9d7ed99b889034230b))
+
 ## [0.1458.2](https://github.com/staff0rd/assist/compare/v0.1458.1...v0.1458.2) (2026-12-29)
 
 
