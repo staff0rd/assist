@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -99,5 +99,45 @@ describe("codexHookProbe", () => {
 			),
 		);
 		expect(codexHookProbe().supported).toBe(false);
+	});
+
+	it("is unsupported when a double-quoted entry has no trusted hash", () => {
+		writeConfig(
+			block(
+				`[hooks.state.${JSON.stringify(`${join(home, "config.toml")}:pre_tool_use:0:0`)}]\nenabled = true\n`,
+			),
+		);
+		expect(codexHookProbe()).toMatchObject({
+			supported: false,
+			reason: expect.stringContaining("not trusted"),
+		});
+	});
+
+	describe("with single-quoted state keys on a Windows config path", () => {
+		const backslashedHome = String.raw`Users\tester\.codex`;
+		const literal = (body: string) =>
+			`[hooks.state.'${join(home, "config.toml")}:pre_tool_use:0:0']\n${body}`;
+
+		beforeEach(() => {
+			home = join(home, backslashedHome);
+			mkdirSync(home, { recursive: true });
+			harnesses.codex.homeDir = home;
+		});
+
+		it("is supported when the hook is trusted", () => {
+			writeConfig(block(literal('trusted_hash = "sha256:abc"\n')));
+			expect(codexHookProbe()).toEqual({ supported: true });
+		});
+
+		it.each([
+			["disabled", 'trusted_hash = "sha256:abc"\nenabled = false\n'],
+			["missing its trusted hash", "enabled = true\n"],
+		])("is unsupported when the hook is %s", (_, body) => {
+			writeConfig(block(literal(body)));
+			expect(codexHookProbe()).toMatchObject({
+				supported: false,
+				reason: expect.stringContaining("not trusted"),
+			});
+		});
 	});
 });

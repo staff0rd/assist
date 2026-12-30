@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 const TABLE_HEADER = /^\s*\[/;
 
 const STATE_HEADER =
-	/^\s*\[\s*hooks\.state\."((?:[^"\\]|\\.)*)"\s*\]\s*(#.*)?$/;
+	/^\s*\[\s*hooks\.state\.(?:"((?:[^"\\]|\\.)*)"|'([^']*)')\s*\]\s*(#.*)?$/;
 
 const TRUSTED_HASH = /^\s*trusted_hash\s*=\s*"[^"]+"/;
 
@@ -22,9 +22,8 @@ export function codexTrustedHookKeys(
 	for (const line of config.split("\n")) {
 		if (TABLE_HEADER.test(line)) {
 			close();
-			const quoted = STATE_HEADER.exec(line)?.[1];
-			if (!quoted) continue;
-			const key = JSON.parse(`"${quoted}"`) as string;
+			const key = stateKey(line);
+			if (!key) continue;
 			const split = key.lastIndexOf(".toml:");
 			if (split === -1) continue;
 			const source = key.slice(0, split + ".toml".length);
@@ -42,6 +41,11 @@ export function codexTrustedHookKeys(
 	}
 	close();
 	return trusted;
+}
+
+function stateKey(line: string): string | undefined {
+	const [, basic, literal] = STATE_HEADER.exec(line) ?? [];
+	return basic ? (JSON.parse(`"${basic}"`) as string) : literal;
 }
 
 function samePath(a: string, b: string): boolean {
