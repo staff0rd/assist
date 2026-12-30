@@ -2,7 +2,6 @@ import { findLinkSpec } from "../shared/loadLinkSpecs";
 import { buildDoctorProbes } from "./buildDoctorProbes";
 import { diagnoseLink } from "./diagnoseLink";
 import type { Hop } from "./DoctorProbes";
-import { queryNodes } from "./queryNodes";
 
 export async function firstBrokenHop(name: string): Promise<Hop | undefined> {
 	const spec = findLinkSpec(name);
@@ -13,9 +12,6 @@ export async function firstBrokenHop(name: string): Promise<Hop | undefined> {
 			error: `no link named ${name}`,
 			remediation: "see `assist sessions nodes`",
 		};
-	const diagnosis = await diagnoseLink(
-		spec,
-		buildDoctorProbes(await queryNodes()),
-	);
+	const diagnosis = await diagnoseLink(spec, await buildDoctorProbes());
 	return diagnosis.hops.find((hop) => !hop.ok);
 }

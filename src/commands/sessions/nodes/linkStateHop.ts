@@ -15,6 +15,12 @@ export function linkStateHop(spec: LinkSpec, probes: DoctorProbes): Hop {
 			`this node's daemon has no link named ${spec.name}`,
 			"the daemon has not loaded sessions.links — run `assist daemon restart`",
 		);
+	if ("denied" in status)
+		return failed(
+			"link",
+			status.denied,
+			"run this as the user that owns the daemon",
+		);
 	if (status.state === "connected") return passed("link", "connected");
 	const error = status.error ?? status.state;
 	if (status.state === "version-blocked")

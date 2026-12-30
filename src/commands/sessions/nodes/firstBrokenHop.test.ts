@@ -7,7 +7,7 @@ const mockDiagnoseLink = vi.fn<() => Promise<LinkDiagnosis>>();
 vi.mock("../shared/loadLinkSpecs", () => ({
 	findLinkSpec: (name: string) => mockFindLinkSpec(name),
 }));
-vi.mock("./queryNodes", () => ({ queryNodes: async () => undefined }));
+vi.mock("./buildDoctorProbes", () => ({ buildDoctorProbes: async () => ({}) }));
 vi.mock("./diagnoseLink", () => ({
 	diagnoseLink: () => mockDiagnoseLink(),
 }));

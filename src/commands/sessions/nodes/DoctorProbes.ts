@@ -26,7 +26,11 @@ export type LinkDiagnosis = LinkSpec & {
 	runtime?: NodeRuntimeReport;
 };
 
-type LocalLinkState = LinkStatus | "no-daemon" | "unknown-link";
+type LocalLinkState =
+	| LinkStatus
+	| { denied: string }
+	| "no-daemon"
+	| "unknown-link";
 
 export type DoctorProbes = {
 	health(url: string): Promise<PeerHealth>;

@@ -11,7 +11,6 @@ import {
 	findUnlinkedWindowsNode,
 	type LinkSuggestion,
 } from "./findUnlinkedWindowsNode";
-import { queryNodes } from "./queryNodes";
 import { printReport } from "./printReport";
 import { buildDoctorProbes } from "./buildDoctorProbes";
 import { printLeftovers } from "./printLeftovers";
@@ -31,7 +30,7 @@ export async function doctorNodes(
 	const specs = loadLinkSpecs().filter((spec) => !name || spec.name === name);
 	if (name && specs.length === 0)
 		throw new Error(`No link named ${name}; see assist sessions nodes`);
-	const probes = buildDoctorProbes(await queryNodes());
+	const probes = await buildDoctorProbes();
 	const report: DoctorReport = {
 		local: resolveNodeName(),
 		runtime: localNodeRuntime(),

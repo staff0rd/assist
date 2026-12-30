@@ -172,6 +172,15 @@ describe("diagnoseLink", () => {
 		);
 		expect(result.hops.at(-1)?.error).toBe("this node's daemon is not running");
 	});
+
+	it("reports being denied access to the local daemon", async () => {
+		const denied = "Access to the running sessions daemon was denied (EPERM)";
+		const result = await diagnoseLink(
+			SPEC,
+			probes({ linkState: () => ({ denied }) }),
+		);
+		expect(result.hops.at(-1)).toMatchObject({ ok: false, error: denied });
+	});
 });
 
 describe("diagnoseLink over Tailscale", () => {
