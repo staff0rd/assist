@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readBodyArgument } from "./prs/readBodyArgument";
+import { defaultShowTitle } from "./sessions/shared/defaultShowTitle";
 import { sendShowPreview } from "./sessions/shared/sendShowPreview";
 import { refuseSessionFiles } from "./show/refuseSessionFiles";
 
@@ -23,7 +24,7 @@ export async function show(options: {
 		await sendShowPreview({
 			sessionId,
 			requestId: randomUUID(),
-			title: options.title ?? "Show",
+			title: options.title ?? defaultShowTitle,
 			body,
 		});
 	} catch (error) {

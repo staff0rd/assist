@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
+import { defaultShowTitle } from "../shared/defaultShowTitle";
 import { PrPreviewCoordinator } from "./PrPreviewCoordinator";
 import { toSessionInfo } from "./toSessionInfo";
 
@@ -33,6 +34,10 @@ function previewMsg(sessionId: string, requestId: string) {
 		body: "## What\n\nstuff",
 		prNumber: null,
 	};
+}
+
+function showMsg(requestId: string, title: string, body = "body") {
+	return { ...previewMsg("1", requestId), kind: "show", title, body };
 }
 
 describe("PrPreviewCoordinator", () => {
@@ -418,11 +423,52 @@ describe("PrPreviewCoordinator", () => {
 	it("opens a later show alongside an earlier one", () => {
 		const sessions = makeSessions("1");
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());
-		coord.set(makeClient(), { ...previewMsg("1", "r1"), kind: "show" });
+		coord.set(makeClient(), showMsg("r1", "First"));
 
-		coord.set(makeClient(), { ...previewMsg("1", "r2"), kind: "show" });
+		coord.set(makeClient(), showMsg("r2", "Second"));
 
 		expect(openIds(sessions, "1")).toEqual(["r2", "r1"]);
+	});
+
+	it("replaces a show with the same title in place", () => {
+		const sessions = makeSessions("1");
+		const coord = new PrPreviewCoordinator(sessions, vi.fn());
+		coord.set(makeClient(), showMsg("r1", "Other"));
+		coord.set(makeClient(), showMsg("r2", "My prompt", "old"));
+		coord.set(makeClient(), showMsg("r3", "Newest"));
+		const shower = makeClient();
+
+		coord.set(shower, showMsg("r4", "My prompt", "revised"));
+
+		expect(openIds(sessions, "1")).toEqual(["r3", "r4", "r1"]);
+		expect(sessions.get("1")?.openPreviewEntries?.[1].preview).toMatchObject({
+			title: "My prompt",
+			body: "revised",
+			supersedes: "r2",
+		});
+		expect(shower.sent).toEqual([{ type: "show-ack", requestId: "r4" }]);
+	});
+
+	it("opens untitled shows alongside each other", () => {
+		const sessions = makeSessions("1");
+		const coord = new PrPreviewCoordinator(sessions, vi.fn());
+		coord.set(makeClient(), showMsg("r1", defaultShowTitle));
+
+		coord.set(makeClient(), showMsg("r2", defaultShowTitle));
+
+		expect(openIds(sessions, "1")).toEqual(["r2", "r1"]);
+	});
+
+	it("opens a show alongside a decision preview with the same title", () => {
+		const sessions = makeSessions("1");
+		const coord = new PrPreviewCoordinator(sessions, vi.fn());
+		const waiter = makeClient();
+		coord.set(waiter, { ...showMsg("r1", "My prompt"), kind: "ask" });
+
+		coord.set(makeClient(), showMsg("r2", "My prompt"));
+
+		expect(openIds(sessions, "1")).toEqual(["r2", "r1"]);
+		expect(waiter.sent).toEqual([]);
 	});
 
 	it("opens a show as a tab beside a pending approval without disturbing it", () => {

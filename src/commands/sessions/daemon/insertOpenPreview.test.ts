@@ -22,11 +22,15 @@ function open(coord: PrPreviewCoordinator, requestId: string, key: string) {
 	});
 }
 
-function show(coord: PrPreviewCoordinator, requestId: string) {
+function show(
+	coord: PrPreviewCoordinator,
+	requestId: string,
+	title = requestId,
+) {
 	coord.set(client(), {
 		sessionId: "1",
 		requestId,
-		title: requestId,
+		title,
 		body: "",
 		prNumber: null,
 		kind: "show",
@@ -136,6 +140,24 @@ describe("reopening previews after a daemon restart", () => {
 		for (const key of ["b", "a"]) open(after, `new-${key}`, key);
 
 		expect(openIds(session)).toEqual(["show-2", "new-a", "show-1", "new-b"]);
+	});
+
+	it("replaces a restored show with the same title, keeping its position", () => {
+		const before = makeSession({
+			id: "1",
+			deferredCommands: [command("b"), command("a")],
+		});
+		const coord = new PrPreviewCoordinator(new Map([["1", before]]), vi.fn());
+		open(coord, "old-b", "b");
+		show(coord, "show-1", "My prompt");
+		open(coord, "old-a", "a");
+
+		const session = makeSession(restoreBase("1", toPersistedSession(before)));
+		const after = new PrPreviewCoordinator(new Map([["1", session]]), vi.fn());
+		show(after, "show-2", "My prompt");
+		for (const key of ["b", "a"]) open(after, `new-${key}`, key);
+
+		expect(openIds(session)).toEqual(["new-a", "show-2", "new-b"]);
 	});
 
 	it("reads the legacy decision-only order", () => {
