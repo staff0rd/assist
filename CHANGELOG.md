@@ -1,3 +1,10 @@
+## [0.1462.5](https://github.com/staff0rd/assist/compare/v0.1462.4...v0.1462.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* replace same-title shows in place ([84b78fa](https://github.com/staff0rd/assist/commit/84b78fa0d146bbf527fe7168f40d98530be52c87))
+
 ## [0.1462.4](https://github.com/staff0rd/assist/compare/v0.1462.3...v0.1462.4) (2026-12-30)
 
 
