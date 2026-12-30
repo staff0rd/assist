@@ -1,3 +1,10 @@
+# [0.1464.0](https://github.com/staff0rd/assist/compare/v0.1463.0...v0.1464.0) (2026-12-30)
+
+
+### Features
+
+* tell restarted review yolo is off ([d4d504f](https://github.com/staff0rd/assist/commit/d4d504f48f6edbff60665e5249dd94f873993ede))
+
 # [0.1463.0](https://github.com/staff0rd/assist/compare/v0.1462.7...v0.1463.0) (2026-12-30)
 
 
