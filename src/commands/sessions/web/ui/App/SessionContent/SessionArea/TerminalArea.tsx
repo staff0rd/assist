@@ -29,16 +29,19 @@ export function TerminalArea({
 	const activeSession = sessions.find((s) => s.id === activeId);
 	const starting =
 		activeSession && isSessionStarting(activeSession, initialized);
-	const loadingLabel = starting
-		? (activeSession.seeding ?? "Starting session…")
-		: undefined;
+	const closing = activeSession?.closing === true;
+	const overlayLabel = closing
+		? "Closing session…"
+		: (activeSession?.seeding ?? "Starting session…");
 
 	return (
 		<TerminalPanes
 			sessions={sessions}
 			activeId={activeId}
-			loadingLabel={loadingLabel}
-			loadingInstall={starting ? activeSession.seedingInstall : undefined}
+			loadingLabel={starting ? overlayLabel : undefined}
+			loadingInstall={
+				starting && !closing ? activeSession.seedingInstall : undefined
+			}
 			onOutput={onOutput}
 			sendInput={sendInput}
 			sendResize={sendResize}

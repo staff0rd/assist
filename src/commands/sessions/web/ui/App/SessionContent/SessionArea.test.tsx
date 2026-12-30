@@ -111,6 +111,34 @@ describe("SessionArea loading state", () => {
 		expect(screen.queryByText("Starting session…")).toBeNull();
 	});
 
+	it("says a closing session with no output is closing, not starting", () => {
+		renderArea("3", new Set(), [makeSessionInfo({ id: "3", closing: true })]);
+		expect(screen.getByText("Closing session…")).toBeTruthy();
+		expect(screen.getByRole("progressbar")).toBeTruthy();
+		expect(screen.queryByText("Starting session…")).toBeNull();
+	});
+
+	it("says a session closed while seeding is closing, without the install output", () => {
+		renderArea("3", new Set(), [
+			makeSessionInfo({
+				id: "3",
+				closing: true,
+				seeding: "Installing dependencies…",
+				seedingInstall: { startedAt: Date.now(), lines: [] },
+			}),
+		]);
+		expect(screen.getByText("Closing session…")).toBeTruthy();
+		expect(screen.queryByText("Installing dependencies…")).toBeNull();
+		expect(screen.queryByLabelText("Startup output")).toBeNull();
+	});
+
+	it("leaves a closing session's terminal output uncovered", () => {
+		renderArea("3", new Set(["3"]), [
+			makeSessionInfo({ id: "3", closing: true }),
+		]);
+		expect(screen.queryByText("Closing session…")).toBeNull();
+	});
+
 	it("names the seeding step for a session held for its worktree", () => {
 		renderArea("3", new Set(), [
 			makeSessionInfo({
