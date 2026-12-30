@@ -27,21 +27,26 @@ export function TerminalArea({
 }: TerminalAreaProps) {
 	// why: a new session's terminal is empty until its process emits output, so the previously active pane would otherwise show through
 	const activeSession = sessions.find((s) => s.id === activeId);
-	const starting =
-		activeSession && isSessionStarting(activeSession, initialized);
 	const closing = activeSession?.closing === true;
-	const overlayLabel = closing
-		? "Closing session…"
-		: (activeSession?.seeding ?? "Starting session…");
+	const starting =
+		activeSession !== undefined &&
+		!closing &&
+		isSessionStarting(activeSession, initialized);
+	const startingLabel = starting
+		? (activeSession.seeding ?? "Starting session…")
+		: undefined;
+	// why: a dismissed stopped or errored session is closing without ever counting as starting
+	const loadingLabel =
+		closing && !initialized.has(activeSession.id)
+			? "Closing session…"
+			: startingLabel;
 
 	return (
 		<TerminalPanes
 			sessions={sessions}
 			activeId={activeId}
-			loadingLabel={starting ? overlayLabel : undefined}
-			loadingInstall={
-				starting && !closing ? activeSession.seedingInstall : undefined
-			}
+			loadingLabel={loadingLabel}
+			loadingInstall={starting ? activeSession.seedingInstall : undefined}
 			onOutput={onOutput}
 			sendInput={sendInput}
 			sendResize={sendResize}

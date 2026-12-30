@@ -132,6 +132,16 @@ describe("SessionArea loading state", () => {
 		expect(screen.queryByLabelText("Startup output")).toBeNull();
 	});
 
+	it.each(["stopped", "error", "done"] as const)(
+		"says a %s session with no output is closing while it is dismissed",
+		(status) => {
+			renderArea("3", new Set(), [
+				makeSessionInfo({ id: "3", status, closing: true }),
+			]);
+			expect(screen.getByText("Closing session…")).toBeTruthy();
+		},
+	);
+
 	it("leaves a closing session's terminal output uncovered", () => {
 		renderArea("3", new Set(["3"]), [
 			makeSessionInfo({ id: "3", closing: true }),
