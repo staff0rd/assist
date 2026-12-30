@@ -1,3 +1,10 @@
+# [0.1460.0](https://github.com/staff0rd/assist/compare/v0.1459.0...v0.1460.0) (2026-12-30)
+
+
+### Features
+
+* say when a harness is unavailable ([3edc5ab](https://github.com/staff0rd/assist/commit/3edc5abced243786538d45bd8023333b08283e01))
+
 # [0.1459.0](https://github.com/staff0rd/assist/compare/v0.1458.4...v0.1459.0) (2026-12-30)
 
 
