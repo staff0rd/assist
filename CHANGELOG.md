@@ -1,3 +1,11 @@
+# [0.1466.0](https://github.com/staff0rd/assist/compare/v0.1465.0...v0.1466.0) (2026-12-30)
+
+
+### Features
+
+* print docs review setup steps ([941ea6f](https://github.com/staff0rd/assist/commit/941ea6f3bb62bbd5a037dce2e3c159de69f2075c))
+* route comments by pages folder ([f997a7e](https://github.com/staff0rd/assist/commit/f997a7ed4bb60383c8db132a5a27de1be6020927))
+
 # [0.1465.0](https://github.com/staff0rd/assist/compare/v0.1464.1...v0.1465.0) (2026-12-30)
 
 
