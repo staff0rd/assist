@@ -37,6 +37,7 @@ export function toPersistedSession(session: Session): PersistedSession {
 		autoApprove: session.autoApprove,
 		yolo: session.yolo,
 		autopilot: session.autopilot,
+		userRestarted: session.userRestarted,
 		reviewStarted: session.reviewStarted,
 		launchedFrom: session.launchedFrom,
 		pendingPrompts: session.pendingPrompts,

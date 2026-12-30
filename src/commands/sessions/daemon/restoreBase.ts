@@ -31,6 +31,7 @@ export function restoreBase(id: string, persisted: PersistedSession) {
 		autoApprove: persisted.autoApprove,
 		yolo: persisted.yolo,
 		autopilot: persisted.autopilot,
+		userRestarted: persisted.userRestarted,
 		reviewStarted: persisted.reviewStarted,
 		highLevelReviewHead: persisted.highLevelReviewHead,
 		keptNewSessionSettings: persisted.keptNewSessionSettings,

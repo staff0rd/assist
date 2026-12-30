@@ -42,6 +42,7 @@ export const persistedSessionSchema = z.object({
 	autoApprove: z.boolean().optional(),
 	yolo: z.boolean().optional(),
 	autopilot: z.string().optional(),
+	userRestarted: z.boolean().optional(),
 	reviewStarted: z.boolean().optional(),
 	highLevelReviewHead: z.string().optional(),
 	keptNewSessionSettings: z

@@ -11,6 +11,7 @@ import {
 	type AutopilotStore,
 	createAutopilotStore,
 } from "./createAutopilotStore";
+import { currentRunIds } from "./currentRunIds";
 import {
 	type AutopilotControlResult,
 	runAutopilotNow,
@@ -46,6 +47,8 @@ export function createAutopilotScheduler(
 		status: (cwd: string): AutopilotStatus | undefined =>
 			autopilotStatuses(store, started, cwd)[0],
 		statuses: (): AutopilotStatus[] => autopilotStatuses(store, started),
+		isCurrentRun: (sessionId: string): boolean =>
+			currentRunIds(store).has(sessionId),
 		runNow: (cwd: string): AutopilotControlResult =>
 			controlAutopilotTarget(started, cwd, ({ runs }, target) =>
 				runAutopilotNow(runs, target),

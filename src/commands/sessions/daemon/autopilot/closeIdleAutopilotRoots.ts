@@ -13,6 +13,7 @@ export function closeIdleAutopilotRoots(
 ): void {
 	for (const session of sessions) {
 		if (session.autopilot !== session.id || keep.has(session.id)) continue;
+		if (session.userRestarted) continue;
 		if (!CLOSABLE.includes(session.status)) continue;
 		if (autopilotSessionState(session) !== "ended") continue;
 		daemonLog(

@@ -1,3 +1,4 @@
+import { markRestartedRoot } from "./autopilot/markRestartedRoot";
 import type { SessionClient } from "./broadcast";
 import {
 	type RestartResult,
@@ -21,6 +22,9 @@ export function restartAndNotify(
 		fresh,
 		notify,
 	);
-	if (result.ok) notify();
+	if (result.ok) {
+		markRestartedRoot(sessions.get(id));
+		notify();
+	}
 	return result;
 }

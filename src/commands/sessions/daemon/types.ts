@@ -127,6 +127,8 @@ export type Session = SdkViewState & {
 	yolo?: boolean;
 	/** Root session id of the autopilot run this session belongs to. */
 	autopilot?: string;
+	/** An autopilot root the user restarted after its run finished, so autopilot leaves it open. */
+	userRestarted?: boolean;
 	starred?: boolean;
 	leftovers?: string[];
 	pendingWrapUp?: WrapUp;

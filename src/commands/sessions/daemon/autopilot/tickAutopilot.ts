@@ -1,6 +1,7 @@
 import type { AutopilotStarted } from "./AutopilotStarted";
 import { clearStaleRuns } from "./clearStaleRuns";
 import type { AutopilotStore } from "./createAutopilotStore";
+import { currentRunIds } from "./currentRunIds";
 import { listAutopilotTargets } from "./listAutopilotTargets";
 import { nudgeIdleRunMembers } from "./nudgeIdleRunMembers";
 import { pollPredictions } from "./pollPredictions";
@@ -38,8 +39,5 @@ export function tickAutopilot(
 	}
 	/* why: a run held open for its summary is still current, so its idle root
 	 * must not be closed. */
-	const keep = new Set(
-		store.cwds().flatMap((cwd) => store.repo(cwd).current?.sessionId ?? []),
-	);
-	started.deps.closeIdle?.(keep);
+	started.deps.closeIdle?.(currentRunIds(store));
 }
