@@ -1,3 +1,10 @@
+# [0.1465.0](https://github.com/staff0rd/assist/compare/v0.1464.1...v0.1465.0) (2026-12-30)
+
+
+### Features
+
+* review docs changes in other repos ([5e24b39](https://github.com/staff0rd/assist/commit/5e24b39dd9b4b1ca01346a83d32a768a75a5a0ce))
+
 ## [0.1464.1](https://github.com/staff0rd/assist/compare/v0.1464.0...v0.1464.1) (2026-12-30)
 
 
