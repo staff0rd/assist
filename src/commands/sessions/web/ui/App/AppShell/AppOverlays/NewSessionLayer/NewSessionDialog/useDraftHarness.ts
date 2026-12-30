@@ -3,7 +3,7 @@ import type { NewSessionDraft } from "../useNewSessionDraft";
 import { useSessionHarness } from "./useSessionHarness";
 
 export function useDraftHarness(draft: NewSessionDraft) {
-	const { harness, harnesses } = useSessionHarness(
+	const { harness, harnesses, missing } = useSessionHarness(
 		draft.node,
 		draft.harness,
 		draft.mode,
@@ -14,5 +14,5 @@ export function useDraftHarness(draft: NewSessionDraft) {
 		draft.configuredModel,
 		draft.setPickedModel,
 	);
-	return { harness, harnesses, model };
+	return { harness, harnesses, missing, model };
 }

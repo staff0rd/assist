@@ -6,12 +6,10 @@ import {
 	type SubmitFlags,
 	submitDraft,
 } from "./useDraftSubmit/submitDraft";
-import type { useDraftRepos } from "./useDraftRepos";
+import type { DraftTarget } from "./useDraftRepos";
 import { submitFlagsFor } from "./useDraftSubmit/submitFlagsFor";
 import { useQueuedSubmit } from "./useDraftSubmit/useQueuedSubmit";
 import { withMacCtrlClick } from "../../../../withMacCtrlClick";
-
-type DraftTarget = ReturnType<typeof useDraftRepos>["target"];
 
 export function useDraftSubmit(
 	draft: NewSessionDraft,

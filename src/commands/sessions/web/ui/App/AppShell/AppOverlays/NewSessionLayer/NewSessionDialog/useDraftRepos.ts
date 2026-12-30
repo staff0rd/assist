@@ -4,10 +4,10 @@ import type { PinnedNode } from "../../../../../pinnedNodeState";
 import { useNodeSelectionContext } from "../../../../../useNodeSelectionContext";
 import { type NodeClone, useNodeClones } from "../../../../../useNodeClones";
 
-type DraftTarget =
+export type DraftTarget =
 	| { kind: "launch"; cwd: string }
 	| { kind: "clone"; prompt: ClonePrompt }
-	| { kind: "blocked" };
+	| { kind: "blocked"; reason: "pin" | "looking" | "missing" };
 
 function toTarget(
 	cwd: string,
@@ -18,7 +18,10 @@ function toTarget(
 	if (clone.kind === "cloned") return { kind: "launch", cwd: clone.cwd };
 	if (clone.kind === "clonable")
 		return { kind: "clone", prompt: clonePromptFor(clone, node) };
-	return { kind: "blocked" };
+	return {
+		kind: "blocked",
+		reason: clone.kind === "looking" ? "looking" : "missing",
+	};
 }
 
 export function useDraftRepos(
@@ -31,7 +34,7 @@ export function useDraftRepos(
 	return {
 		cloneState: clones,
 		target: pin?.error
-			? ({ kind: "blocked" } as const)
+			? ({ kind: "blocked", reason: "pin" } as const)
 			: toTarget(cwd, node, clones(node)),
 	};
 }

@@ -28,7 +28,7 @@ export function MachineOptionLabel({
 }) {
 	const label = <NodeOptionLabel nodes={nodes} name={name} />;
 	if (clone.kind === "cloned") return label;
-	if (clone.kind === "unavailable")
+	if (clone.kind !== "clonable")
 		return (
 			<Box component="span" sx={uncloned}>
 				{label}

@@ -1,5 +1,5 @@
 import Typography from "@mui/material/Typography";
-import { harnessLabel } from "../../../../../../../../../../shared/harnessAdapters/harnessLabel";
+import { harnessFallbackText } from "../../../../../../harnessFallbackText";
 import type { NewSessionHarness } from "../../usePrPane/useNewSessionSettings/useNewSessionHarness";
 
 /** Says which harness runs instead when the selected node cannot run the wanted one. */
@@ -17,7 +17,7 @@ export function NewSessionHarnessFallback({
 			color="text.secondary"
 			sx={{ flexBasis: "100%" }}
 		>
-			{`${harnessLabel(missing.harness)} isn't available on ${missing.node}. This session will use ${harnessLabel(selected)}.`}
+			{harnessFallbackText(missing.harness, missing.node, selected)}
 		</Typography>
 	);
 }

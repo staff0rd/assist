@@ -13,7 +13,7 @@ export function usePhoneNewSession(socket: SessionSocket, opens: number) {
 	const node = visible ? target.node : undefined;
 	const defaultMode = useDefaultNewSessionMode(target.cwd, opens, node);
 	const mode = draft.mode ?? defaultMode?.mode ?? "prompt";
-	const { harness, harnesses, model } = usePhoneModeHarness(
+	const { harness, harnesses, missing, model } = usePhoneModeHarness(
 		node,
 		draft,
 		defaultMode,
@@ -30,6 +30,7 @@ export function usePhoneNewSession(socket: SessionSocket, opens: number) {
 		retryMode: defaultMode?.retry,
 		harness,
 		harnesses,
+		missing,
 		model,
 		nodes: visible ? names : [],
 		links: socket.nodes?.links ?? [],

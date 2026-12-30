@@ -8,6 +8,7 @@ import { useRepoSelectionContext } from "./useRepoSelectionContext";
 export type NodeClone =
 	| { kind: "cloned"; cwd: string }
 	| { kind: "clonable"; origin: string; cloneTarget: string }
+	| { kind: "looking" }
 	| { kind: "unavailable" };
 
 export function useNodeClones(
@@ -34,8 +35,9 @@ export function useNodeClones(
 			if (location?.cwd) return { kind: "cloned", cwd: location.cwd };
 			if (origin && location?.cloneTarget)
 				return { kind: "clonable", origin, cloneTarget: location.cloneTarget };
-			return { kind: "unavailable" };
+			const asked = missing?.split(NODE_SEPARATOR).includes(node ?? "");
+			return { kind: origin && asked && !location ? "looking" : "unavailable" };
 		},
-		[cwd, cloneOn, origin, locations],
+		[cwd, cloneOn, origin, locations, missing],
 	);
 }

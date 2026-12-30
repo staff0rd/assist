@@ -30,13 +30,29 @@ vi.mock(
 		}),
 	}),
 );
-vi.mock("../../useHarnessCapabilities", () => ({
-	useHarnessCapabilities: () => ({
-		exposeCodexActions: false,
-		exposePiActions: false,
-		engine: "claude",
-		features: {
-			draft: { claude: { available: true }, codex: { available: true } },
+vi.mock("../../useHarnessAnswer", () => ({
+	useHarnessAnswer: () => ({
+		answered: true,
+		capabilities: {
+			exposeCodexActions: false,
+			exposePiActions: false,
+			engine: "claude",
+			features: {
+				draft: {
+					claude: { available: true },
+					codex: { available: true },
+					pi: {
+						available: false,
+						reasons: [
+							{
+								capability: "harness.detected",
+								reason: "pi is not installed",
+								remediation: "install pi",
+							},
+						],
+					},
+				},
+			},
 		},
 	}),
 }));
@@ -123,6 +139,21 @@ describe("PhoneNewSessionSheet", () => {
 			["draft", "--once", "--harness", "codex", "--no-model"],
 			"/wsl/assist",
 			{ node: "wsl" },
+		);
+	});
+
+	it("says which harness runs instead of an unavailable one, and why", () => {
+		configured.harnesses = { draft: "pi" };
+		renderSheet();
+		expect(screen.queryByText(/isn't available/)).toBeNull();
+
+		fireEvent.click(screen.getByRole("radio", { name: "Draft" }));
+		fireEvent.click(screen.getByRole("radio", { name: /wsl/ }));
+
+		expect(screen.getByRole("status").textContent).toBe(
+			"pi isn't available on wsl. This session will use Claude." +
+				"Why" +
+				"pi is not installed. Install pi.",
 		);
 	});
 

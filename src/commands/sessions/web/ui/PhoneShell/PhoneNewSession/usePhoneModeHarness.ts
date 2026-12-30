@@ -12,7 +12,7 @@ export function usePhoneModeHarness(
 	defaultMode: LoadedDefaultMode | null,
 	mode: NewSessionMode,
 ) {
-	const { harness, harnesses } = useSessionHarness(
+	const { harness, harnesses, missing } = useSessionHarness(
 		node,
 		draftHarness(draft.harness, defaultMode, mode),
 		mode,
@@ -23,5 +23,5 @@ export function usePhoneModeHarness(
 		configuredModel(defaultMode, mode),
 		draft.setPickedModel,
 	);
-	return { harness, harnesses, model };
+	return { harness, harnesses, missing, model };
 }

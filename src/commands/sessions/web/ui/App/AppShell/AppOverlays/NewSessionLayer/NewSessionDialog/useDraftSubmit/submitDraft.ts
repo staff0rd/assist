@@ -5,9 +5,7 @@ import {
 	launchNewSession,
 	type NewSessionLaunchers,
 } from "../../launchNewSession";
-import type { useDraftRepos } from "../useDraftRepos";
-
-type DraftTarget = ReturnType<typeof useDraftRepos>["target"];
+import type { DraftTarget } from "../useDraftRepos";
 
 export type HarnessLaunch = { harness: HarnessKind; model?: string };
 

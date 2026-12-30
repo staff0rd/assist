@@ -22,7 +22,7 @@ export function harnessOffSwitch(
 			{
 				capability: "harness.enabled",
 				reason: `harness.${key} is false`,
-				remediation: `assist config set harness.${key} true`,
+				remediation: `run \`assist config set harness.${key} true\``,
 			},
 		],
 	};

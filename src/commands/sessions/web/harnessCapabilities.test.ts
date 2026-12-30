@@ -101,7 +101,8 @@ describe("harnessCapabilities", () => {
 				{
 					capability: "harness.enabled",
 					reason: "harness.exposeCodexActions is false",
-					remediation: "assist config set harness.exposeCodexActions true",
+					remediation:
+						"run `assist config set harness.exposeCodexActions true`",
 				},
 			],
 		});

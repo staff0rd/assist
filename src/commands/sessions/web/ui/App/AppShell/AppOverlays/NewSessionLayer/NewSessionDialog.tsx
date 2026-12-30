@@ -1,12 +1,11 @@
 import { useDraftHarness } from "./NewSessionDialog/useDraftHarness";
 import type { NewSessionLaunchers } from "./launchNewSession";
 import { NewSessionFields } from "./NewSessionDialog/NewSessionFields";
-import { DraftFooter } from "./NewSessionDialog/DraftFooter";
+import { DraftActions } from "./NewSessionDialog/DraftActions";
 import { useDraftFocus } from "./NewSessionDialog/useDraftFocus";
 import { useDraftRepos } from "./NewSessionDialog/useDraftRepos";
 import { useDraftSubmit } from "./NewSessionDialog/useDraftSubmit";
 import { LoadingFieldset } from "./NewSessionDialog/LoadingFieldset";
-import { NewSessionModeError } from "./NewSessionModeError";
 import type { NewSessionDraft } from "./useNewSessionDraft";
 import { NewSessionDialogFrame } from "./NewSessionDialog/NewSessionDialogFrame";
 
@@ -20,7 +19,7 @@ export function NewSessionDialog({
 	onClose: () => void;
 }) {
 	const focus = useDraftFocus(draft.focus, draft.setFocus);
-	const { harness, harnesses, model } = useDraftHarness(draft);
+	const { harness, harnesses, missing, model } = useDraftHarness(draft);
 	const { target, cloneState } = useDraftRepos(
 		draft.node,
 		draft.cwd,
@@ -50,13 +49,10 @@ export function NewSessionDialog({
 					focus={focus}
 					cloneState={cloneState}
 				/>
-				<NewSessionModeError
-					error={draft.modeError}
-					onRetry={draft.retryMode}
-				/>
-				<DraftFooter
+				<DraftActions
 					draft={draft}
-					targetKind={target.kind}
+					target={target}
+					harness={{ harness, missing }}
 					clickHandlers={submitClickHandlers}
 				/>
 			</LoadingFieldset>

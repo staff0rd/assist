@@ -12,7 +12,10 @@ export function startNodeOption(
 ): StartNodeOption {
 	if (isOffline(nodes, name)) return { name, unavailable: "offline" };
 	// why: a kept pick opens before its node has answered the clone lookup, and must not show the default meanwhile
-	if (clone.kind === "unavailable" && picked?.node === name)
+	if (
+		(clone.kind === "looking" || clone.kind === "unavailable") &&
+		picked?.node === name
+	)
 		return { name, cwd: picked.cwd };
 	return clone.kind === "cloned"
 		? { name, cwd: clone.cwd }
