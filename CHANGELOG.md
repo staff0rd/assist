@@ -1,3 +1,10 @@
+## [0.1462.6](https://github.com/staff0rd/assist/compare/v0.1462.5...v0.1462.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* let Codex sandbox reach the daemon ([b7a79ce](https://github.com/staff0rd/assist/commit/b7a79ce99bbc7d84bcb9e37deefb1e39443149c2))
+
 ## [0.1462.5](https://github.com/staff0rd/assist/compare/v0.1462.4...v0.1462.5) (2026-12-30)
 
 
