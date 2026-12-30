@@ -57,6 +57,14 @@ export type SpawnSession = (
 	context?: SpawnContext,
 ) => string;
 
+/** What a user's restart changed when it switched yolo off, kept until the new process starts. */
+export type RestartYoloOff = {
+	previous: boolean | undefined;
+	resumePrompt?: string;
+};
+
+type PendingRestart = (() => void) & { yoloOff?: RestartYoloOff };
+
 export type Session = SdkViewState & {
 	id: string;
 	name: string;
@@ -150,7 +158,7 @@ export type Session = SdkViewState & {
 	resumedOverPreviews?: string[];
 	/** Tab positions (0 = newest) of the previews reopened deferred commands have yet to reopen, by previewKey. */
 	restoredPreviewRanks?: Record<string, number>;
-	pendingRestart?: () => void;
+	pendingRestart?: PendingRestart;
 	pendingDismiss?: () => void;
 	pendingStart?: () => Session["pty"];
 	/** A held start that will run as a daemon-driven session, so views treat it as one before its process exists. */

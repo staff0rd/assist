@@ -38,7 +38,12 @@ type Action = "restart" | "start-over" | "rewind";
 const off = buildReviewYoloOffMessage();
 const stopped = { status: "done", pty: null } as const;
 
-async function act(action: Action, overrides: Partial<Session>, extra = {}) {
+async function act(
+	action: Action,
+	overrides: Partial<Session>,
+	extra = {},
+	beforeExit?: (manager: SessionManager, client: { send: () => void }) => void,
+) {
 	const session = makeSession({
 		id: "1",
 		status: "waiting",
@@ -70,6 +75,7 @@ async function act(action: Action, overrides: Partial<Session>, extra = {}) {
 			expect.stringContaining('"ok":true'),
 		),
 	);
+	beforeExit?.(manager, client);
 	session.pendingRestart?.();
 	return session;
 }
@@ -150,3 +156,35 @@ it.each(["restart", "start-over"] as const)(
 		expect(session.pendingDeferredResults).toEqual(["other"]);
 	},
 );
+
+describe("a second restart before the old process has gone", () => {
+	const restartTwice = (second: object, overrides: Partial<Session> = {}) =>
+		act("restart", overrides, {}, (manager, client) =>
+			messageHandlers.restart(client, manager, {
+				type: "restart",
+				sessionId: "1",
+				...second,
+			}),
+		);
+
+	it.each([
+		["user", {}],
+		["CLI", { keepYolo: true }],
+	])("still tells the Review yolo is off (%s)", async (_name, second) => {
+		const session = await restartTwice(second);
+		expect(sentEnv()).toEqual({ ASSIST_RESUME_PROMPT: off });
+		expect(session.yolo).toBe(false);
+	});
+
+	it.each([
+		["user", {}],
+		["CLI", { keepYolo: true }],
+	])("puts yolo back when the start fails (%s)", async (_name, second) => {
+		spawn.mockImplementation(() => {
+			throw new Error("no such directory");
+		});
+		const session = await restartTwice(second);
+		expect(session.error).toBe("no such directory");
+		expect(session.yolo).toBe(true);
+	});
+});

@@ -6,7 +6,10 @@ import {
 } from "./restartManagedSession";
 import { restartedReviewPrompt } from "./restartedReviewPrompt";
 import type { OnStatusChange, Session } from "./types";
-import { yoloOffAfterRestart } from "./yoloOffAfterRestart";
+import {
+	restoreYoloIfRestartFails,
+	yoloOffAfterRestart,
+} from "./yoloOffAfterRestart";
 
 export function restartAndNotify(
 	sessions: Map<string, Session>,
@@ -18,8 +21,13 @@ export function restartAndNotify(
 	keepYolo = false,
 ): RestartResult {
 	const session = sessions.get(id);
+	// why: a restart that replaces one still waiting for the old process to exit must not lose what that one owes the new process
+	const replaced =
+		session?.yolo === false ? session.pendingRestart?.yoloOff : undefined;
 	const resumePrompt =
-		session && !fresh && !keepYolo ? restartedReviewPrompt(session) : undefined;
+		session && !keepYolo && !replaced
+			? restartedReviewPrompt(session)
+			: replaced?.resumePrompt;
 	const result = restartManagedSession(
 		sessions,
 		id,
@@ -27,11 +35,12 @@ export function restartAndNotify(
 		onStatusChange,
 		fresh,
 		notify,
-		resumePrompt,
+		fresh ? undefined : resumePrompt,
 	);
 	if (result.ok && session) {
 		markRestartedRoot(session);
-		if (!keepYolo) yoloOffAfterRestart(session, notify);
+		if (replaced) restoreYoloIfRestartFails(session, notify, replaced);
+		else if (!keepYolo) yoloOffAfterRestart(session, notify, resumePrompt);
 		notify();
 	}
 	return result;
