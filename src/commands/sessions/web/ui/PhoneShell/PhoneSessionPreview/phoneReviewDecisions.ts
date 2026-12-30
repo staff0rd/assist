@@ -17,6 +17,7 @@ export function phoneReviewDecisions(
 		startOrigin: preview.startOrigin,
 		cwd,
 		newSessionNode: pane.newSessionNode,
+		newSessionHarness: pane.newSessionHarness,
 		sending,
 		onReject: () => pane.onDecide("reject", sent()),
 		onApprove: () => pane.onDecide("approve", sent()),
