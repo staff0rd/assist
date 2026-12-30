@@ -1,3 +1,12 @@
+## [0.1461.3](https://github.com/staff0rd/assist/compare/v0.1461.2...v0.1461.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* bound locked worktree deletes ([bd71aa9](https://github.com/staff0rd/assist/commit/bd71aa96386f1ba7b70a71cb4a0b1da996d972bf))
+* hold not-found until history loads ([b74078d](https://github.com/staff0rd/assist/commit/b74078d94d0747345d9b20de67d2c8a1e6859836))
+* label the closing session pane ([4bff49b](https://github.com/staff0rd/assist/commit/4bff49b07f870a5b4444b2b9fae779ec509d11b8))
+
 ## [0.1461.2](https://github.com/staff0rd/assist/compare/v0.1461.1...v0.1461.2) (2026-12-30)
 
 
