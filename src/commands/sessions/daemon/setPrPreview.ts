@@ -7,6 +7,7 @@ import { findOpenPreview } from "./findOpenPreview";
 import { isPreviewKind } from "./isPreviewKind";
 import { keptNewSessionSettings } from "./keptNewSessionSettings";
 import { logPrPreviewSet } from "./logPrPreviewSet";
+import { openHandoffYoloOff } from "./openHandoffYoloOff";
 import { placeShowPreview } from "./placeShowPreview";
 import { holdBlockingPreview } from "./holdBlockingPreview";
 
@@ -32,7 +33,7 @@ export function setPrPreview(
 	const kind = isPreviewKind(d.kind) ? d.kind : "pr";
 	const preview = keptNewSessionSettings.apply(
 		session,
-		buildPrPreview(d, kind, prNumber),
+		openHandoffYoloOff(session, buildPrPreview(d, kind, prNumber)),
 	);
 	if (kind === "show") {
 		sendTo(client, { type: "show-ack", requestId: d.requestId });

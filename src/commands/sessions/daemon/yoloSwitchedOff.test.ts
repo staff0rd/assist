@@ -173,6 +173,26 @@ describe("switching yolo off in an autopilot session", () => {
 		expect(openIds()).toEqual(["r1"]);
 	});
 
+	it("opens a hand-off's Yolo switch off even where the repo's config has yolo on", () => {
+		const handoff = {
+			kind: "new-session",
+			newSession: { type: "prompt", repo: "repo", yolo: true },
+		};
+		const { session, switchYolo, open } = setup({ yolo: true });
+		switchYolo(false);
+		open(handoff);
+		expect(session.openPreviewEntries?.[0]?.preview.newSession?.yolo).toBe(
+			false,
+		);
+
+		const interactive = setup({ autopilot: undefined, yolo: true });
+		interactive.switchYolo(false);
+		interactive.open(handoff);
+		expect(
+			interactive.session.openPreviewEntries?.[0]?.preview.newSession?.yolo,
+		).toBe(true);
+	});
+
 	it("lets autopilot answer open and later previews once yolo is back on", () => {
 		const { switchYolo, open, openIds } = setup({ yolo: true });
 		switchYolo(false);
