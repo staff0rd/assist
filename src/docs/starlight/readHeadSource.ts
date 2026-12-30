@@ -1,12 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { relative } from "node:path";
-import { docsPaths } from "../docsPaths";
+import { repoPath } from "./repoPath";
 
-export function readHeadSource(path: string): string | undefined {
-	const rel = relative(docsPaths.repoRoot, path).replace(/\\/g, "/");
+export function readHeadSource(
+	repoRoot: string,
+	path: string,
+): string | undefined {
 	try {
-		return execFileSync("git", ["show", `HEAD:${rel}`], {
-			cwd: docsPaths.repoRoot,
+		return execFileSync("git", ["show", `HEAD:${repoPath(repoRoot, path)}`], {
+			cwd: repoRoot,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
 		});

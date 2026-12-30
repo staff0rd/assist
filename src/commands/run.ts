@@ -2,6 +2,7 @@ import { pullIfConfigured } from "../shared/pullIfConfigured";
 import type { SpawnClaudeOptions } from "../shared/spawnClaude";
 import type { RunConfig } from "../shared/types";
 import { run as backlogRun } from "./backlog/run";
+import { docsReviewEnv } from "./run/docsReviewEnv";
 import { findRunConfig, lookupRunConfig } from "./run/findRunConfig";
 import { formatConfiguredCommands } from "./run/formatConfiguredCommands";
 import { resolveParams } from "./run/resolveParams";
@@ -16,7 +17,7 @@ function execRunConfig(config: RunConfig, args: string[]): void {
 	spawnRunCommand(
 		config.command,
 		[...(config.args ?? []), ...resolved],
-		config.env,
+		docsReviewEnv(config),
 		cwd,
 		config.quiet,
 	);

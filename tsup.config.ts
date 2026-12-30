@@ -2,6 +2,7 @@ import { cpSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 import { defineConfig } from "tsup";
 import pkg from "./package.json";
+import { buildDocsReview } from "./src/build/buildDocsReview";
 import { buildLockPath } from "./src/build/buildLockPath";
 import { swapBuildDir } from "./src/build/swapBuildDir";
 
@@ -115,6 +116,7 @@ export default defineConfig({
 			jsxImportSource: "react",
 			define: { "process.env.NODE_ENV": '"production"' },
 		});
+		await buildDocsReview(`${STAGING}/docsReview`);
 		swapBuildDir(STAGING, "dist");
 		rmSync(LOCK, { force: true });
 	},

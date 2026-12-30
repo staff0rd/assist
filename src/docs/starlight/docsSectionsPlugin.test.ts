@@ -29,7 +29,9 @@ function textContent(node: Node): string {
 }
 
 function run(children: Node[], path = join(docsPaths.pagesDir, "page.md")) {
-	const plugin = docsSectionsPlugin()({ fileURL: pathToFileURL(path) });
+	const plugin = docsSectionsPlugin(docsPaths)({
+		fileURL: pathToFileURL(path),
+	});
 	const replaceNode = vi.fn();
 	plugin?.after({ type: "root", children }, { textContent, replaceNode });
 	return replaceNode.mock.calls[0]?.[1].children as Node[] | undefined;
@@ -38,7 +40,17 @@ function run(children: Node[], path = join(docsPaths.pagesDir, "page.md")) {
 describe("docsSectionsPlugin", () => {
 	it("skips markdown outside the docs pages", () => {
 		expect(
-			docsSectionsPlugin()({ fileURL: pathToFileURL("/elsewhere/page.md") }),
+			docsSectionsPlugin(docsPaths)({
+				fileURL: pathToFileURL("/elsewhere/page.md"),
+			}),
+		).toBeUndefined();
+	});
+
+	it("skips a sibling folder whose name starts with the pages folder's", () => {
+		expect(
+			docsSectionsPlugin(docsPaths)({
+				fileURL: pathToFileURL(`${docsPaths.pagesDir}-old/page.md`),
+			}),
 		).toBeUndefined();
 	});
 

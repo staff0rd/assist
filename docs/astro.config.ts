@@ -15,6 +15,7 @@ import { badgePlugin } from "../src/docs/starlight/badgePlugin";
 import { iconPlugin } from "../src/docs/starlight/iconPlugin";
 import { screenshotsPlugin } from "../src/docs/starlight/screenshotsPlugin";
 import { statusPlugin } from "../src/docs/starlight/statusPlugin";
+import { docsPaths } from "../src/docs/docsPaths";
 import { docsDescription } from "../src/docs/docsDescription";
 import { goatCounterHead } from "../src/docs/starlight/goatCounterHead";
 
@@ -34,7 +35,7 @@ export default defineConfig({
 			mdastPlugins: [
 				...(preview
 					? [
-							docsDiffPlugin((source) =>
+							docsDiffPlugin(docsPaths, (source) =>
 								markdownToMdast(source, {
 									features: { directive: true, smartPunctuation: true },
 								}),
@@ -47,7 +48,9 @@ export default defineConfig({
 				badgePlugin,
 				iconPlugin,
 			],
-			hastPlugins: preview ? [docsRowMarksPlugin, docsSectionsPlugin()] : [],
+			hastPlugins: preview
+				? [docsRowMarksPlugin, docsSectionsPlugin(docsPaths)]
+				: [],
 		}),
 	},
 	integrations: [

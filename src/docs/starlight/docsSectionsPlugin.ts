@@ -1,8 +1,8 @@
-import { relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import { docsFeedbackMarkers } from "../../shared/docsFeedbackMarkers";
-import { docsPaths } from "../docsPaths";
+import type { DocsSite } from "./DocsSite";
+import { docsPagePath } from "./docsPagePath";
 import { type HastNode, headingOf } from "./headingOf";
+import { repoPath } from "./repoPath";
 
 type HastRoot = { type: "root"; children: HastNode[] };
 
@@ -23,11 +23,11 @@ function section(heading: string, source: string): Required<HastNode> {
 	};
 }
 
-export function docsSectionsPlugin() {
+export function docsSectionsPlugin(site: DocsSite) {
 	return ({ fileURL }: { fileURL: URL | undefined }) => {
-		const path = fileURL && fileURLToPath(fileURL);
-		if (!path?.startsWith(docsPaths.pagesDir)) return undefined;
-		const source = relative(docsPaths.repoRoot, path);
+		const path = docsPagePath(site, fileURL);
+		if (!path) return undefined;
+		const source = repoPath(site.repoRoot, path);
 		return {
 			name: "assist-docs-sections",
 			after(root: HastRoot, ctx: HookContext) {

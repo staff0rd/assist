@@ -24,6 +24,9 @@
 		"src/docs/docsCallouts.ts",
 		"src/docs/docsCoverage.ts",
 		"src/docs/printDocsInventory.ts",
+		"src/docs/review/docsReviewPlugin.ts",
+		"src/docs/review/docsReviewRouteData.ts",
+		"src/docs/starlight/addPreviewRouteData.ts",
 		"src/docs/starlight/changedDocsPages.ts",
 		"src/docs/starlight/createDocsFrontmatterCheck.ts",
 		"src/docs/starlight/docsDiffPlugin.ts",
@@ -46,6 +49,7 @@
 		"extension/**",
 		"ios-app/**",
 		"pi/**",
-		"docs/**"
+		"docs/**",
+		"src/build/docsReviewSite.config.mjs"
 	]
 }

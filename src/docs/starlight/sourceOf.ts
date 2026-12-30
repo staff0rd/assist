@@ -1,5 +1,8 @@
 import type { MdastNode } from "./toDiffBlocks";
 
+/** Fields that differ between two reads of the same block. */
+const PER_READ = new Set(["position", "_id", "_resolver"]);
+
 export function normalizeLines(text: string): string {
 	return text
 		.split("\n")
@@ -13,7 +16,7 @@ export function sourceOf(node: MdastNode, source: string): string {
 	return normalizeLines(
 		start === undefined || end === undefined
 			? JSON.stringify(node, (key, value) =>
-					key === "position" ? undefined : value,
+					PER_READ.has(key) ? undefined : value,
 				)
 			: source.slice(start, end),
 	);
