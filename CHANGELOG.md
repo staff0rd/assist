@@ -1,3 +1,10 @@
+## [0.1461.2](https://github.com/staff0rd/assist/compare/v0.1461.1...v0.1461.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* explain blocked starts and swaps ([6b5d5f3](https://github.com/staff0rd/assist/commit/6b5d5f38a37d016ebb7aaed3c464e85e41e9409f))
+
 ## [0.1461.1](https://github.com/staff0rd/assist/compare/v0.1461.0...v0.1461.1) (2026-12-30)
 
 
