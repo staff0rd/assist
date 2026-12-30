@@ -6,10 +6,9 @@ import { allowExtensionOrigin } from "../fromGithub/allowExtensionOrigin";
 import { readJsonBody } from "../readJsonBody";
 import { docsFeedbackPrompt } from "./docsFeedbackPrompt";
 import { docsFeedbackSchema } from "./docsFeedbackSchema";
+import { docsPagesDir } from "./docsPagesDir";
 
 type TypePromptReply = { ok: boolean; message: string };
-
-const DOCS_DIR = "docs/src/";
 
 function respond(
 	res: ServerResponse,
@@ -43,7 +42,7 @@ export async function docsFeedback(
 		{
 			type: "type-prompt-to-writer",
 			file: parsed.data.source,
-			within: DOCS_DIR,
+			within: docsPagesDir(parsed.data),
 			text,
 		},
 		"type-prompt-result",
