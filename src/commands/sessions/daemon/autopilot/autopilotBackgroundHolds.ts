@@ -7,21 +7,28 @@ import { quietMember } from "./quietMember";
 const heldOnBackground = (session: Session) =>
 	quietMember(session) && !!session.sdkBackgroundTasks?.length;
 
-/** The run's members, when the only thing keeping the run live is members idle on background tasks. */
+/** The run's sessions still live, its root included, when all of them are idle on background tasks. */
 export function autopilotBackgroundHolds(
 	root: Session | undefined,
 	run: Session[],
 	now: number,
 ): AutopilotHeldMember[] {
-	if (autopilotSessionState(root) === "live") return [];
-	const live = run.filter(
+	const members = run.filter(
 		(s) => s.id !== root?.id && s.status !== "done" && s.status !== "error",
 	);
+	const live =
+		root && autopilotSessionState(root) === "live"
+			? [root, ...members]
+			: members;
 	if (!live.length || !live.every(heldOnBackground)) return [];
 	return live.map((s) => ({
 		sessionId: s.id,
-		itemId: s.activity?.itemId,
-		phase: activityPhaseLabel(s.activity),
+		...(s.id === root?.id
+			? { root: true }
+			: {
+					itemId: s.activity?.itemId,
+					phase: activityPhaseLabel(s.activity),
+				}),
 		taskAgeMs: now - (s.sdkBackgroundTasksSince ?? s.waitingSince ?? now),
 	}));
 }

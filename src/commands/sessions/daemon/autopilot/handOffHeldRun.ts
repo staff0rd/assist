@@ -4,6 +4,7 @@ import { autopilotNextTickAt } from "./autopilotNextTickAt";
 import { contractPredictions } from "./contractPredictions";
 import type { AutopilotStore } from "./createAutopilotStore";
 import { formatTaskAge } from "./formatTaskAge";
+import { heldSessionLabel } from "./heldSessionLabel";
 import { pauseHeldMember } from "./pauseHeldMember";
 import type { AutopilotTarget } from "./readAutopilotTarget";
 import { sendHandOffs } from "./sendHandOffs";
@@ -29,7 +30,7 @@ export function handOffHeldRun(
 			started,
 			cwd,
 			repeat,
-			`its session kept the run open on a background task (running ${age}) after autopilot asked it to hand its check to the next tick`,
+			`${heldSessionLabel(repeat)} kept the run open on a background task (running ${age}) after autopilot asked it to hand its check to the next tick`,
 		);
 	}
 	const ages = held

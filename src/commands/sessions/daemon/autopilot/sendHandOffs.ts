@@ -7,7 +7,9 @@ import type { AutopilotStarted } from "./AutopilotStarted";
 import type { AutopilotStore } from "./createAutopilotStore";
 import { formatTaskAge } from "./formatTaskAge";
 import { handOffPrompt } from "./handOffPrompt";
+import { heldSessionLabel } from "./heldSessionLabel";
 import { pauseHeldMember } from "./pauseHeldMember";
+import { rootHandOffPrompt } from "./rootHandOffPrompt";
 
 /** Prompt each held member to hand its check to the tick at nextTickAt, counting it with the nudges; pauses if one can't take it. */
 export function sendHandOffs(
@@ -31,7 +33,9 @@ export function sendHandOffs(
 		if (
 			!started.deps.promptSession(
 				member.sessionId,
-				handOffPrompt(nextTickAt, item, age, predictions),
+				member.root
+					? rootHandOffPrompt(nextTickAt, age, predictions)
+					: handOffPrompt(nextTickAt, item, age, predictions),
 			)
 		) {
 			pauseHeldMember(
@@ -39,7 +43,7 @@ export function sendHandOffs(
 				started,
 				cwd,
 				member,
-				`its session holds the run open on a background task (running ${age}) and could not take autopilot's hand-off prompt`,
+				`${heldSessionLabel(member)} holds the run open on a background task (running ${age}) and could not take autopilot's hand-off prompt`,
 			);
 			return;
 		}

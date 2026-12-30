@@ -10,6 +10,8 @@ describe("autopilotSessionState", () => {
 		[session({ status: "running" }), "live"],
 		[session({ status: "waiting" }), "ended"],
 		[session({ status: "waiting", permissionActive: true }), "live"],
+		[session({ status: "waiting", sdkBackgroundTasks: ["sleep 900"] }), "live"],
+		[session({ status: "waiting", sdkBackgroundTasks: [] }), "ended"],
 		[session({ status: "error" }), "errored"],
 		[session({ status: "done" }), "ended"],
 	] as const)("%o is %s", (input, expected) => {

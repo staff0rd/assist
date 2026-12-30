@@ -23,6 +23,8 @@ export type AutopilotIdleMember = {
 /** A run member idle on a background task while nothing else holds the run. */
 export type AutopilotHeldMember = {
 	sessionId: string;
+	/** Set for the run's scheduled session, which has no backlog item of its own. */
+	root?: boolean;
 	itemId?: number;
 	phase?: string;
 	/** How long its background tasks have been running. */
