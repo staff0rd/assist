@@ -7,6 +7,7 @@ import { createSdkInput } from "../createSdkInput";
 import { createSdkSessionProcess } from "../createSdkSessionProcess";
 import { setSdkUsageSink } from "../sdkUsageSink";
 import { codexSdkDriver } from "./codexSdkDriver";
+import { hideCodexSdkConsole } from "./hideCodexSdkConsole";
 
 const codex = vi.hoisted(() => {
 	const thread = { id: null as string | null, runStreamed: vi.fn() };
@@ -41,6 +42,7 @@ vi.mock("../../../shared/codex/codexRolloutUsage", () => ({
 }));
 vi.mock("../../daemonLog", () => ({ daemonLog: vi.fn() }));
 vi.mock("../../prepareCodexLaunch", () => ({ prepareCodexLaunch: vi.fn() }));
+vi.mock("./hideCodexSdkConsole", () => ({ hideCodexSdkConsole: vi.fn() }));
 vi.mock("./awaitCodexResume", () => ({ awaitCodexResume: vi.fn() }));
 vi.mock("./codexSdkOptions", () => ({
 	codexSdkOptions: () => ({
@@ -88,6 +90,14 @@ describe("codexSdkDriver", () => {
 		start();
 		expect(codex.startThread).toHaveBeenCalled();
 		expect(codex.resumeThread).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["new", undefined, codex.startThread],
+		["resumed", "thread-9", codex.resumeThread],
+	])("hides the SDK's console before a %s thread", (_, resumeId, open) => {
+		start(resumeId);
+		expect(hideCodexSdkConsole).toHaveBeenCalledBefore(open);
 	});
 
 	it("reports the thread id as the conversation when the thread starts", async () => {

@@ -1,9 +1,11 @@
 import type { Page } from "playwright";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { hideCodexSdkConsole } from "../../../sessions/daemon/sdk/codex/hideCodexSdkConsole";
 import { runCodexStepAgent } from "./runCodexStepAgent";
 import { type ManualStepsInput, runManualStep } from "./runManualStep";
 
 const codex = vi.hoisted(() => ({
+	started: vi.fn(),
 	options: undefined as { configOverrides: string[] } | undefined,
 	thread: undefined as Record<string, unknown> | undefined,
 	verdict: { verdict: "fail", note: "No toast appeared" } as
@@ -17,6 +19,7 @@ vi.mock("@openai/codex-sdk", () => ({
 			codex.options = options;
 		}
 		startThread(thread: Record<string, unknown>) {
+			codex.started();
 			codex.thread = thread;
 			return {
 				runStreamed: async () => ({ events: drive() }),
@@ -26,6 +29,9 @@ vi.mock("@openai/codex-sdk", () => ({
 }));
 vi.mock("../../../sessions/daemon/sdk/codex/codexSdkExecutable", () => ({
 	codexSdkExecutable: () => "/bin/codex-shim",
+}));
+vi.mock("../../../sessions/daemon/sdk/codex/hideCodexSdkConsole", () => ({
+	hideCodexSdkConsole: vi.fn(),
 }));
 vi.mock("../../../../shared/buildHarnessCodexArgs", () => ({
 	buildHarnessCodexArgs: () => ({ args: [], env: {} }),
@@ -89,7 +95,7 @@ describe("runCodexStepAgent", () => {
 	const page = { screenshot } as unknown as Page;
 
 	beforeEach(() => {
-		screenshot.mockClear();
+		vi.clearAllMocks();
 		vi.spyOn(console, "log").mockImplementation(() => {});
 	});
 
@@ -123,6 +129,11 @@ describe("runCodexStepAgent", () => {
 			sandboxMode: "read-only",
 			approvalPolicy: "never",
 		});
+	});
+
+	it("hides the SDK's console before the thread starts", async () => {
+		await runManualStep(page, makeInput(), 0, [], runCodexStepAgent);
+		expect(hideCodexSdkConsole).toHaveBeenCalledBefore(codex.started);
 	});
 
 	it("records unsure when Codex never calls record_verdict", async () => {
