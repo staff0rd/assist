@@ -5,6 +5,7 @@ import {
 	restartManagedSession,
 } from "./restartManagedSession";
 import type { OnStatusChange, Session } from "./types";
+import { yoloOffAfterRestart } from "./yoloOffAfterRestart";
 
 export function restartAndNotify(
 	sessions: Map<string, Session>,
@@ -13,6 +14,7 @@ export function restartAndNotify(
 	onStatusChange: OnStatusChange,
 	notify: () => void,
 	fresh = false,
+	keepYolo = false,
 ): RestartResult {
 	const result = restartManagedSession(
 		sessions,
@@ -22,8 +24,10 @@ export function restartAndNotify(
 		fresh,
 		notify,
 	);
-	if (result.ok) {
-		markRestartedRoot(sessions.get(id));
+	const session = sessions.get(id);
+	if (result.ok && session) {
+		markRestartedRoot(session);
+		if (!keepYolo) yoloOffAfterRestart(session, notify);
 		notify();
 	}
 	return result;

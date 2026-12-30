@@ -185,7 +185,7 @@ export class SessionManager {
 		});
 	}
 
-	restart(id: string, fresh = false): RestartResult {
+	restart(id: string, fresh = false, keepYolo = false): RestartResult {
 		return restartAndClosePreviews(
 			this.sessions,
 			this.prPreview,
@@ -194,6 +194,7 @@ export class SessionManager {
 			this.onStatusChange,
 			this.notify,
 			fresh,
+			keepYolo,
 		);
 	}
 

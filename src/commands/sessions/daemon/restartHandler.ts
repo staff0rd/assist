@@ -25,7 +25,12 @@ export function restartHandler(fresh: boolean): Handler {
 			),
 		);
 		if (!d) return;
-		replyTo(client, d.requestId, m.restart(String(d.sessionId), fresh));
+		const keepYolo = d.keepYolo === true;
+		replyTo(
+			client,
+			d.requestId,
+			m.restart(String(d.sessionId), fresh, keepYolo),
+		);
 	};
 }
 

@@ -31,7 +31,7 @@ function handle(
 describe("restartHandler", () => {
 	it("restarts a local session and replies with success", () => {
 		const { manager, sent } = handle(false, { sessionId: "3", requestId: "r" });
-		expect(manager.restart).toHaveBeenCalledWith("3", false);
+		expect(manager.restart).toHaveBeenCalledWith("3", false, false);
 		expect(sent).toEqual([
 			{ type: "restart-result", requestId: "r", ok: true },
 		]);
@@ -39,7 +39,12 @@ describe("restartHandler", () => {
 
 	it("starts over without resuming when fresh", () => {
 		const { manager } = handle(true, { sessionId: "3", requestId: "r" });
-		expect(manager.restart).toHaveBeenCalledWith("3", true);
+		expect(manager.restart).toHaveBeenCalledWith("3", true, false);
+	});
+
+	it.each([false, true])("keeps yolo when asked to (fresh=%s)", (fresh) => {
+		const { manager } = handle(fresh, { sessionId: "3", keepYolo: true });
+		expect(manager.restart).toHaveBeenCalledWith("3", fresh, true);
 	});
 
 	it("reports a refusal as an error and a failed result", () => {

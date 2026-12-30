@@ -12,6 +12,7 @@ export function restartAndClosePreviews(
 	onStatusChange: OnStatusChange,
 	notify: () => void,
 	fresh = false,
+	keepYolo = false,
 ): RestartResult {
 	const result = restartAndNotify(
 		sessions,
@@ -20,6 +21,7 @@ export function restartAndClosePreviews(
 		onStatusChange,
 		notify,
 		fresh,
+		keepYolo,
 	);
 	if (result.ok)
 		prPreview.closeAll(

@@ -43,6 +43,8 @@ vi.mock("../../shared/discoverSessions", () => ({
 vi.mock("../../shared/parseTranscript", () => ({
 	parseTranscript: async (id: string) => [{ role: "user", text: `t-${id}` }],
 }));
+vi.mock("../hasTranscriptOnDisk", () => ({ hasTranscriptOnDisk: () => true }));
+vi.mock("../killPtyTree", () => ({ killPtyTree: vi.fn() }));
 vi.mock("../daemonLog", () => ({
 	daemonLog: vi.fn(),
 	relayDaemonLog: vi.fn(),
@@ -161,6 +163,43 @@ describe("two linked nodes", () => {
 			viewerNode: "pc-wsl",
 		});
 	});
+
+	it.each([
+		["restart", {}, false],
+		["start-over", {}, false],
+		["restart", { keepYolo: true }, true],
+		["start-over", { keepYolo: true }, true],
+	])(
+		"applies a %s with %j to a peer session's yolo",
+		async (type, extra, yolo) => {
+			const wsl = node("pc-wsl", [WINDOWS]);
+			const windows = node("pc-windows");
+			addSession(windows, "3");
+			const session = windows.session("3");
+			if (!session) throw new Error("peer session missing");
+			Object.assign(session, { yolo: true, claudeSessionId: "c1" });
+			const view = viewer();
+			wsl.addClient(view.client);
+			wsl.links.reload();
+			await vi.waitFor(() => expect(view.lastSessions()).toHaveLength(1));
+
+			dispatchMessage(view.client, wsl, {
+				type,
+				sessionId: "pc-windows:3",
+				requestId: "r1",
+				...extra,
+			});
+
+			await vi.waitFor(() =>
+				expect(view.received).toContainEqual({
+					type: "restart-result",
+					requestId: "r1",
+					ok: true,
+				}),
+			);
+			expect(session.yolo).toBe(yolo);
+		},
+	);
 
 	it("returns a peer session's context breakdown to the requester", async () => {
 		const wsl = node("pc-wsl", [WINDOWS]);

@@ -5,6 +5,7 @@ import { withDaemonConnection } from "./withDaemonConnection";
 
 const RESTART_TIMEOUT_MS = 15_000;
 
+/** Restart a session for `assist sessions restart`, which agents use to recover stuck sessions, so yolo is kept. */
 export function requestRestart(
 	sessionId: string,
 	fresh: boolean,
@@ -24,7 +25,8 @@ export function requestRestart(
 					: undefined,
 		);
 		const type = fresh ? "start-over" : "restart";
-		socket.write(`${JSON.stringify({ type, sessionId, requestId })}\n`);
+		const request = { type, sessionId, requestId, keepYolo: true };
+		socket.write(`${JSON.stringify(request)}\n`);
 		return reply;
 	});
 }
