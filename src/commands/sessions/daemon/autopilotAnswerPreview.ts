@@ -1,5 +1,6 @@
 import type { PrPreview } from "../shared/SessionInfoBase";
 import type { Session } from "./createSession";
+import { autopilotDecides } from "./autopilotDecides";
 import { autopilotDecision } from "./autopilotDecision";
 import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
@@ -10,7 +11,7 @@ export function autopilotAnswerPreview(
 	session: Session,
 	preview: PrPreview,
 ): boolean {
-	if (!session.autopilot) return false;
+	if (!autopilotDecides(session)) return false;
 	const decision = autopilotDecision(preview);
 	if (!decision) return false;
 	daemonLog(

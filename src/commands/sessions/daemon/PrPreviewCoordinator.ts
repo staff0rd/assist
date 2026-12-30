@@ -1,6 +1,7 @@
 import type { RefineCriterionUpdate } from "../shared/RefineCriterionUpdate";
 import { autoApprovePreview } from "./autoApprovePreview";
 import { appendRefineUpdate } from "./appendRefineUpdate";
+import { autopilotAnswerPreview } from "./autopilotAnswerPreview";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
 import { chooseNewSessionSettings } from "./chooseNewSessionSettings";
@@ -32,7 +33,11 @@ export class PrPreviewCoordinator {
 	}
 
 	answerYolo(id: string): void {
-		this.answerOpen(id, yoloAnswerPreview);
+		this.answerOpen(
+			id,
+			(...open) =>
+				autopilotAnswerPreview(...open) || yoloAnswerPreview(...open),
+		);
 	}
 
 	answerAutoApprove(id: string): void {

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../../test/mothers/makeSession";
 import { applySdkTaskList } from "../applySdkTaskList";
+import { setYolo } from "../setYolo";
 import type { Session } from "../types";
 import type { AutopilotDeps, AutopilotIdleMember } from "./AutopilotDeps";
 import type { AutopilotStarted } from "./AutopilotStarted";
@@ -119,6 +120,32 @@ describe("nudgeIdleRunMembers", () => {
 		nudge();
 		expect(prompted).toEqual([]);
 		vi.advanceTimersByTime(2 * 60_000);
+		nudge();
+		expect(prompted).toEqual(["b1"]);
+	});
+
+	it("neither messages nor pauses for a session the user switched yolo off in", () => {
+		const member = makeSession({
+			id: "b1",
+			autopilot: "s1",
+			status: "waiting",
+			waitingSince: 0,
+			yolo: true,
+		});
+		const sessions = new Map([["b1", member]]);
+		started.deps.idleMembers = (rootId) =>
+			autopilotIdleMembers([...sessions.values()], rootId);
+		setYolo(sessions, "b1", false);
+		for (let tick = 0; tick < 4; tick++) {
+			vi.advanceTimersByTime(3 * 60_000);
+			member.waitingSince = Date.now() - 2 * 60_000;
+			nudge();
+		}
+		expect(prompted).toEqual([]);
+		expect(store.repo("/repo").paused).toBe(false);
+		expect(notified).toEqual([]);
+
+		setYolo(sessions, "b1", true);
 		nudge();
 		expect(prompted).toEqual(["b1"]);
 	});

@@ -50,6 +50,7 @@ export type SpawnContext = {
 	yolo?: boolean;
 	/** The autopilot run's root session id, or true for the root itself. */
 	autopilot?: string | true;
+	yoloSwitchedOff?: boolean;
 };
 
 export type SpawnSession = (
@@ -125,6 +126,8 @@ export type Session = SdkViewState & {
 	autoAdvance?: boolean;
 	autoApprove?: boolean;
 	yolo?: boolean;
+	/** The user switched yolo off here, or in the session that handed off to it, unlike a session merely started with yolo off. */
+	yoloSwitchedOff?: boolean;
 	/** Root session id of the autopilot run this session belongs to. */
 	autopilot?: string;
 	starred?: boolean;
