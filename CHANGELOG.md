@@ -1,3 +1,10 @@
+## [0.1462.2](https://github.com/staff0rd/assist/compare/v0.1462.1...v0.1462.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* hand-offs keep yolo switched off ([ab0f3ae](https://github.com/staff0rd/assist/commit/ab0f3ae33a92cfd9671254fb2d31ba7b16471f2d))
+
 ## [0.1462.1](https://github.com/staff0rd/assist/compare/v0.1462.0...v0.1462.1) (2026-12-30)
 
 
