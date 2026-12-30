@@ -1,3 +1,12 @@
+## [0.1462.4](https://github.com/staff0rd/assist/compare/v0.1462.3...v0.1462.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* bump ws and js-yaml for advisories ([c7e00cc](https://github.com/staff0rd/assist/commit/c7e00ccc313ace1794f94c7197350bf3405b1760))
+* keep autopilot roots open on waits ([1a1ef36](https://github.com/staff0rd/assist/commit/1a1ef363a7ce8bc1870686878ebffb3e64d4545c))
+* keep restarted autopilot roots open ([a269890](https://github.com/staff0rd/assist/commit/a2698904c198da0ccf9af996a72e97928de8e69e))
+
 ## [0.1462.3](https://github.com/staff0rd/assist/compare/v0.1462.2...v0.1462.3) (2026-12-30)
 
 
