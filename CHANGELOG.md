@@ -1,3 +1,10 @@
+# [0.1461.0](https://github.com/staff0rd/assist/compare/v0.1460.0...v0.1461.0) (2026-12-30)
+
+
+### Features
+
+* pick harness in phone preview ([e5c040d](https://github.com/staff0rd/assist/commit/e5c040daa8def843a6cb692f40f9f9c960aaf4ef))
+
 # [0.1460.0](https://github.com/staff0rd/assist/compare/v0.1459.0...v0.1460.0) (2026-12-30)
 
 
