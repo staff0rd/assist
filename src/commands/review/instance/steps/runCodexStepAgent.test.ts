@@ -108,7 +108,7 @@ describe("runCodexStepAgent", () => {
 			expect: "A toast shows",
 			verdict: "fail",
 			note: "No toast appeared",
-			screenshot: expect.stringMatching(/^\/reports\/x\/.+\.png$/),
+			screenshot: expect.stringMatching(/^[\\/]reports[\\/]x[\\/].+\.png$/),
 		});
 		expect(screenshot).toHaveBeenCalledWith({ path: verdict.screenshot });
 	});

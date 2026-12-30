@@ -3,6 +3,7 @@ import { buildHarnessCodexArgs } from "../../../../shared/buildHarnessCodexArgs"
 import { envDetachedFromTrackedSession } from "../../../../shared/envDetachedFromTrackedSession";
 import { codexSdkConfig } from "../../../sessions/daemon/sdk/codex/codexSdkConfig";
 import { codexSdkExecutable } from "../../../sessions/daemon/sdk/codex/codexSdkExecutable";
+import { hideCodexSdkConsole } from "../../../sessions/daemon/sdk/codex/hideCodexSdkConsole";
 import { describeToolUse } from "./describeToolUse";
 import { serveMcpTools } from "./serveMcpTools";
 import { stepToolServer } from "./stepToolServer";
@@ -27,6 +28,7 @@ export async function runCodexStepAgent(input: StepAgentInput): Promise<void> {
 			"-c",
 			`mcp_servers.${stepToolServer}.default_tools_approval_mode="approve"`,
 		]);
+		hideCodexSdkConsole();
 		const codex = new Codex({
 			codexPathOverride: codexSdkExecutable(),
 			configOverrides: config.configOverrides,
