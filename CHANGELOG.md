@@ -1,3 +1,10 @@
+## [0.1462.3](https://github.com/staff0rd/assist/compare/v0.1462.2...v0.1462.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* autopilot follows the Yolo toggle ([537f413](https://github.com/staff0rd/assist/commit/537f4138d917248cd9c77e9e82ee48736d3bd148))
+
 ## [0.1462.2](https://github.com/staff0rd/assist/compare/v0.1462.1...v0.1462.2) (2026-12-30)
 
 
