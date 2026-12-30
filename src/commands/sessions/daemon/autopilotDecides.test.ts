@@ -11,8 +11,10 @@ import type { SessionManager } from "./SessionManager";
 import { sessionSettingHandlers } from "./sessionSettingHandlers";
 import { spawnContextFrom } from "./spawnContextFrom";
 import { toPersistedSession } from "./toPersistedSession";
+import { toSessionYolo } from "./toSessionYolo";
 
-vi.mock("./yoloEnabled", () => ({ yoloEnabled: () => true }));
+const yoloEnabled = vi.hoisted(() => vi.fn());
+vi.mock("./yoloEnabled", () => ({ yoloEnabled }));
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
 vi.mock("./wirePtyEvents", () => ({ wirePtyEvents: vi.fn() }));
 vi.mock("./wireSessionWatchers", () => ({ wireSessionWatchers: vi.fn() }));
@@ -24,7 +26,10 @@ vi.mock("./autopilot/autopilotScheduler", () => ({
 	autopilotScheduler: { reportFailure },
 }));
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+	vi.clearAllMocks();
+	yoloEnabled.mockReturnValue(true);
+});
 
 const question = {
 	kind: "question",
@@ -207,21 +212,70 @@ describe("switching yolo off in an autopilot session", () => {
 	});
 });
 
-describe("an autopilot session whose yolo switch was never used", () => {
-	it.each([true, false, undefined])(
-		"has autopilot answer every kind when started with yolo %s",
-		(yolo) => {
-			const { open, openIds } = setup({ yolo });
-			answerable.forEach((preview, i) => {
-				expect(open(preview, `r${i}`)).toEqual(approvedByAutopilot);
-			});
-			expect(openIds()).toEqual([]);
+describe("a session saved with yolo off before a restart", () => {
+	const saved = {
+		id: "2",
+		name: "backlog run",
+		commandType: "assist",
+		assistArgs: ["backlog", "run", "a1"],
+		cwd: "/repo",
+		startedAt: 1,
+		yolo: false,
+		autopilot: "root",
+	};
+
+	it.each([...answerable, { kind: "pr" }])(
+		"leaves a $kind preview for the user",
+		(preview) => {
+			const restored = restoreBase("1", persistedSessionSchema.parse(saved));
+			const { session, open, openIds } = setup(restored);
+
+			expect(toSessionYolo(session)).toBe(false);
+			expect(open(preview)).toEqual([]);
+			expect(openIds()).toEqual(["r1"]);
+			expect(reportFailure).not.toHaveBeenCalled();
 		},
 	);
+});
 
-	it("still reports a preview autopilot cannot answer", () => {
-		const { open } = setup({ yolo: false });
-		open({ kind: "pr" });
-		expect(reportFailure).toHaveBeenCalledOnce();
-	});
+describe.each([true, false])(
+	"the shown toggle where the repo's sessions.yolo is %s",
+	(config) => {
+		beforeEach(() => {
+			yoloEnabled.mockReturnValue(config);
+		});
+
+		it.each([undefined, true, false])(
+			"agrees with whether autopilot answers when yolo is %s",
+			(yolo) => {
+				const { session, open } = setup({ yolo });
+				const shown = toSessionYolo(session);
+				expect(shown).toBe(yolo !== false);
+				answerable.forEach((preview, i) => {
+					expect(open(preview, `r${i}`)).toEqual(
+						shown ? approvedByAutopilot : [],
+					);
+				});
+			},
+		);
+
+		it("shows off, in hand-offs too, once an untouched toggle is switched off", () => {
+			const { session, switchYolo, open } = setup();
+			expect(toSessionYolo(session)).toBe(true);
+
+			switchYolo(false);
+
+			expect(toSessionYolo(session)).toBe(false);
+			expect(open(question)).toEqual([]);
+			const child = handOff(session);
+			expect(toSessionYolo(child)).toBe(false);
+			expect(setup({ ...child, id: "1" }).open(question)).toEqual([]);
+		});
+	},
+);
+
+it("still reports a preview autopilot cannot answer", () => {
+	const { open } = setup();
+	open({ kind: "pr" });
+	expect(reportFailure).toHaveBeenCalledOnce();
 });

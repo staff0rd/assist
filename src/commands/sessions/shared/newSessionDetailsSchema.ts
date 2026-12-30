@@ -11,7 +11,7 @@ export const newSessionDetailsSchema = z.object({
 	origin: z.string().optional(),
 	/** The one node the target repo's `sessions.node` config lets its sessions run on. */
 	pin: z.string().optional(),
-	/** Whether the target repo's config has `sessions.yolo` on, which is where the Yolo switch opens; the daemon clears it when the user switched yolo off in the autopilot session handing off. */
+	/** Whether the target repo's config has `sessions.yolo` on, which is where the Yolo switch opens; the daemon clears it when yolo is off in the autopilot session handing off. */
 	yolo: z.boolean().optional(),
 	/** The harness the session starts on unless another is picked; absent from a CLI that would ignore the pick. */
 	harness: z.enum(harnessKinds).optional().catch(undefined),

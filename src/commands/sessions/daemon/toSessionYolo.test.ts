@@ -61,6 +61,25 @@ describe("toSessionYolo", () => {
 		expect(yoloEnabled).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		[undefined, true],
+		[true, true],
+		[false, false],
+	])(
+		"reports an autopilot session with yolo %s as %s, whatever the config says",
+		(yolo, shown) => {
+			for (const config of [true, false]) {
+				yoloEnabled.mockReturnValue(config);
+				for (const base of [
+					session(["backlog", "run", "a1"], yolo),
+					session(["next"], yolo),
+					prompt({ initialPrompt: "fix it", yolo }),
+				])
+					expect(toSessionYolo({ ...base, autopilot: "root" })).toBe(shown);
+			}
+		},
+	);
+
 	it("skips sessions without a Yolo toggle", () => {
 		expect(toSessionYolo(session(["backlog", "list"], true))).toBeUndefined();
 		expect(yoloEnabled).not.toHaveBeenCalled();

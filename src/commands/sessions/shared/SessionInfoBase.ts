@@ -109,7 +109,7 @@ export type SessionInfoBase = SdkViewState & {
 	activity?: Activity;
 	autoAdvance?: boolean;
 	autoApprove?: boolean;
-	/** Effective yolo state, set only on sessions that offer the Yolo toggle. */
+	/** Effective yolo state, set only on autopilot sessions and those that offer the Yolo toggle. */
 	yolo?: boolean;
 	starred?: boolean;
 	leftovers?: string[];

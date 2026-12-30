@@ -9,7 +9,6 @@ export function setYolo(
 	const s = sessions.get(id);
 	if (!s) return false;
 	s.yolo = enabled;
-	s.yoloSwitchedOff = enabled ? undefined : true;
 	daemonLog(`session ${id} yolo ${enabled ? "on" : "off"}`);
 	return true;
 }

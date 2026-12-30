@@ -127,14 +127,14 @@ describe.each([
 ])("the run started by an %s approval", (_label, automatic) => {
 	const startable = { kind: "backlog-item", canStart: true };
 
-	it.each([true, false])("carries the session's yolo when it is %s", (yolo) => {
-		const { open } = setup({ ...automatic, yolo });
+	it("carries the session's yolo when it is on", () => {
+		const { open } = setup({ ...automatic, yolo: true });
 
 		const [decision] = open("b1", startable).sent;
 
-		expect(decision).toMatchObject({ autostart: true, startYolo: yolo });
+		expect(decision).toMatchObject({ autostart: true, startYolo: true });
 		expect(daemonLog).toHaveBeenCalledWith(
-			expect.stringContaining(` startYolo=${yolo} `),
+			expect.stringContaining(" startYolo=true "),
 		);
 	});
 
@@ -149,6 +149,20 @@ describe.each([
 			expect.stringContaining(" startYolo=- "),
 		);
 	});
+});
+
+it("carries yolo off to the run started by an auto-approve approval", () => {
+	const { open } = setup({ autoApprove: true, yolo: false });
+
+	const [decision] = open("b1", {
+		kind: "backlog-item",
+		canStart: true,
+	}).sent;
+
+	expect(decision).toMatchObject({ autostart: true, startYolo: false });
+	expect(daemonLog).toHaveBeenCalledWith(
+		expect.stringContaining(" startYolo=false "),
+	);
 });
 
 it("does not add the session's yolo to an approval by hand", () => {

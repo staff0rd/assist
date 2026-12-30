@@ -38,12 +38,11 @@ describe("autopilotIdleMembers", () => {
 		]);
 	});
 
-	it("lists a run session that was only started with yolo off", () => {
-		const members = autopilotIdleMembers([session({ yolo: false })], "s1");
-		expect(members.map((m) => m.sessionId)).toEqual(["b1"]);
+	it("skips a run session whose yolo is off", () => {
+		expect(autopilotIdleMembers([session({ yolo: false })], "s1")).toEqual([]);
 	});
 
-	it("skips the root, other runs, running sessions, pending previews, background tasks and sessions the user took back", () => {
+	it("skips the root, other runs, running sessions, pending previews and background tasks", () => {
 		const sessions = [
 			session({ id: "s1" }),
 			session({ autopilot: "s9" }),
@@ -52,7 +51,6 @@ describe("autopilotIdleMembers", () => {
 				openPreviewEntries: [{ preview: { requestId: "r" } as PrPreview }],
 			}),
 			session({ permissionActive: true }),
-			session({ yolo: false, yoloSwitchedOff: true }),
 			session({ sdkBackgroundTasks: ["live check"] }),
 		];
 		expect(autopilotIdleMembers(sessions, "s1")).toEqual([]);

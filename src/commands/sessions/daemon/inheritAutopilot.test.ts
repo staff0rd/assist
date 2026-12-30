@@ -8,9 +8,8 @@ const sessions: Record<string, Session> = {
 		id: "handedBack",
 		autopilot: "root",
 		yolo: false,
-		yoloSwitchedOff: true,
 	} as Session,
-	startedOff: { id: "startedOff", autopilot: "root", yolo: false } as Session,
+	plainOff: { id: "plainOff", yolo: false } as Session,
 	plain: { id: "plain" } as Session,
 };
 
@@ -26,11 +25,7 @@ describe("inheritAutopilot", () => {
 		(settings) => {
 			const d = { autopilotFrom: "handedBack", ...settings };
 			inheritAutopilot(d, (id) => sessions[id]);
-			expect(d).toEqual({
-				autopilot: "root",
-				yolo: false,
-				yoloSwitchedOff: true,
-			});
+			expect(d).toEqual({ autopilot: "root", yolo: false });
 		},
 	);
 
@@ -40,10 +35,10 @@ describe("inheritAutopilot", () => {
 		expect(d).toEqual({ autopilot: "root", yolo: true });
 	});
 
-	it("carries no switch-off from a session only started with yolo off", () => {
-		const d = { autopilotFrom: "startedOff" };
+	it("carries no switch-off from a session outside a run", () => {
+		const d = { autopilotFrom: "plainOff" };
 		inheritAutopilot(d, (id) => sessions[id]);
-		expect(d).toEqual({ autopilot: "root" });
+		expect(d).toEqual({});
 	});
 
 	it("leaves a child of an interactive session unmarked", () => {

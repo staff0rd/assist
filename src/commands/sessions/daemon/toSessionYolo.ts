@@ -1,4 +1,5 @@
 import { promptSessionType } from "../shared/promptSessionType";
+import { autopilotDecides } from "./autopilotDecides";
 import type { Session } from "./createSession";
 import { isBacklogRunSession, isRunPhaseSession } from "./isBacklogRunSession";
 import { sessionYolo } from "./sessionYolo";
@@ -21,7 +22,8 @@ function offersYoloToggle(session: Session): boolean {
 	return command !== undefined && yoloToggleCommands.has(command);
 }
 
-/** The effective yolo state for sessions that offer the Yolo toggle; others skip the config read. */
+/** The effective yolo state for sessions that offer the Yolo toggle; others skip the config read. An autopilot session always reports whether autopilot answers for it. */
 export function toSessionYolo(session: Session): boolean | undefined {
+	if (session.autopilot) return autopilotDecides(session);
 	return offersYoloToggle(session) ? sessionYolo(session) : undefined;
 }

@@ -30,7 +30,6 @@ export function restoreBase(id: string, persisted: PersistedSession) {
 		autoAdvance: restoredAutoAdvance(id, persisted),
 		autoApprove: persisted.autoApprove,
 		yolo: persisted.yolo,
-		yoloSwitchedOff: persisted.yoloSwitchedOff,
 		autopilot: persisted.autopilot,
 		reviewStarted: persisted.reviewStarted,
 		highLevelReviewHead: persisted.highLevelReviewHead,
