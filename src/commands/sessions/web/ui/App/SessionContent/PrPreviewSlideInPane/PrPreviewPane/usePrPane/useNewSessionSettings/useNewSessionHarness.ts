@@ -1,11 +1,14 @@
 import type { HarnessKind } from "../../../../../../../../../../shared/harnesses";
 import type { NewSessionDetails } from "../../../../../../../../shared/newSessionDetailsSchema";
+import { useNodeSelectionContext } from "../../../../../../useNodeSelectionContext";
 import { useNodeHarnesses } from "./useNewSessionHarness/useNodeHarnesses";
 
 export type NewSessionHarness = {
 	/** The harnesses that can run the session type on the node; empty until the node has answered. */
 	harnesses: HarnessKind[];
 	selected: HarnessKind;
+	/** The wanted harness, set only when the node cannot run it and `selected` runs instead. */
+	missing?: { harness: HarnessKind; node: string } | undefined;
 	pick: (harness: HarnessKind) => void;
 };
 
@@ -16,6 +19,7 @@ export function useNewSessionHarness(
 	picked: HarnessKind | undefined,
 	pick: (harness: HarnessKind) => void,
 ): NewSessionHarness | undefined {
+	const { nodes } = useNodeSelectionContext();
 	const planned = newSession?.harness;
 	const harnesses = useNodeHarnesses(
 		node,
@@ -24,9 +28,12 @@ export function useNewSessionHarness(
 	if (!planned) return undefined;
 	const wanted = picked ?? planned;
 	const [first] = harnesses;
+	if (!first || harnesses.includes(wanted))
+		return { harnesses, selected: wanted, pick };
 	return {
 		harnesses,
-		selected: first && !harnesses.includes(wanted) ? first : wanted,
+		selected: first,
+		missing: { harness: wanted, node: node ?? nodes?.local ?? "this node" },
 		pick,
 	};
 }

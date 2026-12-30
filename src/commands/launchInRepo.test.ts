@@ -354,6 +354,30 @@ describe("launchInRepo", () => {
 					}
 				},
 			);
+
+			it.each([
+				["claude", ["--no-model"]],
+				["codex", ["--model", "gpt-5.5"]],
+			] as const)(
+				"approved with comments as %s, starts on it with %j once confirmed",
+				async (harness, model) => {
+					preview.mockResolvedValue({
+						decision: "approve",
+						newSession: { yolo: false, harness, startOn: win },
+						comments: [{ quote: "a thing", note: "say why" }],
+					});
+					await launchInRepo(mode, handoff);
+					expect(request).not.toHaveBeenCalled();
+
+					await launchInRepo(mode, { ...handoff, confirmed: true });
+
+					expect(request).toHaveBeenCalledExactlyOnceWith(
+						[mode, "--once", "--harness", harness, ...model, "a thing"],
+						win.cwd,
+						expect.objectContaining({ node: "win" }),
+					);
+				},
+			);
 		});
 
 		it("previews the node the repo is pinned to", async () => {

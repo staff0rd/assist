@@ -10,6 +10,7 @@ const chosen = {
 	yolo: false,
 	autoStart: true,
 	startOn: { node: "win", cwd: String.raw`C:\git\target` },
+	harness: "codex",
 };
 
 function setup() {

@@ -2,7 +2,7 @@ import { Stack } from "@mui/material";
 import type { PreviewStartTarget } from "../../../../../../../shared/PreviewDecision";
 import type { NewSessionHarness } from "../usePrPane/useNewSessionSettings/useNewSessionHarness";
 import type { NewSessionNode } from "../usePrPane/useNewSessionSettings/useNewSessionNode";
-import { NewSessionNodeError } from "./PrPreviewActions/NewSessionNodeError";
+import { NewSessionNotices } from "./PrPreviewActions/NewSessionNotices";
 import { PrPreviewApproveButtons } from "./PrPreviewActions/PrPreviewApproveButtons";
 import { PrPreviewRejectButtons } from "./PrPreviewActions/PrPreviewRejectButtons";
 import {
@@ -49,7 +49,7 @@ export function PrPreviewActions({
 				justifyContent: "flex-end",
 			}}
 		>
-			<NewSessionNodeError node={newSessionNode} />
+			<NewSessionNotices node={newSessionNode} harness={newSessionHarness} />
 			<PreviewToggles {...toggles} />
 			<PrPreviewRejectButtons
 				commentCount={commentCount}

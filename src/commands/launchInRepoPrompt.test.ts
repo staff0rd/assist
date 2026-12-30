@@ -203,11 +203,11 @@ describe("assist prompt --repo", () => {
 		expect(process.exitCode).toBe(1);
 	});
 
-	it("returns approval comments, then --confirmed starts the revised prompt once, on the picked node, without a second preview", async () => {
+	it("returns approval comments, then --confirmed starts the revised prompt once, on the picked node and harness, without a second preview", async () => {
 		const startOn = { node: "win", cwd: String.raw`C:\git\target` };
 		preview.mockResolvedValue({
 			decision: "approve",
-			newSession: { yolo: false, startOn },
+			newSession: { yolo: false, startOn, harness: "codex" },
 			comments: [{ quote: "My Documents", note: "say why" }],
 		});
 		await handOff();
@@ -224,6 +224,7 @@ describe("assist prompt --repo", () => {
 				prompt: "revised",
 				yolo: false,
 				node: "win",
+				harness: "codex",
 				cwd: startOn.cwd,
 			}),
 		);

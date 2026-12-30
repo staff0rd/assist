@@ -3,6 +3,10 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "../../../../../../test/renderWithTheme";
 import type { NewSessionDetails } from "../../../../shared/newSessionDetailsSchema";
+import {
+	type KeepNewSessionSettings,
+	KeepNewSessionSettingsContext,
+} from "../../useKeepNewSessionSettings";
 import { NodeSelectionContext } from "../../useNodeSelectionContext";
 import { RepoSelectionContext } from "../../useRepoSelectionContext";
 import { PrPreviewPane } from "./PrPreviewSlideInPane/PrPreviewPane";
@@ -39,7 +43,11 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-function renderPane(details: Partial<NewSessionDetails>, linked = true) {
+function renderPane(
+	details: Partial<NewSessionDetails>,
+	linked = true,
+	keep: KeepNewSessionSettings = () => {},
+) {
 	const onDecision = vi.fn();
 	const names = linked ? ["wsl", "win"] : ["wsl"];
 	renderWithTheme(
@@ -69,31 +77,33 @@ function renderPane(details: Partial<NewSessionDetails>, linked = true) {
 					pinOf: () => undefined,
 				}}
 			>
-				<PrPreviewPane
-					preview={{
-						requestId: "r1",
-						title: "New session",
-						body: "Fix the thing",
-						prNumber: null,
-						kind: "new-session",
-						newSession: {
-							type: "bug",
-							repo: "target",
-							origin: "github.com/me/target",
-							yolo: false,
-							...details,
-						},
-					}}
-					sessionId="s1"
-					cwd="/git/target"
-					onDecision={onDecision}
-				/>
+				<KeepNewSessionSettingsContext.Provider value={keep}>
+					<PrPreviewPane
+						preview={{
+							requestId: "r1",
+							title: "New session",
+							body: "Fix the thing",
+							prNumber: null,
+							kind: "new-session",
+							newSession: {
+								type: "bug",
+								repo: "target",
+								origin: "github.com/me/target",
+								yolo: false,
+								...details,
+							},
+						}}
+						sessionId="s1"
+						cwd="/git/target"
+						onDecision={onDecision}
+					/>
+				</KeepNewSessionSettingsContext.Provider>
 			</RepoSelectionContext.Provider>
 		</NodeSelectionContext.Provider>,
 		{ mode: "dark" },
 	);
-	return () => {
-		fireEvent.click(screen.getByRole("button", { name: "Start session" }));
+	return (button = "Start session") => {
+		fireEvent.click(screen.getByRole("button", { name: button }));
 		return onDecision.mock.calls[0]?.[1].newSession;
 	};
 }
@@ -102,6 +112,20 @@ const picker = () => screen.findByRole("button", { name: /^Harness: / });
 const noPicker = () => screen.queryByRole("button", { name: /^Harness: / });
 const listed = () =>
 	screen.getAllByRole("menuitemradio").map((item) => item.textContent);
+const pickHarness = async (name: string) => {
+	fireEvent.click(await picker());
+	fireEvent.click(screen.getByRole("menuitemradio", { name }));
+};
+const pickNode = (name: string) => {
+	fireEvent.click(screen.getByRole("button", { name: "Start on node" }));
+	fireEvent.click(
+		screen
+			.getAllByRole("menuitem")
+			.find((item) => item.textContent?.startsWith(name)) as HTMLElement,
+	);
+};
+const fallback = async () => (await screen.findByRole("status")).textContent;
+const noFallback = () => screen.queryByRole("status");
 const asked = () =>
 	vi
 		.mocked(fetch)
@@ -169,6 +193,91 @@ describe("the harness picker on a new session's desktop pane", () => {
 		expect(noPicker()).toBeNull();
 		expect(asked()).toHaveLength(0);
 		expect(start()).not.toHaveProperty("harness");
+	});
+
+	describe("when the node lacks the wanted harness", () => {
+		const onWin = "Codex isn't available on win. This session will use Claude.";
+
+		it.each([
+			["planned", "codex", undefined],
+			["picked", "claude", "Codex"],
+		] as const)(
+			"names the %s one and starts the one it says",
+			async (_, harness, pick) => {
+				const start = renderPane({ harness });
+				await picker();
+				expect(noFallback()).toBeNull();
+				if (pick) await pickHarness(pick);
+				pickNode("win");
+				expect(await fallback()).toBe(onWin);
+				expect((await picker()).textContent).toBe("Claude");
+				expect(start()).toMatchObject({
+					harness: "claude",
+					startOn: { node: "win" },
+				});
+			},
+		);
+
+		it("restores the pick on a node that has it", async () => {
+			const start = renderPane({ harness: "claude" });
+			await pickHarness("Codex");
+			pickNode("win");
+			await fallback();
+			pickNode("wsl");
+			expect(noFallback()).toBeNull();
+			expect((await picker()).textContent).toBe("Codex");
+			expect(start().harness).toBe("codex");
+		});
+
+		it("drops the message once an available harness is picked", async () => {
+			const start = renderPane({ harness: "codex" });
+			await picker();
+			pickNode("win");
+			await fallback();
+			await pickHarness("pi");
+			expect(noFallback()).toBeNull();
+			expect(start().harness).toBe("pi");
+		});
+
+		it("says so with one harness and one node, where there is no picker", async () => {
+			const start = renderPane({ type: "draft", harness: "codex" }, false);
+			expect(await fallback()).toBe(
+				"Codex isn't available on wsl. This session will use Claude.",
+			);
+			expect(noPicker()).toBeNull();
+			expect(start().harness).toBe("claude");
+		});
+
+		it("keeps the pick, not its replacement, on a rejection", async () => {
+			const decide = renderPane({ harness: "claude" });
+			await pickHarness("Codex");
+			pickNode("win");
+			await fallback();
+			expect(decide("Reject")).toMatchObject({
+				harness: "codex",
+				startOn: { node: "win" },
+			});
+		});
+	});
+
+	it("opens on the harness kept from the last preview", async () => {
+		const start = renderPane({
+			harness: "claude",
+			settings: { yolo: false, harness: "codex" },
+		});
+		expect((await picker()).textContent).toBe("Codex");
+		expect(start().harness).toBe("codex");
+	});
+
+	it("hands each pick to the daemon to keep for a revision", async () => {
+		const keep = vi.fn();
+		renderPane({ harness: "claude" }, true, keep);
+		await pickHarness("Codex");
+		expect(keep).toHaveBeenLastCalledWith(
+			"s1",
+			"r1",
+			expect.objectContaining({ harness: "codex" }),
+		);
 	});
 
 	it("sits between Reject and the node picker", async () => {
