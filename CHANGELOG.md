@@ -1,3 +1,10 @@
+## [0.1464.1](https://github.com/staff0rd/assist/compare/v0.1464.0...v0.1464.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* keep yolo off on repeat restart ([ff98003](https://github.com/staff0rd/assist/commit/ff980033ee76c16777b4fb82556e5da5e5053309))
+
 # [0.1464.0](https://github.com/staff0rd/assist/compare/v0.1463.0...v0.1464.0) (2026-12-30)
 
 
