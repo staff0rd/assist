@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { canonicalClonePath } from "../../../../canonicalClonePath";
 import { LOCAL_NODE, type MergedRepo } from "../../../../mergeRepos";
 import { nodeKey } from "../../../../nodeKey";
 import type { RepoPick } from "./resolveSelectedNode";
@@ -13,21 +14,22 @@ export function useRepoLookups(
 	const cloneOn = useCallback(
 		(cwd: string, node: string | undefined) => {
 			const key = nodeKey(node, localNode);
-			const repo = findRepo(
-				merged,
-				cwd,
-				cwd === pickCwd ? pickNode : undefined,
-			);
+			const picked = canonicalClonePath(cwd) === pickCwd;
+			const repo = findRepo(merged, cwd, picked ? pickNode : undefined);
 			if (repo) return repo.clones[key];
-			const owner = cwd === pickCwd ? pickNode : LOCAL_NODE;
+			const owner = picked ? pickNode : LOCAL_NODE;
 			return key === owner ? cwd : undefined;
 		},
 		[merged, localNode, pickCwd, pickNode],
 	);
 	const originOf = useCallback(
-		(cwd: string) =>
-			findRepo(merged, cwd, cwd === pickCwd ? pickNode : undefined)?.origin ??
-			(cwd === pickCwd ? pickOrigin : undefined),
+		(cwd: string) => {
+			const picked = canonicalClonePath(cwd) === pickCwd;
+			return (
+				findRepo(merged, cwd, picked ? pickNode : undefined)?.origin ??
+				(picked ? pickOrigin : undefined)
+			);
+		},
 		[merged, pickCwd, pickNode, pickOrigin],
 	);
 	return { cloneOn, originOf };

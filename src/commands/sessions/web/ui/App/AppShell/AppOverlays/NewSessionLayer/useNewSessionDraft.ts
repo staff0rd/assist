@@ -2,6 +2,8 @@ import type { HarnessKind } from "../../../../../../../../shared/harnesses";
 import type { NewSessionMode } from "./newSessionModes";
 import type { ModelPick } from "./sessionModel";
 import type { PinnedNode } from "../../../../pinnedNodeState";
+import { canonicalClonePath } from "../../../../canonicalClonePath";
+import { useNodeClones } from "../../../../useNodeClones";
 import { useNodeSelectionContext } from "../../../../useNodeSelectionContext";
 import { useDraftNode } from "./useNewSessionDraft/useDraftNode";
 import { useRepoSelectionContext } from "../../../../useRepoSelectionContext";
@@ -46,9 +48,11 @@ export function useNewSessionDraft(
 	const { selectedCwd } = useRepoSelectionContext();
 	const { select } = useNodeSelectionContext();
 	const state = useDraftState();
-	const cwd = state.cwd ?? selectedCwd;
+	const cwd = canonicalClonePath(state.cwd ?? selectedCwd);
 	const { pin, node, defaultsNode } = useDraftNode(cwd);
-	const defaultMode = useDefaultMode(cwd, opens, defaultsNode);
+	const clone = useNodeClones(cwd, [defaultsNode])(defaultsNode);
+	const defaultsCwd = clone.kind === "cloned" ? clone.cwd : cwd;
+	const defaultMode = useDefaultMode(defaultsCwd, opens, defaultsNode);
 
 	if (!defaultMode) return null;
 	return {

@@ -1,5 +1,6 @@
 import type { CloneBaseRepo } from "../../../shared/CloneBaseRepo";
 import type { HistoricalSession } from "../types";
+import { canonicalClonePath } from "../canonicalClonePath";
 import { originMergeKey } from "./originMergeKey";
 
 type Repo = { key: string; origin?: string; clones: Record<string, string> };
@@ -16,8 +17,8 @@ function knownCwds(
 	const known = new Set<string>();
 	for (const s of history) {
 		if (s.cwdMissing) continue;
-		if (s.cwd) known.add(s.cwd);
-		if (s.repoGroup?.clone) known.add(s.repoGroup.clone);
+		if (s.cwd) known.add(canonicalClonePath(s.cwd));
+		if (s.repoGroup?.clone) known.add(canonicalClonePath(s.repoGroup.clone));
 	}
 	for (const repo of byKey.values()) {
 		const clone = repo.clones[node];

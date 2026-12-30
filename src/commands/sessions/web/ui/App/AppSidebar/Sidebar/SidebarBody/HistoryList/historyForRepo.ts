@@ -1,3 +1,4 @@
+import { canonicalClonePath } from "../../../../../canonicalClonePath";
 import { LOCAL_NODE } from "../../../../../mergeRepos";
 import {
 	repoGroupCwd,
@@ -16,7 +17,8 @@ export function historyForRepo(
 		(s) => (s.node ?? LOCAL_NODE) === (node ?? LOCAL_NODE),
 	);
 	const key = repoKeyForCwd(cwd, onNode);
+	const path = canonicalClonePath(cwd);
 	return onNode.filter(
-		(s) => repoGroupKey(s) === key || repoGroupCwd(s) === cwd,
+		(s) => repoGroupKey(s) === key || repoGroupCwd(s) === path,
 	);
 }

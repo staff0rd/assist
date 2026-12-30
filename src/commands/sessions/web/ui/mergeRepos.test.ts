@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HistoricalSession } from "./types";
+import { findRepo } from "./findRepo";
 import { mergeRepos, preferredClone } from "./mergeRepos";
 import { resolveSelectedNode } from "./App/AppShell/useAppShell/useRepoSelection/resolveSelectedNode";
 
@@ -49,6 +50,30 @@ describe("mergeRepos", () => {
 		expect(preferredClone(app, "pc-windows")).toBe(windowsClone);
 		expect(preferredClone(app, "mac")).toBe("/git/app");
 		expect(preferredClone(win, "")).toBe(String.raw`C:\git\only-windows`);
+	});
+});
+
+describe("mergeRepos path spellings", () => {
+	it("treats both slash spellings of a Windows clone as one repo", () => {
+		const session = entry(windowsClone, "pc-windows");
+		const repos = mergeRepos(
+			"",
+			[{ ...session, repoGroup: { origin, clone: "C:/git/app" } }],
+			[{ cwd: windowsClone, origin, node: "pc-windows" }],
+		);
+		expect(repos).toEqual([
+			{ key: origin, origin, clones: { "pc-windows": windowsClone } },
+		]);
+		for (const cwd of ["C:/git/app", windowsClone]) {
+			expect(findRepo(repos, cwd)).toBe(repos[0]);
+			expect(findRepo(repos, cwd, "pc-windows")).toBe(repos[0]);
+		}
+	});
+
+	it("compares POSIX paths exactly", () => {
+		const repos = mergeRepos("", [entry(String.raw`/git/a\b`)]);
+		expect(findRepo(repos, String.raw`/git/a\b`)).toBe(repos[0]);
+		expect(findRepo(repos, "/git/a/b")).toBeUndefined();
 	});
 });
 

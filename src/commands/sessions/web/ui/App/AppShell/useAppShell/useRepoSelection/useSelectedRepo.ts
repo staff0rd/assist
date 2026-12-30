@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { canonicalClonePath } from "../../../../canonicalClonePath";
 import type { MergedRepo } from "../../../../mergeRepos";
 import { nodeKey } from "../../../../nodeKey";
 import { type RepoPick, resolveSelectedNode } from "./resolveSelectedNode";
@@ -27,18 +28,19 @@ export function useSelectedRepo(
 		if (currentCwd && !pick.cwd) setPick({ cwd: currentCwd });
 	}, [currentCwd, pick.cwd]);
 
+	const selectedCwd = canonicalClonePath(pick.cwd);
 	const node = resolveSelectedNode(
 		merged,
 		{
-			cwd: pick.cwd,
+			cwd: selectedCwd,
 			node: pick.node === undefined ? undefined : nodeKey(pick.node, localNode),
 		},
 		machine,
 	);
 	return {
-		selectedCwd: pick.cwd,
+		selectedCwd,
 		selectedNode: node || undefined,
-		selectedPick: { cwd: pick.cwd, node, origin: pick.origin },
+		selectedPick: { cwd: selectedCwd, node, origin: pick.origin },
 		setSelectedCwd,
 	};
 }

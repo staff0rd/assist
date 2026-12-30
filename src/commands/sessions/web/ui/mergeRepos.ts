@@ -1,4 +1,5 @@
 import type { CloneBaseRepo } from "../../shared/CloneBaseRepo";
+import { canonicalClonePath } from "./canonicalClonePath";
 import { repoKeyForCwd } from "./repoGroupKey";
 import type { HistoricalSession } from "./types";
 import { appendCloneBaseRepos } from "./mergeRepos/appendCloneBaseRepos";
@@ -22,9 +23,13 @@ export function mergeRepos(
 ): MergedRepo[] {
 	const byKey = new Map<string, MergedRepo>();
 	const byNode = historyByNode(history, LOCAL_NODE);
-	const originOf = scannedOriginLookup(cloneBaseRepos, LOCAL_NODE);
+	const scanned = cloneBaseRepos.map((repo) => ({
+		...repo,
+		cwd: canonicalClonePath(repo.cwd),
+	}));
+	const originOf = scannedOriginLookup(scanned, LOCAL_NODE);
 	for (const [node, sessions] of byNode) {
-		const nodeCwd = node === LOCAL_NODE ? currentCwd : "";
+		const nodeCwd = node === LOCAL_NODE ? canonicalClonePath(currentCwd) : "";
 		for (const cwd of uniqueRepos(nodeCwd, sessions)) {
 			const grouped = repoKeyForCwd(cwd, sessions);
 			const key = grouped === cwd ? originOf(node, cwd) || cwd : grouped;
@@ -38,7 +43,7 @@ export function mergeRepos(
 			byKey.set(mergeKey, repo);
 		}
 	}
-	appendCloneBaseRepos(byKey, byNode, cloneBaseRepos, LOCAL_NODE);
+	appendCloneBaseRepos(byKey, byNode, scanned, LOCAL_NODE);
 	return [...byKey.values()];
 }
 
