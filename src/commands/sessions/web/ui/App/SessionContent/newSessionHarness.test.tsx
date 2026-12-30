@@ -1,0 +1,187 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithTheme } from "../../../../../../test/renderWithTheme";
+import type { NewSessionDetails } from "../../../../shared/newSessionDetailsSchema";
+import { NodeSelectionContext } from "../../useNodeSelectionContext";
+import { RepoSelectionContext } from "../../useRepoSelectionContext";
+import { PrPreviewPane } from "./PrPreviewSlideInPane/PrPreviewPane";
+
+const all = ["claude", "codex", "pi"];
+const available = (kinds: string[]) =>
+	Object.fromEntries(
+		all.map((kind) => [kind, { available: kinds.includes(kind) }]),
+	);
+const byNode: Record<string, Record<string, string[]>> = {
+	wsl: { bug: ["claude", "codex"], draft: ["claude"], session: all },
+	win: { bug: ["claude", "pi"] },
+};
+
+beforeEach(() => {
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(async (input: string) => {
+			const url = new URL(input, "http://localhost");
+			if (url.pathname !== "/api/harness") return Response.json({});
+			const types = byNode[url.searchParams.get("node") ?? "wsl"] ?? {};
+			return Response.json({
+				features: Object.fromEntries(
+					Object.entries(types).map(([id, kinds]) => [id, available(kinds)]),
+				),
+			});
+		}),
+	);
+});
+
+afterEach(() => {
+	cleanup();
+	localStorage.clear();
+	vi.unstubAllGlobals();
+});
+
+function renderPane(details: Partial<NewSessionDetails>, linked = true) {
+	const onDecision = vi.fn();
+	const names = linked ? ["wsl", "win"] : ["wsl"];
+	renderWithTheme(
+		<NodeSelectionContext.Provider
+			value={{
+				nodes: {
+					local: "wsl",
+					links: linked
+						? [{ name: "win", state: "connected", url: "http://win:3100" }]
+						: [],
+				},
+				names,
+				visible: linked,
+				selected: "wsl",
+				select: () => {},
+			}}
+		>
+			<RepoSelectionContext.Provider
+				value={{
+					repos: ["/git/target"],
+					selectedCwd: "/git/target",
+					selectedNode: "wsl",
+					worktreeCwd: "/git/target",
+					setSelectedCwd: () => {},
+					cloneOn: (_, node) => (node === "win" ? "C:/target" : "/git/target"),
+					originOf: () => "github.com/me/target",
+					pinOf: () => undefined,
+				}}
+			>
+				<PrPreviewPane
+					preview={{
+						requestId: "r1",
+						title: "New session",
+						body: "Fix the thing",
+						prNumber: null,
+						kind: "new-session",
+						newSession: {
+							type: "bug",
+							repo: "target",
+							origin: "github.com/me/target",
+							yolo: false,
+							...details,
+						},
+					}}
+					sessionId="s1"
+					cwd="/git/target"
+					onDecision={onDecision}
+				/>
+			</RepoSelectionContext.Provider>
+		</NodeSelectionContext.Provider>,
+		{ mode: "dark" },
+	);
+	return () => {
+		fireEvent.click(screen.getByRole("button", { name: "Start session" }));
+		return onDecision.mock.calls[0]?.[1].newSession;
+	};
+}
+
+const picker = () => screen.findByRole("button", { name: /^Harness: / });
+const noPicker = () => screen.queryByRole("button", { name: /^Harness: / });
+const listed = () =>
+	screen.getAllByRole("menuitemradio").map((item) => item.textContent);
+const asked = () =>
+	vi
+		.mocked(fetch)
+		.mock.calls.filter(([url]) => String(url).includes("/api/harness"));
+
+describe("the harness picker on a new session's desktop pane", () => {
+	it.each([true, false])(
+		"opens on the harness that would start, with other nodes: %s",
+		async (linked) => {
+			const start = renderPane({ harness: "codex" }, linked);
+			expect((await picker()).textContent).toBe("Codex");
+			expect(start().harness).toBe("codex");
+		},
+	);
+
+	it("starts on the picked harness, keeping the other settings", async () => {
+		const start = renderPane({ harness: "codex" });
+		fireEvent.click(screen.getByLabelText("Yolo"));
+		fireEvent.click(await picker());
+		expect(listed()).toEqual(["Claude", "Codex"]);
+		fireEvent.click(screen.getByRole("menuitemradio", { name: "Claude" }));
+		expect((await picker()).textContent).toBe("Claude");
+		expect(start()).toEqual({
+			yolo: true,
+			autoStart: false,
+			harness: "claude",
+		});
+	});
+
+	it("lists what the picked node can run, and starts what it shows", async () => {
+		const start = renderPane({ harness: "codex" });
+		await picker();
+		fireEvent.click(screen.getByRole("button", { name: "Start on node" }));
+		fireEvent.click(screen.getByText("win"));
+		await waitFor(async () =>
+			expect((await picker()).textContent).toBe("Claude"),
+		);
+		fireEvent.click(await picker());
+		expect(listed()).toEqual(["Claude", "pi"]);
+		fireEvent.click(screen.getByRole("menuitemradio", { name: "Claude" }));
+		await picker();
+		expect(start()).toMatchObject({
+			harness: "claude",
+			startOn: { node: "win" },
+		});
+	});
+
+	it("uses the session type's own requirements", async () => {
+		renderPane({ type: "prompt", harness: "pi" });
+		fireEvent.click(await picker());
+		expect(listed()).toEqual(["Claude", "Codex", "pi"]);
+	});
+
+	it("is hidden when only one harness can run the session type", async () => {
+		const start = renderPane({ type: "draft", harness: "claude" });
+		await waitFor(() => expect(asked()).toHaveLength(1));
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(noPicker()).toBeNull();
+		expect(start().harness).toBe("claude");
+	});
+
+	it("is hidden, and names no harness, when the preview carries none", async () => {
+		const start = renderPane({});
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(noPicker()).toBeNull();
+		expect(asked()).toHaveLength(0);
+		expect(start()).not.toHaveProperty("harness");
+	});
+
+	it("sits between Reject and the node picker", async () => {
+		renderPane({ harness: "codex" });
+		await picker();
+		const names = screen
+			.getAllByRole("button")
+			.map((b) => b.getAttribute("aria-label") ?? b.textContent);
+		expect(names.slice(names.indexOf("Reject"))).toEqual([
+			"Reject",
+			"Harness: Codex",
+			"Start on node",
+			"Start session",
+		]);
+	});
+});

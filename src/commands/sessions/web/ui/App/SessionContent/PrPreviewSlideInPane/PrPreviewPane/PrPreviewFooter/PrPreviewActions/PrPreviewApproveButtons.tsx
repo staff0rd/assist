@@ -1,4 +1,5 @@
 import type { PreviewStartTarget } from "../../../../../../../../shared/PreviewDecision";
+import type { NewSessionHarness } from "../../usePrPane/useNewSessionSettings/useNewSessionHarness";
 import type { NewSessionNode } from "../../usePrPane/useNewSessionSettings/useNewSessionNode";
 import { ApproveOrStartButtons } from "./PrPreviewApproveButtons/ApproveOrStartButtons";
 import { PlainApproveButton } from "./PrPreviewApproveButtons/PlainApproveButton";
@@ -8,6 +9,7 @@ export function PrPreviewApproveButtons({
 	approveText,
 	canStart,
 	newSessionNode,
+	newSessionHarness,
 	onApprove,
 	...start
 }: {
@@ -16,14 +18,16 @@ export function PrPreviewApproveButtons({
 	startOrigin?: string | undefined;
 	cwd?: string | undefined;
 	newSessionNode?: NewSessionNode | undefined;
+	newSessionHarness?: NewSessionHarness | undefined;
 	onApprove: () => void;
 	onApproveAndStart: (startOn?: PreviewStartTarget, yolo?: boolean) => void;
 }) {
-	if (newSessionNode)
+	if (newSessionNode || newSessionHarness)
 		return (
 			<StartSessionButton
 				text={approveText}
 				node={newSessionNode}
+				harness={newSessionHarness}
 				onApprove={onApprove}
 			/>
 		);

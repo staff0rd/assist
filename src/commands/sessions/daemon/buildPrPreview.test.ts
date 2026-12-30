@@ -28,6 +28,7 @@ describe("buildPrPreview", () => {
 			repo: "target",
 			origin: "github.com/me/target",
 			pin: "mac",
+			harness: "codex",
 			branch: { name: "feat/x", start: "held" },
 		};
 		const build = (value: unknown) =>
@@ -38,6 +39,10 @@ describe("buildPrPreview", () => {
 			).newSession;
 
 		expect(build(newSession)).toEqual(newSession);
+		expect(build({ ...newSession, harness: "nope" })).toEqual({
+			...newSession,
+			harness: undefined,
+		});
 		expect(build({ type: "nope", repo: "target" })).toBeUndefined();
 	});
 });

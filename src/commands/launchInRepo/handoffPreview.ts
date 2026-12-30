@@ -1,11 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
 import { getCurrentOrigin } from "../backlog/getCurrentOrigin";
+import type { HarnessKind } from "../../shared/harnesses";
 import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
 import { newSessionBranch } from "../sessions/shared/newSessionBranch";
 import type { PreviewRequest } from "../sessions/shared/requestPreviewDecision";
-import type { HandoffMode } from "./planHandoffLaunch";
+import type { HandoffMode } from "./HandoffMode";
 import { targetRepoSessions } from "./targetRepoSessions";
+
+export type HandoffContent = {
+	prompt: string;
+	/** What the session starts on unless another is picked. */
+	harness: HarnessKind;
+	/** Where the named branch starts. */
+	start?: NodeBranchStart;
+};
 
 export function handoffPreview(
 	sessionId: string,
@@ -13,14 +22,13 @@ export function handoffPreview(
 		mode,
 		cwd,
 		prompt,
+		harness,
 		branch,
 		start,
-	}: {
+	}: HandoffContent & {
 		mode: HandoffMode;
 		cwd: string;
-		prompt: string;
 		branch?: string;
-		start?: NodeBranchStart;
 	},
 ): PreviewRequest {
 	return {
@@ -35,6 +43,7 @@ export function handoffPreview(
 			repo: basename(cwd),
 			origin: getCurrentOrigin(cwd),
 			...targetRepoSessions(cwd),
+			harness,
 			branch: branch && start ? newSessionBranch(branch, start) : undefined,
 		},
 	};

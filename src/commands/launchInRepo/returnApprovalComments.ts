@@ -1,6 +1,6 @@
 import type { PreviewDecision } from "../sessions/shared/PreviewDecision";
 import { printApprovedComments } from "../sessions/shared/printApprovedComments";
-import type { HandoffMode } from "./planHandoffLaunch";
+import type { HandoffMode } from "./HandoffMode";
 
 /** Hands the agent the comments left on approval, with how to start the session once they are applied. */
 export function returnApprovalComments(

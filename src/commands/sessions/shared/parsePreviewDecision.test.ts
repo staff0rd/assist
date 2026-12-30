@@ -75,8 +75,12 @@ describe("parsePreviewDecision", () => {
 			yolo: false,
 			autoStart: true,
 			startOn: { node: "win", cwd: "/win/target" },
+			harness: "codex" as const,
 		};
 		expect(parsed({ newSession }).newSession).toEqual(newSession);
+		expect(
+			parsed({ newSession: { ...newSession, harness: "nope" } }).newSession,
+		).toEqual({ ...newSession, harness: undefined });
 		expect(parsed({ newSession: { yolo: "no" } }).newSession).toBeUndefined();
 		expect(parsed().newSession).toBeUndefined();
 	});

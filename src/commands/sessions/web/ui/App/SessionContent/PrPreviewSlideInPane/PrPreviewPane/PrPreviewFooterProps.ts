@@ -4,6 +4,7 @@ import type { PrPreviewComment } from "../../../../../../shared/SessionInfoBase"
 import type { PendingComment } from "../../../PendingComment";
 import type { PrPreviewChain } from "../../../../PrPreviewChain";
 import type { LocalComment } from "./usePrComments";
+import type { NewSessionHarness } from "./usePrPane/useNewSessionSettings/useNewSessionHarness";
 import type { NewSessionNode } from "./usePrPane/useNewSessionSettings/useNewSessionNode";
 import type { Autostart } from "./usePrPane/usePrDecision/autostartFields";
 
@@ -32,6 +33,7 @@ export type PrPreviewFooterProps = {
 	newSessionSettings?: NewSessionSettings | undefined;
 	onNewSessionSettingsChange: (settings: NewSessionSettings) => void;
 	newSessionNode?: NewSessionNode | undefined;
+	newSessionHarness?: NewSessionHarness | undefined;
 	editable: boolean;
 	newPr: boolean;
 	approveText: string;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { harnessKinds } from "../../../shared/harnessKinds";
 import { newSessionSettingsSchema } from "./newSessionSettingsSchema";
 
 /** What a `new-session` preview says about the session that approving it starts. */
@@ -12,6 +13,8 @@ export const newSessionDetailsSchema = z.object({
 	pin: z.string().optional(),
 	/** Whether the target repo's config has `sessions.yolo` on, which is where the Yolo switch opens. */
 	yolo: z.boolean().optional(),
+	/** The harness the session starts on unless another is picked; absent from a CLI that would ignore the pick. */
+	harness: z.enum(harnessKinds).optional().catch(undefined),
 	/** Set by the daemon: the settings last chosen for this type and repo, which the switches open with instead. */
 	settings: newSessionSettingsSchema.optional(),
 	/** Set only when the session was asked to start on a named branch. */

@@ -17,6 +17,7 @@ export function PrPreviewFooterActions({
 	newSessionSettings,
 	onNewSessionSettingsChange,
 	newSessionNode,
+	newSessionHarness,
 }: Pick<
 	PrPreviewFooterProps,
 	| "comments"
@@ -33,6 +34,7 @@ export function PrPreviewFooterActions({
 	| "newSessionSettings"
 	| "onNewSessionSettingsChange"
 	| "newSessionNode"
+	| "newSessionHarness"
 >) {
 	const sent = () => comments.map(sentComment);
 	return (
@@ -51,6 +53,7 @@ export function PrPreviewFooterActions({
 			onApprove={() => onDecision("approve", sent())}
 			cwd={cwd}
 			newSessionNode={newSessionNode}
+			newSessionHarness={newSessionHarness}
 			onApproveAndStart={(startOn, yolo) =>
 				onDecision("approve", sent(), startOn ?? true, yolo)
 			}

@@ -2,10 +2,8 @@ import chalk from "chalk";
 import { expandTilde } from "../shared/expandTilde";
 import { loadConfig } from "../shared/loadConfig";
 import { assertHandoffPromptLength } from "./launchInRepo/assertHandoffPromptLength";
-import {
-	type HandoffMode,
-	planHandoffLaunch,
-} from "./launchInRepo/planHandoffLaunch";
+import type { HandoffMode } from "./launchInRepo/HandoffMode";
+import { planHandoffLaunch } from "./launchInRepo/planHandoffLaunch";
 import { reportHandoffStarted } from "./launchInRepo/reportHandoffStarted";
 import { resolveBranchStart } from "./launchInRepo/resolveBranchStart";
 import { resolveTargetRepo } from "./launchInRepo/resolveTargetRepo";
@@ -32,7 +30,7 @@ async function startInRepo(
 		mode === "prompt" ? "prompt" : "description",
 	);
 	assertHandoffPromptLength(draft);
-	const launch = planHandoffLaunch({ mode, cwd, harness, model, branch });
+	const plan = planHandoffLaunch({ mode, cwd, harness, model, branch });
 	if (!(await isDaemonRunning()))
 		throw new Error("No sessions daemon is running");
 	const start = await resolveBranchStart(cwd, branch);
@@ -40,12 +38,17 @@ async function startInRepo(
 		mode,
 		cwd,
 		prompt: draft,
+		harness: plan.harness,
 		branch,
 		start,
 		confirmed,
 	});
 	if (!approved) return;
-	reportHandoffStarted({ mode, cwd, branch }, await launch(approved), approved);
+	reportHandoffStarted(
+		{ mode, cwd, branch },
+		await plan.start(approved),
+		approved,
+	);
 }
 
 export async function launchInRepo(

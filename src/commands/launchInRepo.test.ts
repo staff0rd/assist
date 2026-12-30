@@ -9,12 +9,14 @@ const state = vi.hoisted(() => ({
 	store: {},
 	targetYolo: false,
 	targetNode: undefined as string | undefined,
+	targetHarness: {} as object,
 }));
 
 vi.mock("../shared/loadConfig", () => ({
 	loadConfig: () => ({ clone: { baseDir: state.baseDir } }),
 }));
 vi.mock("../shared/loadConfigFrom", () => ({
+	loadMergedRawConfig: () => ({ harness: state.targetHarness }),
 	loadConfigFrom: () => ({
 		sessions: { yolo: state.targetYolo, node: state.targetNode },
 	}),
@@ -59,6 +61,7 @@ beforeEach(() => {
 	state.store = {};
 	state.targetYolo = false;
 	state.targetNode = undefined;
+	state.targetHarness = {};
 	clone = join(state.baseDir, "target");
 	mkdirSync(join(clone, ".git"), { recursive: true });
 	mkdirSync(join(state.baseDir, "not-a-clone"));
@@ -158,6 +161,15 @@ describe("launchInRepo", () => {
 		);
 	});
 
+	it("refuses an unknown harness", async () => {
+		await launchInRepo("draft", {
+			repo: "target",
+			description: "a thing",
+			harness: "nope",
+		});
+		expectRefused('Unknown harness "nope"');
+	});
+
 	it.each(["missing", "not-a-clone", ""])(
 		"refuses the unknown repo %j",
 		async (repo) => {
@@ -238,6 +250,7 @@ describe("launchInRepo", () => {
 							repo: "target",
 							origin: `origin of ${clone}`,
 							yolo: false,
+							harness: "claude",
 						},
 					}),
 					expect.anything(),
@@ -292,6 +305,56 @@ describe("launchInRepo", () => {
 				);
 			},
 		);
+
+		describe.each(["draft", "bug"] as const)("the %s harness", (mode) => {
+			const win = { node: "win", cwd: String.raw`C:\git\target` };
+
+			beforeEach(() => {
+				state.targetHarness = {
+					engine: "pi",
+					defaults: { [mode]: { harness: "codex", model: "gpt-5.5" } },
+				};
+			});
+
+			it.each([
+				[{}, "codex"],
+				[{ harness: "claude" }, "claude"],
+			])("previews with flags %j on %s", async (flags, harness) => {
+				preview.mockResolvedValue({ decision: "approve" });
+				await launchInRepo(mode, { ...handoff, ...flags });
+				expect(preview.mock.calls[0]?.[1].newSession?.harness).toBe(harness);
+			});
+
+			it.each([
+				["unchanged", {}, "codex", ["--model", "gpt-5.5"]],
+				["unchanged", { model: "o9" }, "codex", ["--model", "o9"]],
+				["unchanged", { model: false as const }, "codex", ["--no-model"]],
+				["changed", {}, "claude", ["--no-model"]],
+				["changed", { model: "o9" }, "claude", ["--no-model"]],
+				[
+					"changed to the repo's default",
+					{ harness: "claude", model: "opus" },
+					"codex",
+					["--model", "gpt-5.5"],
+				],
+			] as const)(
+				"%s, with flags %j, starts %s with %j here and on a linked node",
+				async (_, flags, harness, model) => {
+					for (const startOn of [undefined, win]) {
+						preview.mockResolvedValue({
+							decision: "approve",
+							newSession: { yolo: false, harness, startOn },
+						});
+						await launchInRepo(mode, { ...handoff, ...flags });
+						expect(request).toHaveBeenLastCalledWith(
+							[mode, "--once", "--harness", harness, ...model, "a thing"],
+							startOn?.cwd ?? clone,
+							expect.objectContaining({ node: startOn?.node }),
+						);
+					}
+				},
+			);
+		});
 
 		it("previews the node the repo is pinned to", async () => {
 			state.targetNode = "mac";

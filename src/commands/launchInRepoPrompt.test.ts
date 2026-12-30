@@ -122,6 +122,7 @@ describe("assist prompt --repo", () => {
 					repo: "target",
 					origin: "github.com/me/target",
 					yolo: false,
+					harness: "claude",
 				},
 			}),
 			expect.anything(),
@@ -421,6 +422,35 @@ describe("assist prompt --repo", () => {
 				const sent = request.mock.calls[0]?.[0];
 				expect(sent?.harness).toBe(harness);
 				expect(sent?.model).toBe(model);
+				expect(preview.mock.calls[0]?.[1].newSession?.harness).toBe(harness);
+			},
+		);
+
+		it.each([
+			["unchanged", [], "codex", "gpt-5.5"],
+			["unchanged", ["--model", "o9"], "codex", "o9"],
+			["changed", [], "claude", undefined],
+			["changed", ["--model", "o9"], "claude", undefined],
+			["changed", ["--harness", "claude", "--model", "opus"], "pi", undefined],
+		] as const)(
+			"%s, with flags %j, starts %s on %s here and on a linked node",
+			async (_, flags, harness, model) => {
+				state.targetConfig = promptDefaults;
+				const win = { node: "win", cwd: String.raw`C:\git\target` };
+				for (const startOn of [undefined, win]) {
+					preview.mockResolvedValue({
+						decision: "approve",
+						newSession: { yolo: false, harness, startOn },
+					});
+					await handOff(...flags);
+					const sent = request.mock.lastCall?.[0];
+					expect(sent).toMatchObject({
+						harness,
+						cwd: startOn?.cwd ?? clone,
+						...(startOn && { node: "win" }),
+					});
+					expect(sent?.model).toBe(model);
+				}
 			},
 		);
 	});

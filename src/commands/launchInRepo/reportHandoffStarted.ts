@@ -1,4 +1,5 @@
-import type { ApprovedHandoff, HandoffMode } from "./planHandoffLaunch";
+import type { HandoffMode } from "./HandoffMode";
+import type { ApprovedHandoff } from "./planHandoffLaunch";
 
 export function reportHandoffStarted(
 	{ mode, cwd, branch }: { mode: HandoffMode; cwd: string; branch?: string },

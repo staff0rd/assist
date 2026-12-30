@@ -44,6 +44,7 @@ export function previewFooterProps({
 		newSessionSettings: pane.newSessionSettings,
 		onNewSessionSettingsChange: pane.setNewSessionSettings,
 		newSessionNode: pane.newSessionNode,
+		newSessionHarness: pane.newSessionHarness,
 		editable,
 		newPr: isPr && preview.prNumber === null,
 		approveText: previewApproveText(preview),

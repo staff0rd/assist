@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import { apiFetch } from "./apiFetch";
 import {
 	type HarnessCapabilities,
 	noHarnessCapabilities,
-	parseHarnessCapabilities,
 } from "./parseHarnessCapabilities";
 import { reportCaughtError } from "./clientFailures/reportCaughtError";
-import { withNode } from "./withNode";
+import { fetchHarnessCapabilities } from "./fetchHarnessCapabilities";
 
 export function useHarnessCapabilities(node?: string): HarnessCapabilities {
 	const [capabilities, setCapabilities] = useState(noHarnessCapabilities);
@@ -15,9 +13,8 @@ export function useHarnessCapabilities(node?: string): HarnessCapabilities {
 		let cancelled = false;
 		void (async () => {
 			try {
-				const res = await apiFetch(withNode("/api/harness", node));
-				const body = await res.json();
-				if (!cancelled) setCapabilities(parseHarnessCapabilities(body));
+				const loaded = await fetchHarnessCapabilities(node);
+				if (!cancelled) setCapabilities(loaded);
 			} catch (error) {
 				reportCaughtError(error, "harness capabilities");
 				if (!cancelled) setCapabilities(noHarnessCapabilities);

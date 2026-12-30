@@ -1,14 +1,11 @@
-import {
-	type GithubAssistMode,
-	githubAssistModes,
-} from "../../shared/githubAssistModes";
+import { githubAssistModes } from "../../shared/githubAssistModes";
+import type { HarnessKind } from "../../shared/harnesses";
 import { promptArgs } from "../../shared/promptArgs";
-import { requestAssistSession } from "../sessions/shared/requestAssistSession";
 import type { NewSessionSettings } from "../sessions/shared/newSessionSettingsSchema";
+import { requestAssistSession } from "../sessions/shared/requestAssistSession";
 import { requestPromptSession } from "../sessions/shared/requestPromptSession";
-import { resolvePromptLaunch } from "./resolvePromptLaunch";
-
-export type HandoffMode = GithubAssistMode | "prompt";
+import { handoffLaunchArgs } from "./handoffLaunchArgs";
+import { type HandoffRequest, planHandoffHarness } from "./planHandoffHarness";
 
 /** The approved prompt, and the settings chosen in its preview; without them the session follows the target repo's config. */
 export type ApprovedHandoff = {
@@ -16,52 +13,36 @@ export type ApprovedHandoff = {
 	settings?: NewSessionSettings;
 };
 
-type HandoffLaunch = {
-	mode: HandoffMode;
-	cwd: string;
-	harness?: string;
-	model?: string | false;
-	branch?: string;
+type HandoffPlan = {
+	/** What the session starts on unless another harness is approved. */
+	harness: HarnessKind;
+	start: (approved: ApprovedHandoff) => Promise<string>;
 };
 
-function modelArgs(model: string | false | undefined): string[] {
-	if (model === false) return ["--no-model"];
-	return model ? ["--model", model] : [];
-}
-
-/** Checks the launch flags and returns the call that starts the session with the approved prompt. */
-export function planHandoffLaunch({
-	mode,
-	cwd,
-	harness,
-	model,
-	branch,
-}: HandoffLaunch): (approved: ApprovedHandoff) => Promise<string> {
-	if (mode === "prompt") {
-		const launch = resolvePromptLaunch(cwd, harness, model);
-		return ({ prompt, settings }) =>
-			requestPromptSession(prompt, settings?.startOn?.cwd ?? cwd, {
-				...launch,
+/** Checks the launch flags and returns the harness they start on, with the call that starts the session as approved. */
+export function planHandoffLaunch(request: HandoffRequest): HandoffPlan {
+	const { mode, cwd, branch } = request;
+	const plan = planHandoffHarness(request);
+	const start: HandoffPlan["start"] = ({ prompt, settings }) => {
+		const startCwd = settings?.startOn?.cwd ?? cwd;
+		const chosen = { yolo: settings?.yolo, node: settings?.startOn?.node };
+		if (mode === "prompt")
+			return requestPromptSession(prompt, startCwd, {
+				...plan.launchOn(settings?.harness),
+				...chosen,
 				branch,
 				auto: true,
 				inheritAutopilot: true,
-				yolo: settings?.yolo,
-				node: settings?.startOn?.node,
 			});
-	}
-	return ({ prompt, settings }) =>
-		requestAssistSession(
+		return requestAssistSession(
 			[
 				...githubAssistModes[mode],
-				...(harness ? ["--harness", harness] : []),
-				...modelArgs(model),
+				...handoffLaunchArgs(request, plan, settings?.harness),
 				...promptArgs(prompt),
 			],
-			settings?.startOn?.cwd ?? cwd,
-			{
-				yolo: settings?.yolo,
-				autoApprove: settings?.autoStart,
-				node: settings?.startOn?.node,
-			},
+			startCwd,
+			{ ...chosen, autoApprove: settings?.autoStart },
 		);
+	};
+	return { harness: plan.harness, start };
 }

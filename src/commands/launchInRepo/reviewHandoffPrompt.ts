@@ -1,14 +1,18 @@
+import type { HarnessKind } from "../../shared/harnesses";
 import type { NodeBranchStart } from "../sessions/daemon/requestBranchStart";
 import { confirmHandoffInChat } from "./confirmHandoffInChat";
 import { describeBranchStart } from "./describeBranchStart";
 import { handoffApprovals } from "./handoffApprovals";
 import { previewHandoff } from "./previewHandoff";
-import type { ApprovedHandoff, HandoffMode } from "./planHandoffLaunch";
+import type { HandoffMode } from "./HandoffMode";
+import type { ApprovedHandoff } from "./planHandoffLaunch";
 
 type HandoffPrompt = {
 	mode: HandoffMode;
 	cwd: string;
 	prompt: string;
+	/** What the session starts on unless another is picked. */
+	harness: HarnessKind;
 	branch?: string;
 	/** Where the named branch starts. */
 	start?: NodeBranchStart;
@@ -20,6 +24,7 @@ export async function reviewHandoffPrompt({
 	mode,
 	cwd,
 	prompt,
+	harness,
 	branch,
 	start,
 	confirmed,
@@ -44,5 +49,5 @@ export async function reviewHandoffPrompt({
 		);
 	}
 
-	return previewHandoff(target, prompt, start);
+	return previewHandoff(target, { prompt, harness, start });
 }
