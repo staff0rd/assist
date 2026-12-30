@@ -14,10 +14,11 @@ export function restartSession(
 	onStatusChange: OnStatusChange,
 	fresh = false,
 	notify?: () => void,
+	resumePrompt?: string,
 ): boolean {
 	if (fresh)
 		daemonLog(`session ${session.id} start-over requested: ${session.name}`);
-	const plan = respawnPlan(session, fresh);
+	const plan = respawnPlan(session, fresh, resumePrompt);
 	if (!plan) return false;
 	const respawn = () => {
 		respawnSession(
@@ -32,6 +33,10 @@ export function restartSession(
 		reportRestart(session, clients, plan.resumeOutcome?.());
 	};
 
+	if (resumePrompt)
+		daemonLog(
+			`session ${session.id} will resume with: ${JSON.stringify(resumePrompt)}`,
+		);
 	const pty = session.pty;
 	const alive = session.status === "running" || session.status === "waiting";
 	if (pty && alive) {

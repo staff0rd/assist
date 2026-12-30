@@ -10,14 +10,24 @@ import {
 } from "./interactiveRespawnPlan";
 import { spawnAssistProcess } from "./spawnAssistProcess";
 
+function resumeEnv(
+	idle: boolean,
+	prompt: string | undefined,
+): Record<string, string> | undefined {
+	if (idle) return { ASSIST_RESUME_IDLE: "1" };
+	return prompt ? { ASSIST_RESUME_PROMPT: prompt } : undefined;
+}
+
 export function respawnPlan(
 	session: Session,
 	fresh = false,
+	resumePrompt?: string,
 ): RespawnPlan | null {
 	const { commandType, cwd, assistArgs } = session;
-	if (commandType === "claude") return interactiveRespawnPlan(session, fresh);
+	if (commandType === "claude")
+		return interactiveRespawnPlan(session, fresh, resumePrompt);
 	if (commandType === "assist" && assistArgs) {
-		const idle = !fresh && session.status === "waiting";
+		const idle = !fresh && !resumePrompt && session.status === "waiting";
 		let resume: ResumeOutcome | undefined;
 		return {
 			spawn: () => {
@@ -30,7 +40,7 @@ export function respawnPlan(
 					assistResumeArgs({ assistArgs, resumeSessionId: resume?.id }),
 					cwd,
 					session.id,
-					idle ? { ASSIST_RESUME_IDLE: "1" } : undefined,
+					resumeEnv(idle, resumePrompt),
 				);
 			},
 			status: idle ? "waiting" : "running",

@@ -13,6 +13,7 @@ export function restartManagedSession(
 	onStatusChange: OnStatusChange,
 	fresh = false,
 	notify?: () => void,
+	resumePrompt?: string,
 ): RestartResult {
 	const s = sessions.get(id);
 	if (!s) {
@@ -25,7 +26,9 @@ export function restartManagedSession(
 		};
 	}
 	daemonLog(`restart requested: id=${id} status=${s.status} (${s.name})`);
-	if (!restartSession(s, clients, onStatusChange, fresh, notify)) {
+	if (
+		!restartSession(s, clients, onStatusChange, fresh, notify, resumePrompt)
+	) {
 		daemonLog(`restart for session ${id} did nothing: no respawn plan`);
 		return {
 			ok: false,

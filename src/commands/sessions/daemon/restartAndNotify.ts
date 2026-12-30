@@ -4,6 +4,7 @@ import {
 	type RestartResult,
 	restartManagedSession,
 } from "./restartManagedSession";
+import { restartedReviewPrompt } from "./restartedReviewPrompt";
 import type { OnStatusChange, Session } from "./types";
 import { yoloOffAfterRestart } from "./yoloOffAfterRestart";
 
@@ -16,6 +17,9 @@ export function restartAndNotify(
 	fresh = false,
 	keepYolo = false,
 ): RestartResult {
+	const session = sessions.get(id);
+	const resumePrompt =
+		session && !fresh && !keepYolo ? restartedReviewPrompt(session) : undefined;
 	const result = restartManagedSession(
 		sessions,
 		id,
@@ -23,8 +27,8 @@ export function restartAndNotify(
 		onStatusChange,
 		fresh,
 		notify,
+		resumePrompt,
 	);
-	const session = sessions.get(id);
 	if (result.ok && session) {
 		markRestartedRoot(session);
 		if (!keepYolo) yoloOffAfterRestart(session, notify);

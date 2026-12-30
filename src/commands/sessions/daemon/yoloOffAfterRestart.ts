@@ -1,5 +1,6 @@
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
+import { dropQueuedYoloMessages } from "./dropQueuedYoloMessages";
 import { runsYolo } from "./runsYolo";
 
 /** Switch yolo off in a session the user just restarted, putting it back if the new process fails to start. */
@@ -13,6 +14,7 @@ export function yoloOffAfterRestart(
 	const previous = session.yolo;
 	// why: false, not cleared, since unset means on for autopilot and follows `sessions.yolo` elsewhere
 	session.yolo = false;
+	dropQueuedYoloMessages(session);
 	daemonLog(`session ${session.id} yolo off: restarted by the user`);
 	if (!respawn) return;
 	session.pendingRestart = () => {

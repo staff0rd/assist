@@ -16,6 +16,7 @@ export type RespawnPlan = {
 export function interactiveRespawnPlan(
 	session: Session,
 	fresh = false,
+	resumePrompt?: string,
 ): RespawnPlan | null {
 	const adapter = harnessAdapter(session.harness);
 	if (!resolveCapability(adapter.capabilities, "conversation.resume").supported)
@@ -29,11 +30,12 @@ export function interactiveRespawnPlan(
 			spawn: () =>
 				adapter.interactive({
 					resumeId,
+					...(resumePrompt && { prompt: resumePrompt }),
 					cwd,
 					sessionId: session.id,
 					...sessionModeLaunch(adapter, session),
 				}),
-			status: "waiting",
+			status: resumePrompt ? "running" : "waiting",
 		};
 	if (!fresh && !initialPrompt && !cwd) return null;
 	return freshPlan(session, adapter, initialPrompt);
