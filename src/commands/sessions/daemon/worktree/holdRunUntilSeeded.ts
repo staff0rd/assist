@@ -9,7 +9,7 @@ export function holdRunUntilSeeded(run: Session, tree: Session): void {
 	if (!worktree) return;
 	run.worktree = { ...worktree };
 	run.awaitingSeed = true;
-	const { install } = worktreeConfigFor(worktree.clone);
+	const { install } = worktreeConfigFor(worktree.path);
 	const dirs =
 		Array.isArray(install) && install.length > 0
 			? ` in ${install.map(installPathLabel).join(", ")}`

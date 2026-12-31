@@ -12,7 +12,7 @@ export function seedWorktree(
 	onSeeded: (outcome: SeedOutcome) => void = () => {},
 	progress?: InstallProgress,
 ): void {
-	const cfg = worktreeConfigFor(clone);
+	const cfg = worktreeConfigFor(worktreePath);
 	copyConfigFiles(worktreePath, clone, cfg.copy);
 	runInstall(worktreePath, cfg.install, onSeeded, progress);
 }
