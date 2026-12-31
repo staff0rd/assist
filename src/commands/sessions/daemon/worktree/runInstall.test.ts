@@ -33,10 +33,6 @@ vi.mock("../daemonLog", () => ({
 	daemonLog: (line: string) => logs.push(line),
 }));
 
-vi.mock("./resolveInstallCommand", () => ({
-	resolveInstallCommand: () => "npm install",
-}));
-
 type InstallNode =
 	| { ok: true; binDir: string | undefined; description: string }
 	| { ok: false; error: string };
@@ -61,7 +57,7 @@ import { runInstall } from "./runInstall";
 import { stopInstall } from "./stopInstall";
 
 function seed(worktreePath: string, onSeeded = () => {}): void {
-	runInstall(worktreePath, "/home/me/git/assist", true, onSeeded);
+	runInstall(worktreePath, true, onSeeded);
 }
 
 function invocation(): {
@@ -290,7 +286,7 @@ describe("runInstall", () => {
 		const tree = resolve("/home/me/git/assist-2");
 
 		function seedPaths(paths: string[], onSeeded = () => {}): void {
-			runInstall(tree, "/home/me/git/assist", paths, onSeeded);
+			runInstall(tree, paths, onSeeded);
 		}
 
 		function spawnedCwds(): string[] {
@@ -338,7 +334,7 @@ describe("runInstall", () => {
 		it("reports the paths currently installing as each starts and finishes", () => {
 			const onInstalling = vi.fn();
 
-			runInstall(tree, "/home/me/git/assist", ["a", "b"], () => {}, {
+			runInstall(tree, ["a", "b"], () => {}, {
 				installing: onInstalling,
 				output: () => {},
 			});
@@ -351,7 +347,7 @@ describe("runInstall", () => {
 		it("names the root path as the repo root while it installs", () => {
 			const onInstalling = vi.fn();
 
-			runInstall(tree, "/home/me/git/assist", [".", "docs"], () => {}, {
+			runInstall(tree, [".", "docs"], () => {}, {
 				installing: onInstalling,
 				output: () => {},
 			});
@@ -363,7 +359,7 @@ describe("runInstall", () => {
 		it("forwards install output and logs each line as it arrives", () => {
 			const output = vi.fn();
 
-			runInstall(tree, "/home/me/git/assist", ["docs"], () => {}, {
+			runInstall(tree, ["docs"], () => {}, {
 				installing: () => {},
 				output,
 			});

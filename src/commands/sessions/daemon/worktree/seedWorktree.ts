@@ -14,7 +14,7 @@ export function seedWorktree(
 ): void {
 	const cfg = worktreeConfigFor(clone);
 	copyConfigFiles(worktreePath, clone, cfg.copy);
-	runInstall(worktreePath, clone, cfg.install, onSeeded, progress);
+	runInstall(worktreePath, cfg.install, onSeeded, progress);
 }
 
 function copyConfigFiles(

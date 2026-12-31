@@ -25,7 +25,7 @@ export function reinstallChangedDeps(
 			`worktree ${tree} reinstalling deps in ${rel}: lockfile changed by pr checkout`,
 		);
 	return new Promise<void>((resolve) =>
-		runInstall(tree, tree, install, (outcome) => {
+		runInstall(tree, install, (outcome) => {
 			if (outcome.ok)
 				appendDaemonLog(`worktree ${tree} reinstalled deps in ${where}`);
 			else {

@@ -48,7 +48,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	vi.spyOn(console, "log").mockImplementation(() => {});
 	vi.spyOn(console, "warn").mockImplementation(() => {});
-	installMock.mockImplementation((_tree, _clone, _install, onSeeded) =>
+	installMock.mockImplementation((_tree, _install, onSeeded) =>
 		onSeeded({ ok: true }),
 	);
 });
@@ -61,7 +61,6 @@ describe("reinstallChangedDeps", () => {
 		await reinstallChangedDeps(tree, "abc123");
 
 		expect(installMock).toHaveBeenCalledWith(
-			tree,
 			tree,
 			["member-app"],
 			expect.any(Function),
@@ -101,18 +100,13 @@ describe("reinstallChangedDeps", () => {
 
 		await reinstallChangedDeps(tree, "abc123");
 
-		expect(installMock).toHaveBeenCalledWith(
-			tree,
-			tree,
-			true,
-			expect.any(Function),
-		);
+		expect(installMock).toHaveBeenCalledWith(tree, true, expect.any(Function));
 	});
 
 	it("warns with the install failure", async () => {
 		configure(["member-app"]);
 		changeLockfilesIn("member-app");
-		installMock.mockImplementation((_tree, _clone, _install, onSeeded) =>
+		installMock.mockImplementation((_tree, _install, onSeeded) =>
 			onSeeded({ ok: false, path: "member-app", reason: "exit 1", output: "" }),
 		);
 

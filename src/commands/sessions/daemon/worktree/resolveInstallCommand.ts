@@ -1,10 +1,9 @@
 import { detectInstallCommand } from "./detectInstallCommand";
 
 export function resolveInstallCommand(
-	repoRoot: string,
-	install: boolean | string,
+	worktreePath: string,
+	install: true | string,
 ): string | null {
-	if (install === false) return null;
 	if (typeof install === "string") return install;
-	return detectInstallCommand(repoRoot);
+	return detectInstallCommand(worktreePath);
 }
