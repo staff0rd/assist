@@ -1,3 +1,11 @@
+## [0.1468.2](https://github.com/staff0rd/assist/compare/v0.1468.1...v0.1468.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* count sub-agent tokens in usage ([3cac1e1](https://github.com/staff0rd/assist/commit/3cac1e135fa4eaf58cc2c13d1a94ff54c30ca854))
+* send PINs to last-used dashboard ([f909bd9](https://github.com/staff0rd/assist/commit/f909bd9ccc40afaf26cf5c05bb07f17dcfb6c9b5))
+
 ## [0.1468.1](https://github.com/staff0rd/assist/compare/v0.1468.0...v0.1468.1) (2026-12-31)
 
 
