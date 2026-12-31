@@ -13,6 +13,7 @@ vi.mock("./loadCliReads", () => ({
 		if (cmd.startsWith("assist sessions nodes")) return "assist sessions nodes";
 		if (cmd.startsWith("assist browser tabs")) return "assist browser tabs";
 		if (cmd.startsWith("assist browser logins")) return "assist browser logins";
+		if (cmd.startsWith("assist ask-docs")) return "assist ask-docs";
 		return undefined;
 	},
 	findCliWrite: (cmd: string) =>
@@ -141,6 +142,20 @@ describe("isApprovedRead", () => {
 			expect(isApprovedRead("assist browser logins")).toBeDefined();
 			for (const args of ["remove admin", "--server http://x remove admin"])
 				expect(isApprovedRead(`assist browser logins ${args}`)).toBeUndefined();
+		});
+	});
+
+	describe("when the command is assist ask-docs", () => {
+		it("should approve asking but not confirming the user's pin", () => {
+			expect(
+				isApprovedRead("assist ask-docs --title 'Confirm x' --body -"),
+			).toBeDefined();
+			for (const args of [
+				"confirm 123",
+				"--title x confirm 123",
+				"'confirm' 1",
+			])
+				expect(isApprovedRead(`assist ask-docs ${args}`)).toBeUndefined();
 		});
 	});
 

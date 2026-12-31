@@ -20,6 +20,7 @@ const state = vi.hoisted(() => ({
 	restricted: "",
 	globs: undefined as string[] | undefined,
 	request: vi.fn(),
+	notify: vi.fn<(shown: { title: string; message: string }) => boolean>(),
 }));
 
 vi.mock("./codeComment/getRestrictedDir", () => ({
@@ -34,6 +35,15 @@ vi.mock("./sessions/shared/deferToDaemon", () => ({
 vi.mock("./sessions/shared/requestPreviewDecision", () => ({
 	requestPreviewDecision: state.request,
 }));
+vi.mock("./notify/showNotification", () => ({
+	showNotification: state.notify,
+}));
+vi.mock("./sessions/daemon/requestDaemonReply", () => ({
+	requestDaemonReply: () => Promise.resolve(undefined),
+}));
+vi.mock("./sessions/shared/resolveNodeName", () => ({
+	resolveNodeName: () => "laptop",
+}));
 vi.mock("./sessions/daemon/daemonLog", () => ({ daemonLog: vi.fn() }));
 vi.mock("./sessions/daemon/yoloEnabled", () => ({ yoloEnabled: () => false }));
 vi.mock("./sessions/daemon/autopilot/autopilotScheduler", () => ({
@@ -43,6 +53,7 @@ vi.mock("./sessions/daemon/autopilot/autopilotScheduler", () => ({
 import { askDocs } from "./askDocs";
 import { sweepRestrictedDir } from "./codeComment/sweepRestrictedDir";
 import { refuseUnapprovedDocs } from "./commit/refuseUnapprovedDocs";
+import { confirmDocsApproval } from "./docsApproval/confirmDocsApproval";
 import { PrPreviewCoordinator } from "./sessions/daemon/PrPreviewCoordinator";
 
 const PAGE = "docs/guide/intro.md";
@@ -106,12 +117,17 @@ const commitCheck = () =>
 		docs: { requireApproval: state.globs },
 	} as AssistConfig);
 
-function expectRefused(...lines: string[]): void {
+function refusal(): string {
 	out = [];
 	expect(commitCheck).toThrow("exit 1");
 	const text = out.join("\n");
-	for (const line of lines) expect(text).toContain(line);
 	expect(text).toContain("assist ask-docs");
+	return text;
+}
+
+function expectRefused(...lines: string[]): void {
+	const text = refusal();
+	for (const line of lines) expect(text).toContain(line);
 	expect(text).toContain("git restore --staged");
 }
 
@@ -135,6 +151,8 @@ beforeEach(() => {
 		throw new Error(`exit ${code}`);
 	});
 	state.request.mockClear();
+	state.notify.mockReset().mockReturnValue(true);
+	process.exitCode = undefined;
 	vi.stubEnv("ASSIST_SESSION", "1");
 	vi.stubEnv("ASSIST_SESSION_ID", "s1");
 	vi.stubEnv("ASSIST_BACKLOG_ITEM_ID", "");
@@ -144,6 +162,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllEnvs();
+	process.exitCode = undefined;
 	rmSync(base, { recursive: true, force: true });
 });
 
@@ -366,11 +385,168 @@ describe("nothing to approve", () => {
 		expect(state.request).not.toHaveBeenCalled();
 	});
 
-	it("approves nothing outside a web session", async () => {
+	it.each([{ title: "Docs" }, { body: "x" }])(
+		"exits non-zero without both --title and --body",
+		async (options) => {
+			write(PAGE, "two\n");
+			await expect(askDocs(options)).rejects.toThrow("exit 1");
+			expect(out.join("\n")).toContain("are required");
+		},
+	);
+});
+
+describe("outside a web session", () => {
+	const askInTerminal = () => askDocs({ title: "Docs", body: "Preview: x" });
+
+	function sentPin(): string {
+		const [{ message }] = state.notify.mock.lastCall ?? [{ message: "" }];
+		return /ask-docs confirm (\d{3})$/.exec(message)?.[1] ?? "";
+	}
+
+	const approvedPages = () =>
+		approvalFiles().filter((f) => f.startsWith("docs-approvals"));
+
+	beforeEach(() => {
 		vi.stubEnv("ASSIST_SESSION", "");
 		write(PAGE, "two\n");
-		await expect(ask(approve)).rejects.toThrow("exit 1");
-		expect(out.join("\n")).toContain(`- \`${PAGE}\` (changed)`);
+		git("add", ".");
+	});
+
+	it("prints the text and pages, and approves once the user confirms the pin", async () => {
+		await askInTerminal();
+
+		const text = out.join("\n");
+		expect(text).toContain("Preview: x");
+		expect(text).toContain(`- \`${PAGE}\` (changed)`);
+		expect(text).not.toContain(sentPin());
+		expect(state.notify.mock.lastCall?.[0].title).toContain("Docs (1 page)");
+		expect(state.request).not.toHaveBeenCalled();
+		expectRefused(PAGE);
+
+		confirmDocsApproval(sentPin());
+
+		expect(process.exitCode).toBeUndefined();
+		expect(commitCheck).not.toThrow();
+	});
+
+	it("uses a pin once", async () => {
+		await askInTerminal();
+		confirmDocsApproval(sentPin());
+		confirmDocsApproval(sentPin());
+		expect(process.exitCode).toBe(1);
+	});
+
+	it("approves the pages as they were when asked", async () => {
+		await askInTerminal();
+		write(PAGE, "six\n");
+		git("add", ".");
+		confirmDocsApproval(sentPin());
+		expectRefused(PAGE);
+	});
+
+	it("records nothing for an unknown pin", async () => {
+		await askInTerminal();
+		const other = sentPin() === "123" ? "124" : "123";
+		confirmDocsApproval(other);
+		expect(process.exitCode).toBe(1);
+		expect(out.join("\n")).toContain("Nothing was approved");
+		expect(approvedPages()).toEqual([]);
+	});
+
+	it("records nothing for an expired pin", async () => {
+		await askInTerminal();
+		const old = Date.now() / 1000 - 31 * 60;
+		for (const file of approvalFiles())
+			utimesSync(join(state.restricted, file), old, old);
+		confirmDocsApproval(sentPin());
+		expect(process.exitCode).toBe(1);
+		expect(approvedPages()).toEqual([]);
+	});
+
+	it("exits non-zero and keeps no pin when the notification fails", async () => {
+		state.notify.mockReturnValue(false);
+		await expect(askInTerminal()).rejects.toThrow("exit 1");
 		expect(approvalFiles()).toEqual([]);
+	});
+});
+
+describe("concluding a merge", () => {
+	function commitOn(branch: string, change: () => void): void {
+		git("checkout", "-q", branch);
+		change();
+		git("add", "-A");
+		git("commit", "-qm", branch);
+	}
+
+	function merge(theirs: () => void, ours: () => void): void {
+		git("branch", "other");
+		commitOn("other", theirs);
+		commitOn("main", ours);
+		try {
+			git("merge", "--no-commit", "other");
+		} catch {}
+	}
+
+	it("needs no approval for pages the other side added, changed or deleted", () => {
+		merge(
+			() => {
+				write(PAGE, "theirs\n");
+				write("docs/guide/new.md", "new\n");
+				rmSync(join(cwd, "docs/guide/old.md"));
+			},
+			() => write("src/a.ts", "b\n"),
+		);
+		expect(git("diff", "--cached", "--name-only")).toContain(PAGE);
+		expect(commitCheck).not.toThrow();
+	});
+
+	it.each(["ours", "theirs"])(
+		"needs no approval for a conflict resolved to %s",
+		(side) => {
+			merge(
+				() => write(PAGE, "theirs\n"),
+				() => write(PAGE, "ours\n"),
+			);
+			git("checkout", `--${side}`, "--", PAGE);
+			git("add", ".");
+			expect(commitCheck).not.toThrow();
+		},
+	);
+
+	it("needs approval for a conflict resolved to anything else, and only for that page", async () => {
+		merge(
+			() => {
+				write(PAGE, "theirs\n");
+				write("docs/guide/old.md", "theirs\n");
+			},
+			() => write(PAGE, "ours\n"),
+		);
+		write(PAGE, "both\n");
+
+		const { body } = await ask(decide({ decision: "approve" }));
+		expect(body).toContain(`- \`${PAGE}\` (changed)`);
+		expect(body).not.toContain("old.md");
+		git("add", ".");
+		expect(commitCheck).not.toThrow();
+
+		write(PAGE, "edited\n");
+		git("add", ".");
+		const text = refusal();
+		expect(text).toContain(`${PAGE} (changed)`);
+		expect(text).not.toContain("old.md");
+		expect(text).not.toContain("git restore --staged");
+	});
+
+	it("needs approval for a page both sides changed that merged cleanly", () => {
+		const lines = (first: string, last: string) =>
+			[first, "2", "3", "4", "5", "6", "7", last, ""].join("\n");
+		write(PAGE, lines("1", "8"));
+		git("commit", "-qam", "long");
+		merge(
+			() => write(PAGE, lines("theirs", "8")),
+			() => write(PAGE, lines("1", "ours")),
+		);
+		expect(git("diff", "--cached", "--name-only")).toContain(PAGE);
+		expect(refusal()).toContain(`${PAGE} (changed)`);
 	});
 });

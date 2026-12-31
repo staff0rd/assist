@@ -5,6 +5,7 @@ import { docsApprovalRepo } from "../docsApproval/docsApprovalRepo";
 import { getDocsApprovalPath } from "../docsApproval/getDocsApprovalPath";
 import { gitTopLevel } from "../docsApproval/gitTopLevel";
 import { listStagedDocsPages } from "../docsApproval/listStagedDocsPages";
+import { mergeInProgress } from "./mergeInProgress";
 
 export function refuseUnapprovedDocs({ docs }: AssistConfig): void {
 	const globs = docs?.requireApproval ?? [];
@@ -26,6 +27,12 @@ export function refuseUnapprovedDocs({ docs }: AssistConfig): void {
 	console.error(
 		"Run `assist ask-docs --title '<title>' --body - < <file>`, with links to preview the pages in the body, then re-run the commit once the user approves. It asks about the pages as they are in the working tree, and editing one afterwards means asking again.",
 	);
+	if (mergeInProgress(root)) {
+		console.error(
+			"Do not unstage them to conclude the merge without them: that would drop the other side's changes to those pages. Nothing was committed or pushed.",
+		);
+		process.exit(1);
+	}
 	const paths = unapproved.map(({ path }) =>
 		JSON.stringify(relative(process.cwd(), join(root, path))),
 	);

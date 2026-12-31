@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { appliesFixStructure } from "./appliesFixStructure";
 import { changesBrowserTabs } from "./changesBrowserTabs";
+import { confirmsDocsApproval } from "./confirmsDocsApproval";
 import { configuresReleases } from "./configuresReleases";
 import { isGhApiRead } from "./isGhApiRead";
 import { findCliRead, findCliWrite } from "./loadCliReads";
@@ -41,6 +42,8 @@ export function isApprovedRead(
 	if (changesBrowserTabs(command)) return undefined;
 
 	if (removesBrowserLogin(command)) return undefined;
+
+	if (confirmsDocsApproval(command)) return undefined;
 
 	const matchedRead = findCliRead(command);
 	if (matchedRead) return `Read-only CLI command: ${matchedRead}`;

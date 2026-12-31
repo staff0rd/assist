@@ -133,7 +133,8 @@ Commands:
   ask-docs [options]                     Ask the user to approve every changed page matching
                                          docs.requireApproval, in the session's web preview pane, so
                                          assist commit accepts them; editing a page afterwards means
-                                         asking again
+                                         asking again. Outside a web session, prints the pages and
+                                         sends the user a pin to confirm
   ask-question [options]                 Ask the AskUserQuestion questions in the session's web
                                          preview pane and wait for the answers; prints the same
                                          result text as the built-in tool
@@ -4247,19 +4248,35 @@ Options:
   -h, --help           display help for command
 
 === assist ask-docs --help
-Usage: assist ask-docs [options]
+Usage: assist ask-docs [options] [command]
 
 Ask the user to approve every changed page matching docs.requireApproval, in the session's web
-preview pane, so assist commit accepts them; editing a page afterwards means asking again
+preview pane, so assist commit accepts them; editing a page afterwards means asking again. Outside a
+web session, prints the pages and sends the user a pin to confirm
 
 Options:
-  --title <title>      Pane title
+  --title <title>      Pane title (required)
   --body <markdown|->  Markdown to show above the list of changed pages, such as their preview
-                       links, or - for stdin
+                       links, or - for stdin (required)
   -h, --help           display help for command
+
+Commands:
+  confirm <pin>        Confirm a pin from 'ask-docs' to approve the pages it listed, as they were
+                       then
 
 Config:
   assist config set docs.requireApproval "docs/guide/**" # globs, from the repo root, of pages 'assist commit' refuses until the user approves their exact content with 'assist ask-docs' (default: unset, no check)
+
+=== assist ask-docs confirm --help
+Usage: assist ask-docs confirm [options] <pin>
+
+Confirm a pin from 'ask-docs' to approve the pages it listed, as they were then
+
+Arguments:
+  pin         Pin issued by 'ask-docs'
+
+Options:
+  -h, --help  display help for command
 
 === assist ask-question --help
 Usage: assist ask-question [options]
