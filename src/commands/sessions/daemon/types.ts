@@ -25,6 +25,8 @@ type WrapUp = { stage: WrapUpStage; prompt: string };
 export type OpenPreview = {
 	preview: PrPreview;
 	previewKey?: string;
+	/** The reference the agent was given for this preview. */
+	ref?: string;
 	taskId?: string;
 	waiter?: SessionClient;
 	/** Position (0 = newest) a preview reopened after a daemon restart held before it. */

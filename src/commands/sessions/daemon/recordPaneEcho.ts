@@ -6,6 +6,7 @@ import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { paneEchoText } from "./paneEcho/paneEchoText";
 import { questionReplies } from "./paneEcho/questionReplies";
+import type { OpenPreview } from "./types";
 
 const replyCommands: Partial<Record<NonNullable<PrPreview["kind"]>, string>> = {
 	question: "ask-question",
@@ -40,7 +41,7 @@ function echoOf(
 
 export function recordPaneEcho(
 	session: Session,
-	preview: PrPreview,
+	{ preview, ref }: Pick<OpenPreview, "preview" | "ref">,
 	d: Record<string, unknown>,
 ): void {
 	if (!session.pty?.sdk) return;
@@ -48,7 +49,7 @@ export function recordPaneEcho(
 	const conversationId = conversationOf(session)?.id;
 	if (!echo || !conversationId) return;
 	const at = new Date().toISOString();
-	appendTranscriptEcho(conversationId, { at, ...echo });
+	appendTranscriptEcho(conversationId, { at, ...echo, ...(ref && { ref }) });
 	session.lastEchoAt = at;
 	daemonLog(`session ${session.id} recorded ${preview.kind} reply text`);
 }

@@ -44,7 +44,7 @@ export function decidePrPreview(
 	const d = withDocsApproval(entry.preview, started);
 	logPrDecision(id, requestId, d);
 	settleNewSessionSettings(session, entry.preview, d);
-	recordPaneEcho(session, entry.preview, d);
+	recordPaneEcho(session, entry, d);
 	if (entry.waiter) sendTo(entry.waiter, prDecisionMessage(requestId, d));
 	removeOpenPreview(session, entry);
 	notify();

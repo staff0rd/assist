@@ -46,6 +46,50 @@ describe("transcriptMessages with pane replies", () => {
 		).toEqual([{ role: "user", text: "Red, darker", sent }]);
 	});
 
+	describe("when two results of one command were decided in a turn", () => {
+		const result = (ref: string) =>
+			`\`assist ask\` finished with exit code 0 for the preview "Plan (ref pffff)" (ref ${ref}):\n\nDone`;
+		const decided = (at: string, ref: string, text: string) => ({
+			at,
+			command: "ask",
+			ref,
+			text,
+		});
+		const replies = [
+			decided("2026-11-16T10:00:01.000Z", "p0001", "Approved"),
+			decided("2026-11-16T10:00:02.000Z", "p0002", "Rejected"),
+		];
+
+		it("shows each result its own reply", () => {
+			const first = result("p0001");
+			const second = result("p0002");
+			expect(
+				transcriptMessages(
+					claudeConversationReader,
+					[
+						userLine(first, "2026-11-16T10:00:03.000Z"),
+						userLine(second, "2026-11-16T10:00:04.000Z"),
+					],
+					replies,
+				),
+			).toEqual([
+				{ role: "user", text: "Approved", sent: first },
+				{ role: "user", text: "Rejected", sent: second },
+			]);
+		});
+
+		it("shows every reply when the results were delivered as one message", () => {
+			const sent = `${result("p0002")}\n\n${result("p0001")}`;
+			expect(
+				transcriptMessages(
+					claudeConversationReader,
+					[userLine(sent, "2026-11-16T10:00:03.000Z")],
+					replies,
+				),
+			).toEqual([{ role: "user", text: "Rejected\n\nApproved", sent }]);
+		});
+	});
+
 	it("carries the answered questions and still drops the pending copy", () => {
 		const replies = [{ questions: ["Which?"], answer: "Red, darker" }];
 		const rows = transcriptMessages(

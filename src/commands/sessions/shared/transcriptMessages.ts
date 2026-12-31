@@ -13,13 +13,6 @@ import { claimReply } from "./claimReply";
 
 export type { TranscriptMessage };
 
-/* why: a pane reply is recorded at decision time, before its deferred result
- * is delivered, so the delivered message is the first of that command's
- * results at or after the reply. A reply's command may be just the leading
- * words of the delivered label (e.g. `backlog` for `backlog add-phase a1`). Older unclaimed replies for the command
- * (e.g. their session ended before delivery) are dropped so they never
- * replace a later result. */
-
 export function transcriptMessages(
 	reader: ConversationReader,
 	lines: string[],

@@ -4,6 +4,7 @@ import type { PrPreview } from "../shared/SessionInfoBase";
 import { appendTranscriptEcho } from "./appendTranscriptEcho";
 import type { Session } from "./createSession";
 import { recordPaneEcho } from "./recordPaneEcho";
+import type { OpenPreview } from "./types";
 
 vi.mock("./appendTranscriptEcho", () => ({ appendTranscriptEcho: vi.fn() }));
 vi.mock("../shared/conversationOf", () => ({
@@ -47,11 +48,7 @@ function paneSession(
 }
 
 function echo(session: Session, d: Record<string, unknown>) {
-	recordPaneEcho(
-		session,
-		session.openPreviewEntries?.[0]?.preview as PrPreview,
-		d,
-	);
+	recordPaneEcho(session, session.openPreviewEntries?.[0] as OpenPreview, d);
 }
 
 describe("recordPaneEcho", () => {
@@ -115,6 +112,19 @@ describe("recordPaneEcho", () => {
 			restart: true,
 		});
 		expect(appendTranscriptEcho).not.toHaveBeenCalled();
+	});
+
+	it("records the reference of the decided preview", () => {
+		const session = paneSession("ask", true, "");
+		const entry = session.openPreviewEntries?.[0] as OpenPreview;
+		entry.ref = "p1a2b";
+		echo(session, { decision: "approve" });
+		expect(appendTranscriptEcho).toHaveBeenCalledWith("conv-1", {
+			at: expect.any(String),
+			command: "ask",
+			text: "Approved",
+			ref: "p1a2b",
+		});
 	});
 
 	it("records nothing for a non-SDK session", () => {

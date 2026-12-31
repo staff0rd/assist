@@ -13,6 +13,7 @@ function parseEcho(line: string): TranscriptEcho[] {
 						at: echo.at,
 						command: echo.command,
 						text: echo.text,
+						...(echo.ref && { ref: echo.ref }),
 						...(echo.replies && { replies: echo.replies }),
 						...(echo.closed && { closed: echo.closed }),
 					},

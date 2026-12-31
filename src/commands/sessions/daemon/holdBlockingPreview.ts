@@ -16,7 +16,7 @@ export function holdBlockingPreview(
 	session: Session,
 	client: SessionClient,
 	preview: PrPreview,
-	{ taskId, previewKey }: Record<string, unknown>,
+	{ taskId, previewKey, ref }: Record<string, unknown>,
 ): void {
 	const key = optionalString(previewKey);
 	const open = session.openPreviewEntries ?? [];
@@ -38,6 +38,7 @@ export function holdBlockingPreview(
 	const entry: OpenPreview = {
 		preview: supersedes ? { ...preview, supersedes } : preview,
 		previewKey: key,
+		ref: optionalString(ref),
 		taskId: optionalString(taskId),
 		waiter: client,
 		restoredRank: replaced?.restoredRank,
