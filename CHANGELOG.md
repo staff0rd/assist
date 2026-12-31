@@ -1,3 +1,10 @@
+## [0.1473.1](https://github.com/staff0rd/assist/compare/v0.1473.0...v0.1473.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* name preview in agent decisions ([a8cd8e9](https://github.com/staff0rd/assist/commit/a8cd8e9acab244297870eb24053de0df0b78fb8e))
+
 # [0.1473.0](https://github.com/staff0rd/assist/compare/v0.1472.0...v0.1473.0) (2026-12-31)
 
 
