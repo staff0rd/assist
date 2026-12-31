@@ -67,7 +67,7 @@ describe("naming the preview a deferred result decides", () => {
 
 		const message = push.mock.calls.at(-1)?.[0] as string;
 		expect(message).toBe(
-			`\`assist ask\` finished with exit code 0 for the preview "Correct one line" (ref ${first.ref}):\n\nApproved.`,
+			`\`assist ask\` finished with exit code 0 for the preview "Correct one line" (ref ${first.ref}):\n\nApproved.\n\nNo other previews are open in this session.`,
 		);
 		expect(message).not.toContain(second.ref);
 	});
@@ -135,7 +135,7 @@ describe("naming the preview a deferred result decides", () => {
 		read.finish({ output: "banner\n", exitCode: 0 });
 
 		expect(push).toHaveBeenCalledWith(
-			"`assist browser read` finished with exit code 0:\n\nbanner",
+			"`assist browser read` finished with exit code 0:\n\nbanner\n\nNo other previews are open in this session.",
 		);
 	});
 });

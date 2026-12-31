@@ -11,6 +11,7 @@ import { deferredPreviewLabel } from "./deferredPreviewLabel";
 import { deliverToSession } from "./deliverToSession";
 import { holdClosedPreviewNote } from "./holdClosedPreviewNote";
 import { killedByDaemonRestart } from "./SessionInterruption";
+import { openPreviewsClosing } from "./openPreviewsClosing";
 import { untrackDeferredCommand } from "./trackDeferredCommand";
 import { withheldResultReason } from "./withheldResultReason";
 
@@ -33,9 +34,10 @@ export function deliverDeferredResult(
 		daemonLog(`${label} ${withheld}; nothing delivered`);
 		return;
 	}
+	const closing = () => openPreviewsClosing(m.session(id), command.ref);
 	if (isBrowserCommand(command)) {
 		const shown = { ...result, output: cutLongOutput(result.output) };
-		deliverToSession(m, id, formatDeferredResult(name, shown), label);
+		deliverToSession(m, id, formatDeferredResult(name, shown), label, closing);
 		return;
 	}
 	const closed = closedPreviewLine(result.output);
@@ -48,5 +50,5 @@ export function deliverDeferredResult(
 		result,
 		deferredPreviewLabel(command),
 	);
-	deliverToSession(m, id, text, label);
+	deliverToSession(m, id, text, label, closing);
 }

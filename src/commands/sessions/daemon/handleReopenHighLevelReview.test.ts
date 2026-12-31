@@ -81,6 +81,7 @@ describe("reopen-high-level-review handler", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			expect.stringContaining("Verdict: approve"),
+			expect.any(Function),
 		);
 		expect(replies(client)).toHaveLength(1);
 		expect(session.deferredCommands).toBeUndefined();
@@ -112,6 +113,7 @@ describe("reopen-high-level-review handler", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			expect.stringContaining("Error: gh failed"),
+			expect.any(Function),
 		);
 		expect(replies(client)).toEqual([
 			{ type: "reopen-high-level-review-result", ok: true },

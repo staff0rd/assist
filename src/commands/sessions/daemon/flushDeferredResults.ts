@@ -1,6 +1,9 @@
 import { daemonLog } from "./daemonLog";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
+import { isDeferredResult } from "./isDeferredResult";
+import { openPreviewsClosing } from "./openPreviewsClosing";
 import type { Session } from "./types";
+import { withClosing } from "./withClosing";
 
 export function flushDeferredResults(
 	session: Session,
@@ -18,7 +21,10 @@ export function flushDeferredResults(
 	if (session.status !== "waiting" || !session.pty || session.permissionActive)
 		return;
 	session.pendingDeferredResults = undefined;
-	host.io.typePrompt(session.id, pending.join("\n\n"));
+	const closing = pending.some(isDeferredResult)
+		? () => openPreviewsClosing(session)
+		: undefined;
+	host.io.typePrompt(session.id, withClosing(pending.join("\n\n"), closing));
 	daemonLog(
 		`session ${session.id} typed ${pending.length} queued deferred result(s)`,
 	);

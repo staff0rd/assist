@@ -129,6 +129,7 @@ describe("defer-command handler", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			"`assist ask` finished with exit code 0:\n\nApproved.",
+			expect.any(Function),
 		);
 	});
 
@@ -173,6 +174,7 @@ describe("defer-command handler", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			"`assist ask` finished with exit code 1:\n\nPlan rejected: no",
+			expect.any(Function),
 		);
 	});
 
@@ -187,6 +189,7 @@ describe("defer-command handler", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			"`assist backlog propose` finished with exit code 0:\n\nAdded item a1",
+			expect.any(Function),
 		);
 	});
 
@@ -290,6 +293,7 @@ describe("defer-command handler", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			`\`assist browser type\` finished with exit code 0:\n\n${supersededPreviewMessage}`,
+			expect.any(Function),
 		);
 		expect(mockLog.mock.calls.flat().join("\n")).not.toContain("s3cret");
 	});
@@ -333,12 +337,13 @@ describe("defer-command handler", () => {
 		expect(push).toHaveBeenCalledTimes(1);
 		turn.setStatus("waiting");
 		expect(push).toHaveBeenLastCalledWith(
-			"`assist ask` finished with exit code 0:\n\nApproved.",
+			"`assist ask` finished with exit code 0:\n\nApproved.\n\nNo other previews are open in this session.",
 		);
 	});
 
 	describe("in a terminal (Codex) session", () => {
 		const approved = "`assist ask` finished with exit code 0:\n\nApproved.";
+		const delivered = `${approved}\n\nNo other previews are open in this session.`;
 
 		it("accepts the command", () => {
 			const client = { send: vi.fn() };
@@ -355,7 +360,7 @@ describe("defer-command handler", () => {
 
 			finishWith({ output: "Approved.\n", exitCode: 0 });
 
-			expect(typePrompt).toHaveBeenCalledWith("7", approved);
+			expect(typePrompt).toHaveBeenCalledWith("7", delivered);
 		});
 
 		it("queues the decision while a turn is running and types it once idle", () => {
@@ -370,7 +375,7 @@ describe("defer-command handler", () => {
 			session.status = "waiting";
 			flushDeferredResults(session, manager);
 
-			expect(typePrompt).toHaveBeenCalledWith("7", approved);
+			expect(typePrompt).toHaveBeenCalledWith("7", delivered);
 			expect(session.pendingDeferredResults).toBeUndefined();
 		});
 
@@ -521,6 +526,7 @@ describe("defer-command approved and still running", () => {
 			expect.stringContaining(
 				`finished with exit code 0:\n\n${approvedLine}\n${url}`,
 			),
+			expect.any(Function),
 		);
 	});
 

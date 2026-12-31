@@ -1,5 +1,6 @@
 import { daemonLog } from "./daemonLog";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
+import { withClosing } from "./withClosing";
 import type { Session } from "./types";
 
 /* why: typing into a Codex turn that is still running would interleave with
@@ -9,13 +10,14 @@ export function typeDeferredResult(
 	session: Session,
 	text: string,
 	host: DeferredDeliveryHost,
+	closing?: () => string,
 ): "typed" | "queued" {
 	if (
 		session.status === "waiting" &&
 		!session.permissionActive &&
 		!session.pendingDeferredResults?.length
 	) {
-		host.io.typePrompt(session.id, text);
+		host.io.typePrompt(session.id, withClosing(text, closing));
 		return "typed";
 	}
 	session.pendingDeferredResults = [

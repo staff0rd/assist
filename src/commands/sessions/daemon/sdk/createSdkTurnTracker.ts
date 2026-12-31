@@ -39,9 +39,9 @@ export function createSdkTurnTracker(
 			busy = true;
 			push(prompt);
 		},
-		send: (text: string) => {
-			if (busy) return queue.add(text);
-			pushSdkMessage(label, control, push, text);
+		send: (text: string, closing?: () => string) => {
+			if (busy) return queue.add(text, closing);
+			pushSdkMessage(label, control, push, text, closing);
 			setStatus("running");
 		},
 		dequeue: queue.remove,

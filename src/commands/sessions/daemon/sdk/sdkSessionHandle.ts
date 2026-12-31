@@ -4,7 +4,7 @@ import { daemonLog } from "../daemonLog";
 import { sdkEventListeners } from "./sdkEventListeners";
 
 export type SdkTurnControls = {
-	send: (text: string) => void;
+	send: (text: string, closing?: () => string) => void;
 	interrupt: () => void;
 	dequeue: (index: number, text: string) => boolean;
 	stopTask?: (taskId: string) => Promise<void>;
@@ -19,7 +19,7 @@ export function sdkSessionHandle(label: string, backgroundTasks: boolean) {
 		daemonLog(`${label} sdk ${action} dropped: query not started`);
 	const handle: NonNullable<SessionProcess["sdk"]> = {
 		onEvent: events.onEvent,
-		send: (text) => (turn ? turn.send(text) : unbound("message")),
+		send: (...message) => (turn ? turn.send(...message) : unbound("message")),
 		interrupt: () => (turn ? turn.interrupt() : unbound("interrupt")),
 		dequeue: (index, text) => {
 			if (turn) return turn.dequeue(index, text);

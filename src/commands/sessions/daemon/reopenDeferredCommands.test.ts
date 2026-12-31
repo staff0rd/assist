@@ -70,6 +70,7 @@ describe("reopenDeferredCommands", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			"`assist backlog propose` finished with exit code 0:\n\nAdded item a1",
+			expect.any(Function),
 		);
 		expect(session.deferredCommands).toBeUndefined();
 	});
@@ -135,7 +136,7 @@ describe("reopenDeferredCommands", () => {
 
 		expect(typePrompt).toHaveBeenCalledWith(
 			"9",
-			"`assist backlog propose` finished with exit code 0:\n\nAdded item a1",
+			"`assist backlog propose` finished with exit code 0:\n\nAdded item a1\n\nNo other previews are open in this session.",
 		);
 		expect(session.deferredCommands).toBeUndefined();
 	});
@@ -187,6 +188,7 @@ describe("reopenDeferredCommands", () => {
 
 		expect(sdk.send).toHaveBeenCalledWith(
 			'`assist backlog propose` finished with exit code 0 for the preview "Fix it" (ref p1a2b):\n\nAdded item a1',
+			expect.any(Function),
 		);
 	});
 

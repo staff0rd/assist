@@ -22,9 +22,9 @@ export function observeSdkTurns(
 			observer?.busy();
 			turn.start(prompt);
 		},
-		send: (text: string) => {
+		send: (text: string, closing?: () => string) => {
 			observer?.busy();
-			turn.send(text);
+			turn.send(text, closing);
 		},
 		setStatus: (next: DrivenTurnStatus) => {
 			turn.setStatus(next);

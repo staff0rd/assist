@@ -32,7 +32,8 @@ export type SdkSessionEvent =
 
 type SdkSessionHandle = {
 	onEvent: (listener: (event: SdkSessionEvent) => void) => void;
-	send: (text: string) => void;
+	/** `closing` ends the message with text worked out when it leaves the queue. */
+	send: (text: string, closing?: () => string) => void;
 	interrupt: () => void;
 	dequeue: (index: number, text: string) => boolean;
 	stopTask?: (taskId: string) => Promise<void>;
