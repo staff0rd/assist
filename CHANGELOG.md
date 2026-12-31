@@ -1,3 +1,10 @@
+## [0.1468.1](https://github.com/staff0rd/assist/compare/v0.1468.0...v0.1468.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* brighten CPU text in light theme ([c2675e6](https://github.com/staff0rd/assist/commit/c2675e65762e9209a68196c3a99ddbd7d5b02045))
+
 # [0.1468.0](https://github.com/staff0rd/assist/compare/v0.1467.0...v0.1468.0) (2026-12-31)
 
 
