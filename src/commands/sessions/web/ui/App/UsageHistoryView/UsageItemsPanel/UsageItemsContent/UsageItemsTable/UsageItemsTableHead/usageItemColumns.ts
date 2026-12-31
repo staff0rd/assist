@@ -19,6 +19,13 @@ export const usageItemColumns: UsageItemColumn[] = [
 			"Accumulated active time across the item's phases — not wall clock.",
 	},
 	{
+		label: "Cost",
+		sort: "cost",
+		numeric: true,
+		tooltip:
+			"Estimated at API list prices for each model and kind of token. Subscription plans aren't billed this way.",
+	},
+	{
 		label: "Input",
 		sort: "input",
 		numeric: true,

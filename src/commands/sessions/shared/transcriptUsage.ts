@@ -7,11 +7,14 @@ type AssistantEntry = {
 	timestamp?: string;
 	message?: {
 		id?: string;
+		model?: string;
 		usage?: {
 			input_tokens?: number;
 			output_tokens?: number;
 			cache_creation_input_tokens?: number;
 			cache_read_input_tokens?: number;
+			cache_creation?: { ephemeral_1h_input_tokens?: number } | null;
+			speed?: string | null;
 		};
 	};
 };
@@ -35,7 +38,10 @@ export function transcriptUsage(lines: string[]): ResponseUsage[] {
 			inputTokens: usage.input_tokens ?? 0,
 			outputTokens: usage.output_tokens ?? 0,
 			cacheCreationTokens: usage.cache_creation_input_tokens ?? 0,
+			cacheCreation1hTokens: usage.cache_creation?.ephemeral_1h_input_tokens,
 			cacheReadTokens: usage.cache_read_input_tokens ?? 0,
+			model: entry.message?.model,
+			fast: usage.speed === "fast",
 			timestampMs: parseTimestampMs(entry.timestamp),
 		});
 	}

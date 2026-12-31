@@ -40,7 +40,7 @@ describe("recordPhaseTranscriptUsage", () => {
 			response("msg_b", 50, 10),
 		]);
 
-		expect(delta).toEqual({ tokensUp: 30, tokensDown: 150 });
+		expect(delta).toMatchObject({ tokensUp: 30, tokensDown: 150 });
 		expect(await rows()).toMatchObject([
 			{ itemId: 1, phaseIdx: 0, tokensUp: 30, tokensDown: 150 },
 		]);
@@ -54,7 +54,7 @@ describe("recordPhaseTranscriptUsage", () => {
 			response("msg_b", 40, 8),
 		]);
 
-		expect(delta).toEqual({ tokensUp: 8, tokensDown: 40 });
+		expect(delta).toMatchObject({ tokensUp: 8, tokensDown: 40 });
 		expect(await rows()).toMatchObject([{ tokensUp: 28, tokensDown: 140 }]);
 	});
 
@@ -64,7 +64,7 @@ describe("recordPhaseTranscriptUsage", () => {
 
 		const delta = await recordPhaseTranscriptUsage(orm, 1, 0, seen);
 
-		expect(delta).toEqual({ tokensUp: 0, tokensDown: 0 });
+		expect(delta).toMatchObject({ tokensUp: 0, tokensDown: 0 });
 		expect(await rows()).toMatchObject([{ tokensUp: 20, tokensDown: 100 }]);
 	});
 
@@ -74,7 +74,7 @@ describe("recordPhaseTranscriptUsage", () => {
 			response("msg_a", 100, 20),
 		]);
 
-		expect(delta).toEqual({ tokensUp: 20, tokensDown: 100 });
+		expect(delta).toMatchObject({ tokensUp: 20, tokensDown: 100 });
 		expect(await rows()).toMatchObject([{ tokensUp: 20, tokensDown: 100 }]);
 	});
 
@@ -179,10 +179,79 @@ describe("recordPhaseTranscriptUsage", () => {
 		});
 	});
 
+	describe("cost", () => {
+		const priced = (messageId: string, model: string) => ({
+			messageId,
+			inputTokens: 1000,
+			outputTokens: 1000,
+			cacheReadTokens: 0,
+			model,
+		});
+
+		it("prices each response by its own model and adds across calls", async () => {
+			await recordPhaseTranscriptUsage(orm, 1, 0, [
+				priced("a", "claude-opus-5-6"),
+				priced("b", "claude-sonnet-5-6"),
+			]);
+			const [first] = await rows();
+			expect(first?.costUsd).toBeCloseTo(0.024 + 0.012, 10);
+
+			await recordPhaseTranscriptUsage(orm, 1, 0, [
+				priced("b", "claude-sonnet-5-6"),
+				priced("c", "gpt-6.1-sol"),
+			]);
+			const [second] = await rows();
+			expect(second?.costUsd).toBeCloseTo(0.024 + 0.012 + 0.012, 10);
+		});
+
+		it("names an unpriced model once and keeps the cost null after it", async () => {
+			const responses = [priced("a", "claude-opus-5-6"), priced("b", "gpt-99")];
+
+			expect(
+				await recordPhaseTranscriptUsage(orm, 1, 0, responses),
+			).toMatchObject({ unpricedModels: ["gpt-99"] });
+			expect(
+				await recordPhaseTranscriptUsage(orm, 1, 0, responses),
+			).toMatchObject({ unpricedModels: [] });
+
+			await recordPhaseTranscriptUsage(orm, 1, 0, [
+				priced("c", "claude-opus-5-6"),
+			]);
+			expect(await rows()).toMatchObject([{ costUsd: null }]);
+		});
+
+		it("keeps null on a phase recorded before costs were", async () => {
+			await orm.insert(phaseUsage).values({
+				itemId: 1,
+				phaseIdx: 0,
+				tokensUp: 1,
+				cacheWriteTokens: 0,
+				cacheReadTokens: 0,
+			});
+
+			await recordPhaseTranscriptUsage(orm, 1, 0, [
+				priced("a", "claude-opus-5-6"),
+			]);
+
+			expect(await rows()).toMatchObject([{ costUsd: null }]);
+		});
+
+		it("ignores a synthetic response that used no tokens", async () => {
+			await recordPhaseTranscriptUsage(orm, 1, 0, [
+				priced("a", "claude-opus-5-6"),
+				{ ...priced("b", "<synthetic>"), inputTokens: 0, outputTokens: 0 },
+			]);
+
+			const [row] = await rows();
+			expect(row?.costUsd).toBeCloseTo(0.024, 10);
+		});
+	});
+
 	it("returns a zero delta for an empty response list", async () => {
 		expect(await recordPhaseTranscriptUsage(orm, 1, 0, [])).toEqual({
 			tokensUp: 0,
 			tokensDown: 0,
+			unpricedModels: [],
 		});
 		expect(await rows()).toEqual([]);
 	});

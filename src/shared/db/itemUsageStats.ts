@@ -11,11 +11,14 @@ export type ItemUsageStats = {
 	repoCount: number;
 	medianPhases: number;
 	medianActiveMs: number;
-	medianTokens: number;
+	medianCostUsd: number | null;
+	costItemCount: number;
 };
 
 function median(value: SQLWrapper) {
-	return sql<number>`coalesce(percentile_cont(0.5) within group (order by (${value})::double precision), 0)`;
+	return sql<
+		number | null
+	>`percentile_cont(0.5) within group (order by (${value})::double precision)`;
 }
 
 export async function itemUsageStats(
@@ -33,7 +36,8 @@ export async function itemUsageStats(
 				sql`coalesce(${planned.count}, ${totals.recordedPhases})`,
 			),
 			medianActiveMs: median(totals.activeMs),
-			medianTokens: median(sql`${totals.tokensUp} + ${totals.tokensDown}`),
+			medianCostUsd: median(totals.costUsd),
+			costItemCount: sql<number>`count(${totals.costUsd})::int`,
 		})
 		.from(items)
 		.innerJoin(totals, eq(totals.itemId, items.id))
@@ -45,6 +49,7 @@ export async function itemUsageStats(
 		repoCount: Number(row?.repoCount ?? 0),
 		medianPhases: Number(row?.medianPhases ?? 0),
 		medianActiveMs: Number(row?.medianActiveMs ?? 0),
-		medianTokens: Number(row?.medianTokens ?? 0),
+		medianCostUsd: row?.medianCostUsd ?? null,
+		costItemCount: Number(row?.costItemCount ?? 0),
 	};
 }

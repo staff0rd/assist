@@ -70,6 +70,20 @@ describe("persisting sub-agent usage", () => {
 		}
 	});
 
+	it("logs the name of a model with no known price", async () => {
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		const load = async () => [
+			{ messageId: "m1", inputTokens: 1, outputTokens: 1, model: "gpt-99" },
+		];
+
+		await persistPhaseTokens(1, 0, load, undefined, []);
+
+		expect(log).toHaveBeenCalledWith(
+			expect.stringContaining("no known price for gpt-99"),
+		);
+		log.mockRestore();
+	});
+
 	it("adds sub-agent tokens to each rate limit window once", async () => {
 		const load = loadSession();
 		const credited = {

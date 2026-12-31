@@ -30,7 +30,7 @@ describe("itemUsageStats", () => {
 			status?: string;
 			plannedPhases?: number;
 			activeMs: number;
-			tokens: number;
+			costUsd: number | null;
 		},
 	) => {
 		await orm.insert(items).values({
@@ -51,7 +51,8 @@ describe("itemUsageStats", () => {
 		await orm.insert(phaseUsage).values({
 			itemId: id,
 			phaseIdx: 0,
-			tokensUp: spec.tokens,
+			tokensUp: 1,
+			costUsd: spec.costUsd,
 			tokensDown: 0,
 			activeMs: spec.activeMs,
 		});
@@ -65,19 +66,20 @@ describe("itemUsageStats", () => {
 				repoCount: 0,
 				medianPhases: 0,
 				medianActiveMs: 0,
-				medianTokens: 0,
+				medianCostUsd: null,
+				costItemCount: 0,
 			});
 		});
 	});
 
 	describe("when an odd number of items recorded usage", () => {
 		it("takes the middle item for each median", async () => {
-			await addItem(1, { plannedPhases: 2, activeMs: 60_000, tokens: 100 });
-			await addItem(2, { plannedPhases: 3, activeMs: 120_000, tokens: 220 });
+			await addItem(1, { plannedPhases: 2, activeMs: 60_000, costUsd: 100 });
+			await addItem(2, { plannedPhases: 3, activeMs: 120_000, costUsd: 220 });
 			await addItem(3, {
 				plannedPhases: 5,
 				activeMs: 300_000,
-				tokens: 550,
+				costUsd: 550,
 				status: "in-progress",
 			});
 
@@ -87,27 +89,52 @@ describe("itemUsageStats", () => {
 				repoCount: 1,
 				medianPhases: 3,
 				medianActiveMs: 120_000,
-				medianTokens: 220,
+				medianCostUsd: 220,
+				costItemCount: 3,
 			});
 		});
 	});
 
 	describe("when an even number of items recorded usage", () => {
 		it("interpolates between the two middle items", async () => {
-			await addItem(1, { plannedPhases: 2, activeMs: 60_000, tokens: 100 });
-			await addItem(2, { plannedPhases: 5, activeMs: 120_000, tokens: 300 });
+			await addItem(1, { plannedPhases: 2, activeMs: 60_000, costUsd: 100 });
+			await addItem(2, { plannedPhases: 5, activeMs: 120_000, costUsd: 300 });
 
 			const stats = await itemUsageStats(orm);
 
 			expect(stats.medianPhases).toBe(3.5);
 			expect(stats.medianActiveMs).toBe(90_000);
-			expect(stats.medianTokens).toBe(200);
+			expect(stats.medianCostUsd).toBe(200);
+		});
+	});
+
+	describe("when some items have no cost", () => {
+		it("medians only the items with a cost and counts them", async () => {
+			await addItem(1, { activeMs: 1, costUsd: 0 });
+			await addItem(2, { activeMs: 1, costUsd: 3 });
+			await addItem(3, { activeMs: 1, costUsd: null });
+			await addItem(4, { activeMs: 1, costUsd: null });
+
+			expect(await itemUsageStats(orm)).toMatchObject({
+				itemCount: 4,
+				medianCostUsd: 1.5,
+				costItemCount: 2,
+			});
+		});
+
+		it("reports no median when none has a cost", async () => {
+			await addItem(1, { activeMs: 1, costUsd: null });
+
+			expect(await itemUsageStats(orm)).toMatchObject({
+				medianCostUsd: null,
+				costItemCount: 0,
+			});
 		});
 	});
 
 	describe("when an item has usage but no authored plan", () => {
 		it("counts its recorded phases towards the phase median", async () => {
-			await addItem(1, { activeMs: 60_000, tokens: 100 });
+			await addItem(1, { activeMs: 60_000, costUsd: 100 });
 
 			expect((await itemUsageStats(orm)).medianPhases).toBe(1);
 		});
@@ -115,17 +142,17 @@ describe("itemUsageStats", () => {
 
 	describe("when items differ in status", () => {
 		const seed = async () => {
-			await addItem(1, { plannedPhases: 2, activeMs: 60_000, tokens: 100 });
+			await addItem(1, { plannedPhases: 2, activeMs: 60_000, costUsd: 100 });
 			await addItem(2, {
 				plannedPhases: 6,
 				activeMs: 600_000,
-				tokens: 900,
+				costUsd: 900,
 				status: "in-progress",
 			});
 			await addItem(3, {
 				plannedPhases: 4,
 				activeMs: 240_000,
-				tokens: 400,
+				costUsd: 400,
 				status: "todo",
 			});
 		};
@@ -139,7 +166,8 @@ describe("itemUsageStats", () => {
 				repoCount: 1,
 				medianPhases: 2,
 				medianActiveMs: 60_000,
-				medianTokens: 100,
+				medianCostUsd: 100,
+				costItemCount: 1,
 			});
 		});
 
@@ -152,19 +180,19 @@ describe("itemUsageStats", () => {
 			expect(stats.doneCount).toBe(0);
 			expect(stats.medianPhases).toBe(5);
 			expect(stats.medianActiveMs).toBe(420_000);
-			expect(stats.medianTokens).toBe(650);
+			expect(stats.medianCostUsd).toBe(650);
 		});
 	});
 
 	describe("when items span several repos", () => {
 		const seed = async () => {
-			await addItem(1, { plannedPhases: 2, activeMs: 60_000, tokens: 100 });
-			await addItem(2, { plannedPhases: 6, activeMs: 600_000, tokens: 900 });
+			await addItem(1, { plannedPhases: 2, activeMs: 60_000, costUsd: 100 });
+			await addItem(2, { plannedPhases: 6, activeMs: 600_000, costUsd: 900 });
 			await addItem(3, {
 				origin: "github.com/acme/apm",
 				plannedPhases: 4,
 				activeMs: 240_000,
-				tokens: 400,
+				costUsd: 400,
 				status: "in-progress",
 			});
 		};
@@ -180,7 +208,8 @@ describe("itemUsageStats", () => {
 				repoCount: 2,
 				medianPhases: 4,
 				medianActiveMs: 240_000,
-				medianTokens: 400,
+				medianCostUsd: 400,
+				costItemCount: 3,
 			});
 		});
 
@@ -197,7 +226,8 @@ describe("itemUsageStats", () => {
 				repoCount: 1,
 				medianPhases: 4,
 				medianActiveMs: 330_000,
-				medianTokens: 500,
+				medianCostUsd: 500,
+				costItemCount: 2,
 			});
 		});
 

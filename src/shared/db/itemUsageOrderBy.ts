@@ -23,6 +23,7 @@ export function itemUsageOrderBy(
 	const sortable: Record<ItemUsageSortField, SQL> = {
 		phases: sql`coalesce(${planned.count}, ${totals.recordedPhases})`,
 		active: sql`${totals.activeMs}`,
+		cost: sql`${totals.costUsd}`,
 		input: sql`${totals.tokensDown}`,
 		cacheWrite: sql`${totals.cacheWriteTokens}`,
 		cacheRead: sql`${totals.cacheReadTokens}`,

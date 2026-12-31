@@ -39,7 +39,16 @@ export async function persistPhaseTokens(
 		}
 		const responses = await loadResponses();
 		if (responses.length === 0) return;
-		await recordPhaseTranscriptUsage(db, itemId, phaseIdx, responses);
+		const { unpricedModels } = await recordPhaseTranscriptUsage(
+			db,
+			itemId,
+			phaseIdx,
+			responses,
+		);
+		if (unpricedModels.length > 0)
+			daemonLog(
+				`phase cost not recorded for item ${itemId} phase ${phaseIdx + 1}: no known price for ${unpricedModels.join(", ")}`,
+			);
 	} catch (error) {
 		daemonLog(`phase-tokens persist failed: ${String(error)}`);
 	}

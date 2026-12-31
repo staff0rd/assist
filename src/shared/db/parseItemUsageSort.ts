@@ -1,6 +1,7 @@
 const sortFields = [
 	"phases",
 	"active",
+	"cost",
 	"input",
 	"cacheWrite",
 	"cacheRead",

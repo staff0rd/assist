@@ -42,6 +42,7 @@ export function applyTokenInfo(
 		),
 		outputTokens: last.output_tokens ?? 0,
 		cacheReadTokens: last.cached_input_tokens ?? 0,
+		model: usage.model,
 		timestampMs,
 	});
 	const contextWindow = info.model_context_window;

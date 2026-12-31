@@ -20,6 +20,7 @@ const base: UsageItemRow = {
 	tokensDown: 20_000,
 	cacheWriteTokens: 3_900_000,
 	cacheReadTokens: 61_500_000,
+	costUsd: 22.02,
 	activeMs: 600_000,
 	peakContextPct: 10,
 	lastPhaseAt: "2026-09-01T00:00:00.000Z",
@@ -78,29 +79,65 @@ describe("UsageItemsTable", () => {
 		expect(screen.getByText("—")).toBeTruthy();
 	});
 
-	describe("the token columns", () => {
+	describe("the cost and token columns", () => {
 		const cells = () =>
 			screen
 				.getAllByRole("cell")
-				.slice(4, 8)
+				.slice(4, 9)
 				.map((cell) => cell.textContent);
 
-		it("shows input, cache write, cache read and output in that order", () => {
+		it("shows cost, input, cache write, cache read and output in that order", () => {
 			renderTable([base]);
 
 			expect(
 				screen
 					.getAllByRole("columnheader")
-					.slice(4, 8)
+					.slice(4, 9)
 					.map((header) => header.textContent),
-			).toEqual(["Input", "Cache write", "Cache read", "Output"]);
-			expect(cells()).toEqual(["20.0k", "3.9M", "61.5M", "1.0M"]);
+			).toEqual(["Cost", "Input", "Cache write", "Cache read", "Output"]);
+			expect(cells()).toEqual([
+				"$22.02$11.01 / phase",
+				"20.0k",
+				"3.9M",
+				"61.5M",
+				"1.0M",
+			]);
 		});
 
 		it("tells an unrecorded cache figure from a recorded zero", () => {
-			renderTable([{ ...base, cacheWriteTokens: null, cacheReadTokens: 0 }]);
+			renderTable([
+				{ ...base, costUsd: 0, cacheWriteTokens: null, cacheReadTokens: 0 },
+			]);
 
-			expect(cells()).toEqual(["20.0k", "—", "0", "1.0M"]);
+			expect(cells()).toEqual([
+				"$0.00$0.00 / phase",
+				"20.0k",
+				"—",
+				"0",
+				"1.0M",
+			]);
+		});
+
+		it("shows an unrecorded cost as a dash with no per-phase average", () => {
+			renderTable([{ ...base, costUsd: null }]);
+
+			expect(cells()[0]).toBe("—");
+		});
+
+		it("does not round a tiny cost down to nothing", () => {
+			renderTable([{ ...base, costUsd: 0.004 }]);
+
+			expect(cells()[0]).toBe("<$0.01<$0.01 / phase");
+		});
+
+		it("says the cost is a list price estimate, not a subscription bill", async () => {
+			renderTable([base]);
+
+			fireEvent.mouseOver(screen.getByText("Cost"));
+
+			expect((await screen.findByRole("tooltip")).textContent).toBe(
+				"Estimated at API list prices for each model and kind of token. Subscription plans aren't billed this way.",
+			);
 		});
 
 		it("explains each column in a tooltip", async () => {
@@ -162,11 +199,18 @@ describe("UsageItemsTable", () => {
 		it("reports the field behind a clicked header", () => {
 			const onSort = renderTable([base]);
 
-			for (const label of ["Input", "Cache write", "Cache read", "Output"])
+			for (const label of [
+				"Cost",
+				"Input",
+				"Cache write",
+				"Cache read",
+				"Output",
+			])
 				fireEvent.click(screen.getByText(label));
 			fireEvent.click(screen.getByText("Peak ctx"));
 
 			expect(onSort.mock.calls).toEqual([
+				["cost"],
 				["input"],
 				["cacheWrite"],
 				["cacheRead"],

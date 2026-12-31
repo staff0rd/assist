@@ -18,6 +18,7 @@ export function itemUsageColumns({
 		tokensDown: totals.tokensDown,
 		cacheWriteTokens: totals.cacheWriteTokens,
 		cacheReadTokens: totals.cacheReadTokens,
+		costUsd: totals.costUsd,
 		activeMs: totals.activeMs,
 		peakContextPct: totals.peakContextPct,
 		lastPhaseAt: lastPhase.atIso,

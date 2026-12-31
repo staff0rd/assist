@@ -47,6 +47,7 @@ const item: UsageItemRow = {
 	tokensDown: 118_000,
 	cacheWriteTokens: 3_900_000,
 	cacheReadTokens: 61_500_000,
+	costUsd: 41.1,
 	activeMs: 4_320_000,
 	peakContextPct: 63,
 	lastPhaseAt: new Date(Date.now() - 7_200_000).toISOString(),
@@ -63,7 +64,8 @@ const noItems: UsageItemsPage = {
 		repoCount: 0,
 		medianPhases: 0,
 		medianActiveMs: 0,
-		medianTokens: 0,
+		medianCostUsd: null,
+		costItemCount: 0,
 	},
 	origins: [],
 };
@@ -77,7 +79,8 @@ const itemsPage: UsageItemsPage = {
 		repoCount: 2,
 		medianPhases: 3,
 		medianActiveMs: 2_700_000,
-		medianTokens: 3_000_000,
+		medianCostUsd: 22.02,
+		costItemCount: 2,
 	},
 	origins: [
 		{ origin: "github.com/acme/assist", count: 2 },
@@ -200,6 +203,8 @@ describe("UsageHistoryView", () => {
 			expect(screen.getByText("done")).toBeTruthy();
 			expect(screen.getByText("1h 12m")).toBeTruthy();
 			expect(screen.getByText("24m / phase")).toBeTruthy();
+			expect(screen.getByText("$41.10")).toBeTruthy();
+			expect(screen.getByText("$13.70 / phase")).toBeTruthy();
 			expect(screen.getByText("118.0k")).toBeTruthy();
 			expect(screen.getByText("3.9M")).toBeTruthy();
 			expect(screen.getByText("61.5M")).toBeTruthy();
@@ -246,8 +251,10 @@ describe("UsageHistoryView", () => {
 			expect(screen.getByText("across 2 repos · 2 done")).toBeTruthy();
 			expect(screen.getByText("45m")).toBeTruthy();
 			expect(screen.getByText("15m per phase")).toBeTruthy();
-			expect(screen.getByText("3.0M")).toBeTruthy();
-			expect(screen.getByText("1.0M per phase")).toBeTruthy();
+			expect(screen.getByText("$22.02")).toBeTruthy();
+			expect(
+				screen.getByText("$7.34 per phase · over 2 items with a cost"),
+			).toBeTruthy();
 		});
 
 		it("refetches the rows and the summary for the picked repo", async () => {

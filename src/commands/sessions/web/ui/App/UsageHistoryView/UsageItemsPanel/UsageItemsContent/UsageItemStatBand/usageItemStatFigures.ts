@@ -1,6 +1,6 @@
 import type { ItemUsageStats } from "../../../../../../../../../shared/db/itemUsageStats";
-import { formatTokens } from "../../../../../../../../../shared/formatTokens";
 import { formatActiveTime } from "../../../../../../../../backlog/web/ui/components/formatActiveTime";
+import { formatRecordedCost } from "../formatRecordedCost";
 
 type UsageItemStatFigures = {
 	items: string;
@@ -8,8 +8,8 @@ type UsageItemStatFigures = {
 	phases: string;
 	active: string;
 	activeFoot: string;
-	tokens: string;
-	tokensFoot: string;
+	cost: string;
+	costFoot: string;
 };
 
 export function usageItemStatFigures(
@@ -17,13 +17,18 @@ export function usageItemStatFigures(
 ): UsageItemStatFigures {
 	const phases = Math.max(1, summary.medianPhases);
 	const repos = summary.repoCount === 1 ? "repo" : "repos";
+	const costItems = summary.costItemCount === 1 ? "item" : "items";
+	const costScope = `over ${summary.costItemCount} ${costItems} with a cost`;
 	return {
 		items: String(summary.itemCount),
 		itemsFoot: `across ${summary.repoCount} ${repos} · ${summary.doneCount} done`,
 		phases: String(Math.round(summary.medianPhases * 10) / 10),
 		active: formatActiveTime(summary.medianActiveMs),
 		activeFoot: `${formatActiveTime(summary.medianActiveMs / phases)} per phase`,
-		tokens: formatTokens(Math.round(summary.medianTokens)),
-		tokensFoot: `${formatTokens(Math.round(summary.medianTokens / phases))} per phase`,
+		cost: formatRecordedCost(summary.medianCostUsd),
+		costFoot:
+			summary.medianCostUsd === null
+				? costScope
+				: `${formatRecordedCost(summary.medianCostUsd / phases)} per phase · ${costScope}`,
 	};
 }

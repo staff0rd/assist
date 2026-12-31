@@ -6,7 +6,7 @@ import { phaseUsage } from "./schema";
 function sumIfComplete(column: Column) {
 	return sql<
 		number | null
-	>`case when bool_or(${phaseHasTokens()} and ${column} is null) then null else sum(${column}) end::bigint`;
+	>`case when bool_or(${phaseHasTokens()} and ${column} is null) then null else sum(${column}) end`;
 }
 
 export function phaseUsageTotals(orm: Db) {
@@ -26,6 +26,7 @@ export function phaseUsageTotals(orm: Db) {
 			cacheReadTokens: sumIfComplete(phaseUsage.cacheReadTokens).as(
 				"total_cache_read_tokens",
 			),
+			costUsd: sumIfComplete(phaseUsage.costUsd).as("total_cost_usd"),
 			activeMs: sql<number>`sum(${phaseUsage.activeMs})::bigint`.as(
 				"total_active_ms",
 			),

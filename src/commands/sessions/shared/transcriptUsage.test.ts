@@ -14,6 +14,7 @@ const response = (
 	outputTokens,
 	cacheCreationTokens: 0,
 	cacheReadTokens: 0,
+	fast: false,
 });
 
 describe("transcriptUsage", () => {
@@ -52,6 +53,34 @@ describe("transcriptUsage", () => {
 				outputTokens: 20,
 				cacheCreationTokens: 9000,
 				cacheReadTokens: 8000,
+				fast: false,
+			},
+		]);
+	});
+
+	it("carries the model, 1-hour cache writes and fast mode", () => {
+		const line = JSON.stringify({
+			type: "assistant",
+			message: {
+				id: "msg_a",
+				model: "claude-opus-5-6",
+				usage: {
+					cache_creation_input_tokens: 900,
+					cache_creation: {
+						ephemeral_5m_input_tokens: 200,
+						ephemeral_1h_input_tokens: 700,
+					},
+					speed: "fast",
+				},
+			},
+		});
+
+		expect(transcriptUsage([line])).toMatchObject([
+			{
+				model: "claude-opus-5-6",
+				cacheCreationTokens: 900,
+				cacheCreation1hTokens: 700,
+				fast: true,
 			},
 		]);
 	});

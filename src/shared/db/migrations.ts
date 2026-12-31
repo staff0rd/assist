@@ -20,6 +20,7 @@ import { migration0018ResetMixedInputCycles } from "./migrations/migration0018Re
 import { migration0019IdleCompactions } from "./migrations/migration0019IdleCompactions";
 import { migration0020ItemManualChecks } from "./migrations/migration0020ItemManualChecks";
 import { migration0021PhaseUsageCacheTokens } from "./migrations/migration0021PhaseUsageCacheTokens";
+import { migration0022PhaseUsageCost } from "./migrations/migration0022PhaseUsageCost";
 
 export const migrations: readonly Migration[] = [
 	migration0001Baseline,
@@ -43,6 +44,7 @@ export const migrations: readonly Migration[] = [
 	migration0019IdleCompactions,
 	migration0020ItemManualChecks,
 	migration0021PhaseUsageCacheTokens,
+	migration0022PhaseUsageCost,
 ];
 
 export const latestMigrationId: number = migrations.reduce(

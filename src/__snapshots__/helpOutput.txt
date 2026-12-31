@@ -662,7 +662,7 @@ Options:
   -h, --help         display help for command
 
 Commands:
-  migrate [options]  Apply pending migrations in order (build ships up to migration 21)
+  migrate [options]  Apply pending migrations in order (build ships up to migration 22)
   status             Report whether the database is in sync, behind, or ahead of this build
   drop-retired       Drop retired tables left by removed features, after confirming each
   help [command]     display help for command
@@ -670,7 +670,7 @@ Commands:
 === assist db migrate --help
 Usage: assist db migrate [options]
 
-Apply pending migrations in order (build ships up to migration 21)
+Apply pending migrations in order (build ships up to migration 22)
 
 Options:
   -h, --help  display help for command

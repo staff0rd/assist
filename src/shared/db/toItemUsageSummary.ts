@@ -10,6 +10,7 @@ export type ItemUsageSummaryRow = {
 	tokensDown: number;
 	cacheWriteTokens: number | null;
 	cacheReadTokens: number | null;
+	costUsd: number | null;
 	activeMs: number;
 	peakContextPct: number;
 	lastPhaseAt: string | null;
@@ -37,6 +38,7 @@ export function toItemUsageSummary(row: QueriedRow): ItemUsageSummaryRow {
 		tokensDown: Number(row.tokensDown),
 		cacheWriteTokens: numberOrNull(row.cacheWriteTokens),
 		cacheReadTokens: numberOrNull(row.cacheReadTokens),
+		costUsd: numberOrNull(row.costUsd),
 		activeMs: Number(row.activeMs),
 		peakContextPct: Number(row.peakContextPct),
 		lastPhaseAt: row.lastPhaseAt ?? null,

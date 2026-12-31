@@ -26,6 +26,7 @@ export async function addPhaseTokens(
 					phaseUsage.cacheReadTokens,
 					sql`excluded.cache_read_tokens`,
 				),
+				costUsd: addToRecorded(phaseUsage.costUsd, sql`excluded.cost_usd`),
 			},
 		});
 }

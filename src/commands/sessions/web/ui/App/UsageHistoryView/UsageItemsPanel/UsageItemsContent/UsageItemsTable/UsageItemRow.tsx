@@ -5,11 +5,11 @@ import { formatActiveTime } from "../../../../../../../../backlog/web/ui/compone
 import type { UsageItemRow as UsageItemRowData } from "../../../fetchUsageItems";
 import { formatRelativeTime } from "../../../../../formatRelativeTime";
 import { contextColor } from "../../../../statusColors";
-import { formatRecordedTokens } from "./UsageItemRow/formatRecordedTokens";
 import { UsageItemFigureCell } from "./UsageItemRow/UsageItemFigureCell";
 import { UsageItemNameCell } from "./UsageItemRow/UsageItemNameCell";
 import { usageItemPerPhase } from "./UsageItemRow/usageItemPerPhase";
 import { usageItemPhaseNote } from "./UsageItemRow/usageItemPhaseNote";
+import { UsageItemSpendCells } from "./UsageItemRow/UsageItemSpendCells";
 import { UsageItemStatusCell } from "./UsageItemRow/UsageItemStatusCell";
 
 const numericSx = {
@@ -43,10 +43,7 @@ export function UsageItemRow({
 				total={formatActiveTime(row.activeMs)}
 				perPhase={perPhase.active}
 			/>
-			<UsageItemFigureCell total={formatRecordedTokens(row.tokensDown)} />
-			<UsageItemFigureCell total={formatRecordedTokens(row.cacheWriteTokens)} />
-			<UsageItemFigureCell total={formatRecordedTokens(row.cacheReadTokens)} />
-			<UsageItemFigureCell total={formatRecordedTokens(row.tokensUp)} />
+			<UsageItemSpendCells row={row} perPhase={perPhase.cost} />
 			<TableCell align="right" sx={numericSx}>
 				<Box component="span" sx={{ color: contextColor(row.peakContextPct) }}>
 					{Math.round(row.peakContextPct)}%

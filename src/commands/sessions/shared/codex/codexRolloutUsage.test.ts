@@ -129,6 +129,21 @@ describe("codexRolloutUsage", () => {
 		expect(usage.model).toBe("gpt-6.1-sol");
 	});
 
+	it("gives each response the model of the turn it belongs to", () => {
+		const usage = codexRolloutUsage([
+			meta,
+			turnContext({ model: "gpt-6-sol" }),
+			tokenCount(15, { total_tokens: 15 }),
+			turnContext({ model: "gpt-6.1-sol" }),
+			tokenCount(30, { total_tokens: 15 }),
+		]);
+
+		expect(usage.responses.map((r) => r.model)).toEqual([
+			"gpt-6-sol",
+			"gpt-6.1-sol",
+		]);
+	});
+
 	it("reports no model when no turn_context names one", () => {
 		expect(
 			codexRolloutUsage([meta, turnContext({ cwd: "/repo" })]).model,

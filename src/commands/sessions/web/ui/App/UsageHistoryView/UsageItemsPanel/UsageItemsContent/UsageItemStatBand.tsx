@@ -32,9 +32,9 @@ export function UsageItemStatBand({ summary }: { summary: ItemUsageStats }) {
 				foot={figures.activeFoot}
 			/>
 			<UsageStat
-				label="Median tokens"
-				value={figures.tokens}
-				foot={figures.tokensFoot}
+				label="Median cost"
+				value={figures.cost}
+				foot={figures.costFoot}
 			/>
 		</Paper>
 	);
