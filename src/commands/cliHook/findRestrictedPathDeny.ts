@@ -5,24 +5,37 @@ type HookDecision = {
 
 const RESTRICTED_PATHS = [".assist/restricted"];
 
-function restrictedPathRegex(path: string): RegExp {
-	const pattern = path
+function escapedSegments(path: string): string[] {
+	return path
 		.split("/")
-		.map((segment) => segment.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`))
-		.join(String.raw`[/\\]`);
+		.map((segment) => segment.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
+}
+
+function restrictedPathRegex(path: string): RegExp {
+	const pattern = escapedSegments(path).join(String.raw`[/\\]`);
 	return new RegExp(pattern);
+}
+
+function reachedByCdRegex(path: string): RegExp {
+	const [parent, child] = escapedSegments(path);
+	return new RegExp(
+		String.raw`\b(?:cd|pushd|chdir|Set-Location)\s[^;&|\n]*${parent}[/\\]?["']?\s*[;&|\n][\s\S]*\b${child}\b`,
+		"i",
+	);
 }
 
 const RESTRICTED_PATH_RULES = RESTRICTED_PATHS.map((path) => ({
 	path,
 	regex: restrictedPathRegex(path),
+	reachedByCd: reachedByCdRegex(path),
 }));
 
 export function findRestrictedPathDenyRaw(
 	rawCommand: string,
 ): HookDecision | undefined {
-	const rule = RESTRICTED_PATH_RULES.find(({ regex }) =>
-		regex.test(rawCommand),
+	const rule = RESTRICTED_PATH_RULES.find(
+		({ regex, reachedByCd }) =>
+			regex.test(rawCommand) || reachedByCd.test(rawCommand),
 	);
 	if (!rule) return undefined;
 

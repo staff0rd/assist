@@ -42,6 +42,22 @@ describe("findRestrictedPathDeny path spellings", () => {
 		expect(findRestrictedPathDeny([command])?.permissionDecision).toBe("deny");
 	});
 
+	it.each([
+		"cd ~/.assist && cat restricted/notes.md",
+		"cd ~/.assist/; echo x > restricted/docs-approvals/r/p.json",
+		'cd "$HOME/.assist" && ls ./restricted',
+		"(cd ~/.assist\ncat restricted/notes.md)",
+	])("denies reaching it by changing directory: %s", (command) => {
+		expect(findRestrictedPathDenyRaw(command)?.permissionDecision).toBe("deny");
+	});
+
+	it.each([
+		"cd ~/.assist && ls daemon",
+		"cd ~/git/app && grep -r restricted src",
+	])("allows %s", (command) => {
+		expect(findRestrictedPathDenyRaw(command)).toBeUndefined();
+	});
+
 	it("denies the directory itself with no trailing path", () => {
 		expect(findRestrictedPathDeny(["ls ~/.assist/restricted"])).toBeDefined();
 	});
