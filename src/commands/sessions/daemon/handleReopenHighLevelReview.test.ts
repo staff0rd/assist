@@ -60,7 +60,12 @@ describe("reopen-high-level-review handler", () => {
 			env: expect.objectContaining({ ASSIST_SESSION_ID: "7" }),
 		});
 		expect(session.deferredCommands).toEqual([
-			{ argv, cwd: "/repo", ref: expect.stringMatching(/^p[0-9a-f]{4}$/) },
+			{
+				argv,
+				cwd: "/repo",
+				ref: expect.stringMatching(/^p[0-9a-f]{4}$/),
+				previewKey: "review 42",
+			},
 		]);
 	});
 

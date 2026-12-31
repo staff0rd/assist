@@ -1,16 +1,24 @@
 import { sessionOpenPreviews } from "../shared/sessionOpenPreviews";
+import { currentSessionId } from "./currentSessionId";
 import { failWith } from "./failWith";
 import { findDaemonSession } from "./findDaemonSession";
 import { formatPreview } from "./formatPreview";
 
 export async function sessionPreviews(
-	sessionId: string,
+	id: string | undefined,
 	options: { json?: boolean },
 ): Promise<void> {
 	try {
+		const sessionId = id ?? currentSessionId();
 		const previews = sessionOpenPreviews(await findDaemonSession(sessionId));
 		if (options.json) {
-			console.log(JSON.stringify(previews, null, 2));
+			console.log(
+				JSON.stringify(
+					previews.map((p) => ({ id: p.requestId, ...p })),
+					null,
+					2,
+				),
+			);
 			return;
 		}
 		if (previews.length === 0) {

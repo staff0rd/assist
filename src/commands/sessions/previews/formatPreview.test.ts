@@ -28,6 +28,7 @@ describe("formatPreview", () => {
 		).toEqual([
 			"Kind: question",
 			"Title: Asking",
+			"Id: r",
 			"",
 			"1. [Pick] Which? (choose any)",
 			"   Why",
@@ -50,7 +51,14 @@ describe("formatPreview", () => {
 				prNumber: null,
 				kind: "check",
 			}),
-		).toEqual(["Kind: check", "Title: T", "", "Changed: X", "1. Open it"]);
+		).toEqual([
+			"Kind: check",
+			"Title: T",
+			"Id: r",
+			"",
+			"Changed: X",
+			"1. Open it",
+		]);
 	});
 
 	it("prints the script a browser request asks to run", () => {
@@ -72,6 +80,7 @@ describe("formatPreview", () => {
 		).toEqual([
 			"Kind: browser-request",
 			"Title: T",
+			"Id: r",
 			"",
 			"Browser: agent",
 			"",
@@ -82,7 +91,7 @@ describe("formatPreview", () => {
 	it("prints other bodies as-is", () => {
 		expect(
 			formatPreview({ requestId: "r", title: "T", body: "md", prNumber: null }),
-		).toEqual(["Kind: pr", "Title: T", "", "md"]);
+		).toEqual(["Kind: pr", "Title: T", "Id: r", "", "md"]);
 	});
 
 	it("names a new session's type, repo and branch", () => {
@@ -102,6 +111,7 @@ describe("formatPreview", () => {
 		).toEqual([
 			"Kind: new-session",
 			"Title: New session in target",
+			"Id: r",
 			"Session type: prompt",
 			"Branch: feat/x (held)",
 			"",

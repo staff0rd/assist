@@ -25,6 +25,7 @@ assist prs announce
 assist prs comment
 assist prs edit
 assist prs raise
+assist sessions close-preview
 assist signal next
 assist sync
 assist sync --prune

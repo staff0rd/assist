@@ -74,6 +74,16 @@ describe("reopenDeferredCommands", () => {
 		expect(session.deferredCommands).toBeUndefined();
 	});
 
+	it("does not reopen a preview the agent had closed", () => {
+		const session = setup(
+			{ send: vi.fn() },
+			{ ...command, closedByAgent: true },
+		);
+
+		expect(mockRun).not.toHaveBeenCalled();
+		expect(session.deferredCommands).toBeUndefined();
+	});
+
 	it("re-runs a pending command with its persisted backlog item id", () => {
 		setup(
 			{ send: vi.fn() },

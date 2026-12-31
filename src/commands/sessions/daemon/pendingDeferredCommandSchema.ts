@@ -9,6 +9,8 @@ export const pendingDeferredCommandSchema = z.object({
 	approved: z.boolean().optional(),
 	title: z.string().optional(),
 	ref: z.string().optional(),
+	/** The agent closed its preview itself, so its result is not delivered. */
+	closedByAgent: z.boolean().optional(),
 });
 
 export type PendingDeferredCommand = z.infer<

@@ -25,6 +25,8 @@ export function reopenHighLevelReviewRun(
 		argv: ["review", "--high-level", String(prNumber), "--reuse-slices"],
 		cwd,
 		ref: newDeferredRef(session),
+		// why: the key the command gives its own preview, which ties the two together
+		previewKey: `review ${prNumber}`,
 	};
 	trackDeferredCommand(session, command);
 	const label = `reopen-high-level-review #${prNumber}: session ${id}`;

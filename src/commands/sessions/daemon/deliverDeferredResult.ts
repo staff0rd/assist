@@ -1,7 +1,6 @@
 import { cutLongOutput } from "./cutLongOutput";
 import { isBrowserCommand } from "./isBrowserCommand";
 import { closedPreviewLine } from "../shared/closedPreviewMessage";
-import { supersededPreviewMessage } from "../shared/supersededPreviewMessage";
 import { daemonLog } from "./daemonLog";
 import { deferredCommandLabel } from "./deferredCommandLabel";
 import { formatDeferredResult } from "./formatDeferredResult";
@@ -13,6 +12,7 @@ import { deliverToSession } from "./deliverToSession";
 import { holdClosedPreviewNote } from "./holdClosedPreviewNote";
 import { killedByDaemonRestart } from "./SessionInterruption";
 import { untrackDeferredCommand } from "./trackDeferredCommand";
+import { withheldResultReason } from "./withheldResultReason";
 
 export function deliverDeferredResult(
 	m: DeferredDeliveryHost,
@@ -28,16 +28,14 @@ export function deliverDeferredResult(
 		return;
 	}
 	if (session) untrackDeferredCommand(session, command);
+	const withheld = withheldResultReason(command, result);
+	if (withheld) {
+		daemonLog(`${label} ${withheld}; nothing delivered`);
+		return;
+	}
 	if (isBrowserCommand(command)) {
 		const shown = { ...result, output: cutLongOutput(result.output) };
 		deliverToSession(m, id, formatDeferredResult(name, shown), label);
-		return;
-	}
-	if (
-		result.exitCode === 0 &&
-		result.output.includes(supersededPreviewMessage)
-	) {
-		daemonLog(`${label} superseded; nothing delivered`);
 		return;
 	}
 	const closed = closedPreviewLine(result.output);

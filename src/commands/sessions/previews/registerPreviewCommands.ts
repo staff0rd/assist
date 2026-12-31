@@ -13,16 +13,34 @@ export function registerPreviewCommands(cmd: Command): void {
 	internalCommand(
 		cmd
 			.command("previews")
-			.argument("<session-id>", SESSION_ID)
+			.argument(
+				"[session-id]",
+				`${SESSION_ID}; defaults to the current session`,
+			)
 			.description(
-				"Show a session's open previews, newest first: kind, title, body and a question form's options",
+				"Show a session's open previews, newest first: kind, title, id, body and a question form's options",
 			)
 			.option(
 				"--json",
 				"Print the open previews as a JSON array (empty when none)",
 			)
 			.action(lazyAction(() => import("./sessionPreviews"), "sessionPreviews")),
-		"agents driving other sessions",
+		"agents checking their own previews or driving other sessions",
+	);
+
+	internalCommand(
+		cmd
+			.command("close-preview")
+			.argument(
+				"[preview-id]",
+				"Preview id from assist sessions previews, run in this session, or the ref given when it opened",
+			)
+			.description(
+				"Close one of the current session's open previews without approving or rejecting it, discarding any comments not sent; the command waiting on it delivers nothing",
+			)
+			.option("--all", "Close every open preview in the current session")
+			.action(lazyAction(() => import("./closePreview"), "closePreview")),
+		"agents withdrawing their own previews",
 	);
 
 	internalCommand(

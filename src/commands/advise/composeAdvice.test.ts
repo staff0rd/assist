@@ -114,6 +114,14 @@ describe("composeAdvice", () => {
 		expect(includedNames(contextWith({}, true))).toContain("ask");
 	});
 
+	it("tells agents to check and close previews themselves in an assist session", () => {
+		const markdown = composeAdvice(contextWith({}, true), fragments);
+
+		expect(markdown).toContain("`assist sessions previews`: it lists");
+		expect(markdown).toContain("`assist sessions close-preview <preview-id>`");
+		expect(includedNames(contextWith({}))).not.toContain("open-previews");
+	});
+
 	it("adds ask-question and ask-check only when sessions.askQuestion is on in an assist session", () => {
 		const askQuestionOn = { sessions: { askQuestion: true } };
 

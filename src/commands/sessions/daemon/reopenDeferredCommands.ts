@@ -2,6 +2,7 @@ import { abandonApprovedCommand } from "./abandonApprovedCommand";
 import { daemonLog } from "./daemonLog";
 import { deferredCommandLabel } from "./deferredCommandLabel";
 import { deliverDeferredResult } from "./deliverDeferredResult";
+import { forgetClosedCommand } from "./forgetClosedCommand";
 import { newDeferredRef } from "./newDeferredRef";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
 import { relayApprovedRunning } from "./relayApprovedRunning";
@@ -26,7 +27,8 @@ export function reopenDeferredCommands(
 			continue;
 		}
 		for (const command of pending)
-			if (command.approved) abandonApprovedCommand(session, command, m);
+			if (command.closedByAgent) forgetClosedCommand(session, command);
+			else if (command.approved) abandonApprovedCommand(session, command, m);
 			else reopen(session, command, m);
 	}
 }

@@ -2,10 +2,10 @@ import { previewName } from "../shared/previewName";
 import type { PrPreview } from "../shared/SessionInfoBase";
 import { type SessionClient, sendTo } from "./broadcast";
 import type { Session } from "./createSession";
-import { daemonLog } from "./daemonLog";
+import { expectAnswerAgain } from "./expectAnswerAgain";
 import { findReplaceablePreview } from "./findReplaceablePreview";
-import { highLevelReviewHead } from "./highLevelReviewHead";
 import { insertOpenPreview } from "./insertOpenPreview";
+import { recordHighLevelHead } from "./recordHighLevelHead";
 import { supersedePendingPreview } from "./supersedePendingPreview";
 import type { OpenPreview } from "./types";
 
@@ -47,9 +47,6 @@ export function holdBlockingPreview(
 		replaced === undefined
 			? insertOpenPreview(session, entry)
 			: open.map((e) => (e === replaced ? entry : e));
-	const head = highLevelReviewHead(preview);
-	if (head) {
-		session.highLevelReviewHead = head;
-		daemonLog(`pr-preview high-level head: id=${session.id} head=${head}`);
-	}
+	expectAnswerAgain(session, key);
+	recordHighLevelHead(session, preview);
 }

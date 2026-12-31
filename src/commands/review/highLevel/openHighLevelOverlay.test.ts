@@ -197,6 +197,21 @@ describe("openHighLevelOverlay", () => {
 		);
 	});
 
+	it("leaves the saved progress alone when the agent closes the review", async () => {
+		mockAwaitPreviewApproval.mockResolvedValue({
+			decision: "reject",
+			reason: "closed by the agent",
+			dismissed: true,
+		});
+
+		expect(await openHighLevelOverlay("s1", subject)).toBeUndefined();
+
+		expect(mockSaveHighLevelProgress).not.toHaveBeenCalled();
+		expect(mockClearHighLevelProgress).not.toHaveBeenCalled();
+		expect(mockDiscardHighLevelProgress).not.toHaveBeenCalled();
+		expect(mockSaveHighLevelReview).not.toHaveBeenCalled();
+	});
+
 	it("discards the head's progress and asks to restart when the reviewer starts fresh", async () => {
 		mockAwaitPreviewApproval.mockResolvedValue({
 			...queuedDecision("reject", undefined),

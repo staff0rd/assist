@@ -66,6 +66,7 @@ export function formatPreview(preview: PrPreview): string[] {
 	return [
 		`Kind: ${preview.kind ?? "pr"}`,
 		`Title: ${previewName(preview)}`,
+		`Id: ${preview.requestId}`,
 		...newSessionLines(preview),
 		"",
 		...bodyLines(preview),

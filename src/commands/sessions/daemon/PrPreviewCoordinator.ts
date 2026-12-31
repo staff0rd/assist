@@ -1,11 +1,13 @@
 import type { RefineCriterionUpdate } from "../shared/RefineCriterionUpdate";
+import type { PrPreview } from "../shared/SessionInfoBase";
 import { appendRefineUpdate } from "./appendRefineUpdate";
 import { autopilotAnswerPreview } from "./autopilotAnswerPreview";
 import type { SessionClient } from "./broadcast";
 import type { Session } from "./createSession";
 import { chooseNewSessionSettings } from "./chooseNewSessionSettings";
+import { clearLostPreviews } from "./clearLostPreviews";
+import { closeOwnPreviews } from "./closeOwnPreviews";
 import { closeSessionPreviews } from "./closeSessionPreviews";
-import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
 import { setPrPreview } from "./setPrPreview";
 import { yoloAnswerPreview } from "./yoloAnswerPreview";
@@ -60,18 +62,14 @@ export class PrPreviewCoordinator {
 		if (session && closeSessionPreviews(session, reason)) this.notify();
 	}
 
+	closeOwn(id: string, previewId?: string): PrPreview[] {
+		const session = this.sessions.get(id);
+		const closed = session ? closeOwnPreviews(session, previewId) : [];
+		if (closed.length > 0) this.notify();
+		return closed;
+	}
+
 	clearWaiter(client: SessionClient): void {
-		for (const session of this.sessions.values()) {
-			const open = session.openPreviewEntries ?? [];
-			const lost = open.filter((e) => e.waiter === client);
-			if (lost.length === 0) continue;
-			const rest = open.filter((e) => e.waiter !== client);
-			session.openPreviewEntries = rest.length > 0 ? rest : undefined;
-			for (const { preview } of lost)
-				daemonLog(
-					`pr-preview cleared: id=${session.id} requestId=${preview.requestId} (waiting client disconnected)`,
-				);
-			this.notify();
-		}
+		clearLostPreviews(this.sessions, this.notify, client);
 	}
 }
