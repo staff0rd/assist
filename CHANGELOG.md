@@ -1,3 +1,10 @@
+# [0.1470.0](https://github.com/staff0rd/assist/compare/v0.1469.0...v0.1470.0) (2026-12-31)
+
+
+### Features
+
+* approve docs pages by pin or merge ([1dad729](https://github.com/staff0rd/assist/commit/1dad729b7652bce2b34819ce953425a32151e5a2))
+
 # [0.1469.0](https://github.com/staff0rd/assist/compare/v0.1468.3...v0.1469.0) (2026-12-31)
 
 
