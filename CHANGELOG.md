@@ -1,3 +1,10 @@
+# [0.1474.0](https://github.com/staff0rd/assist/compare/v0.1473.2...v0.1474.0) (2026-12-31)
+
+
+### Features
+
+* let agents close their own previews ([3be303d](https://github.com/staff0rd/assist/commit/3be303de7f1449b01302f54f5ee77006159ab8e1))
+
 ## [0.1473.2](https://github.com/staff0rd/assist/compare/v0.1473.1...v0.1473.2) (2026-12-31)
 
 
