@@ -234,6 +234,28 @@ describe("answering unsplash.com from the preview pane", () => {
 		);
 	});
 
+	it("keys a later prompt to the command the daemon tracks, so closing it is matched to that command", async () => {
+		const { result } = await clickInSession();
+		const tracked = vi.mocked(sendDeferCommand).mock.calls[0][0].previewKey;
+		answerPane({ decision: "approve", answers: { browserAnswer: "allow" } });
+		await result;
+		firefox.stored.siteGrants = {};
+		vi.mocked(sendDeferCommand).mockResolvedValue(undefined);
+
+		const later = click();
+		await vi.waitFor(() =>
+			expect(requestPreviewDecision).toHaveBeenCalledTimes(2),
+		);
+		answerPane({ decision: "reject", dismissed: true });
+		await later;
+
+		const keys = vi
+			.mocked(requestPreviewDecision)
+			.mock.calls.map(([, options]) => options?.previewKey);
+		expect(tracked).toBeDefined();
+		expect(keys).toEqual([tracked, tracked]);
+	});
+
 	it("waits in place when the daemon does not take the command", async () => {
 		vi.mocked(sendDeferCommand).mockResolvedValue(undefined);
 		const result = click();

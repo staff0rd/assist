@@ -7,7 +7,16 @@ type ResumeToken = { server: string; id: string; op: BrowserOp; after: number };
 
 let sent = 0;
 
+function givenToken(): ResumeToken | undefined {
+	const given = process.env[browserResumeEnv];
+	return given && inDeferredRun()
+		? (JSON.parse(given) as ResumeToken)
+		: undefined;
+}
+
 export const resumedRequest = {
+	/** The request that the daemon knows its own run of this command by. */
+	commandId: (): string | undefined => givenToken()?.id,
 	/** The environment in which the same command takes over this open request. */
 	env: (token: ResumeToken): Record<string, string> => ({
 		[browserResumeEnv]: JSON.stringify(token),
@@ -15,10 +24,8 @@ export const resumedRequest = {
 	/** Counts the command's requests, and finds the one that another process already sent. */
 	next(op: BrowserOp): { after: number; resume?: ResumeToken } {
 		const after = sent++;
-		const given = process.env[browserResumeEnv];
-		if (!given || !inDeferredRun()) return { after };
-		const token = JSON.parse(given) as ResumeToken;
-		if (token.after !== after) return { after };
+		const token = givenToken();
+		if (token?.after !== after) return { after };
 		if (token.op !== op)
 			throw new Error(
 				"the command no longer matches the request that the user was asked about; run it again",
