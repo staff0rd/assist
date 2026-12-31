@@ -1,3 +1,10 @@
+## [0.1475.1](https://github.com/staff0rd/assist/compare/v0.1475.0...v0.1475.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* match later browser prompts on close ([b95d39e](https://github.com/staff0rd/assist/commit/b95d39e435975238631f300248847a2b22dd3a98))
+
 # [0.1475.0](https://github.com/staff0rd/assist/compare/v0.1474.0...v0.1475.0) (2026-12-31)
 
 
