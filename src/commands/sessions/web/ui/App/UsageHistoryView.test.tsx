@@ -45,6 +45,8 @@ const item: UsageItemRow = {
 	recordedPhases: 3,
 	tokensUp: 6_400_000,
 	tokensDown: 118_000,
+	cacheWriteTokens: 3_900_000,
+	cacheReadTokens: 61_500_000,
 	activeMs: 4_320_000,
 	peakContextPct: 63,
 	lastPhaseAt: new Date(Date.now() - 7_200_000).toISOString(),
@@ -198,8 +200,10 @@ describe("UsageHistoryView", () => {
 			expect(screen.getByText("done")).toBeTruthy();
 			expect(screen.getByText("1h 12m")).toBeTruthy();
 			expect(screen.getByText("24m / phase")).toBeTruthy();
-			expect(screen.getByText("↑ 6.4M ↓ 118.0k")).toBeTruthy();
-			expect(screen.getByText("2.2M / phase")).toBeTruthy();
+			expect(screen.getByText("118.0k")).toBeTruthy();
+			expect(screen.getByText("3.9M")).toBeTruthy();
+			expect(screen.getByText("61.5M")).toBeTruthy();
+			expect(screen.getByText("6.4M")).toBeTruthy();
 			expect(screen.getByText("63%")).toBeTruthy();
 			expect(screen.getByText("2h ago")).toBeTruthy();
 		});

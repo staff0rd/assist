@@ -1,7 +1,10 @@
 const sortFields = [
 	"phases",
 	"active",
-	"tokens",
+	"input",
+	"cacheWrite",
+	"cacheRead",
+	"output",
 	"peakContext",
 	"lastPhase",
 ] as const;

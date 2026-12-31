@@ -9,7 +9,7 @@ import type { phaseUsageTotals } from "./phaseUsageTotals";
 import type { planPhaseCounts } from "./planPhaseCounts";
 import { items } from "./schema";
 
-type ItemUsageJoins = {
+export type ItemUsageJoins = {
 	totals: ReturnType<typeof phaseUsageTotals>;
 	planned: ReturnType<typeof planPhaseCounts>;
 	lastPhase: ReturnType<typeof lastPhaseActivity>;
@@ -23,7 +23,10 @@ export function itemUsageOrderBy(
 	const sortable: Record<ItemUsageSortField, SQL> = {
 		phases: sql`coalesce(${planned.count}, ${totals.recordedPhases})`,
 		active: sql`${totals.activeMs}`,
-		tokens: sql`${totals.tokensUp} + ${totals.tokensDown}`,
+		input: sql`${totals.tokensDown}`,
+		cacheWrite: sql`${totals.cacheWriteTokens}`,
+		cacheRead: sql`${totals.cacheReadTokens}`,
+		output: sql`${totals.tokensUp}`,
 		peakContext: sql`${totals.peakContextPct}`,
 		lastPhase: sql`${lastPhase.at}`,
 	};

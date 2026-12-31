@@ -6,7 +6,7 @@ import { formatItemId } from "../../../../../../../../../backlog/formatItemId";
 import { itemDetailPath } from "../../../../../../../../../backlog/web/ui/itemDetailPath";
 import { sessionTextSize } from "../../../../../sessionTextSize";
 
-const cellSx = { width: "100%", maxWidth: 0 } as const;
+const cellSx = { width: "100%", minWidth: 200, maxWidth: 0 } as const;
 
 const nameSx = {
 	display: "block",

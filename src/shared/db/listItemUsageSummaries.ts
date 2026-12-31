@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "./Db";
+import { itemUsageColumns } from "./itemUsageColumns";
 import { itemUsageOrderBy } from "./itemUsageOrderBy";
 import { type ItemUsageFilter, itemUsageWhere } from "./itemUsageWhere";
 import { lastPhaseActivity } from "./lastPhaseActivity";
@@ -25,29 +26,15 @@ export async function listItemUsageSummaries(
 	const totals = phaseUsageTotals(db);
 	const planned = planPhaseCounts(db);
 	const lastPhase = lastPhaseActivity(db);
+	const joins = { totals, planned, lastPhase };
 	const query = db
-		.select({
-			id: items.id,
-			origin: items.origin,
-			type: items.type,
-			name: items.name,
-			status: items.status,
-			phaseCount: planned.count,
-			recordedPhases: totals.recordedPhases,
-			tokensUp: totals.tokensUp,
-			tokensDown: totals.tokensDown,
-			activeMs: totals.activeMs,
-			peakContextPct: totals.peakContextPct,
-			lastPhaseAt: lastPhase.atIso,
-		})
+		.select(itemUsageColumns(joins))
 		.from(items)
 		.innerJoin(totals, eq(totals.itemId, items.id))
 		.leftJoin(planned, eq(planned.itemId, items.id))
 		.leftJoin(lastPhase, eq(lastPhase.itemId, items.id))
 		.where(itemUsageWhere(options))
-		.orderBy(
-			...itemUsageOrderBy({ totals, planned, lastPhase }, options?.sort),
-		);
+		.orderBy(...itemUsageOrderBy(joins, options?.sort));
 	const rows =
 		options?.limit === undefined
 			? await query

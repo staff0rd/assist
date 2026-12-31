@@ -1,11 +1,11 @@
 import Box from "@mui/material/Box";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
-import { formatTokens } from "../../../../../../../../../shared/formatTokens";
 import { formatActiveTime } from "../../../../../../../../backlog/web/ui/components/formatActiveTime";
 import type { UsageItemRow as UsageItemRowData } from "../../../fetchUsageItems";
 import { formatRelativeTime } from "../../../../../formatRelativeTime";
 import { contextColor } from "../../../../statusColors";
+import { formatRecordedTokens } from "./UsageItemRow/formatRecordedTokens";
 import { UsageItemFigureCell } from "./UsageItemRow/UsageItemFigureCell";
 import { UsageItemNameCell } from "./UsageItemRow/UsageItemNameCell";
 import { usageItemPerPhase } from "./UsageItemRow/usageItemPerPhase";
@@ -43,10 +43,10 @@ export function UsageItemRow({
 				total={formatActiveTime(row.activeMs)}
 				perPhase={perPhase.active}
 			/>
-			<UsageItemFigureCell
-				total={`↑ ${formatTokens(row.tokensUp)} ↓ ${formatTokens(row.tokensDown)}`}
-				perPhase={perPhase.tokens}
-			/>
+			<UsageItemFigureCell total={formatRecordedTokens(row.tokensDown)} />
+			<UsageItemFigureCell total={formatRecordedTokens(row.cacheWriteTokens)} />
+			<UsageItemFigureCell total={formatRecordedTokens(row.cacheReadTokens)} />
+			<UsageItemFigureCell total={formatRecordedTokens(row.tokensUp)} />
 			<TableCell align="right" sx={numericSx}>
 				<Box component="span" sx={{ color: contextColor(row.peakContextPct) }}>
 					{Math.round(row.peakContextPct)}%

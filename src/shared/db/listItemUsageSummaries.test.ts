@@ -53,6 +53,8 @@ describe("listItemUsageSummaries", () => {
 			tokensDown: number;
 			activeMs: number;
 			peakContextPct: number;
+			cacheWriteTokens?: number;
+			cacheReadTokens?: number;
 		},
 	) => orm.insert(phaseUsage).values({ itemId, phaseIdx, ...usage });
 
@@ -105,12 +107,98 @@ describe("listItemUsageSummaries", () => {
 					recordedPhases: 2,
 					tokensUp: 3_000,
 					tokensDown: 400,
+					cacheWriteTokens: null,
+					cacheReadTokens: null,
 					activeMs: 180_000,
 					peakContextPct: 71,
 					lastPhaseAt: "2026-09-02T11:00:00.000Z",
 				},
 			]);
 			expect((await itemUsageStats(orm)).itemCount).toBe(1);
+		});
+	});
+
+	describe("cached tokens", () => {
+		const usage = {
+			tokensUp: 1,
+			tokensDown: 1,
+			activeMs: 1,
+			peakContextPct: 1,
+		};
+
+		const figures = async () =>
+			(await listItemUsageSummaries(orm)).map((row) => [
+				row.cacheWriteTokens,
+				row.cacheReadTokens,
+			]);
+
+		it("sums phases that all recorded them, keeping zero as zero", async () => {
+			await addItem(1);
+			for (const [phase, read] of [
+				[0, 100],
+				[1, 50],
+			] as const)
+				await addUsage(1, phase, {
+					...usage,
+					cacheWriteTokens: 0,
+					cacheReadTokens: read,
+				});
+
+			expect(await figures()).toEqual([[0, 150]]);
+		});
+
+		it("is null when any phase with tokens lacks the figure", async () => {
+			await addItem(1);
+			await addUsage(1, 0, usage);
+			await addUsage(1, 1, {
+				...usage,
+				cacheWriteTokens: 10,
+				cacheReadTokens: 20,
+			});
+
+			expect(await figures()).toEqual([[null, null]]);
+		});
+
+		it("ignores a phase that has only active time", async () => {
+			await addItem(1);
+			await addUsage(1, 0, { ...usage, tokensUp: 0, tokensDown: 0 });
+			await addUsage(1, 1, {
+				...usage,
+				cacheWriteTokens: 10,
+				cacheReadTokens: 20,
+			});
+
+			expect(await figures()).toEqual([[10, 20]]);
+		});
+
+		it("sorts by each figure with nulls last either way", async () => {
+			for (const id of [1, 2, 3]) await addItem(id);
+			await addUsage(1, 0, {
+				...usage,
+				cacheWriteTokens: 10,
+				cacheReadTokens: 90,
+			});
+			await addUsage(2, 0, {
+				...usage,
+				cacheWriteTokens: 20,
+				cacheReadTokens: 80,
+			});
+			await addUsage(3, 0, usage);
+			const ids = async (sort: ItemUsageSort) =>
+				(await listItemUsageSummaries(orm, { sort })).map((row) => row.id);
+
+			expect(await ids({ field: "cacheWrite", direction: "desc" })).toEqual([
+				2, 1, 3,
+			]);
+			expect(await ids({ field: "cacheWrite", direction: "asc" })).toEqual([
+				1, 2, 3,
+			]);
+			expect(await ids({ field: "cacheRead", direction: "desc" })).toEqual([
+				1, 2, 3,
+			]);
+			expect(await ids({ field: "cacheRead", direction: "asc" })).toEqual([
+				2, 1, 3,
+			]);
 		});
 	});
 
@@ -206,7 +294,8 @@ describe("listItemUsageSummaries", () => {
 
 			expect(await ids({ field: "phases", direction: "desc" })).toEqual([1, 2]);
 			expect(await ids({ field: "active", direction: "desc" })).toEqual([1, 2]);
-			expect(await ids({ field: "tokens", direction: "desc" })).toEqual([2, 1]);
+			expect(await ids({ field: "input", direction: "desc" })).toEqual([2, 1]);
+			expect(await ids({ field: "output", direction: "desc" })).toEqual([2, 1]);
 			expect(await ids({ field: "peakContext", direction: "desc" })).toEqual([
 				1, 2,
 			]);
@@ -219,7 +308,7 @@ describe("listItemUsageSummaries", () => {
 			await seed();
 
 			expect(await ids({ field: "phases", direction: "asc" })).toEqual([2, 1]);
-			expect(await ids({ field: "tokens", direction: "asc" })).toEqual([1, 2]);
+			expect(await ids({ field: "output", direction: "asc" })).toEqual([1, 2]);
 			expect(await ids({ field: "lastPhase", direction: "asc" })).toEqual([
 				1, 2,
 			]);

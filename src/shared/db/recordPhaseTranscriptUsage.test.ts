@@ -98,6 +98,87 @@ describe("recordPhaseTranscriptUsage", () => {
 		]);
 	});
 
+	describe("cached tokens", () => {
+		const cached = (messageId: string, write: number, read: number) => ({
+			...response(messageId, 100, 20),
+			cacheCreationTokens: write,
+			cacheReadTokens: read,
+		});
+
+		it("accumulates cache writes and reads across calls", async () => {
+			await recordPhaseTranscriptUsage(orm, 1, 0, [cached("msg_a", 500, 9000)]);
+			await recordPhaseTranscriptUsage(orm, 1, 0, [
+				cached("msg_a", 500, 9000),
+				cached("msg_b", 0, 1000),
+			]);
+
+			expect(await rows()).toMatchObject([
+				{ cacheWriteTokens: 500, cacheReadTokens: 10_000 },
+			]);
+		});
+
+		it("records a response with only cached tokens and adds to it", async () => {
+			await recordPhaseTranscriptUsage(orm, 1, 0, [
+				{ ...cached("msg_a", 0, 9000), inputTokens: 0, outputTokens: 0 },
+			]);
+			await recordPhaseTranscriptUsage(orm, 1, 0, [cached("msg_b", 5, 1000)]);
+
+			expect(await rows()).toMatchObject([
+				{
+					tokensUp: 20,
+					tokensDown: 100,
+					cacheWriteTokens: 5,
+					cacheReadTokens: 10_000,
+				},
+			]);
+		});
+
+		it("records zero when the responses reported no cached tokens", async () => {
+			await recordPhaseTranscriptUsage(orm, 1, 0, [cached("msg_a", 0, 0)]);
+
+			expect(await rows()).toMatchObject([
+				{ cacheWriteTokens: 0, cacheReadTokens: 0 },
+			]);
+		});
+
+		it("keeps cache writes null when the harness never reports them", async () => {
+			const codex = { ...response("codex:a", 100, 20), cacheReadTokens: 700 };
+			await recordPhaseTranscriptUsage(orm, 1, 0, [codex]);
+			await recordPhaseTranscriptUsage(orm, 1, 0, [cached("msg_b", 5, 300)]);
+
+			expect(await rows()).toMatchObject([
+				{ cacheWriteTokens: null, cacheReadTokens: 1000 },
+			]);
+		});
+
+		it("keeps null on a phase whose earlier tokens lack the figures", async () => {
+			await orm
+				.insert(phaseUsage)
+				.values({ itemId: 1, phaseIdx: 0, tokensUp: 1, tokensDown: 2 });
+
+			await recordPhaseTranscriptUsage(orm, 1, 0, [cached("msg_a", 500, 9000)]);
+
+			expect(await rows()).toMatchObject([
+				{
+					tokensUp: 21,
+					tokensDown: 102,
+					cacheWriteTokens: null,
+					cacheReadTokens: null,
+				},
+			]);
+		});
+
+		it("records onto a phase that only had active time", async () => {
+			await recordPhaseActiveMs(orm, 1, 0, 1000);
+
+			await recordPhaseTranscriptUsage(orm, 1, 0, [cached("msg_a", 500, 9000)]);
+
+			expect(await rows()).toMatchObject([
+				{ activeMs: 1000, cacheWriteTokens: 500, cacheReadTokens: 9000 },
+			]);
+		});
+	});
+
 	it("returns a zero delta for an empty response list", async () => {
 		expect(await recordPhaseTranscriptUsage(orm, 1, 0, [])).toEqual({
 			tokensUp: 0,

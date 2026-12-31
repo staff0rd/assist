@@ -16,6 +16,8 @@ export const phaseUsage = pgTable(
 		tokensDown: bigint("tokens_down", { mode: "number" }).notNull().default(0),
 		activeMs: bigint("active_ms", { mode: "number" }).notNull().default(0),
 		peakContextPct: doublePrecision("peak_context_pct").notNull().default(0),
+		cacheWriteTokens: bigint("cache_write_tokens", { mode: "number" }),
+		cacheReadTokens: bigint("cache_read_tokens", { mode: "number" }),
 		lastTotalIn: bigint("last_total_in", { mode: "number" }),
 		lastTotalOut: bigint("last_total_out", { mode: "number" }),
 		claudeSessionId: text("claude_session_id"),

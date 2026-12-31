@@ -1,13 +1,10 @@
-import { sql } from "drizzle-orm";
+import { addPhaseTokens } from "./addPhaseTokens";
 import type { Db } from "./Db";
-import { phaseUsage, phaseUsageMessages } from "./schema";
+import { phaseUsageMessages } from "./schema";
+import { type ResponseTokens, sumResponseUsage } from "./sumResponseUsage";
 
-export type ResponseUsage = {
+export type ResponseUsage = ResponseTokens & {
 	messageId: string;
-	inputTokens: number;
-	outputTokens: number;
-	cacheCreationTokens?: number;
-	cacheReadTokens?: number;
 	timestampMs?: number;
 };
 
@@ -29,26 +26,15 @@ export async function recordPhaseTranscriptUsage(
 			.onConflictDoNothing()
 			.returning({ messageId: phaseUsageMessages.messageId });
 
-		let tokensUp = 0;
-		let tokensDown = 0;
-		for (const { messageId } of inserted) {
-			const r = byId.get(messageId);
-			if (!r) continue;
-			tokensUp += r.outputTokens;
-			tokensDown += r.inputTokens;
-		}
-		if (tokensUp <= 0 && tokensDown <= 0) return { tokensUp: 0, tokensDown: 0 };
+		const claimed = new Set(inserted.map((row) => row.messageId));
+		const totals = sumResponseUsage(
+			unique.filter((r) => claimed.has(r.messageId)),
+		);
+		const { tokensUp, tokensDown, cacheWriteTokens, cacheReadTokens } = totals;
+		if (!tokensUp && !tokensDown && !cacheWriteTokens && !cacheReadTokens)
+			return { tokensUp: 0, tokensDown: 0 };
 
-		await tx
-			.insert(phaseUsage)
-			.values({ itemId, phaseIdx, tokensUp, tokensDown })
-			.onConflictDoUpdate({
-				target: [phaseUsage.itemId, phaseUsage.phaseIdx],
-				set: {
-					tokensUp: sql`${phaseUsage.tokensUp} + ${tokensUp}`,
-					tokensDown: sql`${phaseUsage.tokensDown} + ${tokensDown}`,
-				},
-			});
+		await addPhaseTokens(tx, itemId, phaseIdx, totals);
 		return { tokensUp, tokensDown };
 	});
 }

@@ -18,6 +18,8 @@ const base: UsageItemRow = {
 	recordedPhases: 2,
 	tokensUp: 1_000_000,
 	tokensDown: 20_000,
+	cacheWriteTokens: 3_900_000,
+	cacheReadTokens: 61_500_000,
 	activeMs: 600_000,
 	peakContextPct: 10,
 	lastPhaseAt: "2026-09-01T00:00:00.000Z",
@@ -76,6 +78,42 @@ describe("UsageItemsTable", () => {
 		expect(screen.getByText("—")).toBeTruthy();
 	});
 
+	describe("the token columns", () => {
+		const cells = () =>
+			screen
+				.getAllByRole("cell")
+				.slice(4, 8)
+				.map((cell) => cell.textContent);
+
+		it("shows input, cache write, cache read and output in that order", () => {
+			renderTable([base]);
+
+			expect(
+				screen
+					.getAllByRole("columnheader")
+					.slice(4, 8)
+					.map((header) => header.textContent),
+			).toEqual(["Input", "Cache write", "Cache read", "Output"]);
+			expect(cells()).toEqual(["20.0k", "3.9M", "61.5M", "1.0M"]);
+		});
+
+		it("tells an unrecorded cache figure from a recorded zero", () => {
+			renderTable([{ ...base, cacheWriteTokens: null, cacheReadTokens: 0 }]);
+
+			expect(cells()).toEqual(["20.0k", "—", "0", "1.0M"]);
+		});
+
+		it("explains each column in a tooltip", async () => {
+			renderTable([base]);
+
+			fireEvent.mouseOver(screen.getByText("Cache write"));
+
+			expect((await screen.findByRole("tooltip")).textContent).toBe(
+				"Input tokens written to the prompt cache.",
+			);
+		});
+	});
+
 	describe("an item that is not done", () => {
 		it("reads as running and marks its totals partial", () => {
 			renderTable([
@@ -118,16 +156,23 @@ describe("UsageItemsTable", () => {
 			renderTable([base]);
 
 			expect(ariaSort("Last phase")).toBe("descending");
-			expect(ariaSort("Tokens")).toBeNull();
+			expect(ariaSort("Input")).toBeNull();
 		});
 
 		it("reports the field behind a clicked header", () => {
 			const onSort = renderTable([base]);
 
-			fireEvent.click(screen.getByText("Tokens"));
+			for (const label of ["Input", "Cache write", "Cache read", "Output"])
+				fireEvent.click(screen.getByText(label));
 			fireEvent.click(screen.getByText("Peak ctx"));
 
-			expect(onSort.mock.calls).toEqual([["tokens"], ["peakContext"]]);
+			expect(onSort.mock.calls).toEqual([
+				["input"],
+				["cacheWrite"],
+				["cacheRead"],
+				["output"],
+				["peakContext"],
+			]);
 		});
 
 		it("leaves the descriptive columns unsorted", () => {

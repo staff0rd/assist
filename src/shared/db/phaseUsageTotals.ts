@@ -1,6 +1,13 @@
-import { sql } from "drizzle-orm";
+import { type Column, sql } from "drizzle-orm";
 import type { Db } from "./Db";
+import { phaseHasTokens } from "./phaseHasTokens";
 import { phaseUsage } from "./schema";
+
+function sumIfComplete(column: Column) {
+	return sql<
+		number | null
+	>`case when bool_or(${phaseHasTokens()} and ${column} is null) then null else sum(${column}) end::bigint`;
+}
 
 export function phaseUsageTotals(orm: Db) {
 	return orm
@@ -12,6 +19,12 @@ export function phaseUsageTotals(orm: Db) {
 			),
 			tokensDown: sql<number>`sum(${phaseUsage.tokensDown})::bigint`.as(
 				"total_tokens_down",
+			),
+			cacheWriteTokens: sumIfComplete(phaseUsage.cacheWriteTokens).as(
+				"total_cache_write_tokens",
+			),
+			cacheReadTokens: sumIfComplete(phaseUsage.cacheReadTokens).as(
+				"total_cache_read_tokens",
 			),
 			activeMs: sql<number>`sum(${phaseUsage.activeMs})::bigint`.as(
 				"total_active_ms",

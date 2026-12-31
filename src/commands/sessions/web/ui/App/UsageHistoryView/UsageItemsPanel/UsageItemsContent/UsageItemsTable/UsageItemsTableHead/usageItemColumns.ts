@@ -18,7 +18,31 @@ export const usageItemColumns: UsageItemColumn[] = [
 		tooltip:
 			"Accumulated active time across the item's phases — not wall clock.",
 	},
-	{ label: "Tokens", sort: "tokens", numeric: true },
+	{
+		label: "Input",
+		sort: "input",
+		numeric: true,
+		tooltip: "Uncached input tokens.",
+	},
+	{
+		label: "Cache write",
+		sort: "cacheWrite",
+		numeric: true,
+		tooltip: "Input tokens written to the prompt cache.",
+	},
+	{
+		label: "Cache read",
+		sort: "cacheRead",
+		numeric: true,
+		tooltip:
+			"Input tokens served from the prompt cache, billed at a fraction of the input rate.",
+	},
+	{
+		label: "Output",
+		sort: "output",
+		numeric: true,
+		tooltip: "Output tokens generated.",
+	},
 	{
 		label: "Peak ctx",
 		sort: "peakContext",
