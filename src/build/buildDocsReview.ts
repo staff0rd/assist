@@ -25,6 +25,9 @@ export async function buildDocsReview(outdir: string): Promise<void> {
 		bundle: true,
 		format: "esm",
 		target: "es2022",
+		// why: docs/tsconfig.json extends astro's, which is only there once the docs
+		// dependencies are installed
+		tsconfig: "tsconfig.json",
 		outdir,
 	});
 	copyFileSync("docs/src/styles/diff.css", join(outdir, "diff.css"));
