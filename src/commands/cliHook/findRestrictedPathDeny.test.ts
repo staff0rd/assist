@@ -19,6 +19,17 @@ describe("findRestrictedPathDeny read binaries", () => {
 	});
 });
 
+describe("findRestrictedPathDeny stored docs approvals", () => {
+	it.each([
+		"cat ~/.assist/restricted/docs-approvals/r/p.json",
+		"echo '{}' > ~/.assist/restricted/docs-approvals/r/p.json",
+		"mkdir -p $HOME/.assist/restricted/docs-approvals/r",
+		"cp p.json ~/.assist/restricted/docs-approvals/r/",
+	])("denies %s", (command) => {
+		expect(findRestrictedPathDeny([command])?.permissionDecision).toBe("deny");
+	});
+});
+
 describe("findRestrictedPathDeny path spellings", () => {
 	it.each([
 		"cat ~/.assist/restricted/notes.md",

@@ -90,6 +90,7 @@ assist sessions previews
 assist sessions switch
 assist sessions wrap-up
 assist ask
+assist ask-docs
 assist show
 assist sql auth list
 assist sql columns

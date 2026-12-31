@@ -35,6 +35,10 @@ export function decisionFor(
 			`--answer only applies to a question form; this preview is ${preview.kind ?? "pr"}`,
 		);
 	if (picked === 0) throw new Error("Pass --approve [note] or --reject [note]");
+	if (preview.docsApproval && options.approve)
+		throw new Error(
+			"Only the user can approve docs pages, in the session's preview pane",
+		);
 	if (preview.kind === "check") return checkDecision(options);
 	return reviewDecision(preview, options);
 }

@@ -7,6 +7,7 @@ import { PushFailedError } from "./PushFailedError";
 import { shouldPull } from "./shouldPull";
 import { refuseLockedDocs } from "./refuseLockedDocs";
 import { refuseLockedSchema } from "./refuseLockedSchema";
+import { refuseUnapprovedDocs } from "./refuseUnapprovedDocs";
 import { commitStaged } from "./commitStaged";
 import { moveOffPlaceholder } from "./moveOffPlaceholder";
 import { stageFiles } from "./stageFiles";
@@ -29,6 +30,7 @@ export async function execCommit(
 		abortOnConflicts(files, pulled, merging);
 		if (files.length > 0) stageFiles(files);
 		await refuseLockedDocs();
+		refuseUnapprovedDocs(config);
 		await refuseLockedSchema();
 		const sha = commitStaged(message);
 		console.log(`Committed: ${sha}`);

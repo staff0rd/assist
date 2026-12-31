@@ -11,7 +11,8 @@ export function yoloApprovePreview(
 	session: Session,
 	preview: PrPreview,
 ): boolean {
-	if (!preview.canStart || !sessionYolo(session)) return false;
+	if (!preview.canStart && !preview.docsApproval) return false;
+	if (!sessionYolo(session)) return false;
 	daemonLog(
 		`pr-preview yolo approve: id=${session.id} requestId=${preview.requestId} autoStart=${session.autoApprove === true}`,
 	);

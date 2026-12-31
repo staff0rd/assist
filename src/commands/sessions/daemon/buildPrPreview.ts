@@ -1,3 +1,4 @@
+import { docsApprovalSchema } from "../../docsApproval/docsApprovalSchema";
 import { newSessionDetailsSchema } from "../shared/newSessionDetailsSchema";
 import type { PrPreview, PreviewKind } from "../shared/SessionInfoBase";
 import { toAttachments } from "../shared/toAttachments";
@@ -37,5 +38,9 @@ export function buildPrPreview(
 		metadata: parsePreviewMetadata(d.metadata),
 		screenshots: toAttachments(d.screenshots),
 		locateComments: d.locateComments === true ? true : undefined,
+		docsApproval:
+			kind === "ask"
+				? docsApprovalSchema.safeParse(d.docsApproval).data
+				: undefined,
 	};
 }

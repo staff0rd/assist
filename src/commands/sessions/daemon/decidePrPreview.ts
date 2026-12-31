@@ -9,6 +9,7 @@ import { refusesDecision } from "./refusesDecision";
 import { removeOpenPreview } from "./removeOpenPreview";
 import { settleNewSessionSettings } from "./settleNewSessionSettings";
 import { withAutoStart } from "./withAutoStart";
+import { withDocsApproval } from "./withDocsApproval";
 
 type Msg = Record<string, unknown>;
 
@@ -33,13 +34,14 @@ export function decidePrPreview(
 		notify();
 		return;
 	}
-	const d = withAutoStart(session, entry.preview, received);
-	if (refusesDecision(entry.preview, d)) {
+	const started = withAutoStart(session, entry.preview, received);
+	if (refusesDecision(entry.preview, started)) {
 		daemonLog(
 			`pr-decision refused: id=${id} requestId=${requestId} only the user can answer a browser request`,
 		);
 		return;
 	}
+	const d = withDocsApproval(entry.preview, started);
 	logPrDecision(id, requestId, d);
 	settleNewSessionSettings(session, entry.preview, d);
 	recordPaneEcho(session, entry.preview, d);

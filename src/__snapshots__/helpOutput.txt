@@ -130,6 +130,10 @@ Commands:
   ask [options]                          Open markdown in the session's web preview pane for the
                                          user to approve or reject, with inline comments, and wait
                                          for the decision; prints it outside a web session
+  ask-docs [options]                     Ask the user to approve every changed page matching
+                                         docs.requireApproval, in the session's web preview pane, so
+                                         assist commit accepts them; editing a page afterwards means
+                                         asking again
   ask-question [options]                 Ask the AskUserQuestion questions in the session's web
                                          preview pane and wait for the answers; prints the same
                                          result text as the built-in tool
@@ -307,10 +311,11 @@ Options:
   -h, --help   display help for command
 
 Config:
-  assist config set commit.conventional true   # enforce conventional commit message format
-  assist config set commit.pull true           # pull before committing
-  assist config set commit.push true           # push after committing
-  assist config set commit.expectedBranch main # warn when committing off this branch
+  assist config set commit.conventional true             # enforce conventional commit message format
+  assist config set commit.pull true                     # pull before committing
+  assist config set commit.push true                     # push after committing
+  assist config set commit.expectedBranch main           # warn when committing off this branch
+  assist config set docs.requireApproval "docs/guide/**" # globs, from the repo root, of pages 'assist commit' refuses until the user approves their exact content with 'assist ask-docs' (default: unset, no check)
 
 === assist config --help
 Usage: assist config [options] [command]
@@ -4240,6 +4245,21 @@ Options:
   --title <title>      Pane title
   --body <markdown|->  Markdown to review, or - for stdin
   -h, --help           display help for command
+
+=== assist ask-docs --help
+Usage: assist ask-docs [options]
+
+Ask the user to approve every changed page matching docs.requireApproval, in the session's web
+preview pane, so assist commit accepts them; editing a page afterwards means asking again
+
+Options:
+  --title <title>      Pane title
+  --body <markdown|->  Markdown to show above the list of changed pages, such as their preview
+                       links, or - for stdin
+  -h, --help           display help for command
+
+Config:
+  assist config set docs.requireApproval "docs/guide/**" # globs, from the repo root, of pages 'assist commit' refuses until the user approves their exact content with 'assist ask-docs' (default: unset, no check)
 
 === assist ask-question --help
 Usage: assist ask-question [options]

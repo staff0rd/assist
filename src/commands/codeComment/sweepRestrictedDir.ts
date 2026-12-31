@@ -16,7 +16,8 @@ export function sweepRestrictedDir(dir = getRestrictedDir()): void {
 	for (const entry of entries) {
 		const path = join(dir, entry);
 		try {
-			if (statSync(path).mtimeMs < cutoff) unlinkSync(path);
+			const stat = statSync(path);
+			if (stat.isFile() && stat.mtimeMs < cutoff) unlinkSync(path);
 		} catch {
 			continue;
 		}

@@ -38,6 +38,18 @@ describe("decisionFor", () => {
 		});
 	});
 
+	it("rejects but never approves docs pages", () => {
+		const docs = {
+			...preview("ask"),
+			docsApproval: {
+				repo: "/r/.git",
+				pages: [{ path: "a.md", change: "added" as const, content: "1" }],
+			},
+		};
+		expect(() => decisionFor(docs, { approve: true })).toThrow("Only the user");
+		expect(decisionFor(docs, { reject: "no" }).decision).toBe("reject");
+	});
+
 	it("rejects a backlog proposal with a reason", () => {
 		expect(decisionFor(preview("backlog-item"), { reject: "no" })).toEqual({
 			decision: "reject",

@@ -117,6 +117,7 @@ const assistConfigShape = {
 	docs: z
 		.strictObject({
 			refreshAfter: z.number().int().positive().optional(),
+			requireApproval: z.array(z.string().min(1)).optional(),
 		})
 		.optional(),
 	extension: z

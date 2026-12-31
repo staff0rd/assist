@@ -1,3 +1,4 @@
+import type { DocsApproval } from "../../docsApproval/docsApprovalSchema";
 import type { RefineCriterionUpdate } from "./RefineCriterionUpdate";
 import type { Activity } from "../../../shared/emitActivity";
 import type { HarnessKind } from "../../../shared/harnesses";
@@ -79,6 +80,7 @@ export type PrPreview = {
 	screenshots?: PreviewAttachment[];
 	refineUpdates?: RefineCriterionUpdate[];
 	locateComments?: boolean;
+	docsApproval?: DocsApproval;
 };
 
 export type BrowserPrompt = { wants: string; since: number };

@@ -50,6 +50,8 @@ const SCHEMA = "src/shared/db/schema.ts";
 const DOCS = "docs/src/content/docs/guide.md";
 const RESTRICTED = "/home/me/.assist/restricted/secret.json";
 
+const DOCS_APPROVAL = RESTRICTED.replace("secret", "docs-approvals/r/p");
+
 type Vocabulary = {
 	write: (path: string, text: string) => NativeToolCall;
 	read: (path: string) => NativeToolCall;
@@ -207,6 +209,15 @@ describe.each(harnesses)("%s enforcement", (harness, adapter, native) => {
 			identity(harness),
 		);
 		expect(decision?.permissionDecisionReason).toContain(".assist/restricted");
+	});
+
+	it.each([
+		["reading", () => native.read(DOCS_APPROVAL)],
+		["writing", () => native.write(DOCS_APPROVAL, "{}")],
+		["a command writing", () => native.shell(`echo {} > ${DOCS_APPROVAL}`)],
+	])("denies %s a stored docs approval", async (_name, call) => {
+		const decision = await decide(adapter, call(), identity(harness));
+		expect(decision?.permissionDecision).toBe("deny");
 	});
 
 	it("denies a compound command that writes the schema", async () => {

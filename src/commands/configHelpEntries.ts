@@ -15,6 +15,7 @@ import { complexityConfigHelp } from "./complexity/complexityConfigHelp";
 import { configConfigHelp } from "./config/configConfigHelp";
 import { denyConfigHelp } from "./deny/denyConfigHelp";
 import { devlogConfigHelp } from "./devlog/devlogConfigHelp";
+import { docsApprovalConfigHelp } from "./docsApproval/docsApprovalConfigHelp";
 import { dotnetConfigHelp } from "./dotnet/dotnetConfigHelp";
 import { jiraConfigHelp } from "./jira/jiraConfigHelp";
 import { litellmConfigHelp } from "./litellm/litellmConfigHelp";
@@ -57,6 +58,7 @@ export const configHelpEntries: ConfigHelpEntry[] = [
 	...configConfigHelp,
 	...denyConfigHelp,
 	...devlogConfigHelp,
+	...docsApprovalConfigHelp,
 	...dotnetConfigHelp,
 	...harnessConfigHelp,
 	...harnessDefaultsConfigHelp,

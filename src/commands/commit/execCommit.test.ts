@@ -8,6 +8,7 @@ import { PushFailedError } from "./PushFailedError";
 import { abortOnConflicts } from "./abortOnConflicts";
 import { commitStaged } from "./commitStaged";
 import { pullKeepingIndex } from "./pullKeepingIndex";
+import { refuseUnapprovedDocs } from "./refuseUnapprovedDocs";
 import { shouldPull } from "./shouldPull";
 
 vi.mock("../../shared/db/recordSessionRefs", () => ({
@@ -23,6 +24,7 @@ vi.mock("./shouldPull", () => ({ shouldPull: vi.fn(() => false) }));
 vi.mock("./pullKeepingIndex", () => ({ pullKeepingIndex: vi.fn() }));
 vi.mock("./abortOnConflicts", () => ({ abortOnConflicts: vi.fn() }));
 vi.mock("./refuseLockedDocs", () => ({ refuseLockedDocs: vi.fn() }));
+vi.mock("./refuseUnapprovedDocs", () => ({ refuseUnapprovedDocs: vi.fn() }));
 vi.mock("./refuseLockedSchema", () => ({ refuseLockedSchema: vi.fn() }));
 vi.mock("./commitStaged", () => ({ commitStaged: vi.fn(() => "65888b3") }));
 vi.mock("./collectCommitRefs", () => ({
@@ -84,6 +86,19 @@ describe("execCommit", () => {
 		expect(console.error).toHaveBeenCalledWith(
 			"Warning: the commit was not recorded on item a1715: db down",
 		);
+	});
+
+	it("commits and pushes nothing when docs pages are unapproved", async () => {
+		vi.mocked(refuseUnapprovedDocs).mockImplementationOnce(() => {
+			throw new Error("exit 1");
+		});
+
+		await execCommit([], "docs: guide", config);
+
+		expect(refuseUnapprovedDocs).toHaveBeenCalledWith(config);
+		expect(commitStaged).not.toHaveBeenCalled();
+		expect(pushMock).not.toHaveBeenCalled();
+		expect(process.exit).toHaveBeenCalledWith(1);
 	});
 
 	it("moves off the worktree placeholder before committing", async () => {

@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { configHelp } from "../shared/configHelp";
 import { internalCommand } from "../shared/internalCommand";
+import { docsApprovalConfigHelp } from "./docsApproval/docsApprovalConfigHelp";
 import { rootConfigHelp } from "./rootConfigHelp";
 import { lazyAction } from "../shared/lazyAction";
 
@@ -25,5 +26,8 @@ export function registerCommit(program: Command): void {
 		.action(lazyAction(() => import("./commit"), "commit"));
 
 	internalCommand(commitCommand, "/commit");
-	configHelp(commitCommand, rootConfigHelp.commit);
+	configHelp(commitCommand, [
+		...rootConfigHelp.commit,
+		...docsApprovalConfigHelp,
+	]);
 }

@@ -4,6 +4,7 @@ import { registerActivity } from "./commands/registerActivity";
 import { registerAdvise } from "./commands/registerAdvise";
 import { registerAsk } from "./commands/registerAsk";
 import { registerAskCheck } from "./commands/registerAskCheck";
+import { registerAskDocs } from "./commands/registerAskDocs";
 import { registerAskDesign } from "./commands/registerAskDesign";
 import { registerAskQuestion } from "./commands/registerAskQuestion";
 import { registerBackup } from "./commands/registerBackup";
@@ -115,6 +116,7 @@ export const programRegistrars: ((program: Command) => void)[] = [
 	registerSeq,
 	registerShow,
 	registerAsk,
+	registerAskDocs,
 	registerAskQuestion,
 	registerAskCheck,
 	registerAskDesign,
