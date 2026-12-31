@@ -4,12 +4,15 @@ import type { RunConfig } from "../../../shared/types";
 const mocks = vi.hoisted(() => ({
 	platform: vi.fn(),
 	ensureRunServe: vi.fn(),
+	report: vi.fn(),
 }));
 
 vi.mock("../../../lib/detectPlatform", () => ({
 	detectPlatform: mocks.platform,
 }));
 vi.mock("./ensureRunServe", () => ({ ensureRunServe: mocks.ensureRunServe }));
+
+vi.mock("./reportTailscaleUrl", () => ({ reportTailscaleUrl: mocks.report }));
 
 import { prepareTailscaleServe } from "./prepareTailscaleServe";
 import { ServeRefusalError } from "./ServeRefusalError";
@@ -29,6 +32,7 @@ beforeEach(() => {
 	mocks.ensureRunServe
 		.mockReset()
 		.mockResolvedValue({ url: "http://pc.ts.net:4173" });
+	mocks.report.mockReset();
 	printed = [];
 	const print = (line: string) => void printed.push(line);
 	vi.spyOn(console, "log").mockImplementation(print);
@@ -50,6 +54,20 @@ describe("prepareTailscaleServe", () => {
 		expect(printed.join("\n")).toContain(
 			"http://pc.ts.net:4173/swagger, served from port 4174",
 		);
+	});
+
+	it("reports the confirmed address for its session only", async () => {
+		await prepareTailscaleServe(ENTRY);
+		expect(mocks.report).not.toHaveBeenCalled();
+
+		await prepareTailscaleServe(ENTRY, "7");
+		expect(mocks.report).toHaveBeenCalledWith("7", "http://pc.ts.net:4173");
+	});
+
+	it("reports nothing without a link", async () => {
+		mocks.ensureRunServe.mockResolvedValue({ unavailable: "off" });
+		await prepareTailscaleServe(ENTRY, "7");
+		expect(mocks.report).not.toHaveBeenCalled();
 	});
 
 	it.each(["wsl", "macos", "linux", "windows"])(

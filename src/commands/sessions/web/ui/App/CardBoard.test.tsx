@@ -193,6 +193,23 @@ describe("CardBoard", () => {
 		expect(screen.getByTestId("server-log").textContent).toBe("log: srv");
 	});
 
+	it("links the server pill to the Tailscale address", () => {
+		renderBoard([
+			makeSessionInfo({
+				id: "srv",
+				commandType: "run",
+				server: true,
+				runName: "docs:preview",
+				port: 4174,
+				tailscaleUrl: "http://deskt0p.tail1.ts.net:4173",
+			}),
+		]);
+
+		expect(
+			screen.getByRole("link", { name: "deskt0p:4173" }).getAttribute("href"),
+		).toBe("http://deskt0p.tail1.ts.net:4173");
+	});
+
 	it("offers restart on an exited server", () => {
 		const socket = renderBoard([
 			makeSessionInfo({

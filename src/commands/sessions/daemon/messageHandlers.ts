@@ -32,6 +32,7 @@ import { handleSessionQueued } from "./handleSessionQueued";
 import { handleSessionYolo } from "./handleSessionYolo";
 import { handleSetStatus } from "./handleSetStatus";
 import { handleSubscribeLogs } from "./handleSubscribeLogs";
+import { handleTailscaleUrl } from "./handleTailscaleUrl";
 import { inboxHandlers } from "./inbox/inboxHandlers";
 import { handleSwitchSession } from "./handleSwitchSession";
 import { handleUserActivity } from "./handleUserActivity";
@@ -108,6 +109,7 @@ export const messageHandlers: Record<string, Handler> = {
 	"verify-started": routed((client, m, d) =>
 		m.trackers.verify.start(client, d.sessionId as string),
 	),
+	"tailscale-url": handleTailscaleUrl,
 	...browserPromptHandlers,
 	"session-yolo": handleSessionYolo,
 	"session-live": handleSessionLive,

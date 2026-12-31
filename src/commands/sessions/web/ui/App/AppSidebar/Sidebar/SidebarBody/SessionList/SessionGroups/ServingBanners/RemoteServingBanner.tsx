@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { PortLink } from "../../../../../PortLink";
+import { serverLabel } from "../../../../../serverLabel";
 import { repoLabel } from "../../../../../../repoLabel";
 import type { SessionInfo } from "../../../../../../../types";
 
@@ -35,7 +36,7 @@ export function RemoteServingBanner({
 }) {
 	const repo = repoLabel(serving.cwd);
 	const rest = repo ? ` · ${repo} · ${serving.name}` : ` · ${serving.name}`;
-	const title = `${serving.port ? `serving :${serving.port}` : "serving"}${rest}`;
+	const title = `${serving.port ? `serving ${serverLabel(serving)}` : "serving"}${rest}`;
 	return (
 		<Box sx={bannerSx}>
 			<Typography variant="caption" title={title} sx={labelSx}>
@@ -43,12 +44,7 @@ export function RemoteServingBanner({
 				{serving.port ? (
 					<>
 						{" "}
-						<PortLink
-							port={serving.port}
-							node={serving.node}
-							protocol={serving.protocol}
-							urlPath={serving.urlPath}
-						/>
+						<PortLink session={serving} />
 					</>
 				) : null}
 				{rest}

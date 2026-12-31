@@ -2,16 +2,20 @@ import chalk from "chalk";
 import { detectPlatform } from "../../../lib/detectPlatform";
 import type { RunConfig } from "../../../shared/types";
 import { ensureRunServe } from "./ensureRunServe";
+import { reportTailscaleUrl } from "./reportTailscaleUrl";
 import { requireDistinctPorts } from "./requireDistinctPorts";
 import { ServeRefusalError } from "./ServeRefusalError";
 
-export async function prepareTailscaleServe({
-	name,
-	port: listenPort,
-	protocol = "http",
-	path = "",
-	tailscale,
-}: RunConfig): Promise<void> {
+export async function prepareTailscaleServe(
+	{
+		name,
+		port: listenPort,
+		protocol = "http",
+		path = "",
+		tailscale,
+	}: RunConfig,
+	sessionId?: string,
+): Promise<void> {
 	if (!tailscale) return;
 	const suffix = path && !path.startsWith("/") ? `/${path}` : path;
 	try {
@@ -28,6 +32,7 @@ export async function prepareTailscaleServe({
 					`Tailscale link: ${result.url}${suffix}, served from port ${port}`,
 				),
 			);
+			if (sessionId) await reportTailscaleUrl(sessionId, result.url);
 			return;
 		}
 		const reason = result.unavailable.replace(/\.$/, "");

@@ -50,6 +50,7 @@ describe("restoring a run session", () => {
 
 		expect(spawnRun).toHaveBeenCalledWith({
 			name: "dev",
+			sessionId: "7",
 			args: ["--watch"],
 			cwd: "/repo",
 		});

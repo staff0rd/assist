@@ -53,6 +53,8 @@ describe("retrySession", () => {
 		expect(spawnPtyMock).toHaveBeenCalledWith(
 			["assist", "run", "build", "--watch"],
 			"/home/user/repo",
+			undefined,
+			{ ASSIST_RUN_SESSION_ID: "1" },
 		);
 		expect(session.status).toBe("running");
 		expect(session.scrollback).toBe("");
@@ -108,6 +110,8 @@ describe("retrySession", () => {
 		expect(spawnPtyMock).toHaveBeenCalledWith(
 			["assist", "run", "start:dev"],
 			"/home/user/repo",
+			undefined,
+			{ ASSIST_RUN_SESSION_ID: "1" },
 		);
 		expect(session.status).toBe("running");
 		killSpy.mockRestore();

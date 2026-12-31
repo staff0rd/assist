@@ -99,6 +99,7 @@ export type SessionInfoBase = SdkViewState & {
 	port?: number;
 	protocol?: "http" | "https";
 	urlPath?: string;
+	tailscaleUrl?: string;
 	remoteOrigin?: string;
 	assistArgs?: string[];
 	cwd?: string;

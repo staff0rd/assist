@@ -29,7 +29,12 @@ export function restoreServerRun(
 		);
 	const { pty, pendingStart } = startOrHoldPty(
 		() =>
-			spawnRun({ name: runName, args: persisted.runArgs, cwd: persisted.cwd }),
+			spawnRun({
+				name: runName,
+				sessionId: id,
+				args: persisted.runArgs,
+				cwd: persisted.cwd,
+			}),
 		holder !== undefined,
 	);
 	return {

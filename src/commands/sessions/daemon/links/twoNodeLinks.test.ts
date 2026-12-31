@@ -8,6 +8,7 @@ import { daemonLog } from "../daemonLog";
 import { dispatchMessage } from "../dispatchMessage";
 import { messageHandlers } from "../messageHandlers";
 import { SessionManager } from "../SessionManager";
+import type { Session } from "../types";
 import type { InProcessPeer } from "./inProcessClient";
 import { inProcessTransport } from "./inProcessTransport";
 import type { LinkSpec } from "./LinkStatus";
@@ -137,6 +138,32 @@ describe("two linked nodes", () => {
 			expect(view.lastSessions()).toEqual([
 				expect.objectContaining({ id: "1" }),
 				expect.objectContaining({ id: "pc-windows:3", node: "pc-windows" }),
+			]),
+		);
+	});
+
+	it("carries a peer server's Tailscale address once assist run reports it", async () => {
+		const mac = node("mac", [WSL]);
+		const wsl = node("pc-wsl");
+		addSession(wsl, "3");
+		const view = viewer();
+		mac.addClient(view.client);
+		mac.links.reload();
+		await vi.waitFor(() => expect(view.lastSessions()).toHaveLength(1));
+
+		(wsl.session("3") as Session).commandType = "run";
+		dispatchMessage({ send: vi.fn() }, wsl, {
+			type: "tailscale-url",
+			sessionId: "3",
+			url: "http://pc.ts.net:4173",
+		});
+
+		await vi.waitFor(() =>
+			expect(view.lastSessions()).toEqual([
+				expect.objectContaining({
+					id: "pc-wsl:3",
+					tailscaleUrl: "http://pc.ts.net:4173",
+				}),
 			]),
 		);
 	});

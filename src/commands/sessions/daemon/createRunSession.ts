@@ -22,7 +22,7 @@ export function createRunSession(
 		name: `run: ${runName}`,
 		commandType: "run",
 		...startOrHoldPty(
-			() => spawnRun({ name: runName, args: runArgs, cwd }),
+			() => spawnRun({ name: runName, sessionId: id, args: runArgs, cwd }),
 			hold,
 		),
 		runName,

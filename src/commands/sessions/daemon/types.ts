@@ -90,6 +90,8 @@ export type Session = SdkViewState & {
 	serverPort?: number;
 	serverProtocol?: "http" | "https";
 	serverPath?: string;
+	/** The address `assist run` confirmed for this launch, without the path. */
+	serverTailscaleUrl?: string;
 	serverOrigin?: string;
 	serverGroup?: string;
 	stopping?: boolean;

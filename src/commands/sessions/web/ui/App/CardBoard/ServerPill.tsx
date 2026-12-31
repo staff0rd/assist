@@ -29,12 +29,7 @@ export function ServerPill({
 					component="span"
 					sx={{ typography: "caption", fontFamily: "fontFamilyMono" }}
 				>
-					<PortLink
-						port={session.port}
-						node={session.node}
-						protocol={session.protocol}
-						urlPath={session.urlPath}
-					/>
+					<PortLink session={session} />
 				</Box>
 			) : null}
 			<ServerPillAction session={session} />

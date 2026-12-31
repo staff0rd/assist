@@ -10,16 +10,7 @@ export function ServingChip({ session }: { session: SessionInfo }) {
 	if (!isServing(session)) return null;
 	return (
 		<Box component="span" sx={sx}>
-			{session.port ? (
-				<PortLink
-					port={session.port}
-					node={session.node}
-					protocol={session.protocol}
-					urlPath={session.urlPath}
-				/>
-			) : (
-				"serving"
-			)}
+			{session.port ? <PortLink session={session} /> : "serving"}
 		</Box>
 	);
 }

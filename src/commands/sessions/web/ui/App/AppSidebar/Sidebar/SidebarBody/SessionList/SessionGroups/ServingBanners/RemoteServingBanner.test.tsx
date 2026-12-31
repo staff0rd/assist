@@ -40,6 +40,24 @@ describe("RemoteServingBanner", () => {
 		expect(screen.getByTitle("serving :5173 · repo · dev")).toBeTruthy();
 	});
 
+	it("names the Tailscale host in the label and link", () => {
+		render(
+			<RemoteServingBanner
+				serving={{
+					...serving,
+					port: 4174,
+					tailscaleUrl: "http://deskt0p.tail1.ts.net:4173",
+				}}
+				onJump={vi.fn()}
+			/>,
+		);
+
+		expect(screen.getByTitle("serving deskt0p:4173 · repo · dev")).toBeTruthy();
+		expect(
+			screen.getByRole("link", { name: "deskt0p:4173" }).getAttribute("href"),
+		).toBe("http://deskt0p.tail1.ts.net:4173");
+	});
+
 	it("shows plain serving without a link when no port is known", () => {
 		render(<RemoteServingBanner serving={serving} onJump={vi.fn()} />);
 

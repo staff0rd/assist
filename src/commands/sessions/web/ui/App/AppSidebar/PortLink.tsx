@@ -1,36 +1,25 @@
 import Link from "@mui/material/Link";
 import type { SessionInfo } from "../../types";
 import { useNodeSelectionContext } from "../../useNodeSelectionContext";
-import { portUrl } from "./portUrl";
+import { serverLabel } from "./serverLabel";
+import { serverLinkTarget } from "./serverLinkTarget";
 
-export function PortLink({
-	port,
-	node,
-	protocol,
-	urlPath,
-}: {
-	port: number;
-	node?: string;
-	protocol?: SessionInfo["protocol"];
-	urlPath?: string;
-}) {
+export function PortLink({ session }: { session: SessionInfo }) {
 	const { nodes } = useNodeSelectionContext();
-	const { url, remote } = portUrl(port, node, nodes, protocol, urlPath);
+	const { port } = session;
+	if (!port) return null;
+	const { url, title } = serverLinkTarget({ ...session, port }, nodes);
 	return (
 		<Link
 			href={url}
-			title={
-				remote
-					? `Opens ${url} on ${node}; the dev server must listen on the tailnet (e.g. --host 0.0.0.0)`
-					: url
-			}
+			title={title}
 			target="_blank"
 			rel="noopener noreferrer"
 			color="inherit"
 			onMouseDown={(e) => e.stopPropagation()}
 			onClick={(e) => e.stopPropagation()}
 		>
-			:{port}
+			{serverLabel(session)}
 		</Link>
 	);
 }

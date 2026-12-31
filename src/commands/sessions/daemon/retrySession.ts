@@ -37,7 +37,8 @@ export function retrySession(
 function respawnThunk(session: Session): (() => Session["pty"]) | null {
 	const { runName, runArgs, assistArgs, cwd } = session;
 	if (session.commandType === "run" && runName)
-		return () => spawnRun({ name: runName, args: runArgs, cwd });
+		return () =>
+			spawnRun({ name: runName, sessionId: session.id, args: runArgs, cwd });
 	if (session.commandType === "assist" && assistArgs)
 		return () => spawnAssistProcess(["assist", ...assistArgs], cwd, session.id);
 	return null;

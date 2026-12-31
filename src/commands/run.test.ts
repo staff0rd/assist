@@ -172,6 +172,19 @@ describe("run", () => {
 		exitSpy.mockRestore();
 	});
 
+	it("hides its session id from the server it starts", async () => {
+		mockFindRunConfig.mockReturnValue(sampleConfig);
+		process.env.ASSIST_RUN_SESSION_ID = "7";
+		let inherited: string | undefined = "unset";
+		mockSpawnRunCommand.mockImplementation(() => {
+			inherited = process.env.ASSIST_RUN_SESSION_ID;
+		});
+
+		await run("sample", []);
+
+		expect(inherited).toBeUndefined();
+	});
+
 	it("keeps existing not-found error behavior for a non-numeric name", async () => {
 		mockFindRunConfig.mockImplementation(() => {
 			throw new Error("process.exit(1)");

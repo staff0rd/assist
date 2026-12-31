@@ -176,4 +176,18 @@ describe("runRetry", () => {
 		expect(runRetry(map(target), "2", false, d)).toBeNull();
 		expect(retry).toHaveBeenCalledOnce();
 	});
+
+	it("drops the last launch's Tailscale address until the new one reports", () => {
+		meta.mockReturnValue({ server: true, port: 4174 });
+		const target = makeSession({
+			id: "2",
+			commandType: "run",
+			runName: "docs",
+			serverTailscaleUrl: "http://pc.ts.net:4173",
+		});
+
+		runRetry(map(target), "2", false, deps());
+
+		expect(target.serverTailscaleUrl).toBeUndefined();
+	});
 });

@@ -31,6 +31,31 @@ describe("ServingChip", () => {
 		).toBe("http://localhost:3000");
 	});
 
+	it.each([undefined, "deskt0p"])(
+		"opens the full Tailscale address with the path (node %s)",
+		(node) => {
+			render(
+				<ServingChip
+					session={{
+						...serving,
+						node,
+						port: 4174,
+						urlPath: "docs",
+						tailscaleUrl: "http://deskt0p.tail1.ts.net:4173",
+					}}
+				/>,
+			);
+
+			const link = screen.getByRole("link", { name: "deskt0p:4173" });
+			expect(link.getAttribute("href")).toBe(
+				"http://deskt0p.tail1.ts.net:4173/docs",
+			);
+			expect(link.getAttribute("title")).toBe(
+				"http://deskt0p.tail1.ts.net:4173/docs, served from port 4174",
+			);
+		},
+	);
+
 	it("shows plain serving without a link when no port is known", () => {
 		render(<ServingChip session={serving} />);
 

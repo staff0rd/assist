@@ -23,6 +23,7 @@ function tagServerSession(session: Session, meta: ServerRunMeta): void {
 	session.serverPort = meta.port;
 	session.serverProtocol = meta.protocol;
 	session.serverPath = meta.path;
+	session.serverTailscaleUrl = undefined;
 	session.serverOrigin = meta.origin;
 	session.serverGroup = meta.group;
 }

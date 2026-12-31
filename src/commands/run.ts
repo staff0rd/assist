@@ -9,11 +9,13 @@ import { resolveParams } from "./run/resolveParams";
 import { resolveRunCwd } from "./run/resolveRunCwd";
 import { runPreCommands } from "./run/runPreCommands";
 import { spawnRunCommand } from "./run/spawnRunCommand";
+import { takeRunSessionId } from "./run/takeRunSessionId";
 import { prepareTailscaleServe } from "./run/tailscaleServe/prepareTailscaleServe";
 
 async function execRunConfig(config: RunConfig, args: string[]): Promise<void> {
+	const sessionId = takeRunSessionId();
 	const cwd = resolveRunCwd(config);
-	await prepareTailscaleServe(config);
+	await prepareTailscaleServe(config, sessionId);
 	if (config.pre) runPreCommands(config.pre, cwd);
 	const resolved = resolveParams(config.params, args);
 	spawnRunCommand(
