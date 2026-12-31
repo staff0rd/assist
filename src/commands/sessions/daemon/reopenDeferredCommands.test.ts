@@ -167,4 +167,33 @@ describe("reopenDeferredCommands", () => {
 			),
 		);
 	});
+
+	it("keeps the title and reference of a reopened preview", () => {
+		const sdk = { send: vi.fn() };
+		setup(sdk, { ...command, title: "Fix it", ref: "p1a2b" });
+
+		expect(mockRun.mock.calls[0][0].ref).toBe("p1a2b");
+		finishWith({ output: "Added item a1\n", exitCode: 0 });
+
+		expect(sdk.send).toHaveBeenCalledWith(
+			'`assist backlog propose` finished with exit code 0 for the preview "Fix it" (ref p1a2b):\n\nAdded item a1',
+		);
+	});
+
+	it("names the preview of an approved command the restart interrupted", () => {
+		const sdk = { send: vi.fn() };
+		setup(sdk, { ...command, title: "Fix it", ref: "p1a2b", approved: true });
+
+		expect(sdk.send).toHaveBeenCalledWith(
+			expect.stringContaining(
+				'`assist backlog propose` for the preview "Fix it" (ref p1a2b) was approved, but',
+			),
+		);
+	});
+
+	it("gives a command saved before references existed one of its own", () => {
+		setup({ send: vi.fn() }, { ...command });
+
+		expect(mockRun.mock.calls[0][0].ref).toMatch(/^p[0-9a-f]{4}$/);
+	});
 });

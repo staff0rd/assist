@@ -32,6 +32,20 @@ describe("transcriptMessages with pane replies", () => {
 		).toEqual([{ role: "user", text: "Red, darker", sent: delivered }]);
 	});
 
+	it("shows only the reply for a result that names its preview", () => {
+		const sent = delivered.replace(
+			"code 0:",
+			'code 0 for the preview "Claude is asking a question" (ref p1a2b):',
+		);
+		expect(
+			transcriptMessages(
+				claudeConversationReader,
+				[userLine(sent, "2026-11-16T10:00:01.000Z")],
+				[reply],
+			),
+		).toEqual([{ role: "user", text: "Red, darker", sent }]);
+	});
+
 	it("carries the answered questions and still drops the pending copy", () => {
 		const replies = [{ questions: ["Which?"], answer: "Red, darker" }];
 		const rows = transcriptMessages(

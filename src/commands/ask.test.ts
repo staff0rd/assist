@@ -122,8 +122,8 @@ describe("ask", () => {
 			"process.exit(1)",
 		);
 
-		expect(logged.join("\n")).toContain(
-			'Preview closed without a decision: "Plan". It was neither approved nor rejected: do not assume approval, and do not re-run it unless the user asks.',
+		expect(logged.join("\n")).toMatch(
+			/Preview closed without a decision: "Plan" \(ref p[0-9a-f]{4}\)\. It was neither approved nor rejected: do not assume approval, and do not re-run it unless the user asks\./,
 		);
 		expect(logged).not.toContain("Approved.");
 		expect(errored).toEqual([]);
@@ -140,7 +140,9 @@ describe("ask", () => {
 			"process.exit(1)",
 		);
 
-		expect(logged.join("\n")).toContain('"Plan" (session restarted).');
+		expect(logged.join("\n")).toMatch(
+			/"Plan" \(ref p[0-9a-f]{4}\) \(session restarted\)\./,
+		);
 	});
 
 	it("exits non-zero with the reason and every comment on reject", async () => {

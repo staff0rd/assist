@@ -2,6 +2,7 @@ import { approvedRunningCommand } from "./approvedRunningCommand";
 import { type SessionClient, sendTo } from "./broadcast";
 import { daemonLog } from "./daemonLog";
 import { deferredCommandLabel } from "./deferredCommandLabel";
+import { deferredPreviewLabel } from "./deferredPreviewLabel";
 import type { Session } from "./types";
 
 export function refuseRunningApproved(
@@ -22,6 +23,7 @@ export function refuseRunningApproved(
 		type: "defer-command-result",
 		accepted: false,
 		runningCommand,
+		runningPreview: deferredPreviewLabel(running),
 	});
 	return true;
 }

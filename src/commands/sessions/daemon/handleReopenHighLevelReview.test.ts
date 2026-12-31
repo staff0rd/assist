@@ -59,7 +59,9 @@ describe("reopen-high-level-review handler", () => {
 			cwd: "/repo",
 			env: expect.objectContaining({ ASSIST_SESSION_ID: "7" }),
 		});
-		expect(session.deferredCommands).toEqual([{ argv, cwd: "/repo" }]);
+		expect(session.deferredCommands).toEqual([
+			{ argv, cwd: "/repo", ref: expect.stringMatching(/^p[0-9a-f]{4}$/) },
+		]);
 	});
 
 	it("replies ok once the review pane opens and delivers the verdict as the next message", () => {

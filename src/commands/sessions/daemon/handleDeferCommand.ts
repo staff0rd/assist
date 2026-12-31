@@ -1,10 +1,10 @@
 import { previewName } from "../shared/previewName";
 import { sendTo } from "./broadcast";
 import { daemonLog } from "./daemonLog";
-import { deferredCommandEnv } from "./deferredCommandEnv";
 import { deferredCommandLabel } from "./deferredCommandLabel";
 import { findReplaceablePreview } from "./findReplaceablePreview";
 import type { Handler } from "./routed";
+import { requestedDeferredCommand } from "./requestedDeferredCommand";
 import { refuseRunningApproved } from "./refuseRunningApproved";
 import { startDeferredCommand } from "./startDeferredCommand";
 
@@ -27,21 +27,16 @@ export const handleDeferCommand: Handler = (client, m, d) => {
 	}
 	if (refuseRunningApproved(session, client, d, label)) return;
 	const env = (d.env ?? {}) as Record<string, string>;
-	const command = {
-		argv,
-		previewKey: typeof d.previewKey === "string" ? d.previewKey : undefined,
-		stdin: typeof d.stdin === "string" ? d.stdin : undefined,
-		cwd: String(d.cwd),
-		env: deferredCommandEnv(env),
-	};
+	const command = requestedDeferredCommand(session, argv, d, env);
 	const replaced = findReplaceablePreview(session, command.previewKey);
 	const pid = startDeferredCommand(m, session, command, env);
 	daemonLog(
-		`defer-command ${label} started: session ${id} pid ${pid ?? "none"}`,
+		`defer-command ${label} started: session ${id} pid ${pid ?? "none"} ref ${command.ref ?? "none"}`,
 	);
 	sendTo(client, {
 		type: "defer-command-result",
 		accepted: true,
+		ref: command.ref,
 		replacedPreview: replaced && previewName(replaced.preview),
 	});
 };

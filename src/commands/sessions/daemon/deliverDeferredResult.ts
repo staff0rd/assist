@@ -8,6 +8,7 @@ import { formatDeferredResult } from "./formatDeferredResult";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
 import type { DeferredResult } from "./runDeferredCommand";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
+import { deferredPreviewLabel } from "./deferredPreviewLabel";
 import { deliverToSession } from "./deliverToSession";
 import { holdClosedPreviewNote } from "./holdClosedPreviewNote";
 import { killedByDaemonRestart } from "./SessionInterruption";
@@ -44,5 +45,10 @@ export function deliverDeferredResult(
 		holdClosedPreviewNote(m, id, closed, label);
 		return;
 	}
-	deliverToSession(m, id, formatDeferredResult(name, result), label);
+	const text = formatDeferredResult(
+		name,
+		result,
+		deferredPreviewLabel(command),
+	);
+	deliverToSession(m, id, text, label);
 }

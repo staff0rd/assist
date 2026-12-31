@@ -1,6 +1,7 @@
 import { approvedRunningPrefix } from "../shared/approvedRunningMessage";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
 import { deferredCommandLabel } from "./deferredCommandLabel";
+import { deferredCommandName } from "./deferredCommandName";
 import { deliverToSession } from "./deliverToSession";
 import { isBrowserCommand } from "./isBrowserCommand";
 import type { PendingDeferredCommand } from "./pendingDeferredCommandSchema";
@@ -22,7 +23,7 @@ export function relayApprovedRunning(
 	deliverToSession(
 		m,
 		id,
-		`\`assist ${name}\` was approved and is still running:\n\n${line.trim()}`,
+		`${deferredCommandName(command)} was approved and is still running:\n\n${line.trim()}`,
 		`defer-command ${name}: session ${id} approved, still running`,
 	);
 }

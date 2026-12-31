@@ -50,6 +50,13 @@ describe("restoredDeferredCommands", () => {
 		expect(restoreBase("5", loaded).deferredCommands).toEqual([withEnv]);
 	});
 
+	it("round-trips a pending command's preview title and reference", () => {
+		const named = { ...command, title: "Which?", ref: "p1a2b" };
+		const loaded = persistedSessionSchema.parse(persistedJson([named]));
+
+		expect(restoreBase("6", loaded).deferredCommands).toEqual([named]);
+	});
+
 	it("loads a legacy label-only entry and drops it with a log line", () => {
 		const parsed = persistedSessionSchema.safeParse(
 			persistedJson(["ask-question", command]),

@@ -29,7 +29,8 @@ const request = {
 	env: { ASSIST_SESSION_ID: "7" },
 };
 
-const pending = { argv: request.argv, stdin: "# Plan", cwd: "/repo" };
+const ref = expect.stringMatching(/^p[0-9a-f]{4}$/);
+const pending = { argv: request.argv, stdin: "# Plan", cwd: "/repo", ref };
 
 function managerWith(sdk: { send: (text: string) => void } | undefined) {
 	const sessions = new Map<string, Session>(
@@ -113,13 +114,14 @@ describe("defer-command handler", () => {
 				stdin: "# Plan",
 				cwd: "/repo",
 				env: request.env,
+				ref,
 			},
 			expect.any(Function),
 			undefined,
 			expect.any(Function),
 		);
 		expect(replies(client)).toEqual([
-			{ type: "defer-command-result", accepted: true },
+			{ type: "defer-command-result", accepted: true, ref },
 		]);
 		expect(sdk.send).not.toHaveBeenCalled();
 
@@ -154,11 +156,12 @@ describe("defer-command handler", () => {
 			{
 				type: "defer-command-result",
 				accepted: true,
+				ref,
 				replacedPreview: "Plan A",
 			},
 		]);
 		expect(replies(separate)).toEqual([
-			{ type: "defer-command-result", accepted: true },
+			{ type: "defer-command-result", accepted: true, ref },
 		]);
 	});
 
@@ -342,7 +345,7 @@ describe("defer-command handler", () => {
 			handleDeferCommand(client, terminalManager("waiting").manager, request);
 
 			expect(replies(client)).toEqual([
-				{ type: "defer-command-result", accepted: true },
+				{ type: "defer-command-result", accepted: true, ref },
 			]);
 		});
 
@@ -440,7 +443,7 @@ describe("defer-command with a pending preview", () => {
 
 		expect(mockRun).toHaveBeenCalledTimes(2);
 		expect(replies(client)).toEqual([
-			{ type: "defer-command-result", accepted: true },
+			{ type: "defer-command-result", accepted: true, ref },
 		]);
 		expect(sessions.get("7")?.deferredCommands).toHaveLength(2);
 	});
@@ -456,7 +459,7 @@ describe("defer-command with a pending preview", () => {
 		handleDeferCommand(client, manager, wontfix);
 
 		expect(mockRun).toHaveBeenCalledTimes(1);
-		expect(replies(client)[0]).toMatchObject({ accepted: true });
+		expect(replies(client)[0]).toMatchObject({ accepted: true, ref });
 	});
 
 	it("accepts the same command for the same target so it can supersede", () => {
@@ -471,7 +474,7 @@ describe("defer-command with a pending preview", () => {
 
 		expect(mockRun).toHaveBeenCalledTimes(2);
 		expect(replies(client)).toEqual([
-			{ type: "defer-command-result", accepted: true },
+			{ type: "defer-command-result", accepted: true, ref },
 		]);
 		expect(sessions.get("7")?.deferredCommands).toHaveLength(2);
 	});
@@ -553,7 +556,7 @@ describe("defer-command approved and still running", () => {
 		});
 
 		expect(replies(client)).toEqual([
-			{ type: "defer-command-result", accepted: true },
+			{ type: "defer-command-result", accepted: true, ref },
 		]);
 	});
 });

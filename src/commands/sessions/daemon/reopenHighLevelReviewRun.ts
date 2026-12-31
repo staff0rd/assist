@@ -2,6 +2,7 @@ import { previewAwaitingMessage } from "../shared/previewAwaitingMessage";
 import { daemonLog } from "./daemonLog";
 import type { DeferredDeliveryHost } from "./DeferredDeliveryHost";
 import { deliverDeferredResult } from "./deliverDeferredResult";
+import { newDeferredRef } from "./newDeferredRef";
 import { noSavedSlices } from "./noSavedSlices";
 import type { ReopenReply } from "./replyOnce";
 import { runDeferredCommand } from "./runDeferredCommand";
@@ -23,6 +24,7 @@ export function reopenHighLevelReviewRun(
 	const command = {
 		argv: ["review", "--high-level", String(prNumber), "--reuse-slices"],
 		cwd,
+		ref: newDeferredRef(session),
 	};
 	trackDeferredCommand(session, command);
 	const label = `reopen-high-level-review #${prNumber}: session ${id}`;

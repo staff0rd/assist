@@ -1,11 +1,13 @@
 import { spawn } from "node:child_process";
 import { deferredRunEnv } from "../shared/deferredRunEnv";
+import { previewRefEnv } from "../shared/previewRefEnv";
 
 type DeferredCommand = {
 	argv: string[];
 	stdin?: string;
 	cwd: string;
 	env: Record<string, string>;
+	ref?: string;
 };
 
 export type DeferredResult = { output: string; exitCode: number };
@@ -21,7 +23,11 @@ export function runDeferredCommand(
 		[process.argv[1], ...command.argv],
 		{
 			cwd: command.cwd,
-			env: { ...command.env, [deferredRunEnv]: "1" },
+			env: {
+				...command.env,
+				[deferredRunEnv]: "1",
+				[previewRefEnv]: command.ref,
+			},
 			stdio: ["pipe", "pipe", "pipe"],
 			windowsHide: true,
 		},

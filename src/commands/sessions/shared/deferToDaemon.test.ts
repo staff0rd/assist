@@ -29,7 +29,7 @@ describe("deferToDaemon", () => {
 	it("hands the command to the daemon and tells the agent to end its turn", async () => {
 		mockReply.mockResolvedValue({ accepted: true });
 
-		expect(await deferToDaemon("# Plan")).toBe(true);
+		expect(await deferToDaemon("Plan", "# Plan")).toBe(true);
 
 		expect(mockReply).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -45,10 +45,40 @@ describe("deferToDaemon", () => {
 		expect(logged.join("\n")).not.toContain("replaces");
 	});
 
+	it("names the opened preview by its title and the daemon's reference", async () => {
+		mockReply.mockResolvedValue({ accepted: true, ref: "p1a2b" });
+
+		await deferToDaemon("Plan");
+
+		expect(mockReply.mock.calls[0][0]).toMatchObject({ title: "Plan" });
+		expect(logged).toEqual([
+			expect.stringContaining('The preview "Plan" (ref p1a2b) is open'),
+		]);
+	});
+
+	it("names the approved preview a refused re-run would repeat", async () => {
+		mockReply.mockResolvedValue({
+			accepted: false,
+			runningCommand: "github issue create",
+			runningPreview: '"Create 9 GitHub issues" (ref p1a2b)',
+		});
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		vi.spyOn(process, "exit").mockImplementation((code) => {
+			throw new Error(`exit ${code}`);
+		});
+
+		await expect(deferToDaemon("Plan")).rejects.toThrow("exit 1");
+		expect(error).toHaveBeenCalledWith(
+			expect.stringContaining(
+				'`assist github issue create` for the preview "Create 9 GitHub issues" (ref p1a2b) was approved and is still running',
+			),
+		);
+	});
+
 	it("names the pending preview the command replaced", async () => {
 		mockReply.mockResolvedValue({ accepted: true, replacedPreview: "Plan A" });
 
-		expect(await deferToDaemon()).toBe(true);
+		expect(await deferToDaemon("Plan")).toBe(true);
 
 		expect(logged).toEqual([
 			'This replaces the pending preview "Plan A", which is now closed without a decision.',
@@ -60,7 +90,7 @@ describe("deferToDaemon", () => {
 		mockReply.mockResolvedValue({ accepted: true });
 		capturedStdin.text = '{"questions":[]}';
 
-		await deferToDaemon();
+		await deferToDaemon("Plan");
 
 		expect(mockReply).toHaveBeenCalledWith(
 			expect.objectContaining({ stdin: '{"questions":[]}' }),
@@ -72,7 +102,7 @@ describe("deferToDaemon", () => {
 	it("keeps the blocking path when the daemon declines", async () => {
 		mockReply.mockResolvedValue({ accepted: false });
 
-		expect(await deferToDaemon()).toBe(false);
+		expect(await deferToDaemon("Plan")).toBe(false);
 		expect(logged).toEqual([]);
 	});
 
@@ -89,7 +119,7 @@ describe("deferToDaemon", () => {
 			throw new Error(`exit ${code}`);
 		});
 
-		await expect(deferToDaemon()).rejects.toThrow("exit 1");
+		await expect(deferToDaemon("Plan")).rejects.toThrow("exit 1");
 		expect(errors.join("\n")).toContain(
 			"a preview is already pending in the session's web preview pane (prs wontfix 11)",
 		);
@@ -99,7 +129,7 @@ describe("deferToDaemon", () => {
 	it("keeps the blocking path when the daemon is unreachable", async () => {
 		mockReply.mockResolvedValue(undefined);
 
-		expect(await deferToDaemon()).toBe(false);
+		expect(await deferToDaemon("Plan")).toBe(false);
 	});
 
 	it("does not ask the daemon outside an assist session", async () => {
@@ -109,7 +139,7 @@ describe("deferToDaemon", () => {
 		vi.stubEnv("CODEX_TOOL_CALL_ID", undefined);
 		vi.stubEnv("CLAUDECODE", "1");
 
-		expect(await deferToDaemon()).toBe(false);
+		expect(await deferToDaemon("Plan")).toBe(false);
 		expect(mockReply).not.toHaveBeenCalled();
 	});
 
@@ -120,7 +150,7 @@ describe("deferToDaemon", () => {
 		vi.stubEnv("CLAUDECODE", undefined);
 		mockReply.mockResolvedValue({ accepted: true });
 
-		expect(await deferToDaemon("{}")).toBe(true);
+		expect(await deferToDaemon("Plan", "{}")).toBe(true);
 		expect(mockReply).toHaveBeenCalledWith(
 			expect.objectContaining({ type: "defer-command", sessionId: "7" }),
 			"defer-command-result",
@@ -136,7 +166,7 @@ describe("deferToDaemon", () => {
 		vi.stubEnv("CLAUDECODE", "1");
 		mockReply.mockResolvedValue({ accepted: true });
 
-		expect(await deferToDaemon()).toBe(true);
+		expect(await deferToDaemon("Plan")).toBe(true);
 		expect(mockReply).toHaveBeenCalledWith(
 			expect.objectContaining({ type: "defer-command", sessionId: "7" }),
 			"defer-command-result",
@@ -149,14 +179,14 @@ describe("deferToDaemon", () => {
 		vi.stubEnv("ASSIST_SESSION", "");
 		vi.stubEnv("CODEX_THREAD_ID", "thread-1");
 
-		expect(await deferToDaemon()).toBe(false);
+		expect(await deferToDaemon("Plan")).toBe(false);
 		expect(mockReply).not.toHaveBeenCalled();
 	});
 
 	it("does not hand the daemon's own run back to it", async () => {
 		vi.stubEnv("ASSIST_DEFERRED_RUN", "1");
 
-		expect(await deferToDaemon()).toBe(false);
+		expect(await deferToDaemon("Plan")).toBe(false);
 		expect(mockReply).not.toHaveBeenCalled();
 	});
 });

@@ -6,7 +6,11 @@ import { settlePreviewLine } from "./settlePreviewLine";
 import type { PreviewOutcome } from "./PreviewOutcome";
 import type { PrPreview } from "./SessionInfoBase";
 
-export type PreviewRequest = PrPreview & { sessionId: string };
+export type PreviewRequest = PrPreview & {
+	sessionId: string;
+	/** The reference the agent was given for this preview. */
+	ref?: string;
+};
 
 export function requestPreviewDecision(
 	request: PreviewRequest,

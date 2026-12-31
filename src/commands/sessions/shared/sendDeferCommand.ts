@@ -6,16 +6,20 @@ type DeferReply = {
 	accepted?: boolean;
 	pendingPreview?: string;
 	runningCommand?: string;
+	runningPreview?: string;
+	ref?: string;
 	replacedPreview?: string;
 };
 
 /** Asks the daemon to run this command in place of this process; undefined when it can't be asked. */
 export async function sendDeferCommand({
 	previewKey,
+	title,
 	stdin,
 	env,
 }: {
 	previewKey?: string;
+	title?: string;
 	stdin?: string;
 	env?: Record<string, string>;
 }): Promise<DeferReply | undefined> {
@@ -28,6 +32,7 @@ export async function sendDeferCommand({
 			sessionId,
 			argv: process.argv.slice(2),
 			previewKey,
+			title,
 			stdin,
 			cwd: process.cwd(),
 			env: { ...process.env, ...env },

@@ -3,6 +3,8 @@ import { type SessionClient, sendTo } from "./broadcast";
 import { buildPrPreview } from "./buildPrPreview";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
+import { previewName } from "../shared/previewName";
+import { nameDeferredPreview } from "./nameDeferredPreview";
 import { findOpenPreview } from "./findOpenPreview";
 import { isPreviewKind } from "./isPreviewKind";
 import { keptNewSessionSettings } from "./keptNewSessionSettings";
@@ -38,7 +40,10 @@ export function setPrPreview(
 	if (kind === "show") {
 		sendTo(client, { type: "show-ack", requestId: d.requestId });
 		placeShowPreview(session, preview);
-	} else holdBlockingPreview(session, client, preview, d);
+	} else {
+		nameDeferredPreview(session, d.ref, previewName(preview));
+		holdBlockingPreview(session, client, preview, d);
+	}
 	logPrPreviewSet(session, preview, d);
 	const held = findOpenPreview(session, preview.requestId)?.preview ?? preview;
 	if (autoDecidePreview(sessions, notify, session, held)) return;

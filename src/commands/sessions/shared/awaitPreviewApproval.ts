@@ -1,13 +1,12 @@
 import type { PreviewDecision } from "./PreviewDecision";
+import { announcePreview } from "./announcePreview";
 import { closedPreviewMessage } from "./closedPreviewMessage";
 import { deferToDaemon } from "./deferToDaemon";
 import { exitNoPreview } from "./exitNoPreview";
-import { pendingPreviewMessage } from "./pendingPreviewMessage";
-import { previewAwaitingMessage } from "./previewAwaitingMessage";
-import type { PreviewOutcome } from "./PreviewOutcome";
+import { exitUndecided } from "./exitUndecided";
+import { previewLabel } from "./previewLabel";
 import { previewName } from "./previewName";
 import { reportPreviewRejection } from "./reportPreviewRejection";
-import { supersededPreviewMessage } from "./supersededPreviewMessage";
 import {
 	type PreviewRequest,
 	requestPreviewDecision,
@@ -26,33 +25,23 @@ export async function awaitPreviewApproval(
 	request: PreviewRequest,
 	options: PreviewApprovalOptions = {},
 ): Promise<PreviewDecision> {
-	if (await deferToDaemon()) process.exit(0);
-	console.log(previewAwaitingMessage);
+	const title = previewName(request);
+	if (await deferToDaemon(title)) process.exit(0);
+	const ref = announcePreview(title);
 
-	let outcome: PreviewOutcome;
-	try {
-		outcome = await requestPreviewDecision(request);
-	} catch (error) {
-		exitNoPreview(error);
-	}
-
-	if (outcome === "superseded") {
-		console.log(supersededPreviewMessage);
-		process.exit(0);
-	}
-
-	if ("pendingPreview" in outcome) {
-		console.error(pendingPreviewMessage(outcome.pendingPreview));
-		process.exit(1);
-	}
+	const outcome = exitUndecided(
+		await requestPreviewDecision({ ...request, ref }).catch(exitNoPreview),
+	);
 
 	if (outcome.dismissed && !outcome.restart) {
-		console.log(closedPreviewMessage(previewName(request), outcome.reason));
+		console.log(closedPreviewMessage(title, outcome.reason, ref));
 		// why: non-zero so a command chained after this one does not run as if approved
 		if (!options.closeIsOutcome) process.exit(1);
 		return outcome;
 	}
 
+	if (!outcome.dismissed)
+		console.log(`Decision on the preview ${previewLabel(title, ref)}:`);
 	if (outcome.body !== undefined) options.saveEditedBody?.(outcome.body);
 	if (outcome.decision === "reject" && !options.rejectIsOutcome)
 		reportPreviewRejection(subject, outcome, options.rejectionAdvice);
