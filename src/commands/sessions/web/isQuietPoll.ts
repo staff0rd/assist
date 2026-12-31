@@ -1,5 +1,6 @@
 const POLLED_PATHS = new Set([
 	"/api/git-status",
+	"/api/cpu",
 	"/api/updates",
 	"/api/updates/history",
 	"/api/autopilot/status",

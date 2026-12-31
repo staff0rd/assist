@@ -3,6 +3,7 @@ import Toolbar from "@mui/material/Toolbar";
 import { MachinePicker } from "./AppToolbar/MachinePicker";
 import { NavTabs } from "./AppToolbar/NavTabs";
 import { NewSessionButton } from "./AppToolbar/NewSessionButton";
+import { NodeCpu } from "./AppToolbar/NodeCpu";
 import { OpenInCodeButton } from "../OpenInCodeButton";
 import { OpenInGitHubButton } from "./AppToolbar/OpenInGitHubButton";
 import { RefreshWebserverButton } from "./AppToolbar/RefreshWebserverButton";
@@ -35,6 +36,7 @@ export function AppToolbar({
 			<RefreshWebserverButton reconnecting={socket.reconnecting} />
 			<NavTabs cwd={selection.selectedCwd} />
 			<MachinePicker />
+			<NodeCpu />
 			<RepoPicker
 				repos={selection.repos}
 				selected={selection.selectedCwd}

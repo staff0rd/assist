@@ -34,6 +34,7 @@ import { raiseBrowserPrompt } from "./browser/raiseBrowserPrompt";
 import { clientErrors } from "./clientErrors/clientErrors";
 import { clientTimings } from "./clientTimings/clientTimings";
 import { connectMobile } from "./connectMobile";
+import { getCpu } from "./cpu/getCpu";
 import { daemonLogTail } from "./daemonLogTail";
 import { diff } from "./diff";
 import { diffScopes } from "./diffScopes";
@@ -194,6 +195,7 @@ const routes: Record<string, Handler> = {
 	"GET /api/github-url": githubUrl,
 	"GET /api/github-file": githubFileContent,
 	"GET /api/github-attachment": githubAttachment,
+	"GET /api/cpu": getCpu,
 	"GET /api/git-status": gitStatus,
 	"GET /api/diff": diff,
 	"GET /api/diff-scopes": diffScopes,
