@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const persistPhaseTokens = vi.fn();
 const persistWindowTokens = vi.fn();
-const readTranscriptUsage = vi.fn();
+const readSessionResponses = vi.fn();
 
 vi.mock("./persistPhaseTokens", () => ({
 	persistPhaseTokens: (...args: unknown[]) => persistPhaseTokens(...args),
@@ -14,8 +14,8 @@ vi.mock("./persistWindowTokens", () => ({
 
 vi.mock("./flushPhaseActiveMs", () => ({ flushPhaseActiveMs: vi.fn() }));
 
-vi.mock("../shared/transcriptUsage", () => ({
-	readTranscriptUsage: (...args: unknown[]) => readTranscriptUsage(...args),
+vi.mock("./readSessionResponses", () => ({
+	readSessionResponses: (...args: unknown[]) => readSessionResponses(...args),
 }));
 
 import { makeSession } from "../../../test/mothers/makeSession";
@@ -26,7 +26,7 @@ const responses = [{ messageId: "m1", inputTokens: 1, outputTokens: 1 }];
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	readTranscriptUsage.mockResolvedValue(responses);
+	readSessionResponses.mockResolvedValue(responses);
 });
 
 describe("recordSessionUsage", () => {
@@ -42,7 +42,7 @@ describe("recordSessionUsage", () => {
 		);
 		const load = persistWindowTokens.mock.calls[0][0] as () => Promise<unknown>;
 		await expect(load()).resolves.toBe(responses);
-		expect(readTranscriptUsage).toHaveBeenCalledWith("/t.jsonl");
+		expect(readSessionResponses).toHaveBeenCalledWith("/t.jsonl");
 	});
 
 	it("reads the transcript once for both phase and window accounting", async () => {
@@ -62,7 +62,7 @@ describe("recordSessionUsage", () => {
 			.calls[0][0] as () => Promise<unknown>;
 		await phaseLoad();
 		await windowLoad();
-		expect(readTranscriptUsage).toHaveBeenCalledTimes(1);
+		expect(readSessionResponses).toHaveBeenCalledTimes(1);
 	});
 
 	it("skips token crediting without a transcript", () => {
