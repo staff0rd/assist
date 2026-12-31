@@ -208,9 +208,9 @@ describe("PrPreviewCoordinator", () => {
 		expect(client.sent.at(-1)).toMatchObject({ autostart: true });
 	});
 
-	it("approves a startable backlog-item preview at once with autostart when the session auto-approves", () => {
+	it("approves a startable backlog-item preview at once with autostart when yolo and Auto start are on", () => {
 		const sessions = new Map([
-			["1", makeSession({ id: "1", autoApprove: true })],
+			["1", makeSession({ id: "1", autoApprove: true, yolo: true })],
 		]);
 		const notify = vi.fn();
 		const coord = new PrPreviewCoordinator(sessions, notify);
@@ -232,7 +232,7 @@ describe("PrPreviewCoordinator", () => {
 		expect(notify).toHaveBeenCalled();
 	});
 
-	it("approves a refine session's startable plan update with autostart", () => {
+	it("approves a yolo refine session's startable plan update with autostart", () => {
 		const sessions = new Map([
 			[
 				"1",
@@ -241,6 +241,7 @@ describe("PrPreviewCoordinator", () => {
 					commandType: "assist",
 					assistArgs: ["refine", "--once", "254"],
 					autoApprove: true,
+					yolo: true,
 				}),
 			],
 		]);
@@ -262,9 +263,10 @@ describe("PrPreviewCoordinator", () => {
 	});
 
 	it.each([
-		["a startable preview while auto-approve is off", false, "backlog-item"],
-		["a non-startable preview while auto-approve is on", true, "pr-comment"],
-		["a PR preview while auto-approve is on", true, "pr"],
+		["a startable preview while Auto start is off", false, "backlog-item"],
+		["a startable preview while Auto start is on", true, "backlog-item"],
+		["a non-startable preview while Auto start is on", true, "pr-comment"],
+		["a PR preview while Auto start is on", true, "pr"],
 	])("waits for the user on %s", (_label, autoApprove, kind) => {
 		const sessions = new Map([["1", makeSession({ id: "1", autoApprove })]]);
 		const coord = new PrPreviewCoordinator(sessions, vi.fn());

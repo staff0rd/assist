@@ -2,23 +2,24 @@ import type { PrPreview } from "../shared/SessionInfoBase";
 import type { Session } from "./createSession";
 import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
+import { sessionYolo } from "./sessionYolo";
 
-export function autoApprovePreview(
+/** Approves a proposed backlog item or plan update in a yolo session. Auto start never approves; it only makes an approval start the run. */
+export function yoloApprovePreview(
 	sessions: Map<string, Session>,
 	notify: () => void,
 	session: Session,
 	preview: PrPreview,
 ): boolean {
-	if (!session.autoApprove || !preview.canStart) return false;
+	if (!preview.canStart || !sessionYolo(session)) return false;
 	daemonLog(
-		`pr-preview auto-approve: id=${session.id} requestId=${preview.requestId} (approving with autostart)`,
+		`pr-preview yolo approve: id=${session.id} requestId=${preview.requestId} autoStart=${session.autoApprove === true}`,
 	);
 	decidePrPreview(sessions, notify, {
 		sessionId: session.id,
 		requestId: preview.requestId,
 		decision: "approve",
-		autostart: true,
-		startYolo: session.yolo,
+		yolo: true,
 	});
 	return true;
 }

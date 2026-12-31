@@ -8,16 +8,17 @@ import { recordPaneEcho } from "./recordPaneEcho";
 import { refusesDecision } from "./refusesDecision";
 import { removeOpenPreview } from "./removeOpenPreview";
 import { settleNewSessionSettings } from "./settleNewSessionSettings";
+import { withAutoStart } from "./withAutoStart";
 
 type Msg = Record<string, unknown>;
 
 export function decidePrPreview(
 	sessions: Map<string, Session>,
 	notify: () => void,
-	d: Msg,
+	received: Msg,
 ): void {
-	const id = d.sessionId as string;
-	const requestId = d.requestId as string;
+	const id = received.sessionId as string;
+	const requestId = received.requestId as string;
 	const session = sessions.get(id);
 	const entry = findOpenPreview(session, requestId);
 	if (!session || !entry) {
@@ -32,6 +33,7 @@ export function decidePrPreview(
 		notify();
 		return;
 	}
+	const d = withAutoStart(session, entry.preview, received);
 	if (refusesDecision(entry.preview, d)) {
 		daemonLog(
 			`pr-decision refused: id=${id} requestId=${requestId} only the user can answer a browser request`,

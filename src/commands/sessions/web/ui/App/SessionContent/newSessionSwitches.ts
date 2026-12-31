@@ -18,14 +18,14 @@ export function newSessionSwitches({
 					{
 						key: "autoStart" as const,
 						label: "Auto start",
-						hint: "Approves the backlog item it proposes and starts the run",
+						hint: "Starts the run once the backlog item it proposes is approved",
 						checked: autoStart,
 					},
 				]),
 		{
 			key: "yolo",
 			label: "Yolo",
-			hint: "Answers its questions with the recommended options",
+			hint: "Answers its questions with the recommended options and approves the backlog item it proposes",
 			checked: yolo,
 		},
 	];

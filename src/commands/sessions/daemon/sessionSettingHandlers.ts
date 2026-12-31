@@ -17,7 +17,6 @@ export const sessionSettingHandlers = {
 		const id = d.sessionId as string;
 		const enabled = d.enabled === true;
 		m.update((sessions) => sessionIo.setAutoApprove(sessions, id, enabled));
-		if (enabled) m.prPreview.answerAutoApprove(id);
 	}),
 	"set-yolo": routed((_client, m, d) => {
 		const id = d.sessionId as string;

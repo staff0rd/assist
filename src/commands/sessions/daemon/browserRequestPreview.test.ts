@@ -51,7 +51,6 @@ describe("browser request previews", () => {
 		(_mode, overrides) => {
 			const { sent, coord, openIds } = open(overrides);
 			coord.answerYolo("1");
-			coord.answerAutoApprove("1");
 			expect(sent).toEqual([]);
 			expect(openIds()).toEqual(["r1"]);
 		},

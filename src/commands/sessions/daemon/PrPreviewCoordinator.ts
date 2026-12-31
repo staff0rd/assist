@@ -1,5 +1,4 @@
 import type { RefineCriterionUpdate } from "../shared/RefineCriterionUpdate";
-import { autoApprovePreview } from "./autoApprovePreview";
 import { appendRefineUpdate } from "./appendRefineUpdate";
 import { autopilotAnswerPreview } from "./autopilotAnswerPreview";
 import type { SessionClient } from "./broadcast";
@@ -10,6 +9,7 @@ import { daemonLog } from "./daemonLog";
 import { decidePrPreview } from "./decidePrPreview";
 import { setPrPreview } from "./setPrPreview";
 import { yoloAnswerPreview } from "./yoloAnswerPreview";
+import { yoloApprovePreview } from "./yoloApprovePreview";
 
 type Msg = Record<string, unknown>;
 
@@ -36,12 +36,10 @@ export class PrPreviewCoordinator {
 		this.answerOpen(
 			id,
 			(...open) =>
-				autopilotAnswerPreview(...open) || yoloAnswerPreview(...open),
+				autopilotAnswerPreview(...open) ||
+				yoloAnswerPreview(...open) ||
+				yoloApprovePreview(...open),
 		);
-	}
-
-	answerAutoApprove(id: string): void {
-		this.answerOpen(id, autoApprovePreview);
 	}
 
 	private answerOpen(id: string, answer: typeof yoloAnswerPreview): void {
