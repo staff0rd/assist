@@ -1,3 +1,10 @@
+## [0.1470.2](https://github.com/staff0rd/assist/compare/v0.1470.1...v0.1470.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* show cached tokens on usage items ([aaf5d67](https://github.com/staff0rd/assist/commit/aaf5d67317e94d391c9e0edb0b5c4237f698174e))
+
 ## [0.1470.1](https://github.com/staff0rd/assist/compare/v0.1470.0...v0.1470.1) (2026-12-31)
 
 
