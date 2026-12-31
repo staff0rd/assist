@@ -15,6 +15,7 @@ const readingSx = {
 	cursor: "default",
 	fontFamily: "fontFamilyMono",
 	fontSize: "caption.fontSize",
+	fontWeight: "fontWeightMedium",
 } as const;
 
 const percentSx = { width: "4ch", textAlign: "right" } as const;

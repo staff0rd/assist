@@ -141,7 +141,7 @@ describe("NodeCpu", () => {
 	});
 
 	describe.each(["dark", "light"] as const)("in the %s theme", (mode) => {
-		const { secondary, level } = createDesignTheme(mode).tokens.color.onAppBar;
+		const { reading, level } = createDesignTheme(mode).tokens.color.onAppBar;
 
 		function rgb(color: string): string {
 			const probe = document.createElement("span");
@@ -150,8 +150,8 @@ describe("NodeCpu", () => {
 		}
 
 		it.each([
-			[null, secondary],
-			[74, secondary],
+			[null, reading],
+			[74, reading],
 			[75, level.warn],
 			[89, level.warn],
 			[90, level.over],

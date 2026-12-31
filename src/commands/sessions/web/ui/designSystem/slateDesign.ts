@@ -52,6 +52,7 @@ export const slateDesign: DesignTokens = {
 			onAppBar: {
 				...onAppBar,
 				secondary: muted,
+				reading: muted,
 				level: { ok: green, warn: amber, over: red },
 			},
 			statusBar: {
@@ -141,6 +142,7 @@ export const slateDesign: DesignTokens = {
 			overlay: { background: "rgba(97, 97, 97, 0.92)", text: "#fff" },
 			onAppBar: {
 				...onAppBar,
+				reading: "#fff",
 				level: { ok: "#b9f6ca", warn: "#ffe57f", over: "#ffcdd2" },
 			},
 			primary: {

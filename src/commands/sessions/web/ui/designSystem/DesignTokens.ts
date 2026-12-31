@@ -43,7 +43,7 @@ type ColorTokens = {
 	scrim: string;
 	pushDim: string;
 	appBar?: { background: string; text: string };
-	onAppBar: ChromeColors;
+	onAppBar: ChromeColors & { reading: string };
 	statusBar: StatusBarColors;
 	primary: SimplePaletteColorOptions;
 	secondary: SimplePaletteColorOptions;
