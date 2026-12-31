@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { PaletteMode } from "@mui/material";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "../../../../../../../test/renderWithTheme";
@@ -7,6 +8,7 @@ import {
 	clearClientFailures,
 	getClientFailures,
 } from "../../../clientFailures/recordClientFailure";
+import { createDesignTheme } from "../../../designSystem/createDesignTheme";
 import type { NodeSelection } from "../../../useNodeSelection";
 import { NodeSelectionContext } from "../../../useNodeSelectionContext";
 import { MachinePicker } from "./MachinePicker";
@@ -52,14 +54,20 @@ function advance(ms: number) {
 	return act(() => vi.advanceTimersByTimeAsync(ms));
 }
 
-async function renderCpu(value: NodeSelection) {
-	const view = renderWithTheme(toolbar(value));
+async function renderCpu(value: NodeSelection, mode?: PaletteMode) {
+	const view = renderWithTheme(toolbar(value), { mode });
 	await advance(0);
 	return view;
 }
 
-function respondWith(percent: number | null, cores = 16): void {
-	fetchMock.mockImplementation(async () => Response.json({ percent, cores }));
+function respondWith(
+	percent: number | null,
+	cores = 16,
+	history: number[] = [],
+): void {
+	fetchMock.mockImplementation(async () =>
+		Response.json({ percent, cores, history }),
+	);
 }
 
 const shown = () => screen.queryByTestId("node-cpu")?.textContent;
@@ -112,6 +120,48 @@ describe("NodeCpu", () => {
 		await renderCpu(selection("laptop"));
 		expect(shown()).toBe("CPU–");
 		expect(await tooltip()).toBe("Measuring CPU usage…");
+	});
+
+	it("draws the history on the first response, newest at the right edge", async () => {
+		respondWith(100, 16, [0, 50, 100]);
+		await renderCpu(selection("laptop"));
+		const line = screen.getByTestId("node-cpu-history");
+		expect(line.getAttribute("aria-hidden")).toBe("true");
+		expect(line.querySelector("polyline")?.getAttribute("points")).toBe(
+			"36,15.25 40,8 44,0.75",
+		);
+	});
+
+	it("still shows the percentage from a node that sends no history", async () => {
+		fetchMock.mockImplementation(async () =>
+			Response.json({ percent: 23, cores: 16 }),
+		);
+		await renderCpu(selection("studio", "connected"));
+		expect(shown()).toBe("CPU23%");
+	});
+
+	describe.each(["dark", "light"] as const)("in the %s theme", (mode) => {
+		const { secondary, level } = createDesignTheme(mode).tokens.color.onAppBar;
+
+		function rgb(color: string): string {
+			const probe = document.createElement("span");
+			probe.style.color = color;
+			return probe.style.color;
+		}
+
+		it.each([
+			[null, secondary],
+			[74, secondary],
+			[75, level.warn],
+			[89, level.warn],
+			[90, level.over],
+			[100, level.over],
+		])("colours a reading of %s as %s", async (percent, color) => {
+			respondWith(percent);
+			await renderCpu(selection("laptop"), mode);
+			const shownColor = getComputedStyle(screen.getByTestId("node-cpu")).color;
+			expect(shownColor).toBe(rgb(color));
+		});
 	});
 
 	it("drops the previous node's reading as soon as another is selected", async () => {

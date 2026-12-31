@@ -151,6 +151,7 @@ export type DesignTokens = {
 	radius: { sm: number; md: number };
 	selection: { ringWidth: number; titleWeight: number };
 	spacing: number;
+	sparkline: { width: number; height: number; strokeWidth: number };
 	motion: MotionTokens;
 	densities: Record<Density, DensityTokens>;
 };

@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
-import type { Theme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
+import { CpuHistoryLine } from "./CpuHistoryLine";
+import { cpuLevelColor } from "./cpuLevelColor";
 import { cpuTooltip } from "./cpuTooltip";
 import { usePolledCpu } from "./usePolledCpu";
 
@@ -14,7 +15,6 @@ const readingSx = {
 	cursor: "default",
 	fontFamily: "fontFamilyMono",
 	fontSize: "caption.fontSize",
-	color: (t: Theme) => t.tokens.color.onAppBar.secondary,
 } as const;
 
 const percentSx = { width: "4ch", textAlign: "right" } as const;
@@ -37,9 +37,14 @@ export function PolledCpu({
 			<Box
 				component="span"
 				data-testid="node-cpu"
-				sx={{ ...readingSx, ml: besidePicker ? 0 : 1.5 }}
+				sx={{
+					...readingSx,
+					color: cpuLevelColor(percent),
+					ml: besidePicker ? 0 : 1.5,
+				}}
 			>
 				CPU
+				<CpuHistoryLine history={polled?.history ?? []} />
 				<Box component="span" sx={percentSx}>
 					{percent === null ? "–" : `${percent}%`}
 				</Box>

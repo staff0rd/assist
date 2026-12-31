@@ -256,6 +256,7 @@ export const slateDesign: DesignTokens = {
 	radius: { sm: 6, md: 8 },
 	selection: { ringWidth: 2, titleWeight: 500 },
 	spacing: 8,
+	sparkline: { width: 44, height: 16, strokeWidth: 1.5 },
 	motion: {
 		push: {
 			duration: 420,

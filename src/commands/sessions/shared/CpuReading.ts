@@ -2,4 +2,6 @@
 export type CpuReading = {
 	percent: number | null;
 	cores: number;
+	/** About the last minute of percentages, oldest first. */
+	history: number[];
 };
