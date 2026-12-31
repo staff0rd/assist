@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { applySetStatus } from "./applySetStatus";
+import type { Session } from "./createSession";
+import { daemonLog } from "./daemonLog";
 import { makeSession } from "../../../test/mothers/makeSession";
 
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
@@ -110,6 +112,54 @@ describe("applySetStatus", () => {
 		applySetStatus(sessions, s.id, "running", "posttool", vi.fn());
 		expect(s.permissionActive).toBe(false);
 	});
+
+	it("ignores a permission report for an SDK session but still rebinds it", () => {
+		const s = makeSession({
+			status: "running",
+			pty: { sdk: {} } as unknown as Session["pty"],
+		});
+		const onStatusChange = vi.fn();
+		const rebind = vi.fn();
+
+		applySetStatus(
+			new Map([[s.id, s]]),
+			s.id,
+			"waiting",
+			"permission",
+			onStatusChange,
+			rebind,
+		);
+
+		expect(onStatusChange).not.toHaveBeenCalled();
+		expect(s.permissionActive).toBeUndefined();
+		expect(rebind).toHaveBeenCalledWith(s);
+		expect(daemonLog).toHaveBeenCalledWith(
+			expect.stringContaining("sdk query owns status"),
+		);
+	});
+
+	it.each(["claude", "codex"] as const)(
+		"changes a terminal %s session to waiting when a permission prompt opens",
+		(harness) => {
+			const s = makeSession({
+				status: "running",
+				harness,
+				pty: {} as Session["pty"],
+			});
+			const onStatusChange = vi.fn();
+
+			applySetStatus(
+				new Map([[s.id, s]]),
+				s.id,
+				"waiting",
+				"permission",
+				onStatusChange,
+			);
+
+			expect(onStatusChange).toHaveBeenCalledWith(s, "waiting");
+			expect(s.permissionActive).toBe(true);
+		},
+	);
 
 	it("records that the agent resumed over a pending blocking preview", () => {
 		const pendingPrPreview = {
