@@ -127,6 +127,7 @@ describe("describeConfigNode", () => {
 				"port",
 				"protocol",
 				"path",
+				"tailscale",
 			],
 			["link", "prefix"],
 		]);

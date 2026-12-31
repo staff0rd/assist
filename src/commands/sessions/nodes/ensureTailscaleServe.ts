@@ -5,8 +5,7 @@ import { readServeConfig } from "./readServeConfig";
 import { runningStatus } from "./runningStatus";
 import { runTailscale } from "./runTailscale";
 import { tailnetHttpsPort } from "./tailnetHttpsPort";
-
-const SERVE_WRITE_ATTEMPTS = 5;
+import { writeServeEntry } from "./writeServeEntry";
 
 type ServeDeps = {
 	enabled: () => boolean;
@@ -38,15 +37,22 @@ export async function ensureTailscaleServe(
 	if (!enabled()) return "skipped, sessions.tailscaleServe is false";
 	const current = await runningStatus(status);
 	if (typeof current === "string") return current;
-	for (let attempt = 1; ; attempt++) {
-		const plan = planServe(current, await serveStatus(), port, httpsPort(port));
-		if (plan.alreadyServing) return `${plan.url} already serves ${plan.target}`;
-		try {
-			await serve(plan.args);
-			return `serving ${plan.target} at ${plan.url}`;
-		} catch (error) {
-			if (attempt >= SERVE_WRITE_ATTEMPTS) throw error;
-			await sleep(attempt * 500 + Math.random() * 500);
-		}
-	}
+	const { wrote, outcome: plan } = await writeServeEntry(
+		async () => {
+			const outcome = planServe(
+				current,
+				await serveStatus(),
+				port,
+				httpsPort(port),
+			);
+			return {
+				args: outcome.alreadyServing ? undefined : outcome.args,
+				outcome,
+			};
+		},
+		{ serve, sleep },
+	);
+	return wrote
+		? `serving ${plan.target} at ${plan.url}`
+		: `${plan.url} already serves ${plan.target}`;
 }

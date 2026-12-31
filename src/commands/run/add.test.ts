@@ -352,6 +352,29 @@ describe("add", () => {
 		expect(mockSaveConfig).not.toHaveBeenCalled();
 	});
 
+	it("writes --tailscale-port as tailscale.port", async () => {
+		setArgv("docs", "pnpm", "--port", "4174", "--tailscale-port", "4173");
+		mockLoadProjectConfig.mockReturnValue({});
+
+		await add();
+
+		expect(savedRun()).toEqual([
+			{
+				name: "docs",
+				command: "pnpm",
+				port: 4174,
+				tailscale: { port: 4173 },
+			},
+		]);
+	});
+
+	it.each(["abc", "70000"])("rejects --tailscale-port %s", async (port) => {
+		setArgv("docs", "pnpm", "--tailscale-port", port);
+
+		await expect(add()).rejects.toThrow("process.exit(1)");
+		expect(errorOutput.join("\n")).toContain("--tailscale-port must be");
+	});
+
 	it("rejects a non-numeric --port", async () => {
 		setArgv("dev", "vite", "--port", "abc");
 		mockLoadProjectConfig.mockReturnValue({});

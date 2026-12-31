@@ -19,7 +19,10 @@ export function registerRunAdd(runCommand: Command): void {
 			"--server [group]",
 			"Mark as a singleton dev server, optionally in a named group (default group: default)",
 		)
-		.option("--port <port>", "Display-only port shown on the serving card")
+		.option(
+			"--port <port>",
+			"Port the server listens on, linked from the serving card",
+		)
 		.option(
 			"--protocol <http|https>",
 			"Protocol for the serving card's port link (default: http)",
@@ -27,6 +30,10 @@ export function registerRunAdd(runCommand: Command): void {
 		.option(
 			"--path <path>",
 			"Path for the serving card's port link, e.g. /swagger (default: /)",
+		)
+		.option(
+			"--tailscale-port <port>",
+			"Port to open the server on over Tailscale; must differ from --port (assist run adds the Tailscale Serve entry on WSL)",
 		)
 		.option(
 			"--env <KEY=VALUE>",

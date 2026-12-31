@@ -447,7 +447,7 @@ An a-prefixed item id (e.g. a555) with no matching command is an alias for
 <configured commands>
 
 Config:
-  assist run add <name> <command> [--env KEY=VALUE] [--pre <cmd>] [--param <spec>] [--server [group]] [--repo] (see --help) # configured commands runnable via assist run <name>
+  assist run add <name> <command> [--env KEY=VALUE] [--pre <cmd>] [--param <spec>] [--server [group]] [--port <port>] [--tailscale-port <port>] [--repo] (see --help) # configured commands runnable via assist run <name>
 
 === assist run list --help
 Usage: assist run list [options]
@@ -473,9 +473,11 @@ Options:
   --cwd <dir>              Working directory (resolved relative to the config file)
   --server [group]         Mark as a singleton dev server, optionally in a named group (default
                            group: default)
-  --port <port>            Display-only port shown on the serving card
+  --port <port>            Port the server listens on, linked from the serving card
   --protocol <http|https>  Protocol for the serving card's port link (default: http)
   --path <path>            Path for the serving card's port link, e.g. /swagger (default: /)
+  --tailscale-port <port>  Port to open the server on over Tailscale; must differ from --port
+                           (assist run adds the Tailscale Serve entry on WSL)
   --env <KEY=VALUE>        Environment variable for the command (repeatable)
   --pre <command>          Shell command run first (repeatable)
   --filter <glob>          Only run a verify: entry when a changed file matches
@@ -487,19 +489,20 @@ Options:
   -h, --help               display help for command
 
 Run entry properties:
-  name      <name>                   what you type after assist run
-  command   <command>                executable to spawn
-  args      [args...]                static args appended to the command
-  cwd       --cwd <dir>              working directory, relative to the config file
-  env       --env KEY=VALUE          environment variable for the command (repeatable)
-  server    --server [group]         singleton dev server, optionally grouped
-  port      --port <port>            display-only port on the serving card
-  protocol  --protocol <http|https>  protocol of the serving card's port link (default: http)
-  path      --path <path>            path of the serving card's port link, e.g. /swagger (default: /)
-  pre       --pre <command>          shell command run before this one (repeatable, runs in order)
-  filter    --filter <glob>          verify: entries only run when a changed file matches this glob
-  quiet     --quiet                  suppress the command's output unless it fails
-  params    --param <spec>           positional param filled from assist run args (repeatable, see below)
+  name       <name>                   what you type after assist run
+  command    <command>                executable to spawn
+  args       [args...]                static args appended to the command
+  cwd        --cwd <dir>              working directory, relative to the config file
+  env        --env KEY=VALUE          environment variable for the command (repeatable)
+  server     --server [group]         singleton dev server, optionally grouped
+  port       --port <port>            port the server listens on, linked from the serving card
+  protocol   --protocol <http|https>  protocol of the serving card's port link (default: http)
+  path       --path <path>            path of the serving card's port link, e.g. /swagger (default: /)
+  tailscale  --tailscale-port <port>  tailscale.port, the port you open over Tailscale, different from port (see below)
+  pre        --pre <command>          shell command run before this one (repeatable, runs in order)
+  filter     --filter <glob>          verify: entries only run when a changed file matches this glob
+  quiet      --quiet                  suppress the command's output unless it fails
+  params     --param <spec>           positional param filled from assist run args (repeatable, see below)
 
 The command is spawned without a shell, so "FOO=bar cmd", "&&", pipes and redirects do not work; use --env for environment variables and --pre for setup steps (--pre commands do run in a shell).
 
@@ -509,6 +512,9 @@ These flags are taken from anywhere after <command>; to pass one to the command 
   assist run add build "pnpm --filter web build"
 
 --server docs also turns on docs review in a Starlight site set up for it; 'assist docs review-setup' prints the steps.
+
+--tailscale-port needs --port. On WSL, assist run adds a Tailscale Serve entry from it to 127.0.0.1:<port> before the server starts, using --protocol, and leaves the entry in place when the server stops:
+  assist run add docs pnpm docs:preview --port 4174 --tailscale-port 4173
 
 --param <spec> appends params in order; each fills the next arg given to assist run:
   <name>            optional, omitted when not given

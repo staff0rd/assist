@@ -1,22 +1,8 @@
 import type { RunConfig } from "../../shared/types";
+import { formatRunSource } from "./formatRunSource";
 import type { RunEntrySource } from "./RunEntrySource";
 
 type RunParam = NonNullable<RunConfig["params"]>[number];
-
-function formatRunSource(source: RunEntrySource): string {
-	switch (source.kind) {
-		case "global":
-			return `global (${source.path})`;
-		case "user":
-			return "user (shared db)";
-		case "repo":
-			return source.from === "db"
-				? "repo override (shared db)"
-				: "repo override (~/.assist.yml repos)";
-		case "project":
-			return `project (${source.path})`;
-	}
-}
 
 function formatParam(param: RunParam): string {
 	const attrs = [
@@ -41,6 +27,12 @@ function propertyLines(config: RunConfig): [string, string][] {
 		["port", config.port === undefined ? undefined : String(config.port)],
 		["protocol", config.protocol],
 		["path", config.path],
+		[
+			"tailscale.port",
+			config.tailscale === undefined
+				? undefined
+				: String(config.tailscale.port),
+		],
 		["pre", config.pre?.join("; ")],
 		["filter", config.filter],
 		["quiet", config.quiet === undefined ? undefined : String(config.quiet)],

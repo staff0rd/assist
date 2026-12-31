@@ -2,10 +2,9 @@ import { extractFlag } from "./extractFlag";
 import { extractOption } from "./extractOption";
 import { extractOptionalValueFlag } from "./extractOptionalValueFlag";
 import { extractRepeatedOption } from "./extractRepeatedOption";
+import { extractServerOptions } from "./extractServerOptions";
 import { parseEnvPairs } from "./parseEnvPairs";
 import { parseParamSpecs } from "./parseParamSpecs";
-import { parseProtocol } from "./parseProtocol";
-import { parsePort } from "./parsePort";
 
 function findAddIndex(): number {
 	const addIndex = process.argv.indexOf("add");
@@ -21,10 +20,7 @@ function extractAddArgs(addIndex: number) {
 	const quiet = extractFlag(param.remaining, "--quiet");
 	const filter = extractOption(quiet.remaining, "--filter");
 	const cwd = extractOption(filter.remaining, "--cwd");
-	const port = extractOption(cwd.remaining, "--port");
-	const protocol = extractOption(port.remaining, "--protocol");
-	const path = extractOption(protocol.remaining, "--path");
-	const server = extractOptionalValueFlag(path.remaining, "--server");
+	const server = extractServerOptions(cwd.remaining);
 	const repo = extractOptionalValueFlag(server.remaining, "--repo");
 	return {
 		name: process.argv[addIndex + 1],
@@ -32,10 +28,7 @@ function extractAddArgs(addIndex: number) {
 		args: repo.remaining,
 		options: {
 			cwd: cwd.value,
-			server: server.value,
-			port: parsePort(port.value),
-			protocol: parseProtocol(protocol.value),
-			path: path.value,
+			...server.options,
 			env: parseEnvPairs(env.values),
 			pre: pre.values.length > 0 ? pre.values : undefined,
 			filter: filter.value,

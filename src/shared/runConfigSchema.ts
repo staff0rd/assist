@@ -21,6 +21,9 @@ export const runConfigSchema = z.strictObject({
 	port: z.number().optional(),
 	protocol: z.enum(["http", "https"]).optional(),
 	path: z.string().optional(),
+	tailscale: z
+		.strictObject({ port: z.number().int().min(1).max(65535) })
+		.optional(),
 });
 
 export const runLinkSchema = z.strictObject({

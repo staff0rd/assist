@@ -9,9 +9,11 @@ import { resolveParams } from "./run/resolveParams";
 import { resolveRunCwd } from "./run/resolveRunCwd";
 import { runPreCommands } from "./run/runPreCommands";
 import { spawnRunCommand } from "./run/spawnRunCommand";
+import { prepareTailscaleServe } from "./run/tailscaleServe/prepareTailscaleServe";
 
-function execRunConfig(config: RunConfig, args: string[]): void {
+async function execRunConfig(config: RunConfig, args: string[]): Promise<void> {
 	const cwd = resolveRunCwd(config);
+	await prepareTailscaleServe(config);
 	if (config.pre) runPreCommands(config.pre, cwd);
 	const resolved = resolveParams(config.params, args);
 	spawnRunCommand(
@@ -60,5 +62,5 @@ export async function run(
 		process.exit(1);
 	}
 	if (await tryBacklogRunAlias(name, args)) return;
-	execRunConfig(findRunConfig(name), args);
+	await execRunConfig(findRunConfig(name), args);
 }

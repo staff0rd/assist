@@ -9,7 +9,11 @@ const properties: [key: string, flag: string, note: string][] = [
 		"environment variable for the command (repeatable)",
 	],
 	["server", "--server [group]", "singleton dev server, optionally grouped"],
-	["port", "--port <port>", "display-only port on the serving card"],
+	[
+		"port",
+		"--port <port>",
+		"port the server listens on, linked from the serving card",
+	],
 	[
 		"protocol",
 		"--protocol <http|https>",
@@ -19,6 +23,11 @@ const properties: [key: string, flag: string, note: string][] = [
 		"path",
 		"--path <path>",
 		"path of the serving card's port link, e.g. /swagger (default: /)",
+	],
+	[
+		"tailscale",
+		"--tailscale-port <port>",
+		"tailscale.port, the port you open over Tailscale, different from port (see below)",
 	],
 	[
 		"pre",
@@ -57,6 +66,9 @@ export const runAddHelpText = [
 	'  assist run add build "pnpm --filter web build"',
 	"",
 	"--server docs also turns on docs review in a Starlight site set up for it; 'assist docs review-setup' prints the steps.",
+	"",
+	"--tailscale-port needs --port. On WSL, assist run adds a Tailscale Serve entry from it to 127.0.0.1:<port> before the server starts, using --protocol, and leaves the entry in place when the server stops:",
+	"  assist run add docs pnpm docs:preview --port 4174 --tailscale-port 4173",
 	"",
 	"--param <spec> appends params in order; each fills the next arg given to assist run:",
 	"  <name>            optional, omitted when not given",

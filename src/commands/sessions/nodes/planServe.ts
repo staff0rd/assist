@@ -1,11 +1,27 @@
-import { tailnetSuffix } from "./tailnetSuffix";
-import { type TailscaleStatus, tailscaleCli } from "./tailscaleStatus";
+import { tailnetFqdn } from "./tailnetFqdn";
+import type { TailscaleStatus } from "./tailscaleStatus";
+
+export type ServeHandler = {
+	Proxy?: string;
+	Path?: string;
+	Text?: string;
+	Redirect?: string;
+};
+
+export type ServeTcpHandler = {
+	HTTP?: boolean;
+	HTTPS?: boolean;
+	TCPForward?: string;
+	TerminateTLS?: string;
+};
 
 export type TailscaleServeConfig = {
+	TCP?: Record<string, ServeTcpHandler> | null;
 	Web?: Record<
 		string,
-		{ Handlers?: Record<string, { Proxy?: string }> | null }
+		{ Handlers?: Record<string, ServeHandler> | null }
 	> | null;
+	Foreground?: Record<string, TailscaleServeConfig> | null;
 };
 
 type ServePlan = {
@@ -22,12 +38,7 @@ export function planServe(
 	port: number,
 	httpsPort = port,
 ): ServePlan {
-	tailnetSuffix(status);
-	const fqdn = status.Self?.DNSName?.replace(/\.$/, "");
-	if (!fqdn)
-		throw new Error(
-			`\`${tailscaleCli()} status --json\` reports no DNS name for this machine`,
-		);
+	const fqdn = tailnetFqdn(status);
 	const target = `http://127.0.0.1:${port}`;
 	const served =
 		serveConfig.Web?.[`${fqdn}:${httpsPort}`]?.Handlers?.["/"]?.Proxy;

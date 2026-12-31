@@ -152,6 +152,26 @@ describe("run", () => {
 		expect(mockSpawnRunCommand).not.toHaveBeenCalled();
 	});
 
+	it("refuses clashing tailscale ports before pre commands and the server", async () => {
+		mockFindRunConfig.mockReturnValue({
+			name: "docs",
+			command: "pnpm",
+			pre: ["pnpm install"],
+			port: 4173,
+			tailscale: { port: 4173 },
+		});
+		const exitSpy = vi.spyOn(process, "exit").mockImplementation((() => {
+			throw new Error("process.exit(1)");
+		}) as never);
+		vi.spyOn(console, "error").mockImplementation(() => {});
+
+		await expect(run("docs", [])).rejects.toThrow("process.exit(1)");
+		expect(mockRunPreCommands).not.toHaveBeenCalled();
+		expect(mockSpawnRunCommand).not.toHaveBeenCalled();
+
+		exitSpy.mockRestore();
+	});
+
 	it("keeps existing not-found error behavior for a non-numeric name", async () => {
 		mockFindRunConfig.mockImplementation(() => {
 			throw new Error("process.exit(1)");
