@@ -1,3 +1,10 @@
+# [0.1472.0](https://github.com/staff0rd/assist/compare/v0.1471.0...v0.1472.0) (2026-12-31)
+
+
+### Features
+
+* add tailscale serve to assist run ([1d51fdd](https://github.com/staff0rd/assist/commit/1d51fddef9e618403aaff2e0e51def1f6dc202f0))
+
 # [0.1471.0](https://github.com/staff0rd/assist/compare/v0.1470.2...v0.1471.0) (2026-12-31)
 
 
