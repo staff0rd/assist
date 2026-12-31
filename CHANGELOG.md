@@ -1,3 +1,10 @@
+## [0.1470.1](https://github.com/staff0rd/assist/compare/v0.1470.0...v0.1470.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep SDK turn running on permission ([d9dab5f](https://github.com/staff0rd/assist/commit/d9dab5f4d5e5372e7ba0403eeb760a844397a3fe))
+
 # [0.1470.0](https://github.com/staff0rd/assist/compare/v0.1469.0...v0.1470.0) (2026-12-31)
 
 
