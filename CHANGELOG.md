@@ -1,3 +1,15 @@
+# [0.1468.0](https://github.com/staff0rd/assist/compare/v0.1467.0...v0.1468.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* space out session top bar toggles ([c419bf2](https://github.com/staff0rd/assist/commit/c419bf20d0581dcbf8a04a5cf8c7db193de7c5dd))
+
+
+### Features
+
+* show CPU history and load levels ([5327107](https://github.com/staff0rd/assist/commit/5327107340d527bfbdbad57ff081c8d3edff5590))
+
 # [0.1467.0](https://github.com/staff0rd/assist/compare/v0.1466.2...v0.1467.0) (2026-12-31)
 
 
