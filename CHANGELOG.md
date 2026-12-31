@@ -1,3 +1,10 @@
+# [0.1471.0](https://github.com/staff0rd/assist/compare/v0.1470.2...v0.1471.0) (2026-12-31)
+
+
+### Features
+
+* show estimated cost on usage items ([55afc97](https://github.com/staff0rd/assist/commit/55afc97301cf20984463e05aaf572ab13adf7565))
+
 ## [0.1470.2](https://github.com/staff0rd/assist/compare/v0.1470.1...v0.1470.2) (2026-12-31)
 
 
