@@ -1,3 +1,10 @@
+## [0.1466.2](https://github.com/staff0rd/assist/compare/v0.1466.1...v0.1466.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* only yolo approves proposed items ([36bf151](https://github.com/staff0rd/assist/commit/36bf151f4deb76639d9c3ac7a8c5eb181f8ab85c))
+
 ## [0.1466.1](https://github.com/staff0rd/assist/compare/v0.1466.0...v0.1466.1) (2026-12-31)
 
 
