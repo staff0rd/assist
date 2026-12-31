@@ -1,3 +1,10 @@
+# [0.1467.0](https://github.com/staff0rd/assist/compare/v0.1466.2...v0.1467.0) (2026-12-31)
+
+
+### Features
+
+* show node CPU usage in the top nav ([2efbd95](https://github.com/staff0rd/assist/commit/2efbd956fda6f7bd66bfbe80a42084b7eef7e333))
+
 ## [0.1466.2](https://github.com/staff0rd/assist/compare/v0.1466.1...v0.1466.2) (2026-12-31)
 
 
