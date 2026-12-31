@@ -1,3 +1,15 @@
+# [0.1469.0](https://github.com/staff0rd/assist/compare/v0.1468.3...v0.1469.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* deny restricted folder after cd ([a89a82a](https://github.com/staff0rd/assist/commit/a89a82ad2614e811d7510c60738db3f4320d2511))
+
+
+### Features
+
+* require approval of docs pages ([eb9d421](https://github.com/staff0rd/assist/commit/eb9d42199b2c3c24c8cb77d0f1e2143525e0825e))
+
 ## [0.1468.3](https://github.com/staff0rd/assist/compare/v0.1468.2...v0.1468.3) (2026-12-31)
 
 
