@@ -1,3 +1,10 @@
+## [0.1468.3](https://github.com/staff0rd/assist/compare/v0.1468.2...v0.1468.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* build docs review without docs dependencies ([8e4b9c6](https://github.com/staff0rd/assist/commit/8e4b9c69c5eb9bb852d16e393129954f6aeb7a0d))
+
 ## [0.1468.2](https://github.com/staff0rd/assist/compare/v0.1468.1...v0.1468.2) (2026-12-31)
 
 
