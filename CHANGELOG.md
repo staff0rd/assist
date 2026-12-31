@@ -1,3 +1,10 @@
+# [0.1473.0](https://github.com/staff0rd/assist/compare/v0.1472.0...v0.1473.0) (2026-12-31)
+
+
+### Features
+
+* show tailscale links on cards ([e7d8ae8](https://github.com/staff0rd/assist/commit/e7d8ae8529040d57e79c60e7ff3fdbc23b98bdd1))
+
 # [0.1472.0](https://github.com/staff0rd/assist/compare/v0.1471.0...v0.1472.0) (2026-12-31)
 
 
