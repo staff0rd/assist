@@ -1,3 +1,11 @@
+## [0.1466.1](https://github.com/staff0rd/assist/compare/v0.1466.0...v0.1466.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* detect installs in the new worktree ([03695bc](https://github.com/staff0rd/assist/commit/03695bce7e0b95deae187db0b891304730d2d815))
+* read seed config from the worktree ([50983e1](https://github.com/staff0rd/assist/commit/50983e1b855a003ed7fbb4be96996118837b6e94))
+
 # [0.1466.0](https://github.com/staff0rd/assist/compare/v0.1465.0...v0.1466.0) (2026-12-30)
 
 
