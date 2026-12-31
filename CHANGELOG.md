@@ -1,3 +1,10 @@
+# [0.1475.0](https://github.com/staff0rd/assist/compare/v0.1474.0...v0.1475.0) (2026-12-31)
+
+
+### Features
+
+* tell agents what is still open ([d8b7d81](https://github.com/staff0rd/assist/commit/d8b7d814f41337e9ce63dd506179e51be1cc1e1b))
+
 # [0.1474.0](https://github.com/staff0rd/assist/compare/v0.1473.2...v0.1474.0) (2026-12-31)
 
 
