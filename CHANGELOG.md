@@ -1,3 +1,10 @@
+## [0.1473.2](https://github.com/staff0rd/assist/compare/v0.1473.1...v0.1473.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* match pane replies by preview ref ([1af9d09](https://github.com/staff0rd/assist/commit/1af9d090d75552c3bd28a44e01c8907748501c6f))
+
 ## [0.1473.1](https://github.com/staff0rd/assist/compare/v0.1473.0...v0.1473.1) (2026-12-31)
 
 
