@@ -154,6 +154,8 @@ describe("PIN card on the iOS app viewing a local session", () => {
 			type: "notify-pin-result",
 			requestId: "n1",
 			node: "pc-wsl",
+			rule: "active-viewer",
+			shown: true,
 			app: true,
 		});
 		expect(phone.reply("unlock-pin")).toMatchObject({
@@ -278,6 +280,9 @@ describe("PIN card on the iOS app viewing a local session", () => {
 		expect(agent.reply("notify-pin-result")).toEqual({
 			type: "notify-pin-result",
 			requestId: "n1",
+			node: "pc-wsl",
+			rule: "active-viewer",
+			shown: false,
 		});
 		expect(phone.reply("unlock-pin")).toBeUndefined();
 	});
@@ -311,6 +316,8 @@ describe("PIN card relayed to the app on a linked viewer node", () => {
 				type: "notify-pin-result",
 				requestId: "n1",
 				node: "pc-wsl",
+				rule: "active-viewer",
+				shown: true,
 				app: true,
 			}),
 		);

@@ -128,6 +128,8 @@ describe("PIN relay between linked nodes", () => {
 				type: "notify-pin-result",
 				requestId: "n1",
 				node: "pc-wsl",
+				rule: "active-viewer",
+				shown: true,
 			}),
 		);
 		expect(showNotification).toHaveBeenCalledOnce();
@@ -138,7 +140,7 @@ describe("PIN relay between linked nodes", () => {
 		expect(loggedLines().some((line) => line.includes(PIN))).toBe(false);
 	});
 
-	it("notifies locally when the session has no active viewer", async () => {
+	it("notifies locally with no active viewer and no dashboard open", async () => {
 		const { windows } = await linkedPair();
 
 		const session = notifyPin(windows);
@@ -146,6 +148,9 @@ describe("PIN relay between linked nodes", () => {
 		expect(session.reply("notify-pin-result")).toEqual({
 			type: "notify-pin-result",
 			requestId: "n1",
+			node: "pc-windows",
+			rule: "local",
+			shown: false,
 		});
 		expect(showNotification).not.toHaveBeenCalled();
 	});
@@ -155,7 +160,11 @@ describe("PIN relay between linked nodes", () => {
 
 		const session = notifyPin(windows);
 
-		expect(session.reply("notify-pin-result")).not.toHaveProperty("node");
+		expect(session.reply("notify-pin-result")).toMatchObject({
+			node: "pc-windows",
+			rule: "active-viewer",
+			shown: false,
+		});
 		expect(showNotification).not.toHaveBeenCalled();
 	});
 
@@ -169,7 +178,149 @@ describe("PIN relay between linked nodes", () => {
 			expect(session.reply("notify-pin-result")).toEqual({
 				type: "notify-pin-result",
 				requestId: "n1",
+				node: "pc-windows",
+				rule: "local",
+				shown: false,
 			}),
 		);
+	});
+});
+
+describe("PIN routing by the last-used dashboard", () => {
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+	async function openDashboard(manager: SessionManager) {
+		const dashboard = cli();
+		manager.addClient(dashboard.client);
+		dispatchMessage(dashboard.client, manager, { type: "dashboard-opened" });
+		dispatchMessage(dashboard.client, manager, { type: "user-activity" });
+		await settle();
+		return dashboard;
+	}
+
+	async function result(session: ReturnType<typeof cli>) {
+		await vi.waitFor(() =>
+			expect(session.reply("notify-pin-result")).toBeDefined(),
+		);
+		return session.reply("notify-pin-result");
+	}
+
+	it("shows the PIN on the linked node whose dashboard was used last", async () => {
+		const { wsl, windows } = await linkedPair();
+		const here = await openDashboard(windows);
+		const there = await openDashboard(wsl);
+
+		expect(await result(notifyPin(windows))).toEqual({
+			type: "notify-pin-result",
+			requestId: "n1",
+			node: "pc-wsl",
+			rule: "last-used-dashboard",
+			shown: true,
+		});
+		expect(showNotification).toHaveBeenCalledOnce();
+		expect(loggedLines()).toContainEqual(
+			expect.stringContaining("to pc-wsl (last-used-dashboard)"),
+		);
+		expect(loggedLines().join("\n")).not.toContain(PIN);
+		expect(JSON.stringify([here.received, there.received])).not.toContain(PIN);
+	});
+
+	it("reaches the dashboard's node over a link only the session's node opened", async () => {
+		const { wsl, windows } = await linkedPair();
+		wsl.update((sessions) => {
+			sessions.set(
+				"3",
+				makeSession({ id: "3", status: "running", pty: makePty().pty }),
+			);
+			return true;
+		});
+		await openDashboard(windows);
+
+		expect(await result(notifyPin(wsl))).toMatchObject({
+			node: "pc-windows",
+			rule: "last-used-dashboard",
+			shown: true,
+		});
+		expect(showNotification).toHaveBeenCalledOnce();
+		expect(loggedLines().join("\n")).not.toContain(PIN);
+	});
+
+	it("ignores show-pin from a client that is not a linked node", async () => {
+		const { windows } = await linkedPair();
+
+		dispatchMessage(cli().client, windows, {
+			type: "show-pin",
+			area: "docs",
+			title: "t",
+			message: "m",
+		});
+
+		expect(showNotification).not.toHaveBeenCalled();
+	});
+
+	it("notifies locally when this node's dashboard was used last", async () => {
+		const { wsl, windows } = await linkedPair();
+		await openDashboard(wsl);
+		await openDashboard(windows);
+
+		expect(await result(notifyPin(windows))).toMatchObject({
+			node: "pc-windows",
+			rule: "last-used-dashboard",
+			shown: false,
+		});
+		expect(showNotification).not.toHaveBeenCalled();
+	});
+
+	it("prefers the active viewer's node to a more recently used dashboard", async () => {
+		const { wsl, windows } = await linkedPair("pc-windows");
+		await openDashboard(wsl);
+
+		expect(await result(notifyPin(windows))).toMatchObject({
+			node: "pc-windows",
+			rule: "active-viewer",
+			shown: false,
+		});
+		expect(showNotification).not.toHaveBeenCalled();
+	});
+
+	it("falls back to local when the dashboard's node does not confirm", async () => {
+		const { wsl, windows } = await linkedPair();
+		await openDashboard(wsl);
+		showNotification.mockReturnValue(false);
+
+		expect(await result(notifyPin(windows))).toMatchObject({
+			node: "pc-windows",
+			rule: "local",
+			shown: false,
+		});
+	});
+
+	it("falls back to local when the dashboard's node never answers", async () => {
+		const { windows } = await linkedPair();
+		windows.trackers.dashboards.announcedBy("pc-wsl", true, 0);
+		vi.spyOn(windows.clients, "peerFor").mockReturnValue({ send: () => {} });
+		vi.useFakeTimers();
+		try {
+			const session = notifyPin(windows);
+			vi.advanceTimersByTime(5_000);
+			expect(session.reply("notify-pin-result")).toMatchObject({
+				node: "pc-windows",
+				rule: "local",
+				shown: false,
+			});
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("notifies locally when the dashboard's node is not connected", async () => {
+		const { windows } = await linkedPair();
+		windows.trackers.dashboards.announcedBy("laptop", true, 0);
+
+		expect(await result(notifyPin(windows))).toMatchObject({
+			node: "pc-windows",
+			rule: "local",
+			shown: false,
+		});
 	});
 });

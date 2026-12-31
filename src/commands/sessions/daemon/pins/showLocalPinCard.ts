@@ -23,7 +23,7 @@ export function showLocalPinCard(
 		approveSessionPin(m, session.id, area, pin),
 	);
 	daemonLog(
-		`notify-pin: session ${session.id} ${area} PIN shown in the iOS app viewing it`,
+		`notify-pin: session ${session.id} ${area} PIN shown in the iOS app viewing it (active-viewer)`,
 	);
 	return true;
 }

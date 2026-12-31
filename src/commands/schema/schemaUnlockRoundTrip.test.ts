@@ -19,6 +19,10 @@ vi.mock("../sessions/daemon/requestDaemonReply", () => ({
 	requestDaemonReply: () => Promise.resolve(undefined),
 }));
 
+vi.mock("../sessions/shared/resolveNodeName", () => ({
+	resolveNodeName: () => "work-wsl",
+}));
+
 vi.mock("../codeComment/getRestrictedDir", () => ({
 	getRestrictedDir: () => restrictedDir,
 }));
@@ -112,6 +116,9 @@ describe("schema unlock -> confirm round-trip", () => {
 		await unlockAndConfirm();
 
 		expect(process.exitCode).toBeUndefined();
+		expect(console.log).toHaveBeenCalledWith(
+			expect.stringContaining("on work-wsl, the node this session runs on"),
+		);
 		expect(await unlockRefs()).toEqual([
 			expect.objectContaining({ itemId: id, ref: "phase-1" }),
 		]);

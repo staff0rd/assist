@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { randomInt } from "node:crypto";
 import { deliverPinNotification } from "../notify/deliverPinNotification";
+import type { PinDelivery } from "../notify/PinDelivery";
 import { getPinStatePath, getRestrictedDir } from "./getRestrictedDir";
 import { sweepRestrictedDir } from "./sweepRestrictedDir";
 
@@ -8,7 +9,7 @@ export function issuePin(
 	file: string,
 	lineNumber: number,
 	text: string,
-): Promise<{ delivered: boolean; node?: string }> {
+): Promise<PinDelivery> {
 	const pin = generatePin();
 	mkdirSync(getRestrictedDir(), { recursive: true });
 	sweepRestrictedDir();

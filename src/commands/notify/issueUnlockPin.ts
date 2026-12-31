@@ -3,6 +3,7 @@ import { mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { getRestrictedDir } from "../codeComment/getRestrictedDir";
 import { sweepRestrictedDir } from "../codeComment/sweepRestrictedDir";
 import { deliverPinNotification } from "./deliverPinNotification";
+import type { PinDelivery } from "./PinDelivery";
 
 type UnlockPinRequest = {
 	area: string;
@@ -11,14 +12,12 @@ type UnlockPinRequest = {
 	state: Record<string, unknown>;
 };
 
-type UnlockPinDelivery = { delivered: boolean; node?: string; app?: boolean };
-
 export async function issueUnlockPin({
 	area,
 	label,
 	pinPath,
 	state,
-}: UnlockPinRequest): Promise<UnlockPinDelivery> {
+}: UnlockPinRequest): Promise<PinDelivery> {
 	const pin = randomInt(0, 1000).toString().padStart(3, "0");
 	mkdirSync(getRestrictedDir(), { recursive: true });
 	sweepRestrictedDir();

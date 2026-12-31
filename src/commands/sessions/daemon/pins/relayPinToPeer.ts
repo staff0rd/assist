@@ -1,24 +1,27 @@
-import { type SessionClient, sendTo } from "../broadcast";
+import type { PinRule } from "../../../notify/PinDelivery";
+import type { SessionClient } from "../broadcast";
 import { daemonLog } from "../daemonLog";
 import type { Msg } from "../routed";
 import type { SessionManager } from "../SessionManager";
 import type { Session } from "../types";
+import type { PinReply } from "./PinReply";
+import { sendPinToPeer } from "./sendPinToPeer";
 
 const DELIVERY_TIMEOUT_MS = 5_000;
 
-type PeerTarget = { node: string; peer: SessionClient };
+type PeerTarget = { node: string; peer: SessionClient; rule: PinRule };
 
 export function relayPinToPeer(
 	m: SessionManager,
 	session: Session,
-	{ node, peer }: PeerTarget,
+	{ node, peer, rule }: PeerTarget,
 	d: Msg,
-	reply: (node?: string, app?: boolean) => void,
+	reply: PinReply,
 ): void {
-	const { requestId, area, pin, title, message, label, phase } = d;
+	const { requestId, area, pin } = d;
 	const sessionId = session.id;
 	daemonLog(
-		`notify-pin: session ${sessionId} relaying ${area} PIN notification to ${node}`,
+		`notify-pin: session ${sessionId} relaying ${area} PIN notification to ${node} (${rule})`,
 	);
 	m.links.pins.awaitDelivery(
 		String(requestId),
@@ -26,7 +29,7 @@ export function relayPinToPeer(
 		({ delivered, app }) => {
 			const where = app ? `in the iOS app on ${node}` : `on ${node}`;
 			daemonLog(
-				`notify-pin: session ${sessionId} ${area} PIN ${delivered ? `shown ${where}` : `not shown on ${node}; notifying locally`}`,
+				`notify-pin: session ${sessionId} ${area} PIN ${delivered ? `shown ${where}` : `not shown on ${node}; notifying locally (local)`}`,
 			);
 			if (delivered && app)
 				m.links.pins.holdRelayedCard(String(requestId), {
@@ -35,20 +38,12 @@ export function relayPinToPeer(
 					pin: String(pin),
 					peer,
 				});
-			reply(delivered ? node : undefined, delivered && app);
+			reply(
+				delivered
+					? { node, rule, shown: true, app }
+					: { node: m.links.localNode(), rule: "local", shown: false },
+			);
 		},
 	);
-	sendTo(peer, {
-		type: "notify-pin",
-		requestId,
-		sessionId,
-		area,
-		pin,
-		title,
-		message,
-		label,
-		phase,
-		viewerId: session.activeViewer,
-		viewerApp: session.activeViewerApp,
-	});
+	sendPinToPeer(m, session, peer, d);
 }

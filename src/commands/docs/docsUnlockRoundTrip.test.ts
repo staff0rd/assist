@@ -23,6 +23,10 @@ vi.mock("../sessions/daemon/requestDaemonReply", () => ({
 		mockRequestDaemonReply(request),
 }));
 
+vi.mock("../sessions/shared/resolveNodeName", () => ({
+	resolveNodeName: () => "work-wsl",
+}));
+
 vi.mock("../codeComment/getRestrictedDir", () => ({
 	getRestrictedDir: () => restrictedDir,
 }));
@@ -185,7 +189,7 @@ describe("docs unlock -> confirm round-trip", () => {
 		expect(await unlockRefs()).toEqual([]);
 	});
 
-	it("relays the pin to the session's controlling node instead of notifying locally", async () => {
+	it("relays the pin to the last-used dashboard's node instead of notifying locally", async () => {
 		const id = await addStory("Docs landing page");
 		process.env[ENV] = String(id);
 		vi.stubEnv("ASSIST_SESSION_ID", "3");
@@ -193,6 +197,8 @@ describe("docs unlock -> confirm round-trip", () => {
 			type: "notify-pin-result",
 			requestId: request.requestId,
 			node: "mac",
+			rule: "last-used-dashboard",
+			shown: true,
 		}));
 
 		await docsUnlock();
@@ -208,7 +214,11 @@ describe("docs unlock -> confirm round-trip", () => {
 		);
 		expect(mockShowNotification).not.toHaveBeenCalled();
 		expect(process.exitCode).toBeUndefined();
-		expect(console.log).toHaveBeenCalledWith(expect.stringContaining("mac"));
+		expect(console.log).toHaveBeenCalledWith(
+			expect.stringContaining(
+				"on mac, the node whose dashboard the user used last",
+			),
+		);
 		expect(console.log).not.toHaveBeenCalledWith(expect.stringContaining(pin));
 
 		await docsConfirm(pin);

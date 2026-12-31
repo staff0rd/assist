@@ -1,5 +1,6 @@
 import chalk from "chalk";
 import { isHashCommentFile } from "../../shared/isHashCommentFile";
+import { pinDeliveryTarget } from "../notify/pinDeliveryTarget";
 import { validateCommentText } from "./validateCommentText";
 import { issuePin } from "./issuePin";
 
@@ -37,9 +38,9 @@ export async function codeCommentSet(
 		),
 	);
 
-	const { delivered, node } = await issuePin(file, lineNumber, validation.text);
+	const delivery = await issuePin(file, lineNumber, validation.text);
 
-	if (!delivered) {
+	if (!delivery.delivered) {
 		console.error(
 			chalk.red(
 				"Could not deliver the confirmation pin via notification.\n" +
@@ -51,6 +52,6 @@ export async function codeCommentSet(
 	}
 
 	console.log(
-		`A confirmation pin was sent to your desktop notifications${node ? ` on ${node}, the node controlling this session` : ""}.\nTo insert "${marker} ${validation.text}" at ${file}:${lineNumber}, run in this session:\n${chalk.cyan("  assist code-comment confirm <PIN>")}\nusing the pin from that notification.`,
+		`A confirmation pin was sent to ${pinDeliveryTarget(delivery)}.\nTo insert "${marker} ${validation.text}" at ${file}:${lineNumber}, run in this session:\n${chalk.cyan("  assist code-comment confirm <PIN>")}\nusing the pin from that notification.`,
 	);
 }

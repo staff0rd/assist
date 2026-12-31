@@ -1,5 +1,6 @@
 import type { Handler } from "../routed";
 import { handleNotifyPin } from "./handleNotifyPin";
+import { handleShowPin } from "./handleShowPin";
 import { pinCardHandlers } from "./pinCardHandlers";
 
 export const pinHandlers: Record<string, Handler> = {
@@ -9,5 +10,6 @@ export const pinHandlers: Record<string, Handler> = {
 			delivered: d.delivered === true,
 			app: d.app === true,
 		}),
+	"show-pin": handleShowPin,
 	...pinCardHandlers,
 };

@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { requestDaemonReply } from "../sessions/daemon/requestDaemonReply";
+import { resolveNodeName } from "../sessions/shared/resolveNodeName";
+import type { PinDelivery, PinDestination } from "./PinDelivery";
 import { showNotification } from "./showNotification";
 
 const ROUTE_TIMEOUT_MS = 10_000;
@@ -13,15 +15,16 @@ type PinNotification = {
 	phase?: number;
 };
 
-type ViewerDelivery = { node: string; app?: boolean };
+type RouteReply = Partial<PinDestination> & {
+	requestId?: string;
+	shown?: boolean;
+};
 
-type PinDelivery = { delivered: boolean } & Partial<ViewerDelivery>;
+type PinRoute = PinDestination & { shown: boolean };
 
-type RouteReply = { requestId?: string; node?: string; app?: boolean };
-
-async function relayToViewerNode(
+async function routeThroughDaemon(
 	notification: PinNotification,
-): Promise<ViewerDelivery | undefined> {
+): Promise<PinRoute | undefined> {
 	const sessionId = process.env.ASSIST_SESSION_ID;
 	if (!sessionId) return undefined;
 	const requestId = randomUUID();
@@ -31,14 +34,23 @@ async function relayToViewerNode(
 		ROUTE_TIMEOUT_MS,
 	);
 	if (reply?.requestId !== requestId || !reply.node) return undefined;
-	return { node: reply.node, app: reply.app === true || undefined };
+	// why: a daemon still running an older version names a node only when the active viewer's node showed the PIN
+	const { node, rule = "active-viewer", shown = true, app } = reply;
+	return { node, rule, shown, ...(app && { app }) };
 }
 
 export async function deliverPinNotification(
 	notification: PinNotification,
 ): Promise<PinDelivery> {
-	const viewer = await relayToViewerNode(notification);
-	if (viewer) return { delivered: true, ...viewer };
+	const route = await routeThroughDaemon(notification);
+	if (route?.shown) {
+		const { shown: delivered, ...destination } = route;
+		return { delivered, ...destination };
+	}
 	const { title, message } = notification;
-	return { delivered: showNotification({ title, message }) };
+	return {
+		delivered: showNotification({ title, message }),
+		node: route?.node ?? resolveNodeName(),
+		rule: route?.rule ?? "local",
+	};
 }

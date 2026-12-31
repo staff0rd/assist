@@ -15,6 +15,10 @@ vi.mock("../sessions/daemon/requestDaemonReply", () => ({
 		mockRequestDaemonReply(request),
 }));
 
+vi.mock("../sessions/shared/resolveNodeName", () => ({
+	resolveNodeName: () => "work-wsl",
+}));
+
 vi.mock("node:fs", async () =>
 	(
 		await vi.importActual<typeof fsMockModule>("../../test/mocks/fsMock")
@@ -86,6 +90,8 @@ describe("codeCommentSet", () => {
 			type: "notify-pin-result",
 			requestId: request.requestId,
 			node: "mac",
+			rule: "active-viewer",
+			shown: true,
 		}));
 
 		await codeCommentSet("src/foo.ts", "10", "guards the edge case");
@@ -101,18 +107,19 @@ describe("codeCommentSet", () => {
 		);
 		expect(mockShowNotification).not.toHaveBeenCalled();
 		expect(process.exitCode).toBeUndefined();
-		expect(stdout()).toContain("on mac");
+		expect(stdout()).toContain("on mac, the node controlling this session");
 		expect(stdout()).toContain("run in this session:");
 		expect(stdout()).not.toContain(pin);
 	});
 
-	it("notifies locally when the daemon names no viewer node", async () => {
+	it("notifies locally and names this node when the daemon does not answer", async () => {
 		vi.stubEnv("ASSIST_SESSION_ID", "3");
 
 		await codeCommentSet("src/foo.ts", "10", "guards the edge case");
 
 		expect(mockRequestDaemonReply).toHaveBeenCalled();
 		expect(mockShowNotification).toHaveBeenCalledTimes(1);
+		expect(stdout()).toContain("on work-wsl, the node this session runs on");
 		expect(stdout()).not.toContain("controlling this session");
 	});
 
