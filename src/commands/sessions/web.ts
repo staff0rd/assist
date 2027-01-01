@@ -42,7 +42,7 @@ export async function web(options: {
 	};
 
 	attachSessionSocket(server, ctx);
-	startCpuSampler();
+	startCpuSampler(port);
 	startAutoRestart(port);
 	extensionUpdate.start(port);
 	installRestartMenu();
