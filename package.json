@@ -1,6 +1,6 @@
 {
 	"name": "@staff0rd/assist",
-	"version": "0.1475.1",
+	"version": "0.1476.0",
 	"type": "module",
 	"main": "dist/index.js",
 	"bin": {

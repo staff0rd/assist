@@ -1,3 +1,10 @@
+# [0.1476.0](https://github.com/staff0rd/assist/compare/v0.1475.1...v0.1476.0) (2027-01-01)
+
+
+### Features
+
+* show CPU for every node in picker ([27b1bc1](https://github.com/staff0rd/assist/commit/27b1bc1c086b8930bd5bfe2fa715cb801783bb77))
+
 ## [0.1475.1](https://github.com/staff0rd/assist/compare/v0.1475.0...v0.1475.1) (2026-12-31)
 
 
