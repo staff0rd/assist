@@ -1,3 +1,10 @@
+## [0.1478.1](https://github.com/staff0rd/assist/compare/v0.1478.0...v0.1478.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* restore files dirtied by seed install ([76b1224](https://github.com/staff0rd/assist/commit/76b12243f9bf35c2d5d25b4fbb28200db696a51e))
+
 # [0.1478.0](https://github.com/staff0rd/assist/compare/v0.1477.0...v0.1478.0) (2027-01-01)
 
 
