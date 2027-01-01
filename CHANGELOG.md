@@ -1,3 +1,10 @@
+# [0.1478.0](https://github.com/staff0rd/assist/compare/v0.1477.0...v0.1478.0) (2027-01-01)
+
+
+### Features
+
+* keep CPU history across restarts ([8d7e7bd](https://github.com/staff0rd/assist/commit/8d7e7bd2953602fdb617c6d830545148135abfc3))
+
 # [0.1477.0](https://github.com/staff0rd/assist/compare/v0.1476.0...v0.1477.0) (2027-01-01)
 
 
