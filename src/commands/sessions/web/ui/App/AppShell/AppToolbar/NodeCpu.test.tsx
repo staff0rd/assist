@@ -13,6 +13,7 @@ import type { NodeSelection } from "../../../useNodeSelection";
 import { NodeSelectionContext } from "../../../useNodeSelectionContext";
 import { MachinePicker } from "./MachinePicker";
 import { NodeCpu } from "./NodeCpu";
+import { NodeCpuProvider } from "./NodeCpuProvider";
 
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
 
@@ -29,8 +30,15 @@ afterEach(() => {
 	clearClientFailures();
 });
 
-function selection(selected: string, state?: LinkState): NodeSelection {
-	const links = state ? [{ name: "studio", url: "ws://studio", state }] : [];
+function selection(
+	selected: string,
+	state?: LinkState,
+	others: Record<string, LinkState> = {},
+): NodeSelection {
+	const studio: Record<string, LinkState> = state ? { studio: state } : {};
+	const links = Object.entries({ ...studio, ...others }).map(
+		([name, linkState]) => ({ name, url: `ws://${name}`, state: linkState }),
+	);
 	const names = ["laptop", ...links.map(({ name }) => name)];
 	return {
 		nodes: { local: "laptop", links },
@@ -44,8 +52,10 @@ function selection(selected: string, state?: LinkState): NodeSelection {
 function toolbar(value: NodeSelection) {
 	return (
 		<NodeSelectionContext.Provider value={value}>
-			<MachinePicker />
-			<NodeCpu />
+			<NodeCpuProvider>
+				<MachinePicker />
+				<NodeCpu />
+			</NodeCpuProvider>
 		</NodeSelectionContext.Provider>
 	);
 }
@@ -69,6 +79,15 @@ function respondWith(
 		Response.json({ percent, cores, history }),
 	);
 }
+
+function respondPerNode(readings: Record<string, object>): void {
+	fetchMock.mockImplementation(async (url) => {
+		const node = new URL(url, "http://x").searchParams.get("node") ?? "laptop";
+		return Response.json(readings[node]);
+	});
+}
+
+const polledUrls = () => fetchMock.mock.calls.map(([url]) => url).sort();
 
 const shown = () => screen.queryByTestId("node-cpu")?.textContent;
 
@@ -164,17 +183,36 @@ describe("NodeCpu", () => {
 		});
 	});
 
-	it("drops the previous node's reading as soon as another is selected", async () => {
-		respondWith(23);
+	it("shows the newly selected node's reading and history at once", async () => {
+		respondPerNode({
+			laptop: { percent: 5, cores: 8, history: [0, 50, 100] },
+			studio: { percent: 23, cores: 16, history: [10] },
+		});
 		const { rerender } = await renderCpu(selection("studio", "connected"));
 		expect(shown()).toBe("CPU23%");
 
-		fetchMock.mockReturnValue(new Promise(() => {}));
+		rerender(toolbar(selection("laptop", "connected")));
+		expect(shown()).toBe("CPU5%");
+		const line = screen.getByTestId("node-cpu-history");
+		expect(line.querySelector("polyline")?.getAttribute("points")).toBe(
+			"36,15.25 40,8 44,0.75",
+		);
+	});
+
+	it("never shows the previous node's reading before the new node answers", async () => {
+		fetchMock.mockImplementation((url) =>
+			url.includes("node=studio")
+				? Promise.resolve(Response.json({ percent: 23, cores: 16 }))
+				: new Promise(() => {}),
+		);
+		const { rerender } = await renderCpu(selection("studio", "connected"));
+		expect(shown()).toBe("CPU23%");
+
 		rerender(toolbar(selection("laptop", "connected")));
 		expect(shown()).toBe("CPU–");
 	});
 
-	it("ignores a previous node's response that arrives after the switch", async () => {
+	it("keeps another node's late response off the selected node", async () => {
 		let answerStudio: (res: Response) => void = () => {};
 		fetchMock.mockImplementation((url) =>
 			url.includes("node=studio")
@@ -183,13 +221,44 @@ describe("NodeCpu", () => {
 					})
 				: Promise.resolve(Response.json({ percent: 5, cores: 8 })),
 		);
-		const { rerender } = await renderCpu(selection("studio", "connected"));
-		rerender(toolbar(selection("laptop", "connected")));
-		await advance(0);
+		await renderCpu(selection("laptop", "connected"));
 		await act(async () =>
 			answerStudio(Response.json({ percent: 99, cores: 16 })),
 		);
 		expect(shown()).toBe("CPU5%");
+	});
+
+	it("polls every connected node about every 5 seconds whichever is selected", async () => {
+		respondWith(23);
+		await renderCpu(
+			selection("laptop", "connected", { attic: "disconnected" }),
+		);
+		expect(polledUrls()).toEqual(["/api/cpu", "/api/cpu?node=studio"]);
+
+		fetchMock.mockClear();
+		await advance(5000);
+		expect(polledUrls()).toEqual(["/api/cpu", "/api/cpu?node=studio"]);
+	});
+
+	it("keeps updating other nodes while one node hangs or fails", async () => {
+		let laptop = 5;
+		fetchMock.mockImplementation((url) => {
+			if (url.includes("node=studio")) return new Promise(() => {});
+			if (url.includes("node=attic"))
+				return Promise.resolve(Response.json({}, { status: 502 }));
+			return Promise.resolve(Response.json({ percent: laptop, cores: 8 }));
+		});
+		const { rerender } = await renderCpu(
+			selection("laptop", "connected", { attic: "connected" }),
+		);
+		expect(shown()).toBe("CPU5%");
+
+		laptop = 40;
+		await advance(5000);
+		expect(shown()).toBe("CPU40%");
+
+		rerender(toolbar(selection("attic", "connected", { attic: "connected" })));
+		expect(shown()).toBeUndefined();
 	});
 
 	it.each([404, 502, 504])(

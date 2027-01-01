@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { CpuReading } from "../../../../../../shared/CpuReading";
 import { apiFetch } from "../../../../apiFetch";
 import { startSerialPolling } from "../../../../startSerialPolling";
@@ -6,8 +6,6 @@ import { withNode } from "../../../../withNode";
 
 // why: well under the proxy's own timeout, so a hung peer's last reading is not left on screen
 const TIMEOUT_MS = 5000;
-
-type PolledCpu = CpuReading | "unavailable" | undefined;
 
 async function fetchCpu(
 	path: string,
@@ -25,19 +23,31 @@ async function fetchCpu(
 	}
 }
 
-/** Undefined until the first response arrives. */
-export function usePolledCpu(node: string | undefined): PolledCpu {
-	const [polled, setPolled] = useState<PolledCpu>();
-
+/** Polls one node's CPU while mounted, and clears its reading on unmount. */
+export function NodeCpuPoller({
+	name,
+	node,
+	report,
+}: {
+	name: string;
+	node: string | undefined;
+	report: (
+		name: string,
+		reading: CpuReading | "unavailable" | undefined,
+	) => void;
+}) {
 	useEffect(() => {
 		const polling = startSerialPolling(async (signal) => {
 			const next = await fetchCpu(withNode("/api/cpu", node), signal);
 			if (signal.aborted) return undefined;
-			setPolled(next);
+			report(name, next);
 			return { failed: next === "unavailable" };
 		});
-		return polling.stop;
-	}, [node]);
+		return () => {
+			polling.stop();
+			report(name, undefined);
+		};
+	}, [name, node, report]);
 
-	return polled;
+	return null;
 }

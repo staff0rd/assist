@@ -4,6 +4,7 @@ import { MachinePicker } from "./AppToolbar/MachinePicker";
 import { NavTabs } from "./AppToolbar/NavTabs";
 import { NewSessionButton } from "./AppToolbar/NewSessionButton";
 import { NodeCpu } from "./AppToolbar/NodeCpu";
+import { NodeCpuProvider } from "./AppToolbar/NodeCpuProvider";
 import { OpenInCodeButton } from "../OpenInCodeButton";
 import { OpenInGitHubButton } from "./AppToolbar/OpenInGitHubButton";
 import { RefreshWebserverButton } from "./AppToolbar/RefreshWebserverButton";
@@ -35,8 +36,10 @@ export function AppToolbar({
 			)}
 			<RefreshWebserverButton reconnecting={socket.reconnecting} />
 			<NavTabs cwd={selection.selectedCwd} />
-			<MachinePicker />
-			<NodeCpu />
+			<NodeCpuProvider>
+				<MachinePicker />
+				<NodeCpu />
+			</NodeCpuProvider>
 			<RepoPicker
 				repos={selection.repos}
 				selected={selection.selectedCwd}

@@ -55,6 +55,7 @@ export const slateDesign: DesignTokens = {
 				reading: muted,
 				level: { ok: green, warn: amber, over: red },
 			},
+			onMenu: { reading: muted, level: { warn: amber, over: red } },
 			statusBar: {
 				background: surface,
 				text: muted,
@@ -144,6 +145,10 @@ export const slateDesign: DesignTokens = {
 				...onAppBar,
 				reading: "#fff",
 				level: { ok: "#b9f6ca", warn: "#ffe57f", over: "#ffcdd2" },
+			},
+			onMenu: {
+				reading: "rgba(0, 0, 0, 0.6)",
+				level: { warn: "#b45309", over: "#d32f2f" },
 			},
 			primary: {
 				main: "#1976d2",

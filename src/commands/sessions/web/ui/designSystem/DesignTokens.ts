@@ -44,6 +44,7 @@ type ColorTokens = {
 	pushDim: string;
 	appBar?: { background: string; text: string };
 	onAppBar: ChromeColors & { reading: string };
+	onMenu: { reading: string; level: { warn: string; over: string } };
 	statusBar: StatusBarColors;
 	primary: SimplePaletteColorOptions;
 	secondary: SimplePaletteColorOptions;

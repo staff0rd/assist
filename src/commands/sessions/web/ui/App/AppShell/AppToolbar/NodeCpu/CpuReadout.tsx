@@ -3,7 +3,7 @@ import Tooltip from "@mui/material/Tooltip";
 import { CpuHistoryLine } from "./CpuHistoryLine";
 import { cpuLevelColor } from "./cpuLevelColor";
 import { cpuTooltip } from "./cpuTooltip";
-import { usePolledCpu } from "./usePolledCpu";
+import type { CpuReading } from "../../../../../../shared/CpuReading";
 
 const readingSx = {
 	display: "inline-flex",
@@ -20,21 +20,20 @@ const readingSx = {
 
 const percentSx = { width: "4ch", textAlign: "right" } as const;
 
-export function PolledCpu({
-	node,
+/** `reading` is undefined until the node's first response arrives. */
+export function CpuReadout({
+	reading,
 	machine,
 	besidePicker,
 }: {
-	node: string | undefined;
+	reading: CpuReading | undefined;
 	machine: string;
 	besidePicker: boolean;
 }) {
-	const polled = usePolledCpu(node);
-	if (polled === "unavailable") return null;
-	const percent = polled?.percent ?? null;
+	const percent = reading?.percent ?? null;
 
 	return (
-		<Tooltip title={cpuTooltip(machine, polled)} describeChild>
+		<Tooltip title={cpuTooltip(machine, reading)} describeChild>
 			<Box
 				component="span"
 				data-testid="node-cpu"
@@ -45,7 +44,7 @@ export function PolledCpu({
 				}}
 			>
 				CPU
-				<CpuHistoryLine history={polled?.history ?? []} />
+				<CpuHistoryLine history={reading?.history ?? []} />
 				<Box component="span" sx={percentSx}>
 					{percent === null ? "–" : `${percent}%`}
 				</Box>
