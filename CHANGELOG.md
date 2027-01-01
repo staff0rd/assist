@@ -1,3 +1,10 @@
+# [0.1477.0](https://github.com/staff0rd/assist/compare/v0.1476.0...v0.1477.0) (2027-01-01)
+
+
+### Features
+
+* configurable CPU history window ([ae0fc65](https://github.com/staff0rd/assist/commit/ae0fc658376c93ef10f65f8e6208ad2bec12f938))
+
 # [0.1476.0](https://github.com/staff0rd/assist/compare/v0.1475.1...v0.1476.0) (2027-01-01)
 
 
