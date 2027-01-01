@@ -15,7 +15,7 @@ function setTimes(busy: number, idle: number): void {
 beforeEach(() => {
 	vi.useFakeTimers();
 	setTimes(100, 100);
-	cpuSampler.start();
+	cpuSampler.start(1);
 });
 
 afterEach(() => {
@@ -29,6 +29,7 @@ describe("cpuSampler", () => {
 			percent: null,
 			cores: 2,
 			history: [],
+			samples: 12,
 		});
 	});
 
@@ -39,6 +40,7 @@ describe("cpuSampler", () => {
 			percent: 80,
 			cores: 2,
 			history: [80],
+			samples: 12,
 		});
 
 		setTimes(190, 210);
@@ -47,10 +49,11 @@ describe("cpuSampler", () => {
 			percent: 10,
 			cores: 2,
 			history: [80, 10],
+			samples: 12,
 		});
 	});
 
-	it("keeps only about the last minute, oldest first", () => {
+	it("keeps only the configured window, oldest first", () => {
 		let busy = 100;
 		let idle = 100;
 		for (let percent = 1; percent <= 15; percent++) {
@@ -71,6 +74,13 @@ describe("cpuSampler", () => {
 			percent: null,
 			cores: 2,
 			history: [80],
+			samples: 12,
 		});
+	});
+
+	it("sizes the history from the configured minutes", () => {
+		cpuSampler.stop();
+		cpuSampler.start(5);
+		expect(cpuSampler.reading().samples).toBe(60);
 	});
 });

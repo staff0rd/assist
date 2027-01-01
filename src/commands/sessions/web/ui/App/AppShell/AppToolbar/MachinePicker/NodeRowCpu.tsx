@@ -30,7 +30,10 @@ export function NodeRowCpu({
 			data-testid="node-row-cpu"
 			sx={{ ...readingSx, color: cpuLevelColor(reading.percent, "onMenu") }}
 		>
-			<CpuHistoryLine history={reading.history ?? []} />
+			<CpuHistoryLine
+				history={reading.history ?? []}
+				samples={reading.samples}
+			/>
 			<Box component="span" sx={percentSx}>
 				{reading.percent === null ? "–" : `${reading.percent}%`}
 			</Box>

@@ -1,11 +1,19 @@
 import { useTheme } from "@mui/material/styles";
 import { cpuHistorySamples } from "../../../../../../shared/cpuHistorySamples";
 
-export function CpuHistoryLine({ history }: { history: number[] }) {
+/** `samples` is how many readings span the full width; peers that do not report it hold a minute. */
+export function CpuHistoryLine({
+	history,
+	samples = cpuHistorySamples,
+}: {
+	history: number[];
+	samples?: number;
+}) {
 	const { width, height, strokeWidth } = useTheme().tokens.sparkline;
-	const step = width / (cpuHistorySamples - 1);
+	const span = Math.max(2, samples);
+	const step = width / (span - 1);
 	const plotHeight = height - strokeWidth;
-	const recent = history.slice(-cpuHistorySamples);
+	const recent = history.slice(-span);
 	// why: the newest sample sits at the right edge, so a line still filling up grows leftwards
 	const start = width - (recent.length - 1) * step;
 	const points = recent.map((percent, i) => {

@@ -427,6 +427,7 @@ const assistConfigShape = {
 			tailscaleServe: z.boolean().default(true),
 			includeCommittedChanges: z.boolean().default(true),
 			maxLive: z.number().default(24),
+			cpuHistoryMinutes: z.number().positive().default(5),
 			newSessionMode: z
 				.enum(["draft", "bug", "prompt", "design"])
 				.default("draft"),

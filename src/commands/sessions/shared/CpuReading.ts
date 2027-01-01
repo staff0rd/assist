@@ -2,6 +2,8 @@
 export type CpuReading = {
 	percent: number | null;
 	cores: number;
-	/** About the last minute of percentages, oldest first. */
+	/** The node's configured window of percentages, oldest first. */
 	history: number[];
+	/** How many samples a full history holds; absent from peers older than the configurable window. */
+	samples?: number;
 };

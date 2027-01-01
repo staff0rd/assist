@@ -1,28 +1,30 @@
 import { type CpuInfo, cpus } from "node:os";
 import type { CpuReading } from "../../shared/CpuReading";
-import { cpuHistorySamples } from "../../shared/cpuHistorySamples";
+import {
+	CPU_SAMPLE_INTERVAL_MS,
+	cpuHistorySampleCount,
+} from "./cpuHistorySampleCount";
 import { cpuUsagePercent } from "./cpuUsagePercent";
-
-const SAMPLE_INTERVAL_MS = 5000;
 
 let previous: CpuInfo[] = [];
 let percent: number | null = null;
 let history: number[] = [];
+let samples = cpuHistorySampleCount(5);
 let timer: ReturnType<typeof setInterval> | undefined;
 
 function sample(): void {
 	const current = cpus();
 	percent = cpuUsagePercent(previous, current);
 	previous = current;
-	if (percent !== null)
-		history = [...history, percent].slice(-cpuHistorySamples);
+	if (percent !== null) history = [...history, percent].slice(-samples);
 }
 
 export const cpuSampler = {
-	start: (): void => {
+	start: (historyMinutes: number): void => {
 		if (timer) return;
+		samples = cpuHistorySampleCount(historyMinutes);
 		previous = cpus();
-		timer = setInterval(sample, SAMPLE_INTERVAL_MS);
+		timer = setInterval(sample, CPU_SAMPLE_INTERVAL_MS);
 		timer.unref();
 	},
 	stop: (): void => {
@@ -35,5 +37,6 @@ export const cpuSampler = {
 		percent,
 		cores: previous.length,
 		history,
+		samples,
 	}),
 };

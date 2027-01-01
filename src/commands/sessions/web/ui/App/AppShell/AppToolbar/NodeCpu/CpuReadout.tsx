@@ -44,7 +44,10 @@ export function CpuReadout({
 				}}
 			>
 				CPU
-				<CpuHistoryLine history={reading?.history ?? []} />
+				<CpuHistoryLine
+					history={reading?.history ?? []}
+					samples={reading?.samples}
+				/>
 				<Box component="span" sx={percentSx}>
 					{percent === null ? "–" : `${percent}%`}
 				</Box>
