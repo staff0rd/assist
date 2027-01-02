@@ -1,6 +1,7 @@
 import { loadJson, saveJson } from "../../../shared/loadJson";
 import type { OpRunner } from "../signin/createOpRunner";
 import { websiteHost } from "../signin/matchLoginItems";
+import { readItemSummary } from "./readItemSummary";
 
 const FILE = "browser-login-hosts.json";
 const RECHECK_MS = 24 * 60 * 60 * 1000;
@@ -9,9 +10,7 @@ const RETRY_MS = 10 * 60 * 1000;
 type Known = { hosts?: string[]; error?: string; recheckAt: number };
 
 async function readHosts(op: OpRunner, item: string): Promise<string[]> {
-	const { urls = [] } = JSON.parse(
-		await op(["item", "get", item, "--format", "json"]),
-	) as { urls?: { href?: string }[] };
+	const { urls = [] } = await readItemSummary(op, item);
 	const hosts = urls.map(({ href }) => href && websiteHost(href));
 	return [...new Set(hosts.filter((host) => host !== undefined))] as string[];
 }

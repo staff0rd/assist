@@ -1,8 +1,8 @@
 import type { OpRunner } from "./createOpRunner";
 import { listLoginItems } from "./listLoginItems";
-import { listOpAccounts, type OpAccount } from "./listOpAccounts";
+import { listOpAccounts } from "./listOpAccounts";
 import type { LoginItem } from "./matchLoginItems";
-import { OpLockedError } from "./OpLockedError";
+import { notSearched } from "./notSearched";
 
 type LoginSearch = {
 	items: LoginItem[];
@@ -11,12 +11,6 @@ type LoginSearch = {
 	/** A sentence for each account that could not be searched. */
 	warnings: string[];
 };
-
-function notSearched({ name }: OpAccount, error: Error): string {
-	return error instanceof OpLockedError
-		? `${name} was not searched, because it was not unlocked.`
-		: `${name} was not searched: ${error.message}.`;
-}
 
 /** The Login items of every 1Password account. Throws when none could be searched. */
 export async function searchLoginItems(op: OpRunner): Promise<LoginSearch> {
@@ -39,7 +33,7 @@ export async function searchLoginItems(op: OpRunner): Promise<LoginSearch> {
 			searched.push(account.name);
 		} catch (error) {
 			errors.push(error as Error);
-			warnings.push(notSearched(account, error as Error));
+			warnings.push(`${notSearched(account, error as Error)}.`);
 		}
 	}
 	if (searched.length === 0) throw errors[0];

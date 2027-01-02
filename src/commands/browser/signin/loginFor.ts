@@ -2,6 +2,7 @@ import chalk from "chalk";
 import { detectPlatform } from "../../../lib/detectPlatform";
 import { loadConfig } from "../../../shared/loadConfig";
 import { createOpRunner } from "./createOpRunner";
+import { inAnyAccount } from "./inAnyAccount";
 import { pickLoginItem } from "./pickLoginItem";
 import { readLogin } from "./readLogin";
 import { searchLoginItems } from "./searchLoginItems";
@@ -20,7 +21,12 @@ export async function loginFor(
 	});
 	// why: an embedded page can be another service's, such as a payment provider, so there the login's item must match its host
 	const known = item ?? (embedded ? undefined : loginItemId);
-	if (known) return { ...(await readLogin(op, known)), account: undefined };
+	if (known) {
+		const { found, account } = await inAnyAccount(op, known, (id) =>
+			readLogin(op, known, id),
+		);
+		return { ...found, account };
+	}
 	const { items, searched, warnings } = await searchLoginItems(op);
 	for (const warning of warnings) console.error(chalk.yellow(warning));
 	const { id, account } = pickLoginItem(items, host, loginItemId, searched);

@@ -29,10 +29,12 @@ describe("a site that several configured logins are for", () => {
 	let errors: string[];
 	let websites: Record<string, string[]>;
 	let locked: boolean;
-	const op = vi.fn(async ([, , item]: string[]) => {
+	const readItem = vi.fn(async (item: string) => {
 		if (locked) throw new Error("1Password is locked");
 		return JSON.stringify({ urls: websites[item].map((href) => ({ href })) });
 	});
+	const op = async ([noun, , item]: string[]) =>
+		noun === "account" ? "[]" : readItem(item);
 
 	function relay(status: object = {}) {
 		vi.mocked(requestBrowser).mockImplementation((async (
@@ -61,7 +63,7 @@ describe("a site that several configured logins are for", () => {
 			Bank: ["https://bank.example"],
 		};
 		config.logins = logins;
-		op.mockClear();
+		readItem.mockClear();
 		vi.mocked(createOpRunner).mockReturnValue(op);
 		relay();
 		vi.spyOn(console, "log").mockImplementation(() => {});
@@ -98,7 +100,7 @@ describe("a site that several configured logins are for", () => {
 	it("goes back without asking for a login", async () => {
 		await browserNavigate("back", target);
 		expect(sent).toMatchObject([{ op: "navigate", to: "back" }]);
-		expect(op).not.toHaveBeenCalled();
+		expect(readItem).not.toHaveBeenCalled();
 	});
 
 	it.each(["https://bank.example/", "https://other.example/"])(
@@ -113,7 +115,7 @@ describe("a site that several configured logins are for", () => {
 	it("leaves the user's own browser alone", async () => {
 		await open(SHOP, { browser: "ab12" });
 		expect(sent).toHaveLength(1);
-		expect(op).not.toHaveBeenCalled();
+		expect(readItem).not.toHaveBeenCalled();
 	});
 
 	it.each([
@@ -123,13 +125,13 @@ describe("a site that several configured logins are for", () => {
 		config.logins = some;
 		await open(SHOP);
 		expect(sent).toHaveLength(1);
-		expect(op).not.toHaveBeenCalled();
+		expect(readItem).not.toHaveBeenCalled();
 	});
 
 	it("remembers the items' websites for a day, and longer while 1Password is locked", async () => {
 		await open("https://other.example/");
 		await open("https://other.example/");
-		expect(op).toHaveBeenCalledTimes(3);
+		expect(readItem).toHaveBeenCalledTimes(3);
 		vi.advanceTimersByTime(DAY_MS);
 		locked = true;
 		await expect(open(SHOP)).rejects.toThrow("exit");
@@ -144,7 +146,7 @@ describe("a site that several configured logins are for", () => {
 			/could not read from 1Password[^]*books: Kindle books only \(1Password is locked\)/,
 		);
 		await open(SHOP);
-		expect(op).toHaveBeenCalledTimes(3);
+		expect(readItem).toHaveBeenCalledTimes(3);
 		locked = false;
 		vi.advanceTimersByTime(10 * 60 * 1000);
 		await expect(open(SHOP)).rejects.toThrow("exit");

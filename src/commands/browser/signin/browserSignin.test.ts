@@ -126,6 +126,9 @@ describe("browserSignin", () => {
 				nz1: "JB Hi-Fi NZ",
 				pp1: "PayPal",
 			};
+			const inWork = args[2] === "nz1" && accounts.length > 1;
+			if (!titles[args[2]] || (inWork && !args.includes("WORK1")))
+				throw new Error(`"${args[2]}" isn't an item.`);
 			return JSON.stringify(login(args[2], titles[args[2]]));
 		});
 		const record = (...args: unknown[]) => void output.push(args.join(" "));
@@ -218,6 +221,34 @@ describe("browserSignin", () => {
 		expect(output).toContain(
 			'filled password from 1Password item "JB Hi-Fi NZ" (vault Private)',
 		);
+	});
+
+	it.each([
+		["--item", "nz1", undefined],
+		["the tab's login", undefined, { name: "nz", itemId: "nz1" }],
+	])(
+		"reads %s from the second account when it is only there",
+		async (_from, item, tabLogin) => {
+			accounts = twoAccounts;
+			relay("https://www.jbhifi.co.nz/", ["password"], "", tabLogin);
+			await browserSignin({ ...options, item });
+			expect(opCalls.at(-1)?.slice(-2)).toEqual(["--account", "WORK1"]);
+			expect(output).toContain(
+				'filled password from 1Password item "JB Hi-Fi NZ" (work.1password.com, vault Private)',
+			);
+		},
+	);
+
+	it("fills nothing when --item is in no account", async () => {
+		accounts = twoAccounts;
+		relay("https://www.jbhifi.co.nz/");
+		await expect(browserSignin({ ...options, item: "gone" })).rejects.toThrow(
+			"exit",
+		);
+		expect(output.join("\n")).toContain(
+			'no 1Password item "gone" in my.1password.com or work.1password.com',
+		);
+		expect(sent).toHaveLength(1);
 	});
 
 	it("uses the item of the login the tab was opened as, on any host of its sign-in", async () => {
