@@ -1,3 +1,10 @@
+## [0.1479.4](https://github.com/staff0rd/assist/compare/v0.1479.3...v0.1479.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* type into rich-text editors ([e08ecd3](https://github.com/staff0rd/assist/commit/e08ecd3a07b7addc82212a89fcd57aa8b7ed98bc))
+
 ## [0.1479.3](https://github.com/staff0rd/assist/compare/v0.1479.2...v0.1479.3) (2027-01-02)
 
 
