@@ -1,3 +1,10 @@
+## [0.1479.3](https://github.com/staff0rd/assist/compare/v0.1479.2...v0.1479.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* start agent Firefox from web server ([6a2c800](https://github.com/staff0rd/assist/commit/6a2c8006aa6ab8dfc898049c936cf4cbd735107a))
+
 ## [0.1479.2](https://github.com/staff0rd/assist/compare/v0.1479.1...v0.1479.2) (2027-01-02)
 
 
