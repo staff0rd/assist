@@ -3,6 +3,7 @@ import type {
 	SpawnedProcess,
 	SpawnOptions,
 } from "@anthropic-ai/claude-agent-sdk";
+import { claudeEntrypointEnv } from "../../../../../shared/claudeEntrypointEnv";
 import { daemonLog } from "../../daemonLog";
 import type { DrivenSessionContext } from "../DrivenSessionDriver";
 
@@ -15,7 +16,7 @@ export function spawnSdkChild(
 ): SpawnedProcess {
 	const child = spawn(options.command, options.args, {
 		cwd: options.cwd,
-		env: childEnv(options.env),
+		env: { ...childEnv(options.env), ...claudeEntrypointEnv },
 		stdio: ["pipe", "pipe", "pipe"],
 		signal: options.signal,
 		/* why: its own process group, so a kill also reaches the shell commands

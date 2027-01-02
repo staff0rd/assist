@@ -13,6 +13,7 @@ export function spawnInherit(
 	const {
 		ASSIST_ACTIVITY_ID: _activityId,
 		CLAUDE_CODE_CHILD_SESSION: _childSession,
+		CLAUDE_CODE_ENTRYPOINT: _entrypoint,
 		...env
 	} = process.env;
 	const child = spawn(command, args, {

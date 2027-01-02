@@ -66,6 +66,15 @@ describe("spawnPty", () => {
 		vi.unstubAllEnvs();
 	});
 
+	it("strips CLAUDE_CODE_ENTRYPOINT so terminal claude sessions label themselves", () => {
+		vi.stubEnv("CLAUDE_CODE_ENTRYPOINT", "sdk-ts");
+
+		spawnPty(["claude"], "/repo", "7");
+
+		expect(spawnedEnv()).not.toHaveProperty("CLAUDE_CODE_ENTRYPOINT");
+		vi.unstubAllEnvs();
+	});
+
 	it("marks every spawn with ASSIST_SESSION even without a session id", () => {
 		spawnPty(["assist", "run", "build"], "/repo");
 

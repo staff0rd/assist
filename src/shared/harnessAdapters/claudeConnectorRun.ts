@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { attachLineParser } from "../../commands/review/attachLineParser";
 import { attachStderrCollector } from "../../commands/review/attachStderrCollector";
+import { claudeEntrypointEnv } from "../claudeEntrypointEnv";
 import { harnesses } from "../harnesses";
 import { buildClaudeConnectorArgs } from "./buildClaudeConnectorArgs";
 import { createClaudeConnectorStream } from "./createClaudeConnectorStream";
@@ -19,7 +20,11 @@ export async function claudeConnectorRun(
 		stdio: ["ignore", "pipe", "pipe"],
 		windowsHide: true,
 		timeout: run.timeoutMs,
-		env: { ...process.env, ...waitForClaudeAiConnectors },
+		env: {
+			...process.env,
+			...waitForClaudeAiConnectors,
+			...claudeEntrypointEnv,
+		},
 	});
 	const stream = createClaudeConnectorStream(run.onEvent, run.tools);
 	const flush = attachLineParser(child, stream.onLine);

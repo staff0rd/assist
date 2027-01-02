@@ -65,6 +65,6 @@ describe("runClaudeReviewer", () => {
 
 		const spec = runStreamingChildMock.mock.lastCall?.[0];
 		expect(spec?.model).toBeUndefined();
-		expect(spec?.env).toBeUndefined();
+		expect(spec?.env).toEqual({ CLAUDE_CODE_ENTRYPOINT: "assist" });
 	});
 });

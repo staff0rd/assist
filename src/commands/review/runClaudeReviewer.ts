@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+import { claudeEntrypointEnv } from "../../shared/claudeEntrypointEnv";
 import { createClaudeLineHandler } from "./createClaudeLineHandler";
 import { finaliseReviewerRun } from "./finaliseReviewerRun";
 import type { SpinnerHandle } from "./MultiSpinner";
@@ -33,6 +34,7 @@ export async function runClaudeReviewer(
 			"--verbose",
 		],
 		stdin: spec.stdin,
+		env: claudeEntrypointEnv,
 		quiet: Boolean(spinner),
 		onLine,
 	});

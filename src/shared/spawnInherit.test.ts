@@ -42,6 +42,14 @@ describe("spawnInherit", () => {
 		expect(lastEnv()).not.toHaveProperty("CLAUDE_CODE_CHILD_SESSION");
 	});
 
+	it("strips an inherited CLAUDE_CODE_ENTRYPOINT", () => {
+		vi.stubEnv("CLAUDE_CODE_ENTRYPOINT", "assist");
+
+		spawnInherit("claude", []);
+
+		expect(lastEnv()).not.toHaveProperty("CLAUDE_CODE_ENTRYPOINT");
+	});
+
 	it("merges extra env over the parent env", () => {
 		vi.stubEnv("KEEP_ME", "parent");
 		vi.stubEnv("OVERRIDE_ME", "parent");

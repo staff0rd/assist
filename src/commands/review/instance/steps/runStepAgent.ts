@@ -3,6 +3,7 @@ import {
 	query,
 	tool,
 } from "@anthropic-ai/claude-agent-sdk";
+import { claudeEntrypointEnv } from "../../../../shared/claudeEntrypointEnv";
 import { resolveClaudeExecutable } from "../../../sessions/daemon/resolveClaudeExecutable";
 import { describeToolUse } from "./describeToolUse";
 import { stepToolServer } from "./stepToolServer";
@@ -19,6 +20,7 @@ export async function runStepAgent(input: StepAgentInput): Promise<void> {
 		prompt: input.prompt,
 		options: {
 			cwd: input.cwd,
+			env: { ...process.env, ...claudeEntrypointEnv },
 			tools: [],
 			mcpServers: { [stepToolServer]: server },
 			allowedTools: input.tools.map((t) => `mcp__${stepToolServer}__${t.name}`),

@@ -142,6 +142,17 @@ describe("runOneShotPrompt", () => {
 		);
 	});
 
+	it("labels claude -p as assist over an inherited label", async () => {
+		vi.stubEnv("CLAUDE_CODE_ENTRYPOINT", "sdk-ts");
+		await runOneShotPrompt("hi", branchSlugFeature);
+		const [, , opts] = mockExecFile.mock.calls[0] as unknown as [
+			string,
+			string[],
+			{ env: Record<string, string> },
+		];
+		expect(opts.env.CLAUDE_CODE_ENTRYPOINT).toBe("assist");
+	});
+
 	it("runs an ephemeral read-only codex exec detached from the tracked session", async () => {
 		vi.stubEnv("ASSIST_SESSION_ID", "s1");
 		vi.stubEnv("ASSIST_SESSION", "1");

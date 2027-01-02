@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { claudeEntrypointEnv } from "../claudeEntrypointEnv";
 import { harnesses } from "../harnesses";
 import type { OneShotOptions } from "./types";
 
@@ -17,7 +18,13 @@ export async function claudeOneShot(
 	const { stdout } = await execFileAsync(
 		harnesses.claude.command,
 		["-p", "--model", MODEL_FOR_EFFORT[effort], prompt],
-		{ encoding: "utf8", windowsHide: true, timeout, cwd },
+		{
+			encoding: "utf8",
+			windowsHide: true,
+			timeout,
+			cwd,
+			env: { ...process.env, ...claudeEntrypointEnv },
+		},
 	);
 	return stdout;
 }
