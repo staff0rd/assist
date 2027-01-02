@@ -1,3 +1,10 @@
+# [0.1479.0](https://github.com/staff0rd/assist/compare/v0.1478.1...v0.1479.0) (2027-01-02)
+
+
+### Features
+
+* label headless runs as assist ([03e385e](https://github.com/staff0rd/assist/commit/03e385e8ffc5d6d0400db9b36cef59caff201210))
+
 ## [0.1478.1](https://github.com/staff0rd/assist/compare/v0.1478.0...v0.1478.1) (2027-01-01)
 
 
