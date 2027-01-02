@@ -23,7 +23,7 @@ export function registerBrowserActions(command: Command): void {
 			command
 				.command("type <ref> <text>")
 				.description(
-					"Replace the value of the field with this ref_N id with <text>, firing input and change events, then print the tab URL once the page settles",
+					"Replace the value of the field with this ref_N id with <text>, firing input and change events, then print the tab URL once the page settles. Works in rich-text editors, such as Discord's search box, and an empty <text> clears the field. Fails, without pressing Enter, when a rich-text field does not take the text",
 				)
 				.option("--submit", "Press Enter after typing"),
 		),

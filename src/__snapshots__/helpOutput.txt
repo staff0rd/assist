@@ -3612,7 +3612,9 @@ Commands:
                                  once the page settles
   type [options] <ref> <text>    Replace the value of the field with this ref_N id with <text>,
                                  firing input and change events, then print the tab URL once the
-                                 page settles
+                                 page settles. Works in rich-text editors, such as Discord's search
+                                 box, and an empty <text> clears the field. Fails, without pressing
+                                 Enter, when a rich-text field does not take the text
   upload [options] <file> [ref]  Attach a file from disk (up to 20 MB) to the file input with this
                                  ref_N id, firing input and change events, then print the tab URL
                                  once the page settles. Without a ref, uses the page's only file
@@ -3830,7 +3832,9 @@ Options:
 Usage: assist browser type [options] <ref> <text>
 
 Replace the value of the field with this ref_N id with <text>, firing input and change events, then
-print the tab URL once the page settles
+print the tab URL once the page settles. Works in rich-text editors, such as Discord's search box,
+and an empty <text> clears the field. Fails, without pressing Enter, when a rich-text field does not
+take the text
 
 Options:
   --submit           Press Enter after typing

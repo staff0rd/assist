@@ -1,4 +1,7 @@
+import { showsText } from "./showsText";
+
 const SETTLE_MS = 50;
+const SHOW_MS = 500;
 
 // why: a timer, as animation frames never come in a background tab
 const settle = () =>
@@ -32,9 +35,46 @@ function selectAll(element: HTMLElement): void {
 	element.ownerDocument.getSelection()?.selectAllChildren(element);
 }
 
+/** Offers the text to the editor, and tells whether anything took it. */
+function offerText(element: HTMLElement, text: string): boolean {
+	const handled = !element.dispatchEvent(
+		new InputEvent("beforeinput", {
+			bubbles: true,
+			cancelable: true,
+			composed: true,
+			inputType: text ? "insertText" : "deleteContentBackward",
+			data: text || null,
+		}),
+	);
+	if (handled) return true;
+	// why: Slate never sees execCommand, which would leave the page showing text that Slate does not hold
+	if (element.closest("[data-slate-editor]")) return false;
+	element.ownerDocument.execCommand(
+		text ? "insertText" : "delete",
+		false,
+		text,
+	);
+	return true;
+}
+
+/** Waits for the field to show the text: an editor may draw it late, or put its own text back. */
+async function comesToShow(
+	element: HTMLElement,
+	text: string,
+): Promise<boolean> {
+	// why: a deadline, not a count, as a background tab stretches each wait to a second
+	const deadline = Date.now() + SHOW_MS;
+	do {
+		await settle();
+		if (showsText(element, text)) return true;
+	} while (Date.now() < deadline);
+	return false;
+}
+
 /**
- * Replaces what a contenteditable holds. Rich-text editors keep their own copy of the text,
- * which changes only through input they can handle, never by setting the page's text.
+ * Replaces what a contenteditable holds, and throws when the field did not take the text.
+ * Rich-text editors keep their own copy of the text, which changes only through input they can
+ * handle, never by setting the page's text.
  */
 export async function fillEditable(
 	element: HTMLElement,
@@ -46,20 +86,12 @@ export async function fillEditable(
 	selectAll(element);
 	// why: editors read the new selection from selectionchange, which comes later
 	await settle();
-	const untaken = element.dispatchEvent(
-		new InputEvent("beforeinput", {
-			bubbles: true,
-			cancelable: true,
-			composed: true,
-			inputType: text ? "insertText" : "deleteContentBackward",
-			data: text || null,
-		}),
-	);
-	if (untaken)
-		element.ownerDocument.execCommand(
-			text ? "insertText" : "delete",
-			false,
-			text,
+	if (!offerText(element, text))
+		throw new Error(
+			"the field did not take the text: its editor ignored the typing",
 		);
-	await settle();
+	if (!(await comesToShow(element, text)))
+		throw new Error(
+			"the field did not take the text as typed: it shows something else. Run `assist browser read` to see what it holds now",
+		);
 }

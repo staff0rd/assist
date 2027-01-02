@@ -8,19 +8,24 @@ let log: string[];
 
 const execCommand = vi.fn<(...args: unknown[]) => boolean>();
 
+function hold(text: string): void {
+	model = text;
+	field.innerHTML = `<p>${text}</p>`;
+}
+
 const selectedText = () => document.getSelection()?.toString();
 
 function takeBeforeInput(): void {
 	field.addEventListener("beforeinput", (event) => {
 		event.preventDefault();
-		if (selectedText() === model) model = event.data ?? "";
+		if (selectedText() === model) hold(event.data ?? "");
 		log.push(event.inputType);
 	});
 }
 
 function takeCommands(): void {
 	execCommand.mockImplementation((command, _ui, text) => {
-		if (selectedText() === model) model = command === "delete" ? "" : `${text}`;
+		if (selectedText() === model) hold(command === "delete" ? "" : `${text}`);
 		log.push(`${command}`);
 		return true;
 	});
@@ -68,7 +73,7 @@ describe("typing into a contenteditable", () => {
 		takeCommands();
 		await typeIntoElement(field, "");
 		expect(model).toBe("");
-		model = "old";
+		hold("old");
 		takeBeforeInput();
 		await typeIntoElement(field, "");
 		expect(model).toBe("");
@@ -80,7 +85,7 @@ describe("typing into a contenteditable", () => {
 		field.addEventListener("beforeinput", (event) => {
 			event.preventDefault();
 			setTimeout(() => {
-				model = event.data ?? "";
+				hold(event.data ?? "");
 			});
 		});
 		field.addEventListener("keydown", (event) => {
@@ -96,6 +101,7 @@ describe("typing into a contenteditable", () => {
 	])(
 		"announces focus only while the window is inactive (active: %s)",
 		async (active, announced) => {
+			takeCommands();
 			field.focus();
 			vi.spyOn(document, "hasFocus").mockReturnValue(active);
 			const seen: string[] = [];
@@ -104,4 +110,55 @@ describe("typing into a contenteditable", () => {
 			expect(seen).toEqual(announced);
 		},
 	);
+
+	describe("when the field does not take the text", () => {
+		const keys: string[] = [];
+
+		const typing = () => typeIntoElement(field, "new", true);
+
+		beforeEach(() => {
+			keys.length = 0;
+			field.addEventListener("keydown", ({ key }) => {
+				if (key === "Enter") keys.push(key);
+			});
+		});
+
+		it("fails without pressing Enter when the editor ignores the text", async () => {
+			await expect(typing()).rejects.toThrow(/did not take the text/);
+			expect(keys).toEqual([]);
+		});
+
+		it("fails when the editor claims the text but keeps its own", async () => {
+			field.addEventListener("beforeinput", (event) => event.preventDefault());
+			await expect(typing()).rejects.toThrow(/did not take the text/);
+			expect(keys).toEqual([]);
+		});
+
+		it("fails when the editor puts its own text back", async () => {
+			execCommand.mockImplementation((_command, _ui, text) => {
+				field.innerHTML = `<p>${text}</p>`;
+				setTimeout(() => hold(model));
+				return true;
+			});
+			await expect(typing()).rejects.toThrow(/did not take the text/);
+			expect(keys).toEqual([]);
+		});
+
+		it("fails for a Slate editor that left beforeinput alone, though the page would show the text", async () => {
+			field.dataset.slateEditor = "true";
+			execCommand.mockImplementation((_command, _ui, text) => {
+				field.innerHTML = `<p>${text}</p>`;
+				return true;
+			});
+			await expect(typing()).rejects.toThrow(/did not take the text/);
+			expect(field.textContent).toBe("old");
+			expect(keys).toEqual([]);
+		});
+
+		it("presses Enter when the editor takes the text", async () => {
+			takeBeforeInput();
+			await typing();
+			expect(keys).toEqual(["Enter"]);
+		});
+	});
 });
