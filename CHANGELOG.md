@@ -1,3 +1,10 @@
+## [0.1479.5](https://github.com/staff0rd/assist/compare/v0.1479.4...v0.1479.5) (2027-01-02)
+
+
+### Bug Fixes
+
+* fail when an editor ignores typing ([4ca2b92](https://github.com/staff0rd/assist/commit/4ca2b92aea0bbee53622c29c98762e60f04bf1d0))
+
 ## [0.1479.4](https://github.com/staff0rd/assist/compare/v0.1479.3...v0.1479.4) (2027-01-02)
 
 
