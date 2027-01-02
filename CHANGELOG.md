@@ -1,3 +1,10 @@
+## [0.1479.2](https://github.com/staff0rd/assist/compare/v0.1479.1...v0.1479.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* find logins in any 1Password account ([d4c096b](https://github.com/staff0rd/assist/commit/d4c096ba9d36da5eb4eb0217b76e84ccf6b2f04d))
+
 ## [0.1479.1](https://github.com/staff0rd/assist/compare/v0.1479.0...v0.1479.1) (2027-01-02)
 
 
