@@ -48,7 +48,7 @@ export async function fillSigninPage({
 		throw new Error(
 			"the page no longer shows the fields asked for, so nothing was filled",
 		);
-	refillHiddenFields(values);
+	await refillHiddenFields(values);
 	remember(shown(), filling);
 	const filled = await typeSigninFields(filling, values, shown);
 	// why: the page may have replaced a field while it was being filled

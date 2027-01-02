@@ -1,3 +1,4 @@
+import { fillEditable } from "./fillEditable";
 import { pressEnterKey } from "./pressEnterKey";
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -15,33 +16,23 @@ function setNativeValue(field: Field, text: string): void {
 	else field.value = text;
 }
 
-function fillEditable(element: HTMLElement, text: string): void {
-	element.textContent = text;
-	element.dispatchEvent(
-		new InputEvent("input", {
-			bubbles: true,
-			inputType: "insertText",
-			data: text,
-		}),
-	);
-}
-
 function pressEnter(element: Element): void {
 	const proceed = pressEnterKey(element);
 	const form = (element as HTMLInputElement).form;
 	if (proceed && form && element.tagName === "INPUT") form.requestSubmit();
 }
 
-export function typeIntoElement(
+/** Types into the field. Inputs are filled at once; an editor is given time to take the text before Enter. */
+export async function typeIntoElement(
 	element: HTMLElement,
 	text: string,
 	submit = false,
-): void {
+): Promise<void> {
 	element.focus();
 	if (isField(element)) {
 		setNativeValue(element, text);
 		element.dispatchEvent(new Event("input", { bubbles: true }));
 		element.dispatchEvent(new Event("change", { bubbles: true }));
-	} else fillEditable(element, text);
+	} else await fillEditable(element, text);
 	if (submit) pressEnter(element);
 }

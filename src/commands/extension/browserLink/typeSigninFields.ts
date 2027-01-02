@@ -17,7 +17,7 @@ export async function typeSigninFields(
 		// why: the page may have replaced the field during the glide
 		const current = inputs()[name];
 		if (!current) continue;
-		typeIntoElement(current, value);
+		await typeIntoElement(current, value);
 		filled.push(name);
 	}
 	return filled;

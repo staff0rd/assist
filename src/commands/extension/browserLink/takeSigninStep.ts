@@ -24,6 +24,6 @@ export async function takeSigninStep(
 	if (request.step === "fill") return fillSigninPage(request);
 	if (request.step === "start") startSignin(request);
 	if (request.step === "send") await send();
-	if (request.step === "clear") clearSigninPage(request.fields);
+	if (request.step === "clear") await clearSigninPage(request.fields);
 	return lookAtSignin();
 }

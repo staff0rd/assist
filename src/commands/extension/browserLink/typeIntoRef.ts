@@ -19,5 +19,5 @@ export async function typeIntoRef(
 ): Promise<void> {
 	await showMouseAt(typeableAt(refs, ref), "outline");
 	// why: the page may have replaced or disabled the field during the glide
-	typeIntoElement(typeableAt(refs, ref), text, submit);
+	await typeIntoElement(typeableAt(refs, ref), text, submit);
 }
