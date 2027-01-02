@@ -1,3 +1,10 @@
+## [0.1479.1](https://github.com/staff0rd/assist/compare/v0.1479.0...v0.1479.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* search every 1Password account ([a8e3458](https://github.com/staff0rd/assist/commit/a8e34584c032cdb3935375b3b8d35c62ba082173))
+
 # [0.1479.0](https://github.com/staff0rd/assist/compare/v0.1478.1...v0.1479.0) (2027-01-02)
 
 
