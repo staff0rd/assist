@@ -97,7 +97,7 @@ describe("createExtensionUpdate", () => {
 	let attempt: UpdateAttempt | undefined;
 	let running: ProfileProcess;
 	const quit = vi.fn<(pid: number) => Promise<boolean>>();
-	const start = vi.fn<(profile: string) => Promise<boolean>>();
+	const start = vi.fn<(profile: string) => Promise<string | undefined>>();
 
 	const createUpdate = () =>
 		createExtensionUpdate({
@@ -147,7 +147,7 @@ describe("createExtensionUpdate", () => {
 				firefox.disconnect();
 				firefox.connect(PACKED);
 			}, 6_000);
-			return true;
+			return undefined;
 		});
 		update = createUpdate();
 		firefox.connect(OLD);
@@ -269,7 +269,7 @@ describe("createExtensionUpdate", () => {
 		start.mockImplementation(async () => {
 			running = PID + 1;
 			setTimeout(() => firefox.connect(OLD), 2_000);
-			return true;
+			return undefined;
 		});
 		await pass(60_000);
 		await checkFor(300_000);
@@ -310,7 +310,7 @@ describe("createExtensionUpdate", () => {
 			await new Promise((resolve) => {
 				setTimeout(resolve, 2_000);
 			});
-			return false;
+			return "exit code 1";
 		});
 		await pass(60_000);
 		void update.tick();
@@ -318,7 +318,9 @@ describe("createExtensionUpdate", () => {
 		const failed = expect(read()).rejects.toMatchObject({ status: 503 });
 		await pass(5_000);
 		await failed;
-		expect(update.failure()).toContain("could not be started again");
+		expect(update.failure()).toContain(
+			"could not be started again: exit code 1",
+		);
 	});
 
 	it.each([

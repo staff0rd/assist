@@ -7,13 +7,17 @@ export async function askWebServer<T>(
 	server: string,
 	path: string,
 	field: string,
-	body?: unknown,
+	{ body, timeoutMs = TIMEOUT_MS }: { body?: unknown; timeoutMs?: number } = {},
 ): Promise<T> {
 	const response = await fetch(`${server}${path}`, {
 		method: body === undefined ? "GET" : "POST",
 		body: body === undefined ? undefined : JSON.stringify(body),
-		signal: AbortSignal.timeout(TIMEOUT_MS),
-	}).catch(() => {
+		signal: AbortSignal.timeout(timeoutMs),
+	}).catch((error: Error) => {
+		if (error.name === "TimeoutError")
+			throw new Error(
+				`the assist web server at ${server} did not answer within ${timeoutMs / 1000}s`,
+			);
 		throw serverUnreachable(server);
 	});
 	const data = (await response.json().catch(() => ({}))) as Record<
@@ -22,7 +26,7 @@ export async function askWebServer<T>(
 	>;
 	if (response.status === 404)
 		throw new Error(
-			`the assist web server at ${server} predates the agent profile; restart it`,
+			`the assist web server at ${server} is too old for \`assist browser open\`; restart it`,
 		);
 	if (!response.ok || !(field in data))
 		throw new Error(

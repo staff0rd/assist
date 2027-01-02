@@ -444,7 +444,13 @@ export const RESUME_REQUEST_PATH = "/api/browser/resume";
 
 export const AGENT_CLAIM_PAGE = "/browser/agent";
 
-export const AGENT_CLAIMS_PATH = "/api/browser/agent-claims";
+export const START_AGENT_FIREFOX_PATH = "/api/browser/agent-firefox";
+
+/** The agent profile's folder once popups are allowed in it, or why they could not be. */
+export type AgentPopups = { profileDir?: string; popupWarning?: string };
+
+/** `path`: the Firefox program that was started. */
+export type StartedFirefox = { path: string } & AgentPopups;
 
 export const CONNECTED_BROWSERS_PATH = "/api/browser/connected";
 

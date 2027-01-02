@@ -19,7 +19,7 @@ describe("createFirefoxProfile", () => {
 	it("creates it with the Windows Firefox from WSL and waits for that to finish", async () => {
 		exits(null);
 		const path = String.raw`C:\firefox.exe`;
-		expect(await createFirefoxProfile("wsl", path, "agent")).toBe(true);
+		expect(await createFirefoxProfile("wsl", path, "agent")).toBeUndefined();
 		const [command, args] = vi.mocked(execFile).mock.calls[0];
 		expect(command).toBe("powershell.exe");
 		expect(args?.at(-1)).toContain(
@@ -37,10 +37,10 @@ describe("createFirefoxProfile", () => {
 		]);
 	});
 
-	it("says when it could not be created", async () => {
+	it("says why it could not be created", async () => {
 		exits(new Error("exit 1"));
 		expect(await createFirefoxProfile("linux", "/opt/firefox", "a")).toBe(
-			false,
+			"exit 1",
 		);
 	});
 });

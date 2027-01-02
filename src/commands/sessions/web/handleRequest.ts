@@ -11,17 +11,17 @@ import { listItems } from "../../backlog/web/shared";
 import { localXpiRoute } from "../shared/localXpiRoute";
 import {
 	AGENT_CLAIM_PAGE,
-	AGENT_CLAIMS_PATH,
 	CONNECTED_BROWSERS_PATH,
 	ANSWER_PROMPT_PATH,
 	RAISE_PROMPT_PATH,
 	RESUME_REQUEST_PATH,
+	START_AGENT_FIREFOX_PATH,
 	SUBMIT_SIGNIN_PATH,
 } from "../../extension/browserLink/types";
 import { WINDOW_MARKER_PAGE } from "../../extension/browserLink/windowMarker";
 import { agentPageHtml } from "./browser/agentPageHtml";
 import { connectedBrowsers } from "./browser/connectedBrowsers";
-import { issueAgentClaim } from "./browser/issueAgentClaim";
+import { startAgentFirefox } from "./browser/startAgentFirefox";
 import { browserRelay } from "./browser/browserRelay";
 import { resumeBrowserRequest } from "./browser/resumeBrowserRequest";
 import { answerBrowserPrompt } from "./browser/answerBrowserPrompt";
@@ -177,7 +177,7 @@ const routes: Record<string, Handler> = {
 	[`GET ${onePasswordPaths.offer}`]: offerOnePassword,
 	[`POST ${onePasswordPaths.logins}`]: listOnePasswordLogins,
 	[`POST ${onePasswordPaths.signin}`]: signInWithOnePassword,
-	[`POST ${AGENT_CLAIMS_PATH}`]: issueAgentClaim,
+	[`POST ${START_AGENT_FIREFOX_PATH}`]: startAgentFirefox,
 	[`GET ${CONNECTED_BROWSERS_PATH}`]: connectedBrowsers,
 	[`GET ${AGENT_CLAIM_PAGE}`]: createHtmlHandler(agentPageHtml),
 	[`GET ${WINDOW_MARKER_PAGE}`]: createHtmlHandler(agentPageHtml),

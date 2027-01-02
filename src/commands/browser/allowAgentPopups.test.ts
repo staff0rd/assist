@@ -27,7 +27,6 @@ describe("allowAgentPopups", () => {
 	let agentDir: string;
 	let homeDir: string;
 	let logged: ReturnType<typeof vi.spyOn>;
-	let warned: ReturnType<typeof vi.spyOn>;
 
 	const userJs = () => readFileSync(join(agentDir, "user.js"), "utf8");
 
@@ -43,7 +42,6 @@ describe("allowAgentPopups", () => {
 		);
 		vi.mocked(firefoxDataDir).mockReturnValue(dataDir);
 		logged = vi.spyOn(console, "log").mockImplementation(() => {});
-		warned = vi.spyOn(console, "error").mockImplementation(() => {});
 	});
 
 	afterEach(() => {
@@ -52,7 +50,7 @@ describe("allowAgentPopups", () => {
 	});
 
 	it("writes the settings once, only in the agent profile", () => {
-		expect(allowAgentPopups(browser)).toBe(agentDir);
+		expect(allowAgentPopups(browser)).toEqual({ profileDir: agentDir });
 		allowAgentPopups(browser);
 		expect(userJs()).toBe(BOTH);
 		expect(() => readFileSync(join(homeDir, "user.js"))).toThrow("ENOENT");
@@ -66,10 +64,9 @@ describe("allowAgentPopups", () => {
 	});
 
 	it("warns and changes nothing when no profile has that name", () => {
-		expect(allowAgentPopups({ agentProfile: "Agent" })).toBeUndefined();
-		expect(warned).toHaveBeenCalledWith(
-			expect.stringContaining("its folder was not found"),
-		);
+		expect(allowAgentPopups({ agentProfile: "Agent" })).toEqual({
+			popupWarning: expect.stringContaining("its folder was not found"),
+		});
 		expect(() => userJs()).toThrow("ENOENT");
 	});
 
@@ -82,6 +79,11 @@ describe("allowAgentPopups", () => {
 		logged.mockClear();
 		writeFileSync(join(agentDir, "prefs.js"), BOTH);
 		await reportPopupRestart(agentDir, "agent", 0);
+		expect(logged).not.toHaveBeenCalled();
+	});
+
+	it("says nothing about a profile on the web server's own computer", async () => {
+		await reportPopupRestart(join(dataDir, "elsewhere"), "agent", 0);
 		expect(logged).not.toHaveBeenCalled();
 	});
 

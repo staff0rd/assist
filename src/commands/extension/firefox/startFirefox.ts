@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { isWindowsFirefox } from "./isWindowsFirefox";
+import { launchFailure } from "./launchFailure";
 import { runPowershell } from "./runPowershell";
 import { startProcessPs1 } from "./startProcessPs1";
 
@@ -16,18 +17,18 @@ function spawnDetached(path: string, args: string[]): Promise<void> {
 	});
 }
 
-/** Starts the Firefox at a path with `args`, which must hold no spaces, resolving to whether it could be launched. */
+/** Starts the Firefox at a path with `args`, which must hold no spaces, resolving to why it could not be launched, if it could not. */
 export async function startFirefox(
 	platform: string,
 	path: string,
 	args: string[],
-): Promise<boolean> {
+): Promise<string | undefined> {
 	try {
 		await (isWindowsFirefox(platform, path)
 			? runPowershell(startProcessPs1(path, args), LAUNCH_TIMEOUT_MS)
 			: spawnDetached(path, args));
-		return true;
-	} catch {
-		return false;
+		return undefined;
+	} catch (error) {
+		return launchFailure(error);
 	}
 }

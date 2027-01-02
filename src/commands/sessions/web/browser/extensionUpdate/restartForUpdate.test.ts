@@ -21,7 +21,7 @@ describe.skipIf(process.platform === "win32")("restartForUpdate", () => {
 	});
 
 	it("starts the profile again when the old process is left as a zombie", async () => {
-		const start = vi.fn(async () => true);
+		const start = vi.fn(async () => undefined);
 		const set = vi.fn<(attempt: UpdateAttempt) => void>();
 		const undoMarks = vi.fn(async () => undefined);
 		const deps = {

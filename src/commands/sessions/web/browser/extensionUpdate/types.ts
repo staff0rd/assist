@@ -39,7 +39,7 @@ export type UpdateDeps = {
 	firefox: {
 		processOf: (profile: string) => Promise<ProfileProcess>;
 		quit: (pid: number) => Promise<boolean>;
-		/** Starts the profile with the tabs it had. */
-		start: (profile: string) => Promise<boolean>;
+		/** Starts the profile with the tabs it had, resolving to why it could not, if it could not. */
+		start: (profile: string) => Promise<string | undefined>;
 	};
 };

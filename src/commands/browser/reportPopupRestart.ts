@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import chalk from "chalk";
 import { missingPopupPrefs } from "../extension/firefox/missingPopupPrefs";
@@ -11,6 +12,8 @@ export async function reportPopupRestart(
 	agentProfile: string,
 	waitMs: number,
 ): Promise<void> {
+	// why: a web server on another computer names a folder there
+	if (!existsSync(profileDir)) return;
 	// why: Firefox copies user.js into prefs.js when it starts, so prefs.js shows what the running one uses
 	const pending = () =>
 		missingPopupPrefs(readProfileFile(profileDir, "prefs.js")).length > 0;

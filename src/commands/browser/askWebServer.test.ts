@@ -15,12 +15,18 @@ describe("askWebServer", () => {
 		{
 			when: "an older server lacks the route",
 			fetch: async () => new Response("Not found", { status: 404 }),
-			says: "predates the agent profile; restart it",
+			says: "too old for `assist browser open`; restart it",
 		},
 		{
 			when: "the server refuses",
 			fetch: async () => Response.json({ error: "nope" }, { status: 400 }),
 			says: "nope (http://localhost:3100)",
+		},
+		{
+			when: "the server takes too long",
+			fetch: async () =>
+				Promise.reject(new DOMException("timed out", "TimeoutError")),
+			says: "did not answer within 10s",
 		},
 		{
 			when: "the server is down",

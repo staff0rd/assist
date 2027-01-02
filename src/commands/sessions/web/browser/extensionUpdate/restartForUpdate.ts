@@ -17,9 +17,13 @@ async function restart(
 		};
 	// why: any other process is one that was already started again
 	if (running !== pid && running !== "none") return undefined;
-	return (await firefox.start(profile))
-		? undefined
-		: { reason: "Firefox could not be started again", stillOpen: false };
+	const notStarted = await firefox.start(profile);
+	return notStarted
+		? {
+				reason: `Firefox could not be started again: ${notStarted}`,
+				stillOpen: false,
+			}
+		: undefined;
 }
 
 /** Restarts the agent profile once for a packed extension, and records how that went. */

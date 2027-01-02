@@ -7,6 +7,7 @@ import { reportPopupRestart } from "./reportPopupRestart";
 import { startAgentProfile } from "./startAgentProfile";
 import { waitForBrowser } from "./waitForBrowser";
 import { waitForPackedExtension } from "./waitForPackedExtension";
+import { warnOfPopups } from "./warnOfPopups";
 
 // why: a new profile also installs the extension on its first start
 const CONNECT_TIMEOUT_MS = 60_000;
@@ -20,11 +21,12 @@ async function openAndWait(server: string): Promise<void> {
 		console.log(
 			`the agent profile ${agentProfile} is already connected; nothing was opened`,
 		);
-		const running = allowAgentPopups(browser);
-		if (running) await reportPopupRestart(running, agentProfile, 0);
+		const { profileDir, popupWarning } = allowAgentPopups(browser);
+		warnOfPopups(popupWarning);
+		if (profileDir) await reportPopupRestart(profileDir, agentProfile, 0);
 		return;
 	}
-	const profileDir = await startAgentProfile(server, browser);
+	const profileDir = await startAgentProfile(server, agentProfile);
 	const connected = await waitForBrowser(
 		server,
 		agentProfile,

@@ -34,7 +34,7 @@ describe("startFirefox", () => {
 					"-P",
 					"agent",
 				]),
-			).toBe(true);
+			).toBeUndefined();
 			expect(vi.mocked(execFile).mock.calls[0].slice(0, 2)).toEqual([
 				"powershell.exe",
 				expect.arrayContaining([
@@ -50,9 +50,9 @@ describe("startFirefox", () => {
 		"runs the program at the path on %s",
 		async (platform) => {
 			spawnEmits("spawn");
-			expect(await startFirefox(platform, "/opt/firefox/firefox", ["-P"])).toBe(
-				true,
-			);
+			expect(
+				await startFirefox(platform, "/opt/firefox/firefox", ["-P"]),
+			).toBeUndefined();
 			expect(spawn).toHaveBeenCalledWith(
 				"/opt/firefox/firefox",
 				["-P"],
@@ -61,13 +61,13 @@ describe("startFirefox", () => {
 		},
 	);
 
-	it("tries no other install when the path can't be started", async () => {
+	it("says why and tries no other install when the path can't be started", async () => {
 		powershellAnswers(new Error("not found"));
 		spawnEmits("error");
 		expect(await startFirefox("wsl", String.raw`C:\firefox.exe`, [])).toBe(
-			false,
+			"not found",
 		);
-		expect(await startFirefox("macos", "/opt/firefox", [])).toBe(false);
+		expect(await startFirefox("macos", "/opt/firefox", [])).toBe("failed");
 		expect(execFile).toHaveBeenCalledOnce();
 		expect(spawn).toHaveBeenCalledOnce();
 	});
