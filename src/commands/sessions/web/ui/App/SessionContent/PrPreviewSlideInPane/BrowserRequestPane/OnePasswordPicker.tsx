@@ -1,14 +1,25 @@
-import { Button, TextField, Typography } from "@mui/material";
+import { Alert, Button, TextField, Typography } from "@mui/material";
 import type { OfferedLogins } from "../../../../../../shared/onePasswordPaths";
+
+function loginText({
+	title,
+	vault,
+	account,
+}: OfferedLogins["logins"][number]): string {
+	const where = [account?.name, vault].filter(Boolean).join(", ");
+	return where ? `${title} (${where})` : title;
+}
 
 /** The site's logins to choose from, in place of the typed fields. */
 export function OnePasswordPicker({
 	logins,
+	warnings,
 	chosen,
 	disabled,
 	onChoose,
 	onTypeInstead,
 }: Pick<OfferedLogins, "logins"> & {
+	warnings: string[];
 	chosen: string | undefined;
 	disabled: boolean;
 	onChoose: (id: string) => void;
@@ -16,6 +27,11 @@ export function OnePasswordPicker({
 }) {
 	return (
 		<>
+			{warnings.map((warning) => (
+				<Alert key={warning} severity="warning">
+					{warning}
+				</Alert>
+			))}
 			<TextField
 				select
 				fullWidth
@@ -25,9 +41,9 @@ export function OnePasswordPicker({
 				disabled={disabled}
 				slotProps={{ select: { native: true }, htmlInput: { name: "login" } }}
 			>
-				{logins.map(({ id, title, vault }) => (
-					<option key={id} value={id}>
-						{vault ? `${title} (${vault})` : title}
+				{logins.map((login) => (
+					<option key={login.id} value={login.id}>
+						{loginText(login)}
 					</option>
 				))}
 			</TextField>

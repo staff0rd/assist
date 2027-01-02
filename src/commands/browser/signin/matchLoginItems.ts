@@ -1,8 +1,12 @@
+import type { OpAccount } from "./listOpAccounts";
+
 export type LoginItem = {
 	id: string;
 	title: string;
 	vault: string;
 	urls: string[];
+	/** The account it is in, when there are several. */
+	account?: OpAccount;
 };
 
 /** The host a 1Password website URL is for, without `www.`; a URL saved without a scheme counts as https. */

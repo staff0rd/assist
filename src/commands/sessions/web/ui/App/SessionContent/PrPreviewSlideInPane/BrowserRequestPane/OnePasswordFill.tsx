@@ -15,6 +15,7 @@ export function OnePasswordFill({
 		return (
 			<OnePasswordPicker
 				logins={logins}
+				warnings={onePassword.warnings}
 				chosen={chosen}
 				disabled={disabled}
 				onChoose={onePassword.choose}

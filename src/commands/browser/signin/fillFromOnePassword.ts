@@ -45,8 +45,9 @@ export async function fillFromOnePassword(
 			code: login.code,
 		}),
 	});
+	const account = login.account ? `${login.account.name}, ` : "";
 	const where = options.frame ? ` in ${options.frame} (${host})` : "";
 	console.log(
-		`filled ${filled.map((name) => (name === "code" ? "one-time code" : name)).join(" and ")}${where} from 1Password item "${login.title}" (vault ${login.vault})`,
+		`filled ${filled.map((name) => (name === "code" ? "one-time code" : name)).join(" and ")}${where} from 1Password item "${login.title}" (${account}vault ${login.vault})`,
 	);
 }

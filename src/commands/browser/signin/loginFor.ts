@@ -1,9 +1,10 @@
+import chalk from "chalk";
 import { detectPlatform } from "../../../lib/detectPlatform";
 import { loadConfig } from "../../../shared/loadConfig";
 import { createOpRunner } from "./createOpRunner";
-import { listLoginItems } from "./listLoginItems";
 import { pickLoginItem } from "./pickLoginItem";
 import { readLogin } from "./readLogin";
+import { searchLoginItems } from "./searchLoginItems";
 import type { signinPlace } from "./signinPlace";
 
 type Place = Awaited<ReturnType<typeof signinPlace>>;
@@ -18,9 +19,10 @@ export async function loginFor(
 		configured: loadConfig().browser.opPath,
 	});
 	// why: an embedded page can be another service's, such as a payment provider, so there the login's item must match its host
-	const id =
-		item ??
-		(embedded ? undefined : loginItemId) ??
-		pickLoginItem(await listLoginItems(op), host, loginItemId).id;
-	return readLogin(op, id);
+	const known = item ?? (embedded ? undefined : loginItemId);
+	if (known) return { ...(await readLogin(op, known)), account: undefined };
+	const { items, searched, warnings } = await searchLoginItems(op);
+	for (const warning of warnings) console.error(chalk.yellow(warning));
+	const { id, account } = pickLoginItem(items, host, loginItemId, searched);
+	return { ...(await readLogin(op, id, account?.id)), account };
 }

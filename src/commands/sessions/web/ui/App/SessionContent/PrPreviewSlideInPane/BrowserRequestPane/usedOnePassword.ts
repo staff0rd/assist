@@ -3,6 +3,8 @@ import type { OfferedLogins } from "../../../../../../shared/onePasswordPaths";
 export type PickedLogin = {
 	logins: OfferedLogins["logins"];
 	chosen: string;
+	/** Accounts that could not be searched, each as a sentence. */
+	warnings?: string[];
 };
 
 type Used = PickedLogin & {

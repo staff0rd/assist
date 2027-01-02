@@ -719,6 +719,8 @@ describe("signing in to github.com from the preview pane", () => {
 					{ id: "gh2", title: "GitHub personal", vault: "Work" },
 				],
 				preferred: "gh2",
+				searched: [],
+				warnings: [],
 			});
 			const other = await post("/logins", { host: "github.com", item: "ev1" });
 			expect(JSON.parse(other.text).preferred).toBeUndefined();

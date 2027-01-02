@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../../../shared/web";
+import { listOpAccounts } from "../../../../browser/signin/listOpAccounts";
 import type { OnePasswordOffer } from "../../../shared/onePasswordPaths";
 import { isOnThisComputer } from "./isOnThisComputer";
 import { onePasswordCli } from "./onePasswordCli";
@@ -14,9 +15,7 @@ async function currentOffer(): Promise<OnePasswordOffer> {
 		const op = onePasswordCli(TIMEOUT_MS);
 		if (process.env.OP_SERVICE_ACCOUNT_TOKEN) return { usable: true };
 		// why: unlike other commands, this one does not ask the user to unlock 1Password
-		const accounts = JSON.parse(
-			(await op(["account", "list", "--format", "json"])) || "[]",
-		) as unknown[];
+		const accounts = await listOpAccounts(op);
 		return accounts.length > 0
 			? { usable: true }
 			: { usable: false, problem: NO_ACCOUNT };

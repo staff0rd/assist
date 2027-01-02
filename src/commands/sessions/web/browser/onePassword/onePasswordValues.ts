@@ -21,6 +21,7 @@ export async function onePasswordValues({
 	request,
 	host,
 	login,
+	account,
 	fields,
 	later = [],
 }: OnePasswordSignin): Promise<SigninValues> {
@@ -28,7 +29,11 @@ export async function onePasswordValues({
 		const code = heldCodes.codeFor(request, login, host);
 		if (code) return { code };
 	}
-	const item = await readLogin(onePasswordCli(UNLOCK_TIMEOUT_MS), login);
+	const item = await readLogin(
+		onePasswordCli(UNLOCK_TIMEOUT_MS),
+		login,
+		account,
+	);
 	if (!item.websites.some((href) => hostMatches(host, href)))
 		throw new Error(`"${item.title}" in 1Password is not for ${host}`);
 	const missing = fields.filter((name) => !item[name]);

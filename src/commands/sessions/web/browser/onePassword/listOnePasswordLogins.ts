@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { respondJson } from "../../../../../shared/web";
-import { listLoginItems } from "../../../../browser/signin/listLoginItems";
 import { matchLoginItems } from "../../../../browser/signin/matchLoginItems";
+import { searchLoginItems } from "../../../../browser/signin/searchLoginItems";
 import type { OfferedLogins } from "../../../shared/onePasswordPaths";
 import { readJsonBody } from "../../readJsonBody";
 import { onePasswordCli } from "./onePasswordCli";
@@ -10,19 +10,28 @@ import { refusesOnePassword } from "./refusesOnePassword";
 const UNLOCK_TIMEOUT_MS = 60_000;
 
 async function loginsFor(host: string, named: unknown): Promise<OfferedLogins> {
-	const items = await listLoginItems(onePasswordCli(UNLOCK_TIMEOUT_MS));
+	const { items, searched, warnings } = await searchLoginItems(
+		onePasswordCli(UNLOCK_TIMEOUT_MS),
+	);
 	const { matches } = matchLoginItems(items, host);
 	const wanted = typeof named === "string" ? named.toLowerCase() : undefined;
 	const preferred =
 		matches.find(({ id }) => id.toLowerCase() === wanted) ??
 		matches.find(({ title }) => title.toLowerCase() === wanted);
 	return {
-		logins: matches.map(({ id, title, vault }) => ({ id, title, vault })),
+		logins: matches.map(({ id, title, vault, account }) => ({
+			id,
+			title,
+			vault,
+			...(account && { account }),
+		})),
+		searched,
+		warnings,
 		...(preferred && { preferred: preferred.id }),
 	};
 }
 
-/** Lists the site's logins, by title and vault only. */
+/** Lists the site's logins, by title, vault and account only. */
 export async function listOnePasswordLogins(
 	req: IncomingMessage,
 	res: ServerResponse,

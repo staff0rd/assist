@@ -15,7 +15,8 @@ export function useOnePasswordLookup(
 
 	async function open(): Promise<void> {
 		setNotice(undefined);
-		if (found) return setPicking(true);
+		// why: searching again lets the user unlock an account that was left out
+		if (found && !found.warnings?.length) return setPicking(true);
 		setLookingUp(true);
 		const answer = await findOnePasswordLogins(host, item);
 		setLookingUp(false);

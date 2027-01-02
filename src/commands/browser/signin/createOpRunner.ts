@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { cleanOpStderr } from "../../testflight/cleanOpStderr";
+import { OpLockedError } from "./OpLockedError";
 import { resolveOpPath } from "./resolveOpPath";
 
 const run = promisify(execFile);
@@ -24,7 +25,7 @@ function opFailure(path: string, platform: string, error: unknown): Error {
 		killed?: boolean;
 	};
 	if (killed)
-		return new Error(
+		return new OpLockedError(
 			"1Password was not unlocked in time; unlock it and try again",
 		);
 	if (code === "ENOENT")
@@ -36,7 +37,7 @@ function opFailure(path: string, platform: string, error: unknown): Error {
 		"",
 	);
 	if (SIGNED_OUT.test(reason))
-		return new Error(
+		return new OpLockedError(
 			`the 1Password CLI (${path}) is not signed in: ${reason}. ${howToSignIn(platform)}`,
 		);
 	return new Error(

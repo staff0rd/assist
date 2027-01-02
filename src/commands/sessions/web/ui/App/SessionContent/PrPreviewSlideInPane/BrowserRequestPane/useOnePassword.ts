@@ -5,7 +5,7 @@ import { useOnePasswordOffer } from "./useOnePasswordOffer";
 import type { SigninAsk } from "./useSigninForm";
 import { usedOnePassword } from "./usedOnePassword";
 
-/** Fills a sign-in from 1Password on the computer the user is at. Only the logins' titles and vaults come here. */
+/** Fills a sign-in from 1Password on the computer the user is at. Only the logins' titles, vaults and accounts come here. */
 export function useOnePassword(ask: SigninAsk, node: string | undefined) {
 	const { request, host, fields, later } = ask;
 	const before = usedOnePassword.get(request);
@@ -15,8 +15,10 @@ export function useOnePassword(ask: SigninAsk, node: string | undefined) {
 
 	async function send(): Promise<string | undefined> {
 		if (!picked) return "no 1Password login is chosen";
-		const signin = { request, host, login: picked.chosen, fields, later, node };
-		const failure = await sendFromOnePassword(signin, picked.logins);
+		const { logins, chosen: login } = picked;
+		const account = logins.find(({ id }) => id === login)?.account?.id;
+		const signin = { request, host, login, account, fields, later, node };
+		const failure = await sendFromOnePassword(signin, logins);
 		if (failure !== undefined) lookup.typeInstead();
 		return failure;
 	}
@@ -27,6 +29,7 @@ export function useOnePassword(ask: SigninAsk, node: string | undefined) {
 		problem: offer?.problem && asSentence(offer.problem),
 		logins: picked?.logins,
 		chosen: picked?.chosen,
+		warnings: picked?.warnings ?? [],
 		send,
 		/** Whether this step is only the code of the login just used; true once. */
 		takeCarryOn(): boolean {

@@ -6,7 +6,8 @@ import { asSentence } from "./asSentence";
 import { postOnePassword } from "./postOnePassword";
 import type { PickedLogin } from "./usedOnePassword";
 
-const TIMEOUT_MS = 75_000;
+// why: each account searched can wait a minute for an unlock
+const TIMEOUT_MS = 315_000;
 
 /** The site's logins with the one to start from, or what to tell the user when there are none. */
 export async function findOnePasswordLogins(
@@ -19,10 +20,11 @@ export async function findOnePasswordLogins(
 		TIMEOUT_MS,
 	);
 	if ("error" in answer) return { notice: asSentence(answer.error) };
-	const { logins, preferred } = answer.data;
-	if (logins.length === 0)
-		return {
-			notice: `No login in 1Password has ${host} as its website. Type the details, or add the website to its login and try again.`,
-		};
-	return { logins, chosen: preferred ?? logins[0].id };
+	const { logins, preferred, searched, warnings } = answer.data;
+	if (logins.length === 0) {
+		const where = searched.join(" or ") || "1Password";
+		const none = `No login in ${where} has ${host} as its website. Type the details, or add the website to its login and try again.`;
+		return { notice: [...warnings, none].join(" ") };
+	}
+	return { logins, warnings, chosen: preferred ?? logins[0].id };
 }

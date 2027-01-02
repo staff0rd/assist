@@ -272,6 +272,8 @@ describe.each([
 				{ id: "gh2", title: "GitHub personal", vault: "Private" },
 			],
 			preferred: "gh2",
+			searched: [],
+			warnings: [],
 		};
 		let replies: Record<string, () => Response>;
 		const json = (body: object, status = 200) =>
@@ -312,6 +314,7 @@ describe.each([
 			await fill();
 			const select = (await picker()) as HTMLSelectElement;
 			expect(select.value).toBe("gh2");
+			expect(select.selectedOptions[0].text).toBe("GitHub personal (Private)");
 			expect(sentTo("/api/browser/1password/logins")).toEqual([
 				{ host: "github.com", item: "GitHub personal" },
 			]);
@@ -327,6 +330,41 @@ describe.each([
 				node: "pc-windows",
 			});
 			expect(signins()).toHaveLength(0);
+		});
+
+		it("names each login's account and sends the chosen one's", async () => {
+			const warning = "old.1password.com was not searched.";
+			replies["/api/browser/1password/logins"] = () =>
+				json({
+					logins: [
+						{
+							id: "gh1",
+							title: "GitHub",
+							vault: "Private",
+							account: { id: "MY1", name: "my.1password.com" },
+						},
+						{
+							id: "gh2",
+							title: "GitHub",
+							vault: "Shared",
+							account: { id: "WORK1", name: "work.1password.com" },
+						},
+					],
+					searched: ["my.1password.com", "work.1password.com"],
+					warnings: [warning],
+				});
+			open(asking({}));
+			await fill();
+			const select = (await picker()) as HTMLSelectElement;
+			expect([...select.options].map(({ text }) => text)).toEqual([
+				"GitHub (my.1password.com, Private)",
+				"GitHub (work.1password.com, Shared)",
+			]);
+			expect(screen.getByText(warning)).toBeTruthy();
+			fireEvent.change(select, { target: { value: "gh2" } });
+			fireEvent.click(button("Sign in"));
+			await vi.waitFor(() => expect(signedIn()).toHaveLength(1));
+			expect(signedIn()[0]).toMatchObject({ login: "gh2", account: "WORK1" });
 		});
 
 		it("answers the code step with the same login once, but not after a refusal", async () => {
@@ -354,8 +392,18 @@ describe.each([
 		it.each([
 			[
 				"has no login for the site",
-				() => json({ logins: [] }),
+				() => json({ logins: [], searched: [], warnings: [] }),
 				/No login in 1Password has github\.com/,
+			],
+			[
+				"has no login for the site in any account",
+				() =>
+					json({
+						logins: [],
+						searched: ["my.1password.com", "work.1password.com"],
+						warnings: [],
+					}),
+				/No login in my\.1password\.com or work\.1password\.com has github\.com/,
 			],
 			[
 				"is locked",

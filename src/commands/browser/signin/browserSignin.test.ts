@@ -62,6 +62,13 @@ function login(id: string, title: string) {
 	};
 }
 
+const oneAccount = [{ url: "my.1password.com", user_uuid: "MY1" }];
+const twoAccounts = [
+	...oneAccount,
+	{ url: "work.1password.com", user_uuid: "WORK1" },
+];
+let accounts: object[];
+/** Leaves out the listing of accounts. */
 const opCalls: string[][] = [];
 const sent: BrowserRequest[] = [];
 const output: string[] = [];
@@ -100,12 +107,20 @@ const options = {
 
 describe("browserSignin", () => {
 	beforeEach(() => {
+		vi.stubEnv("OP_SERVICE_ACCOUNT_TOKEN", "");
+		accounts = oneAccount;
 		opCalls.length = 0;
 		sent.length = 0;
 		output.length = 0;
 		vi.mocked(createOpRunner).mockReturnValue(async (args) => {
+			if (args[0] === "account") return JSON.stringify(accounts);
 			opCalls.push(args);
-			if (args[1] === "list") return JSON.stringify(items);
+			if (args[1] === "list")
+				return JSON.stringify(
+					args.includes("WORK1")
+						? [{ ...items[0], id: "work1", title: "PayPal work" }, items[2]]
+						: items.slice(0, accounts.length > 1 ? 2 : 3),
+				);
 			const titles: Record<string, string> = {
 				au1: "JB Hi-Fi",
 				nz1: "JB Hi-Fi NZ",
@@ -120,7 +135,43 @@ describe("browserSignin", () => {
 			throw new Error("exit");
 		}) as never);
 	});
-	afterEach(() => vi.restoreAllMocks());
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.unstubAllEnvs();
+	});
+
+	it("reads a login that is only in the second account from there", async () => {
+		accounts = twoAccounts;
+		relay("https://www.jbhifi.co.nz/login");
+		await browserSignin(options);
+		expect(opCalls.at(-1)).toEqual([
+			"item",
+			"get",
+			"nz1",
+			"--reveal",
+			"--format",
+			"json",
+			"--account",
+			"WORK1",
+		]);
+		expect(output).toContain(
+			'filled username and password from 1Password item "JB Hi-Fi NZ" (work.1password.com, vault Private)',
+		);
+	});
+
+	it("names the account of each candidate, and those searched when none matches", async () => {
+		accounts = twoAccounts;
+		relay("https://www.paypal.com/signin");
+		await expect(browserSignin(options)).rejects.toThrow("exit");
+		expect(output.join("\n")).toMatch(
+			/PayPal \(my\.1password\.com, vault Private, id pp1\)[\s\S]*PayPal work \(work\.1password\.com, vault Private, id work1\)/,
+		);
+		relay("https://example.org/login");
+		await expect(browserSignin(options)).rejects.toThrow("exit");
+		expect(output.join("\n")).toContain(
+			"no 1Password Login item in my.1password.com or work.1password.com has a website on example.org",
+		);
+	});
 
 	it("fills the tab from the item for its host and names the item and fields", async () => {
 		relay("https://www.jbhifi.com.au/account/login");
